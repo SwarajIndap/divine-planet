@@ -564,123 +564,75 @@ import urllib.parse as _urlparse
 import urllib.request as _urlreq
 import uuid as _uuid
 
-RAZORPAY_KEY_ID = os.environ.get("RAZORPAY_KEY_ID", "")
-RAZORPAY_KEY_SECRET = os.environ.get("RAZORPAY_KEY_SECRET", "")
-VIDEO_ROOM_BASE = os.environ.get("VIDEO_ROOM_BASE", "https://meet.jit.si")
 
+import base64 as _b64, hashlib as _hashlib, hmac as _hmac, json as _json, os as _os, urllib.parse as _urlparse, urllib.request as _urlreq, uuid as _uuid
+
+RAZORPAY_KEY_ID = _os.environ.get("RAZORPAY_KEY_ID", "")
+RAZORPAY_KEY_SECRET = _os.environ.get("RAZORPAY_KEY_SECRET", "")
+VIDEO_ROOM_BASE = _os.environ.get("VIDEO_ROOM_BASE", "https://meet.jit.si")
 CONSULTATION_PACKAGES = {
-"kundli_pdf": {"title": "Detailed Kundli & Dasha Report", "amount_inr": 19900, "display": "INR 199"},
-"match_report": {"title": "Ashtakoota Compatibility Report", "amount_inr": 29900, "display": "INR 299"},
-"video_30": {"title": "30-Min Live Astrologer Video Call", "amount_inr": 79900, "display": "INR 799"},
+    "kundli_pdf": {"title": "Detailed Kundli & Dasha Report", "amount_inr": 19900, "display": "INR 199"},
+    "match_report": {"title": "Ashtakoota Compatibility Report", "amount_inr": 29900, "display": "INR 299"},
+    "video_30": {"title": "30-Min Live Astrologer Video Call", "amount_inr": 79900, "display": "INR 799"},
 }
 
-
-def _create_razorpay_order(amount_paise: int, receipt: str, notes: dict) -> dict:
-if not RAZORPAY_KEY_ID or not RAZORPAY_KEY_SECRET:
-    return {
-        "provider": "demo",
-        "order_id": f"order_demo_{_uuid.uuid4().hex[:12]}",
-        "amount": amount_paise,
-        "currency": "INR",
-        "key_id": "",
-        "receipt": receipt,
-        "notes": notes,
-    }
-payload = _json.dumps({
-    "amount": amount_paise,
-    "currency": "INR",
-    "receipt": receipt,
-    "notes": notes,
-}).encode("utf-8")
-req = _urlreq.Request(
-    "https://api.razorpay.com/v1/orders",
-    data=payload,
-    method="POST",
-    headers={"Content-Type": "application/json"},
-)
-token = _b64.b64encode(f"{RAZORPAY_KEY_ID}:{RAZORPAY_KEY_SECRET}".encode()).decode()
-req.add_header("Authorization", f"Basic {token}")
-with _urlreq.urlopen(req, timeout=15) as resp:
-    raw = _json.loads(resp.read().decode("utf-8"))
-return {
-    "provider": "razorpay",
-    "order_id": raw["id"],
-    "amount": raw["amount"],
-    "currency": raw["currency"],
-    "key_id": RAZORPAY_KEY_ID,
-    "receipt": receipt,
-    "notes": notes,
-}
-
+def _create_razorpay_order(amount_paise, receipt, notes):
+    if not RAZORPAY_KEY_ID or not RAZORPAY_KEY_SECRET:
+        return {"provider": "demo", "order_id": "order_demo_" + _uuid.uuid4().hex[:12], "amount": amount_paise, "currency": "INR", "key_id": "", "receipt": receipt, "notes": notes}
+    payload = _json.dumps({"amount": amount_paise, "currency": "INR", "receipt": receipt, "notes": notes}).encode("utf-8")
+    req = _urlreq.Request("https://api.razorpay.com/v1/orders", data=payload, method="POST", headers={"Content-Type": "application/json"})
+    token = _b64.b64encode((RAZORPAY_KEY_ID + ":" + RAZORPAY_KEY_SECRET).encode()).decode()
+    req.add_header("Authorization", "Basic " + token)
+    with _urlreq.urlopen(req, timeout=15) as resp:
+        raw = _json.loads(resp.read().decode("utf-8"))
+    return {"provider": "razorpay", "order_id": raw["id"], "amount": raw["amount"], "currency": raw["currency"], "key_id": RAZORPAY_KEY_ID, "receipt": receipt, "notes": notes}
 
 @app.get("/api/packages")
 def packages_api():
-return jsonify({"packages": CONSULTATION_PACKAGES})
-
+    return jsonify({"packages": CONSULTATION_PACKAGES})
 
 @app.post("/api/payments/create-order")
 def create_order_api():
-try:
-    body = request.get_json(force=True) or {}
-    pkg_id = body.get("package_id", "kundli_pdf")
-    pkg = CONSULTATION_PACKAGES.get(pkg_id)
-    if not pkg:
-        raise ValueError("Invalid consultation or report package.")
-    receipt = f"dp_{_uuid.uuid4().hex[:10]}"
-    order = _create_razorpay_order(
-        pkg["amount_inr"],
-        receipt,
-        {"package_id": pkg_id, "user_name": str(body.get("name", ""))[:80]},
-    )
-    order["package_title"] = pkg["title"]
-    order["display_price"] = pkg["display"]
-    return jsonify(order)
-except Exception as exc:
-    return jsonify({"error": str(exc)}), 400
-
+    try:
+        body = request.get_json(force=True) or {}
+        pkg_id = body.get("package_id", "kundli_pdf")
+        pkg = CONSULTATION_PACKAGES.get(pkg_id)
+        if not pkg: raise ValueError("Invalid package")
+        order = _create_razorpay_order(pkg["amount_inr"], "dp_" + _uuid.uuid4().hex[:10], {"package_id": pkg_id, "user_name": str(body.get("name", ""))[:80]})
+        order["package_title"] = pkg["title"]
+        order["display_price"] = pkg["display"]
+        return jsonify(order)
+    except Exception as exc:
+        return jsonify({"error": str(exc)}), 400
 
 @app.post("/api/payments/verify")
 def verify_payment_api():
-try:
-    body = request.get_json(force=True) or {}
-    if body.get("provider") == "demo":
-        return jsonify({"verified": True, "mode": "demo", "payment_id": f"pay_demo_{_uuid.uuid4().hex[:10]}"})
-    order_id = body.get("razorpay_order_id", "")
-    payment_id = body.get("razorpay_payment_id", "")
-    signature = body.get("razorpay_signature", "")
-    if not RAZORPAY_KEY_SECRET:
-        raise ValueError("RAZORPAY_KEY_SECRET is not configured on the server.")
-    msg = f"{order_id}|{payment_id}".encode("utf-8")
-    expected = _hmac.new(RAZORPAY_KEY_SECRET.encode("utf-8"), msg, _hashlib.sha256).hexdigest()
-    if not _hmac.compare_digest(expected, signature):
-        raise ValueError("Payment signature verification failed.")
-    return jsonify({"verified": True, "mode": "razorpay", "payment_id": payment_id})
-except Exception as exc:
-    return jsonify({"error": str(exc)}), 400
-
+    try:
+        body = request.get_json(force=True) or {}
+        if body.get("provider") == "demo":
+            return jsonify({"verified": True, "mode": "demo", "payment_id": "pay_demo_" + _uuid.uuid4().hex[:10]})
+        order_id = body.get("razorpay_order_id", "")
+        payment_id = body.get("razorpay_payment_id", "")
+        signature = body.get("razorpay_signature", "")
+        if not RAZORPAY_KEY_SECRET: raise ValueError("RAZORPAY_KEY_SECRET missing")
+        expected = _hmac.new(RAZORPAY_KEY_SECRET.encode("utf-8"), (order_id + "|" + payment_id).encode("utf-8"), _hashlib.sha256).hexdigest()
+        if not _hmac.compare_digest(expected, signature): raise ValueError("Invalid signature")
+        return jsonify({"verified": True, "mode": "razorpay", "payment_id": payment_id})
+    except Exception as exc:
+        return jsonify({"error": str(exc)}), 400
 
 @app.post("/api/consultations/video-session")
 def create_video_session_api():
-try:
-    body = request.get_json(force=True) or {}
-    astrologer = (body.get("astrologer") or "Acharya V. Kulkarni").strip()
-    client_name = (body.get("client_name") or "Guest").strip()
-    slot = (body.get("slot") or "Next Available Slot").strip()
-    room_code = f"DivinePlanet-{_uuid.uuid4().hex[:8]}"
-    safe_room = _urlparse.quote(room_code)
-    base = VIDEO_ROOM_BASE.rstrip("/")
-    join_url = f"{base}/{safe_room}"
-    return jsonify({
-        "session_id": f"vid_{_uuid.uuid4().hex[:10]}",
-        "room_code": room_code,
-        "astrologer": astrologer,
-        "client_name": client_name,
-        "slot": slot,
-        "join_url": join_url,
-        "status": "ready",
-    })
-except Exception as exc:
-    return jsonify({"error": str(exc)}), 400
+    try:
+        body = request.get_json(force=True) or {}
+        astrologer = (body.get("astrologer") or "Acharya V. Kulkarni").strip()
+        client_name = (body.get("client_name") or "Guest").strip()
+        slot = (body.get("slot") or "Next Available Slot").strip()
+        room_code = "DivinePlanet-" + _uuid.uuid4().hex[:8]
+        join_url = VIDEO_ROOM_BASE.rstrip("/") + "/" + _urlparse.quote(room_code)
+        return jsonify({"session_id": "vid_" + _uuid.uuid4().hex[:10], "room_code": room_code, "astrologer": astrologer, "client_name": client_name, "slot": slot, "join_url": join_url, "status": "ready"})
+    except Exception as exc:
+        return jsonify({"error": str(exc)}), 400
+
 if __name__ == "__main__":
-    port = int(os.environ.get("PORT", 5000))
-    app.run(host="0.0.0.0", port=port, debug=False)
+    app.run(host="0.0.0.0", port=int(_os.environ.get("PORT", 5000)))
