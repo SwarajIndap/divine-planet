@@ -244,6 +244,7 @@
     <button class="tab-btn" data-tab="dasha" id="tab-dasha">Vimshottari Dasha</button>
     <button class="tab-btn" data-tab="panchang" id="tab-panchang">Daily Panchang</button>
     <button class="tab-btn" data-tab="matching" id="tab-matching">Kundli Matching</button>
+    <button class="tab-btn" data-tab="consult" id="tab-consult">Payments &amp; Video Call</button>
   </nav>
 
   <main>
@@ -432,7 +433,47 @@
       </div>
       <div class="card" id="match-output" style="display:none;"></div>
     </section>
-  </main>
+<section id="panel-consult" class="tab-panel">
+  <div class="grid-2">
+    <div class="card">
+      <h2>Reports &amp; Astrologer Sessions</h2>
+      <div id="consult-error" class="alert"></div>
+      <div class="form-group">
+        <label for="pkg-select">Select Service / Report</label>
+        <select id="pkg-select" class="form-control">
+          <option value="kundli_pdf">Detailed Kundli &amp; Dasha Report (INR 199)</option>
+          <option value="match_report">Ashtakoota Compatibility Report (INR 299)</option>
+          <option value="video_30">30-Min Live Astrologer Video Call (INR 799)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="astro-select">Select Astrologer (For Video Call)</label>
+        <select id="astro-select" class="form-control">
+          <option value="Acharya V. Kulkarni">Acharya V. Kulkarni - Vedic &amp; Dasha</option>
+          <option value="Dr. Meera Joshi">Dr. Meera Joshi - Ashtakoota &amp; Navamsha</option>
+          <option value="Pt. Rajeshwar Shastri">Pt. Rajeshwar Shastri - Panchang &amp; Gochar</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="slot-input">Preferred Slot</label>
+        <input id="slot-input" type="text" class="form-control" value="Today 08:30 PM IST" />
+      </div>
+      <button id="btn-pay-order" class="primary-btn" type="button">Proceed to Payment</button>
+      <div id="payment-status-box" class="forecast-box" style="margin-top:14px;display:none;"></div>
+    </div>
+    <div class="card">
+      <h2>Live Video Consultation Room</h2>
+      <div id="video-room-box" class="empty-state">
+        Click <strong>Start Video Consultation</strong> or complete a video call order to launch a room.
+      </div>
+      <div class="row-2" style="margin-top:12px;">
+        <button id="btn-start-video" class="secondary-btn" type="button">Start Video Consultation</button>
+        <button id="btn-clear-all-data" class="secondary-btn" type="button">Clear Local Profiles</button>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
 
   <footer>
     Divine Planet &bull; Powered by Swiss Ephemeris (Lahiri Sidereal) &bull; Cultural &amp; Astronomical Reference
@@ -1002,5 +1043,102 @@
   resize(); requestAnimationFrame(render);
 })();
 </script>
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script>
+(function wireConsultAndPayment() {
+  async function startPaymentCheckout() {
+    const errBox = document.getElementById("consult-error");
+    const statusBox = document.getElementById("payment-status-box");
+    errBox.style.display = "none";
+    try {
+      const pkgId = document.getElementById("pkg-select").value;
+      const clientName = (document.getElementById("birth-name")?.value || "").trim() || "Guest";
+      const res = await fetch("/api/payments/create-order", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ package_id: pkgId, name: clientName })
+      });
+      const order = await res.json();
+      if (!res.ok) throw new Error(order.error || "Could not create order");
+
+      if (order.provider === "razorpay" && order.key_id && window.Razorpay) {
+        const rzp = new window.Razorpay({
+          key: order.key_id,
+          amount: order.amount,
+          currency: order.currency,
+          name: "Divine Planet",
+          description: order.package_title,
+          order_id: order.order_id,
+          handler: async function (response) {
+            const vRes = await fetch("/api/payments/verify", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ provider: "razorpay", ...response })
+            });
+            const vData = await vRes.json();
+            statusBox.style.display = "block";
+            statusBox.innerHTML = vData.verified
+              ? "<strong>Payment Verified:</strong> " + order.package_title + " (" + order.display_price + ") • ID: <code>" + vData.payment_id + "</code>"
+              : "<strong>Verification Error:</strong> " + (vData.error || "Failed");
+          }
+        });
+        rzp.open();
+      } else {
+        const vRes = await fetch("/api/payments/verify", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ provider: "demo", order_id: order.order_id })
+        });
+        const vData = await vRes.json();
+        statusBox.style.display = "block";
+        statusBox.innerHTML = "<strong>Demo Order Confirmed:</strong> " + order.package_title + " (" + order.display_price + ") • Order: <code>" + order.order_id + "</code> • Payment: <code>" + vData.payment_id + "</code>";
+        if (pkgId === "video_30") await startVideoSession();
+      }
+    } catch (err) {
+      errBox.textContent = err.message;
+      errBox.style.display = "block";
+    }
+  }
+
+  async function startVideoSession() {
+    const errBox = document.getElementById("consult-error");
+    errBox.style.display = "none";
+    try {
+      const res = await fetch("/api/consultations/video-session", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          astrologer: document.getElementById("astro-select").value,
+          client_name: (document.getElementById("birth-name")?.value || "").trim() || "Guest",
+          slot: document.getElementById("slot-input").value.trim()
+        })
+      });
+      const sess = await res.json();
+      if (!res.ok) throw new Error(sess.error || "Could not create video room");
+
+      document.getElementById("video-room-box").innerHTML =
+        '<div class="forecast-box" style="text-align:left;">' +
+        '<p><strong>Astrologer:</strong> ' + sess.astrologer + '</p>' +
+        '<p><strong>Client &amp; Slot:</strong> ' + sess.client_name + ' • ' + sess.slot + '</p>' +
+        '<p><strong>Room:</strong> <code>' + sess.room_code + '</code></p>' +
+        '<a class="primary-btn" style="display:inline-block;text-align:center;text-decoration:none;" href="' + sess.join_url + '" target="_blank" rel="noopener noreferrer">Open Video Call Room</a>' +
+        '</div>' +
+        '<iframe src="' + sess.join_url + '" allow="camera; microphone; fullscreen; display-capture" style="width:100%;height:340px;border:1px solid var(--border);border-radius:14px;background:#000;"></iframe>';
+    } catch (err) {
+      errBox.textContent = err.message;
+      errBox.style.display = "block";
+    }
+  }
+
+  document.getElementById("btn-pay-order")?.addEventListener("click", startPaymentCheckout);
+  document.getElementById("btn-start-video")?.addEventListener("click", startVideoSession);
+  document.getElementById("btn-clear-all-data")?.addEventListener("click", function () {
+    localStorage.removeItem("dp_profiles_v1");
+    if (typeof renderSavedProfiles === "function") renderSavedProfiles();
+    document.getElementById("payment-status-box").style.display = "none";
+  });
+})();
+</script>
 </body>
 </html>
+
