@@ -1,0 +1,102 @@
+"""Astrologer contact, paid packages (Razorpay) and video-call rooms (Jitsi Meet).
+
+Configuration comes from environment variables so secrets never sit in the code:
+  ASTROLOGER_NAME, ASTROLOGER_PHONE (digits with country code), ASTROLOGER_EMAIL
+  RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET   (from the Razorpay dashboard; test keys start with rzp_test_)
+Payments are only marked paid after the Razorpay signature is verified on the server.
+"""
+from __future__ import annotations
+
+import base64
+import hashlib
+import hmac
+import json
+import os
+import secrets
+import sqlite3
+import threading
+import urllib.error
+import urllib.request
+from datetime import datetime, timezone
+from pathlib import Path
+
+DB = Path(__file__).resolve().parent.parent / "data" / "payments.db"
+_lock = threading.Lock()
+
+# Prices are fixed on the server; the browser only sends a package id.
+PACKAGES = {
+    "kundli_pdf": {"title": "Detailed Kundli & Dasha Report", "inr": 199},
+    "match_report": {"title": "Ashtakoota Compatibility Report", "inr": 299},
+    "video_30": {"title": "30-minute Video Consultation", "inr": 799},
+}
+
+
+def contact() -> dict:
+    phone = os.environ.get("ASTROLOGER_PHONE", "919702618727").lstrip("+").replace(" ", "")
+    return {"name": os.environ.get("ASTROLOGER_NAME", "Santosh Indap"),
+            "phone_digits": phone,
+            "phone_display": f"+{phone[:2]} {phone[2:]}" if phone.startswith("91") else f"+{phone}",
+            "email": os.environ.get("ASTROLOGER_EMAIL", ""),
+            "payments_enabled": bool(os.environ.get("RAZORPAY_KEY_ID") and os.environ.get("RAZORPAY_KEY_SECRET")),
+            "packages": [{"id": k, **v} for k, v in PACKAGES.items()]}
+
+
+def _conn():
+    DB.parent.mkdir(parents=True, exist_ok=True)
+    c = sqlite3.connect(DB)
+    c.execute("CREATE TABLE IF NOT EXISTS payments (order_id TEXT PRIMARY KEY, package_id TEXT, amount_paise INTEGER,"
+              " customer TEXT, status TEXT, payment_id TEXT, created TEXT, paid TEXT)")
+    return c
+
+
+def create_order(body: dict) -> dict:
+    key_id, secret = os.environ.get("RAZORPAY_KEY_ID"), os.environ.get("RAZORPAY_KEY_SECRET")
+    if not (key_id and secret):
+        raise ValueError("Online payment is not set up yet. Please contact the astrologer by WhatsApp or phone.")
+    pkg = PACKAGES.get(body.get("package_id", ""))
+    if not pkg:
+        raise ValueError("Unknown package.")
+    customer = str(body.get("name") or "Guest")[:80]
+    payload = {"amount": pkg["inr"] * 100, "currency": "INR",
+               "receipt": "dp_" + secrets.token_hex(6), "notes": {"package": body["package_id"], "customer": customer}}
+    auth = base64.b64encode(f"{key_id}:{secret}".encode()).decode()
+    req = urllib.request.Request("https://api.razorpay.com/v1/orders", data=json.dumps(payload).encode(),
+                                 headers={"Content-Type": "application/json", "Authorization": f"Basic {auth}"})
+    try:
+        with urllib.request.urlopen(req, timeout=20) as r:
+            order = json.loads(r.read())
+    except urllib.error.HTTPError as e:
+        raise ValueError(f"Payment gateway error {e.code}: {e.read().decode(errors='ignore')[:200]}")
+    except urllib.error.URLError as e:
+        raise ValueError(f"Could not reach the payment gateway: {e.reason}")
+    with _lock, _conn() as c:
+        c.execute("INSERT INTO payments VALUES (?,?,?,?,?,?,?,?)",
+                  (order["id"], body["package_id"], payload["amount"], customer, "created", None,
+                   datetime.now(timezone.utc).isoformat(), None))
+    return {"order_id": order["id"], "amount": payload["amount"], "currency": "INR", "key_id": key_id,
+            "title": pkg["title"], "astrologer": contact()["name"]}
+
+
+def verify_payment(body: dict) -> dict:
+    secret = os.environ.get("RAZORPAY_KEY_SECRET")
+    if not secret:
+        raise ValueError("Online payment is not set up.")
+    oid, pid, sig = (body.get(k, "") for k in ("razorpay_order_id", "razorpay_payment_id", "razorpay_signature"))
+    expected = hmac.new(secret.encode(), f"{oid}|{pid}".encode(), hashlib.sha256).hexdigest()
+    if not (oid and pid and sig and hmac.compare_digest(expected, sig)):
+        raise ValueError("Payment could not be verified. If money was deducted, contact the astrologer with your bank reference.")
+    with _lock, _conn() as c:
+        n = c.execute("UPDATE payments SET status='paid', payment_id=?, paid=? WHERE order_id=?",
+                      (pid, datetime.now(timezone.utc).isoformat(), oid)).rowcount
+        row = c.execute("SELECT package_id, amount_paise FROM payments WHERE order_id=?", (oid,)).fetchone()
+    if not n:
+        raise ValueError("Unknown order.")
+    return {"verified": True, "order_id": oid, "payment_id": pid,
+            "package": PACKAGES[row[0]]["title"], "amount_inr": row[1] / 100}
+
+
+def video_room(body: dict) -> dict:
+    """A fresh, hard-to-guess Jitsi Meet room. Share the link with the astrologer to start the call."""
+    room = "DivinePlanet-" + secrets.token_urlsafe(9).replace("_", "").replace("-", "")
+    return {"room_name": room, "join_url": f"https://meet.jit.si/{room}",
+            "note": "Send this link to the astrologer on WhatsApp so they can join the same room."}

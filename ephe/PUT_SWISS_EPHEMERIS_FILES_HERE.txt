@@ -1,0 +1,1 @@
+Optional: place licensed Swiss Ephemeris .se1 data files here (for example planetary and lunar ephemeris files covering your supported date range). The app will use these when available. Without them, the library falls back to its built-in Moshier analytical ephemeris; the API reports the actual source used. Set SE_EPHE_PATH to another directory if needed.
