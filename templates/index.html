@@ -1,0 +1,886 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Divine Planet — Vedic Astrology, Janam Kundli, Panchang &amp; Matchmaking</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #080b14;
+      --bg-elev: #101626;
+      --bg-card: rgba(18, 25, 43, 0.85);
+      --border: rgba(245, 158, 11, 0.22);
+      --border-soft: rgba(255, 255, 255, 0.09);
+      --text: #f3f5f9;
+      --muted: #9aa4b8;
+      --gold: #f59e0b;
+      --gold-soft: rgba(245, 158, 11, 0.14);
+      --saffron: #fb7185;
+      --emerald: #10b981;
+      --shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+    [data-theme="light"] {
+      --bg: #fbf8f2;
+      --bg-elev: #ffffff;
+      --bg-card: rgba(255, 255, 255, 0.94);
+      --border: rgba(180, 83, 9, 0.24);
+      --border-soft: rgba(15, 23, 42, 0.1);
+      --text: #18181b;
+      --muted: #52525b;
+      --gold: #b45309;
+      --gold-soft: rgba(245, 158, 11, 0.12);
+      --saffron: #be123c;
+      --emerald: #047857;
+      --shadow: 0 14px 36px rgba(24, 24, 27, 0.08);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      background:
+        radial-gradient(circle at 15% 10%, rgba(245, 158, 11, 0.12), transparent 36%),
+        radial-gradient(circle at 85% 20%, rgba(99, 102, 241, 0.14), transparent 40%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.55;
+    }
+    header {
+      position: sticky; top: 0; z-index: 40;
+      backdrop-filter: blur(14px);
+      background: rgba(8, 11, 20, 0.8);
+      border-bottom: 1px solid var(--border-soft);
+    }
+    [data-theme="light"] header { background: rgba(251, 248, 242, 0.88); }
+    .nav-wrap {
+      max-width: 1200px; margin: 0 auto; padding: 14px 20px;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+    }
+    .brand {
+      display: flex; align-items: center; gap: 10px;
+      font-family: 'Cinzel', serif; font-weight: 700; font-size: 1.3rem; letter-spacing: 0.04em;
+      color: var(--gold);
+    }
+    .brand-orb {
+      width: 34px; height: 34px; border-radius: 50%;
+      background: conic-gradient(from 40deg, #f59e0b, #fb7185, #6366f1, #f59e0b);
+      box-shadow: 0 0 18px rgba(245, 158, 11, 0.45);
+    }
+    .nav-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .pill-btn, select.lang-select {
+      background: var(--bg-elev); color: var(--text);
+      border: 1px solid var(--border-soft); border-radius: 999px;
+      padding: 7px 14px; font-size: 0.85rem; font-weight: 600; cursor: pointer;
+    }
+    .pill-btn:hover { border-color: var(--gold); }
+    .status-badge {
+      font-size: 0.78rem; padding: 5px 11px; border-radius: 999px;
+      background: var(--gold-soft); color: var(--gold); border: 1px solid var(--border);
+      font-weight: 600;
+    }
+    .hero {
+      max-width: 1200px; margin: 0 auto; padding: 34px 20px 18px;
+      display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; flex-wrap: wrap;
+    }
+    .hero h1 {
+      font-family: 'Cinzel', serif; font-size: clamp(1.75rem, 3.2vw, 2.5rem);
+      line-height: 1.2; margin-bottom: 8px;
+    }
+    .hero p { color: var(--muted); max-width: 680px; font-size: 0.96rem; }
+    .tabs {
+      max-width: 1200px; margin: 10px auto 22px; padding: 0 20px;
+      display: flex; gap: 10px; flex-wrap: wrap;
+    }
+    .tab-btn {
+      padding: 10px 18px; border-radius: 12px; border: 1px solid var(--border-soft);
+      background: var(--bg-card); color: var(--muted); font-weight: 600; cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .tab-btn.active {
+      background: var(--gold-soft); color: var(--gold); border-color: var(--gold);
+    }
+    main { max-width: 1200px; margin: 0 auto; padding: 0 20px 60px; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+    .grid-2 {
+      display: grid; grid-template-columns: 380px 1fr; gap: 22px; align-items: start;
+    }
+    @media (max-width: 920px) { .grid-2 { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--bg-card); border: 1px solid var(--border-soft);
+      border-radius: 18px; padding: 22px; box-shadow: var(--shadow);
+    }
+    .card h2 {
+      font-family: 'Cinzel', serif; font-size: 1.15rem; margin-bottom: 14px; color: var(--gold);
+    }
+    .form-group { margin-bottom: 13px; }
+    .form-group label {
+      display: block; font-size: 0.82rem; font-weight: 600; color: var(--muted); margin-bottom: 5px;
+    }
+    .form-control {
+      width: 100%; padding: 10px 12px; border-radius: 10px;
+      border: 1px solid var(--border-soft); background: var(--bg-elev); color: var(--text);
+      font-size: 0.92rem; font-family: inherit;
+    }
+    .form-control:focus { outline: none; border-color: var(--gold); }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+    .primary-btn {
+      width: 100%; padding: 12px 16px; border: none; border-radius: 12px;
+      background: linear-gradient(135deg, #f59e0b, #d97706); color: #090d16;
+      font-weight: 700; font-size: 0.95rem; cursor: pointer; margin-top: 6px;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+    .primary-btn:hover { transform: translateY(-1px); opacity: 0.95; }
+    .primary-btn:disabled { opacity: 0.6; cursor: wait; }
+    .alert {
+      padding: 12px 14px; border-radius: 12px; font-size: 0.88rem; margin-bottom: 14px;
+      background: rgba(251, 113, 133, 0.14); border: 1px solid rgba(251, 113, 133, 0.4); color: var(--saffron);
+      display: none;
+    }
+    .empty-state {
+      text-align: center; padding: 48px 20px; color: var(--muted);
+      border: 1px dashed var(--border-soft); border-radius: 16px;
+    }
+    .kpi-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px; margin-bottom: 18px;
+    }
+    .kpi {
+      background: var(--bg-elev); border: 1px solid var(--border-soft);
+      border-radius: 14px; padding: 13px 15px;
+    }
+    .kpi .k-label { font-size: 0.76rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi .k-val { font-size: 1.02rem; font-weight: 700; margin-top: 3px; color: var(--text); }
+    .kpi .k-sub { font-size: 0.8rem; color: var(--gold); margin-top: 2px; }
+    .chart-header {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      margin-bottom: 12px; flex-wrap: wrap;
+    }
+    .style-toggle { display: flex; gap: 6px; }
+    .style-toggle button {
+      padding: 6px 12px; border-radius: 8px; border: 1px solid var(--border-soft);
+      background: var(--bg-elev); color: var(--muted); font-size: 0.8rem; font-weight: 600; cursor: pointer;
+    }
+    .style-toggle button.active {
+      border-color: var(--gold); color: var(--gold); background: var(--gold-soft);
+    }
+    .svg-wrap {
+      display: flex; justify-content: center; align-items: center;
+      background: var(--bg-elev); border: 1px solid var(--border);
+      border-radius: 16px; padding: 14px; margin-bottom: 18px;
+    }
+    svg.kundli-svg { width: 100%; max-width: 440px; height: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td {
+      text-align: left; padding: 10px 10px; border-bottom: 1px solid var(--border-soft);
+    }
+    th { color: var(--muted); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; }
+    .badge-retro {
+      display: inline-block; padding: 2px 6px; border-radius: 6px; font-size: 0.72rem;
+      background: rgba(251, 113, 133, 0.16); color: var(--saffron); font-weight: 700;
+    }
+    .dasha-card {
+      background: var(--bg-elev); border: 1px solid var(--border-soft);
+      border-radius: 12px; padding: 12px 14px; margin-bottom: 10px;
+      display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+    }
+    .dasha-card.active-period { border-color: var(--gold); background: var(--gold-soft); }
+    footer {
+      border-top: 1px solid var(--border-soft); padding: 22px 20px; text-align: center;
+      color: var(--muted); font-size: 0.82rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav-wrap">
+      <div class="brand">
+        <span class="brand-orb"></span>
+        <span>DIVINE PLANET</span>
+      </div>
+      <div class="nav-controls">
+        <span id="engine-badge" class="status-badge">Connecting to Ephemeris...</span>
+        <select id="lang-select" class="lang-select" aria-label="Language">
+          <option value="en">English</option>
+          <option value="hi">हिंदी (Hindi)</option>
+          <option value="mr">मराठी (Marathi)</option>
+        </select>
+        <button id="theme-toggle" class="pill-btn" type="button">Light / Dark</button>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div>
+      <h1 id="hero-title">Sidereal Vedic Astrology &amp; Astronomical Kundli</h1>
+      <p id="hero-sub">Lahiri (Chitrapaksha) planetary positions, North &amp; South Indian Rashi charts, Vimshottari Dasha, sunrise Panchang, and 36-point Ashtakoota matching.</p>
+    </div>
+  </section>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab-btn active" data-tab="kundli" id="tab-kundli">Janam Kundli</button>
+    <button class="tab-btn" data-tab="dasha" id="tab-dasha">Vimshottari Dasha</button>
+    <button class="tab-btn" data-tab="panchang" id="tab-panchang">Daily Panchang</button>
+    <button class="tab-btn" data-tab="matching" id="tab-matching">Kundli Matching</button>
+  </nav>
+
+  <main>
+    <section id="panel-kundli" class="tab-panel active">
+      <div class="grid-2">
+        <div class="card">
+          <h2 id="lbl-birth-details">Birth Details</h2>
+          <div id="kundli-error" class="alert"></div>
+          <div class="form-group">
+            <label id="lbl-name" for="birth-name">Full Name</label>
+            <input id="birth-name" type="text" class="form-control" placeholder="Enter name" />
+          </div>
+          <div class="form-group">
+            <label id="lbl-dob" for="birth-date">Date of Birth</label>
+            <input id="birth-date" type="date" class="form-control" />
+          </div>
+          <div class="form-group">
+            <label id="lbl-tob">Time of Birth (12-Hour)</label>
+            <div class="row-3">
+              <select id="birth-hour" class="form-control"></select>
+              <select id="birth-min" class="form-control"></select>
+              <select id="birth-ampm" class="form-control">
+                <option value="AM">AM</option>
+                <option value="PM">PM</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="city-preset">Quick City Preset</label>
+            <select id="city-preset" class="form-control">
+              <option value="">-- Select Indian City or Enter Coordinates --</option>
+              <option value="Mumbai|19.0760|72.8777|Asia/Kolkata">Mumbai, Maharashtra</option>
+              <option value="New Delhi|28.6139|77.2090|Asia/Kolkata">New Delhi, Delhi</option>
+              <option value="Pune|18.5204|73.8567|Asia/Kolkata">Pune, Maharashtra</option>
+              <option value="Bengaluru|12.9716|77.5946|Asia/Kolkata">Bengaluru, Karnataka</option>
+              <option value="Kolkata|22.5726|88.3639|Asia/Kolkata">Kolkata, West Bengal</option>
+              <option value="Chennai|13.0827|80.2707|Asia/Kolkata">Chennai, Tamil Nadu</option>
+              <option value="Hyderabad|17.3850|78.4867|Asia/Kolkata">Hyderabad, Telangana</option>
+              <option value="Ahmedabad|23.0225|72.5714|Asia/Kolkata">Ahmedabad, Gujarat</option>
+              <option value="Varanasi|25.3176|82.9739|Asia/Kolkata">Varanasi, Uttar Pradesh</option>
+              <option value="Jaipur|26.9124|75.7873|Asia/Kolkata">Jaipur, Rajasthan</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label id="lbl-pob" for="birth-place">Place of Birth</label>
+            <input id="birth-place" type="text" class="form-control" placeholder="City, Country" />
+          </div>
+          <div class="form-group">
+            <label id="lbl-tz" for="birth-tz">Time Zone (IANA)</label>
+            <input id="birth-tz" type="text" class="form-control" value="Asia/Kolkata" />
+          </div>
+          <div class="form-group">
+            <label id="lbl-coords">Latitude / Longitude</label>
+            <div class="row-2">
+              <input id="birth-lat" type="number" step="any" class="form-control" placeholder="19.0760" />
+              <input id="birth-lon" type="number" step="any" class="form-control" placeholder="72.8777" />
+            </div>
+          </div>
+          <button id="btn-generate-kundli" class="primary-btn" type="button">Generate Kundli</button>
+        </div>
+
+        <div class="card">
+          <div id="kundli-empty" class="empty-state">
+            Enter birth date, time, and location coordinates, then click <strong>Generate Kundli</strong> to calculate live planetary positions.
+          </div>
+          <div id="kundli-results" style="display:none;">
+            <div class="kpi-grid" id="kundli-kpis"></div>
+            <div class="chart-header">
+              <h2 style="margin:0;" id="lbl-rashi-chart">Lagna / Rashi Chart (D1)</h2>
+              <div class="style-toggle">
+                <button type="button" id="btn-north" class="active">North Indian</button>
+                <button type="button" id="btn-south">South Indian</button>
+              </div>
+            </div>
+            <div class="svg-wrap" id="chart-svg-container"></div>
+            <h2 id="lbl-planet-table">Planetary Positions (Sidereal Lahiri)</h2>
+            <div style="overflow-x:auto;">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Graha</th>
+                    <th>Rashi</th>
+                    <th>Degree</th>
+                    <th>Nakshatra (Pada)</th>
+                    <th>House</th>
+                    <th>Navamsa (D9)</th>
+                  </tr>
+                </thead>
+                <tbody id="planets-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="panel-dasha" class="tab-panel">
+      <div class="card">
+        <h2 id="lbl-dasha-title">Vimshottari Mahadasha &amp; Current Antardasha</h2>
+        <div id="dasha-output">
+          <div class="empty-state">Calculate a Janam Kundli first to view your live Vimshottari Dasha timeline.</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="panel-panchang" class="tab-panel">
+      <div class="grid-2">
+        <div class="card">
+          <h2 id="lbl-panchang-form">Panchang Date &amp; Location</h2>
+          <div id="panchang-error" class="alert"></div>
+          <div class="form-group">
+            <label for="pan-date">Date</label>
+            <input id="pan-date" type="date" class="form-control" />
+          </div>
+          <div class="form-group">
+            <label for="pan-tz">Time Zone (IANA)</label>
+            <input id="pan-tz" type="text" class="form-control" value="Asia/Kolkata" />
+          </div>
+          <div class="form-group">
+            <label>Latitude / Longitude</label>
+            <div class="row-2">
+              <input id="pan-lat" type="number" step="any" class="form-control" value="19.0760" />
+              <input id="pan-lon" type="number" step="any" class="form-control" value="72.8777" />
+            </div>
+          </div>
+          <button id="btn-panchang" class="primary-btn" type="button">Calculate Daily Panchang</button>
+        </div>
+        <div class="card">
+          <h2>Today's Sunrise Panchang &amp; Muhurta</h2>
+          <div id="panchang-output">
+            <div class="empty-state">Select a date and coordinates to compute Sunrise, Sunset, Rahu Kalam, Abhijit Muhurta, Tithi, Nakshatra, Yoga, and Karana.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="panel-matching" class="tab-panel">
+      <div class="card" style="margin-bottom:20px;">
+        <h2>Ashtakoota Guna Milan (36 Points)</h2>
+        <div id="match-error" class="alert"></div>
+        <div class="row-2" style="gap:20px;">
+          <div>
+            <h3 style="font-size:0.95rem;color:var(--gold);margin-bottom:10px;">Person A (Groom)</h3>
+            <div class="form-group">
+              <label>Birth Date &amp; Time</label>
+              <div class="row-2">
+                <input id="ma-date" type="date" class="form-control" />
+                <input id="ma-time" type="time" class="form-control" value="12:00" />
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Time Zone</label>
+              <input id="ma-tz" type="text" class="form-control" value="Asia/Kolkata" />
+            </div>
+            <div class="form-group">
+              <label>Latitude / Longitude</label>
+              <div class="row-2">
+                <input id="ma-lat" type="number" step="any" class="form-control" value="19.0760" />
+                <input id="ma-lon" type="number" step="any" class="form-control" value="72.8777" />
+              </div>
+            </div>
+          </div>
+          <div>
+            <h3 style="font-size:0.95rem;color:var(--gold);margin-bottom:10px;">Person B (Bride)</h3>
+            <div class="form-group">
+              <label>Birth Date &amp; Time</label>
+              <div class="row-2">
+                <input id="mb-date" type="date" class="form-control" />
+                <input id="mb-time" type="time" class="form-control" value="12:00" />
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Time Zone</label>
+              <input id="mb-tz" type="text" class="form-control" value="Asia/Kolkata" />
+            </div>
+            <div class="form-group">
+              <label>Latitude / Longitude</label>
+              <div class="row-2">
+                <input id="mb-lat" type="number" step="any" class="form-control" value="19.0760" />
+                <input id="mb-lon" type="number" step="any" class="form-control" value="72.8777" />
+              </div>
+            </div>
+          </div>
+        </div>
+        <button id="btn-match" class="primary-btn" type="button">Calculate Ashtakoota Score</button>
+      </div>
+      <div class="card" id="match-output" style="display:none;"></div>
+    </section>
+  </main>
+
+  <footer>
+    Divine Planet &bull; Powered by Swiss Ephemeris (Lahiri Sidereal) &bull; Cultural &amp; Astronomical Reference
+  </footer>
+
+  <script>
+    const I18N = {
+      en: {
+        heroTitle: "Sidereal Vedic Astrology & Astronomical Kundli",
+        heroSub: "Lahiri (Chitrapaksha) planetary positions, North & South Indian Rashi charts, Vimshottari Dasha, sunrise Panchang, and 36-point Ashtakoota matching.",
+        tabKundli: "Janam Kundli",
+        tabDasha: "Vimshottari Dasha",
+        tabPanchang: "Daily Panchang",
+        tabMatching: "Kundli Matching",
+        birthDetails: "Birth Details",
+        name: "Full Name",
+        dob: "Date of Birth",
+        tob: "Time of Birth (12-Hour)",
+        pob: "Place of Birth",
+        tz: "Time Zone (IANA)",
+        coords: "Latitude / Longitude",
+        genBtn: "Generate Kundli",
+        rashiChart: "Lagna / Rashi Chart (D1)",
+        planetTable: "Planetary Positions (Sidereal Lahiri)"
+      },
+      hi: {
+        heroTitle: "वैदिक ज्योतिष एवं खगोलीय जन्म कुंडली",
+        heroSub: "लाहिड़ी अयनांश ग्रह स्थिति, उत्तर एवं दक्षिण भारतीय कुंडली चक्र, विंशोत्तरी दशा, सूर्योदय पंचांग और अष्टकूट गुण मिलान।",
+        tabKundli: "जन्म कुंडली",
+        tabDasha: "विंशोत्तरी दशा",
+        tabPanchang: "दैनिक पंचांग",
+        tabMatching: "कुंडली मिलान",
+        birthDetails: "जन्म विवरण",
+        name: "पूरा नाम",
+        dob: "जन्म तिथि",
+        tob: "जन्म समय (12-घंटे)",
+        pob: "जन्म स्थान",
+        tz: "समय क्षेत्र (IANA)",
+        coords: "अक्षांश / देशांतर",
+        genBtn: "कुंडली बनाएं",
+        rashiChart: "लग्न / राशि चक्र (D1)",
+        planetTable: "ग्रह स्थिति (निरयन लाहिड़ी)"
+      },
+      mr: {
+        heroTitle: "वैदिक ज्योतिष आणि खगोलशास्त्रीय जन्म कुंडली",
+        heroSub: "लाहिरी अयनांश ग्रहस्थिती, उत्तर आणि दक्षिण भारतीय राशी चक्र, विंशोत्तरी दशा, सूर्योदय पंचांग आणि अष्टकूट गुणमिलन.",
+        tabKundli: "जन्म कुंडली",
+        tabDasha: "विंशोत्तरी दशा",
+        tabPanchang: "दैनिक पंचांग",
+        tabMatching: "कुंडली मिलन",
+        birthDetails: "जन्म तपशील",
+        name: "पूर्ण नाव",
+        dob: "जन्म तारीख",
+        tob: "जन्म वेळ (12-तास)",
+        pob: "जन्म ठिकाण",
+        tz: "वेळ क्षेत्र (IANA)",
+        coords: "अक्षांश / रेखांश",
+        genBtn: "कुंडली तयार करा",
+        rashiChart: "लग्न / राशी चक्र (D1)",
+        planetTable: "ग्रहस्थिती (निरयन लाहिरी)"
+      }
+    };
+
+    const PLANET_SHORT = {
+      Sun: "Su", Moon: "Mo", Mars: "Ma", Mercury: "Me",
+      Jupiter: "Ju", Venus: "Ve", Saturn: "Sa", Rahu: "Ra", Ketu: "Ke"
+    };
+
+    let lastChartData = null;
+    let chartStyle = "north";
+
+    function setLanguage(lang) {
+      const t = I18N[lang] || I18N.en;
+      document.getElementById("hero-title").textContent = t.heroTitle;
+      document.getElementById("hero-sub").textContent = t.heroSub;
+      document.getElementById("tab-kundli").textContent = t.tabKundli;
+      document.getElementById("tab-dasha").textContent = t.tabDasha;
+      document.getElementById("tab-panchang").textContent = t.tabPanchang;
+      document.getElementById("tab-matching").textContent = t.tabMatching;
+      document.getElementById("lbl-birth-details").textContent = t.birthDetails;
+      document.getElementById("lbl-name").textContent = t.name;
+      document.getElementById("lbl-dob").textContent = t.dob;
+      document.getElementById("lbl-tob").textContent = t.tob;
+      document.getElementById("lbl-pob").textContent = t.pob;
+      document.getElementById("lbl-tz").textContent = t.tz;
+      document.getElementById("lbl-coords").textContent = t.coords;
+      document.getElementById("btn-generate-kundli").textContent = t.genBtn;
+      document.getElementById("lbl-rashi-chart").textContent = t.rashiChart;
+      document.getElementById("lbl-planet-table").textContent = t.planetTable;
+    }
+
+    function initSelects() {
+      const hSel = document.getElementById("birth-hour");
+      const mSel = document.getElementById("birth-min");
+      for (let h = 1; h <= 12; h++) {
+        const opt = document.createElement("option");
+        opt.value = String(h).padStart(2, "0");
+        opt.textContent = String(h).padStart(2, "0");
+        if (h === 12) opt.selected = true;
+        hSel.appendChild(opt);
+      }
+      for (let m = 0; m < 60; m++) {
+        const opt = document.createElement("option");
+        opt.value = String(m).padStart(2, "0");
+        opt.textContent = String(m).padStart(2, "0");
+        mSel.appendChild(opt);
+      }
+      const today = new Date().toISOString().slice(0, 10);
+      document.getElementById("pan-date").value = today;
+    }
+
+    async function checkHealth() {
+      const badge = document.getElementById("engine-badge");
+      try {
+        const res = await fetch("/api/health");
+        const data = await res.json();
+        if (data.ok) {
+          badge.textContent = `${data.engine} • ${data.ayanamsa}`;
+        }
+      } catch {
+        badge.textContent = "Backend Offline";
+      }
+    }
+
+    function to24Hour(hour12, minute, ampm) {
+      let h = parseInt(hour12, 10);
+      if (ampm === "PM" && h !== 12) h += 12;
+      if (ampm === "AM" && h === 12) h = 0;
+      return `${String(h).padStart(2, "0")}:${minute}:00`;
+    }
+
+    function renderNorthIndianSVG(data) {
+      const ascIdx = data.ascendant.sign_index;
+      const housePlanets = Array.from({ length: 12 }, () => []);
+      data.planets.forEach(p => {
+        const label = PLANET_SHORT[p.name] + (p.retrograde && p.name !== "Rahu" && p.name !== "Ketu" ? "(R)" : "");
+        housePlanets[p.house - 1].push(label);
+      });
+
+      const houseCenters = [
+        [200, 105], [100, 55], [50, 105], [100, 200],
+        [50, 295], [100, 345], [200, 295], [300, 345],
+        [350, 295], [300, 200], [350, 105], [300, 55]
+      ];
+      const signPos = [
+        [200, 145], [100, 82], [75, 105], [145, 200],
+        [75, 295], [100, 322], [200, 260], [300, 322],
+        [325, 295], [255, 200], [325, 105], [300, 82]
+      ];
+
+      let texts = "";
+      for (let h = 0; h < 12; h++) {
+        const signNum = ((ascIdx + h) % 12) + 1;
+        const [sx, sy] = signPos[h];
+        const [px, py] = houseCenters[h];
+        texts += `<text x="${sx}" y="${sy}" fill="#f59e0b" font-size="11" font-weight="700" text-anchor="middle">${signNum}</text>`;
+        const pStr = housePlanets[h].join(" ");
+        if (pStr) {
+          texts += `<text x="${px}" y="${py}" fill="currentColor" font-size="12" font-weight="600" text-anchor="middle">${pStr}</text>`;
+        }
+      }
+      texts += `<text x="200" y="84" fill="#10b981" font-size="10" font-weight="700" text-anchor="middle">ASC</text>`;
+
+      return `
+        <svg class="kundli-svg" viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
+          <rect x="4" y="4" width="392" height="392" fill="none" stroke="#f59e0b" stroke-width="2"/>
+          <line x1="4" y1="4" x2="396" y2="396" stroke="#f59e0b" stroke-width="1.5"/>
+          <line x1="396" y1="4" x2="4" y2="396" stroke="#f59e0b" stroke-width="1.5"/>
+          <polygon points="200,4 396,200 200,396 4,200" fill="none" stroke="#f59e0b" stroke-width="1.5"/>
+          ${texts}
+        </svg>`;
+    }
+
+    function renderSouthIndianSVG(data) {
+      const gridCoords = {
+        11: [0, 0], 0: [1, 0], 1: [2, 0], 2: [3, 0],
+        10: [0, 1],                       3: [3, 1],
+        9:  [0, 2],                       4: [3, 2],
+        8:  [0, 3], 7: [1, 3], 6: [2, 3], 5: [3, 3]
+      };
+      const signPlanets = Array.from({ length: 12 }, () => []);
+      signPlanets[data.ascendant.sign_index].push("ASC");
+      data.planets.forEach(p => {
+        signPlanets[p.sign_index].push(PLANET_SHORT[p.name]);
+      });
+
+      let cells = "";
+      for (let s = 0; s < 12; s++) {
+        const [gx, gy] = gridCoords[s];
+        const x = gx * 100;
+        const y = gy * 100;
+        cells += `<rect x="${x}" y="${y}" width="100" height="100" fill="none" stroke="#f59e0b" stroke-width="1.5"/>`;
+        cells += `<text x="${x + 8}" y="${y + 18}" fill="#f59e0b" font-size="10" font-weight="700">${data.sign_short[s]}</text>`;
+        const items = signPlanets[s];
+        if (items.length) {
+          cells += `<text x="${x + 50}" y="${y + 56}" fill="currentColor" font-size="12" font-weight="600" text-anchor="middle">${items.join(" ")}</text>`;
+        }
+      }
+      return `
+        <svg class="kundli-svg" viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
+          <rect x="1" y="1" width="398" height="398" fill="none" stroke="#f59e0b" stroke-width="2"/>
+          ${cells}
+          <text x="200" y="195" fill="#f59e0b" font-size="13" font-weight="700" text-anchor="middle">RASHI (D1)</text>
+          <text x="200" y="215" fill="#9aa4b8" font-size="10" text-anchor="middle">Lahiri Sidereal</text>
+        </svg>`;
+    }
+
+    function renderChartBox() {
+      if (!lastChartData) return;
+      const container = document.getElementById("chart-svg-container");
+      container.innerHTML = chartStyle === "north"
+        ? renderNorthIndianSVG(lastChartData)
+        : renderSouthIndianSVG(lastChartData);
+    }
+
+    async function generateKundli() {
+      const errBox = document.getElementById("kundli-error");
+      errBox.style.display = "none";
+
+      const dateVal = document.getElementById("birth-date").value;
+      const hourVal = document.getElementById("birth-hour").value;
+      const minVal = document.getElementById("birth-min").value;
+      const ampmVal = document.getElementById("birth-ampm").value;
+      const placeVal = document.getElementById("birth-place").value.trim();
+      const tzVal = document.getElementById("birth-tz").value.trim();
+      const latVal = document.getElementById("birth-lat").value;
+      const lonVal = document.getElementById("birth-lon").value;
+
+      if (!dateVal || !tzVal || latVal === "" || lonVal === "") {
+        errBox.textContent = "Please complete birth date, time zone, latitude, and longitude.";
+        errBox.style.display = "block";
+        return;
+      }
+
+      const btn = document.getElementById("btn-generate-kundli");
+      btn.disabled = true;
+      try {
+        const res = await fetch("/api/chart", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            local_datetime: `${dateVal}T${to24Hour(hourVal, minVal, ampmVal)}`,
+            timezone: tzVal,
+            latitude: parseFloat(latVal),
+            longitude: parseFloat(lonVal),
+            place: placeVal
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Calculation error");
+
+        lastChartData = data;
+        document.getElementById("kundli-empty").style.display = "none";
+        document.getElementById("kundli-results").style.display = "block";
+
+        document.getElementById("kundli-kpis").innerHTML = `
+          <div class="kpi">
+            <div class="k-label">Lagna (Ascendant)</div>
+            <div class="k-val">${data.ascendant.sign}</div>
+            <div class="k-sub">${data.ascendant.degree_in_sign} • ${data.ascendant.nakshatra}</div>
+          </div>
+          <div class="kpi">
+            <div class="k-label">Rashi (Moon Sign)</div>
+            <div class="k-val">${data.moon.sign}</div>
+            <div class="k-sub">${data.moon.nakshatra} Pada ${data.moon.pada}</div>
+          </div>
+          <div class="kpi">
+            <div class="k-label">Birth Tithi &amp; Yoga</div>
+            <div class="k-val">${data.panchang.tithi}</div>
+            <div class="k-sub">${data.panchang.yoga} • ${data.panchang.karana}</div>
+          </div>
+          <div class="kpi">
+            <div class="k-label">Current Mahadasha</div>
+            <div class="k-val">${data.dasha.current_mahadasha || data.dasha.birth_nakshatra_lord}</div>
+            <div class="k-sub">Birth Balance: ${data.dasha.balance_years_at_birth} yrs</div>
+          </div>
+        `;
+
+        renderChartBox();
+
+        const tbody = document.getElementById("planets-tbody");
+        tbody.innerHTML = data.planets.map(p => `
+          <tr>
+            <td><strong>${p.name}</strong> ${p.retrograde ? '<span class="badge-retro">R</span>' : ""}</td>
+            <td>${p.sign}</td>
+            <td>${p.degree_in_sign}</td>
+            <td>${p.nakshatra} (P${p.pada})</td>
+            <td>House ${p.house}</td>
+            <td>${p.navamsa_sign}</td>
+          </tr>
+        `).join("");
+
+        renderDasha(data.dasha);
+      } catch (err) {
+        errBox.textContent = err.message;
+        errBox.style.display = "block";
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function renderDasha(dasha) {
+      const box = document.getElementById("dasha-output");
+      const mdHtml = dasha.mahadashas.map(m => `
+        <div class="dasha-card ${m.lord === dasha.current_mahadasha ? "active-period" : ""}">
+          <div>
+            <strong>${m.lord} Mahadasha</strong>
+            ${m.lord === dasha.current_mahadasha ? '<span class="status-badge" style="margin-left:8px;">Active</span>' : ""}
+          </div>
+          <div style="color:var(--muted);font-size:0.88rem;">${m.start} &rarr; ${m.end} (${m.years} yrs)</div>
+        </div>
+      `).join("");
+
+      const adHtml = (dasha.current_antardashas || []).map(a => `
+        <div class="dasha-card ${a.active ? "active-period" : ""}">
+          <div><strong>${dasha.current_mahadasha} – ${a.lord}</strong></div>
+          <div style="color:var(--muted);font-size:0.88rem;">${a.start} &rarr; ${a.end}</div>
+        </div>
+      `).join("");
+
+      box.innerHTML = `
+        <p style="color:var(--muted);margin-bottom:14px;">
+          Birth Nakshatra Lord: <strong>${dasha.birth_nakshatra_lord}</strong> &bull;
+          Balance at Birth: <strong>${dasha.balance_years_at_birth} years</strong>
+        </p>
+        <div class="row-2" style="gap:20px;">
+          <div>
+            <h3 style="font-size:0.95rem;color:var(--gold);margin-bottom:10px;">120-Year Mahadasha Sequence</h3>
+            ${mdHtml}
+          </div>
+          <div>
+            <h3 style="font-size:0.95rem;color:var(--gold);margin-bottom:10px;">Active Mahadasha Antardashas</h3>
+            ${adHtml || '<p style="color:var(--muted);">No active sub-periods in range.</p>'}
+          </div>
+        </div>
+      `;
+    }
+
+    async function loadPanchang() {
+      const errBox = document.getElementById("panchang-error");
+      errBox.style.display = "none";
+      try {
+        const res = await fetch("/api/panchang", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            date: document.getElementById("pan-date").value,
+            timezone: document.getElementById("pan-tz").value.trim(),
+            latitude: parseFloat(document.getElementById("pan-lat").value),
+            longitude: parseFloat(document.getElementById("pan-lon").value)
+          })
+        });
+        const d = await res.json();
+        if (!res.ok) throw new Error(d.error || "Failed to load Panchang");
+        const p = d.panchang_at_sunrise;
+        document.getElementById("panchang-output").innerHTML = `
+          <div class="kpi-grid">
+            <div class="kpi"><div class="k-label">Sunrise / Sunset</div><div class="k-val">${d.sunrise} / ${d.sunset}</div><div class="k-sub">Day Length: ${d.day_length}</div></div>
+            <div class="kpi"><div class="k-label">Rahu Kalam</div><div class="k-val" style="color:var(--saffron);">${d.rahu_kalam}</div><div class="k-sub">Inauspicious Window</div></div>
+            <div class="kpi"><div class="k-label">Abhijit Muhurta</div><div class="k-val" style="color:var(--emerald);">${d.abhijit_muhurta}</div><div class="k-sub">Auspicious Midday Window</div></div>
+            <div class="kpi"><div class="k-label">Tithi (${p.paksha})</div><div class="k-val">${p.tithi}</div><div class="k-sub">Vara: ${p.vara}</div></div>
+            <div class="kpi"><div class="k-label">Nakshatra</div><div class="k-val">${p.nakshatra} (Pada ${p.pada})</div></div>
+            <div class="kpi"><div class="k-label">Yoga &amp; Karana</div><div class="k-val">${p.yoga}</div><div class="k-sub">${p.karana}</div></div>
+          </div>
+        `;
+      } catch (err) {
+        errBox.textContent = err.message;
+        errBox.style.display = "block";
+      }
+    }
+
+    async function runMatching() {
+      const errBox = document.getElementById("match-error");
+      errBox.style.display = "none";
+      const da = document.getElementById("ma-date").value;
+      const db = document.getElementById("mb-date").value;
+      if (!da || !db) {
+        errBox.textContent = "Please enter birth dates for both Person A and Person B.";
+        errBox.style.display = "block";
+        return;
+      }
+      try {
+        const res = await fetch("/api/matching", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            person_a: {
+              local_datetime: `${da}T${document.getElementById("ma-time").value}:00`,
+              timezone: document.getElementById("ma-tz").value.trim(),
+              latitude: parseFloat(document.getElementById("ma-lat").value),
+              longitude: parseFloat(document.getElementById("ma-lon").value)
+            },
+            person_b: {
+              local_datetime: `${db}T${document.getElementById("mb-time").value}:00`,
+              timezone: document.getElementById("mb-tz").value.trim(),
+              latitude: parseFloat(document.getElementById("mb-lat").value),
+              longitude: parseFloat(document.getElementById("mb-lon").value)
+            }
+          })
+        });
+        const m = await res.json();
+        if (!res.ok) throw new Error(m.error || "Matching failed");
+        const out = document.getElementById("match-output");
+        out.style.display = "block";
+        out.innerHTML = `
+          <h2>Total Ashtakoota Score: ${m.total} / 36</h2>
+          <p style="color:var(--muted);margin-bottom:14px;">
+            Person A: <strong>${m.person_a.moon.sign} (${m.person_a.moon.nakshatra})</strong> &bull;
+            Person B: <strong>${m.person_b.moon.sign} (${m.person_b.moon.nakshatra})</strong>
+          </p>
+          <table>
+            <thead><tr><th>Koota</th><th>Score</th><th>Max</th><th>Rule</th></tr></thead>
+            <tbody>
+              ${m.kootas.map(k => `<tr><td><strong>${k.name}</strong></td><td>${k.points}</td><td>${k.maximum}</td><td style="color:var(--muted);">${k.rule}</td></tr>`).join("")}
+            </tbody>
+          </table>
+        `;
+      } catch (err) {
+        errBox.textContent = err.message;
+        errBox.style.display = "block";
+      }
+    }
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(`panel-${btn.dataset.tab}`).classList.add("active");
+      });
+    });
+
+    document.getElementById("city-preset").addEventListener("change", (e) => {
+      if (!e.target.value) return;
+      const [name, lat, lon, tz] = e.target.value.split("|");
+      document.getElementById("birth-place").value = name;
+      document.getElementById("birth-lat").value = lat;
+      document.getElementById("birth-lon").value = lon;
+      document.getElementById("birth-tz").value = tz;
+    });
+
+    document.getElementById("lang-select").addEventListener("change", (e) => setLanguage(e.target.value));
+    document.getElementById("theme-toggle").addEventListener("click", () => {
+      const html = document.documentElement;
+      html.setAttribute("data-theme", html.getAttribute("data-theme") === "dark" ? "light" : "dark");
+    });
+
+    document.getElementById("btn-north").addEventListener("click", () => {
+      chartStyle = "north";
+      document.getElementById("btn-north").classList.add("active");
+      document.getElementById("btn-south").classList.remove("active");
+      renderChartBox();
+    });
+    document.getElementById("btn-south").addEventListener("click", () => {
+      chartStyle = "south";
+      document.getElementById("btn-south").classList.add("active");
+      document.getElementById("btn-north").classList.remove("active");
+      renderChartBox();
+    });
+
+    document.getElementById("btn-generate-kundli").addEventListener("click", generateKundli);
+    document.getElementById("btn-panchang").addEventListener("click", loadPanchang);
+    document.getElementById("btn-match").addEventListener("click", runMatching);
+
+    initSelects();
+    setLanguage("en");
+    checkHealth();
+  </script>
+</body>
+</html>
