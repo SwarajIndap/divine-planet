@@ -939,8 +939,85 @@ loadProfiles();
 })();
 </script>
 <!--TR-END-->
+<!--AMPM-START-->
+<script>
+(() => {
+  const pad = n => String(n).padStart(2, '0');
+
+  function setup(inp) {
+    inp.dataset.ampm = '1';
+    Object.assign(inp.style, { position: 'absolute', opacity: '0', pointerEvents: 'none',
+      width: '1px', height: '1px', margin: '0', padding: '0', border: '0' });
+    inp.tabIndex = -1;
+
+    const wrap = document.createElement('div');
+    wrap.style.cssText = 'display:flex;gap:4px;width:100%';
+    const mk = (vals, ph, label) => {
+      const s = document.createElement('select');
+      s.setAttribute('aria-label', label);
+      s.style.cssText = 'flex:1;min-width:0;padding:11px 2px;border-radius:10px;' +
+        'border:1px solid rgba(255,255,255,.18);background:rgba(22,26,58,.55);color:inherit;' +
+        'font:inherit;font-size:15px;text-align:center;cursor:pointer';
+      s.add(new Option(ph, ''));
+      vals.forEach(v => s.add(new Option(v, v)));
+      return s;
+    };
+    const H = mk(Array.from({ length: 12 }, (_, i) => pad(i + 1)), 'hh', 'Hour');
+    const M = mk(Array.from({ length: 60 }, (_, i) => pad(i)), 'mm', 'Minute');
+    const P = mk(['AM', 'PM'], 'AM/PM', 'AM or PM');
+    wrap.append(H, M, P);
+    inp.insertAdjacentElement('afterend', wrap);
+
+    let sec = '00', last = null;
+
+    function toInput() {
+      let v = '';
+      if (H.value && M.value && P.value) {
+        let h = (+H.value) % 12;
+        if (P.value === 'PM') h += 12;
+        v = pad(h) + ':' + M.value + ':' + sec;
+      }
+      last = v;
+      if (inp.value !== v) {
+        inp.value = v;
+        inp.dispatchEvent(new Event('input', { bubbles: true }));
+        inp.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+    }
+
+    function fromInput() {
+      const v = inp.value;
+      if (v === last) return;
+      last = v;
+      const m = v.match(/^(\d{2}):(\d{2})(?::(\d{2}))?/);
+      if (!m) { H.value = ''; M.value = ''; P.value = ''; return; }
+      let h = +m[1];
+      P.value = h >= 12 ? 'PM' : 'AM';
+      h = h % 12 || 12;
+      H.value = pad(h);
+      M.value = m[2];
+      sec = m[3] || '00';
+    }
+
+    [H, M, P].forEach(s => s.addEventListener('change', toInput));
+    fromInput();
+    const t = setInterval(() => {
+      if (!inp.isConnected) { clearInterval(t); wrap.remove(); return; }
+      fromInput();
+    }, 400);
+  }
+
+  function init() {
+    document.querySelectorAll('input[type=time]').forEach(i => { if (!i.dataset.ampm) setup(i); });
+  }
+  init();
+  setInterval(init, 700);
+})();
+</script>
+<!--AMPM-END-->
 </body>
 </html>
+
 
 
 
