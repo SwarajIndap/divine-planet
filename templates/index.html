@@ -1872,7 +1872,7 @@ loadProfiles();
   async function openHoro() {
     show('<h3>Daily Horoscope</h3><p>Loading...</p>');
     try {
-      const r = await fetch('/api/horoscope'); const d = await r.json();
+      const r = await fetch('/api/daily-horoscope'); const d = await r.json();
       if (!d.ok) { show('<h3>Could not load</h3><p>' + esc(d.error || 'Server error') + '</p>'); return; }
       const cls = { Favourable: 'sx-f', Mixed: 'sx-m', Challenging: 'sx-c' };
       let h = '<h3>Daily Horoscope</h3><p>' + esc(d.date) + '. Moon in <b>' + esc(d.moon_sign) + '</b>, ' + esc(d.nakshatra) +
@@ -1957,6 +1957,7 @@ loadProfiles();
 <!--NOFOOT-START--><style>#sx-foot{display:none!important}</style><!--NOFOOT-END-->
 </body>
 </html>
+
 
 
 
