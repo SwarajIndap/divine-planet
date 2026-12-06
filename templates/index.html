@@ -2277,6 +2277,47 @@ loadProfiles();
 })();
 </script>
 <!--WELCOME-END-->
+<!--FONTS-START-->
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{font-family:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif}
+h1,h2,h3,h4,.dp-serif{
+  font-family:'Cormorant Garamond',Georgia,serif !important;
+  font-weight:600 !important;
+  letter-spacing:.01em !important;
+  line-height:1.15 !important;
+  color:#f1cf8c !important;
+}
+h1{font-size:clamp(34px,5vw,54px) !important}
+h2{font-size:clamp(28px,4vw,40px) !important}
+h3{font-size:clamp(23px,3vw,30px) !important}
+.dp-brand{
+  font-family:'Cormorant Garamond',Georgia,serif !important;
+  font-weight:700 !important;
+  font-size:30px !important;
+  letter-spacing:.06em !important;
+  line-height:1.1 !important;
+  background:linear-gradient(180deg,#fff4d6,#e6b862 60%,#c9902e);
+  -webkit-background-clip:text;background-clip:text;
+  -webkit-text-fill-color:transparent;
+  color:#f1cf8c !important;
+}
+@media (max-width:600px){.dp-brand{font-size:24px !important}}
+</style>
+<script>
+(function(){
+  var all=document.body.querySelectorAll('*');
+  for(var i=0;i<all.length;i++){
+    var e=all[i];
+    if(/^(SCRIPT|STYLE|LINK|OPTION|TITLE)$/.test(e.tagName))continue;
+    if(e.children.length===0 && e.textContent.trim().toLowerCase()==='divine planet'){
+      var r=e.getBoundingClientRect();
+      if(r.top<160){e.classList.add('dp-brand');break;}
+    }
+  }
+})();
+</script>
+<!--FONTS-END-->
 </body>
 </html>
 
