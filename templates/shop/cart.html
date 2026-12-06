@@ -1,0 +1,17 @@
+{% extends "shop/base.html" %}
+{% block body %}
+<h1>Your Cart</h1>
+{% if items %}
+<table>
+<tr><th>Item</th><th>Qty</th><th>Price</th><th></th></tr>
+{% for i in items %}
+<tr><td>{{ i.p.name }}</td><td>{{ i.qty }}</td><td>&#8377;{{ i.line }}</td>
+<td><form method="post" action="{{ url_for('shop.remove', pid=i.p.id) }}"><button>Remove</button></form></td></tr>
+{% endfor %}
+</table>
+<h2>Total: &#8377;{{ total }}</h2>
+<a class="btn" href="{{ url_for('shop.checkout') }}">Checkout</a>
+{% else %}
+<p>Your cart is empty.</p><a class="btn" href="{{ url_for('shop.index') }}">Go to Shop</a>
+{% endif %}
+{% endblock %}

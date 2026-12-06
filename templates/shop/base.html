@@ -1,0 +1,23 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block title %}Shop{% endblock %} - Divine Planet</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#0b1220;color:#eee}
+header{display:flex;justify-content:space-between;padding:16px 24px;background:#111a2e}
+header a{color:#ffb300;text-decoration:none;font-weight:bold}
+main{max-width:1000px;margin:0 auto;padding:24px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:18px}
+.card{background:#16213a;border-radius:10px;padding:14px}
+.card img{width:100%;height:160px;object-fit:cover;border-radius:8px;background:#222}
+.noimg{height:160px;border-radius:8px;background:#222;display:flex;align-items:center;justify-content:center;color:#666}
+.price{color:#ffb300;font-weight:bold;margin:6px 0}
+button,.btn{background:#ff8c00;color:#fff;border:0;padding:10px 16px;border-radius:6px;cursor:pointer;text-decoration:none;display:inline-block;font-size:15px}
+input,textarea{width:100%;padding:10px;margin:6px 0 12px;border-radius:6px;border:1px solid #333;background:#0b1220;color:#eee;font-size:15px}
+table{width:100%;border-collapse:collapse}
+td,th{padding:10px;border-bottom:1px solid #223;text-align:left}
+</style></head><body>
+<header><a href="/">Divine Planet</a><span><a href="{{ url_for('shop.index') }}">Shop</a> &nbsp; <a href="{{ url_for('shop.cart') }}">Cart ({{ cart_count }})</a></span></header>
+<main>{% block body %}{% endblock %}</main>
+</body></html>

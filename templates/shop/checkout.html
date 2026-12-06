@@ -1,0 +1,31 @@
+{% extends "shop/base.html" %}
+{% block body %}
+<h1>Checkout</h1>
+{% for i in items %}<p>{{ i.p.name }} x {{ i.qty }} &mdash; &#8377;{{ i.line }}</p>{% endfor %}
+<h2>Total: &#8377;{{ total }}</h2>
+<label>Full name</label><input id="name">
+<label>Phone number</label><input id="phone">
+<label>Delivery address</label><textarea id="address" rows="3"></textarea>
+<button id="pay">Pay &#8377;{{ total }}</button>
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script>
+document.getElementById('pay').onclick = async function () {
+  var d = {name: name.value.trim(), phone: phone.value.trim(), address: address.value.trim()};
+  if (!d.name || !d.phone || !d.address) { alert('Please fill all fields'); return; }
+  var h = {'Content-Type': 'application/json'};
+  var r = await fetch('/shop/create-order', {method: 'POST', headers: h, body: JSON.stringify(d)});
+  var o = await r.json();
+  if (o.error) { alert(o.error); return; }
+  new Razorpay({
+    key: o.key, amount: o.amount, currency: 'INR', name: 'Divine Planet',
+    order_id: o.order_id, prefill: {name: d.name, contact: d.phone},
+    theme: {color: '#ff8c00'},
+    handler: async function (res) {
+      var v = await fetch('/shop/verify', {method: 'POST', headers: h, body: JSON.stringify(res)});
+      var j = await v.json();
+      if (j.ok) { location.href = '/shop/success'; } else { alert('Payment could not be verified. Contact us.'); }
+    }
+  }).open();
+};
+</script>
+{% endblock %}

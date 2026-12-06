@@ -1,0 +1,5 @@
+[
+  {"id":"p1","name":"Sample Product 1","price":499,"desc":"Short description here.","image":""},
+  {"id":"p2","name":"Sample Product 2","price":799,"desc":"Short description here.","image":""},
+  {"id":"p3","name":"Sample Product 3","price":999,"desc":"Short description here.","image":""}
+]
