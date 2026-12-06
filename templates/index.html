@@ -656,8 +656,113 @@ loadProfiles();
 })();
 </script>
 <!--GX-END-->
+<!--AX-START-->
+<style>
+  #ax-btn { position: fixed; right: 18px; bottom: 18px; z-index: 9998; padding: 11px 18px; border: 0;
+    border-radius: 999px; background: #d97706; color: #fff; font-weight: 700; cursor: pointer;
+    box-shadow: 0 6px 22px rgba(217,119,6,.45); }
+  #ax-modal { position: fixed; inset: 0; z-index: 9999; display: none; align-items: center; justify-content: center;
+    background: rgba(3,4,16,.72); backdrop-filter: blur(4px); }
+  #ax-modal.open { display: flex; }
+  #ax-box { width: min(1000px, 94vw); max-height: 88vh; overflow: auto; padding: 20px 22px; border-radius: 16px;
+    background: rgba(12,14,38,.94); border: 1px solid rgba(255,255,255,.12); color: #e8e8f4; }
+  #ax-box h3 { margin: 0 0 4px; color: #f59e0b; font-family: Georgia, serif; }
+  #ax-box h4 { margin: 20px 0 8px; color: #f59e0b; }
+  #ax-box table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  #ax-box th, #ax-box td { text-align: left; padding: 7px 8px; border-bottom: 1px solid rgba(255,255,255,.08); }
+  #ax-box th { color: #9aa3c7; font-weight: 600; }
+  .ax-wrap { overflow-x: auto; }
+  .ax-pill { display: inline-block; padding: 3px 12px; border-radius: 999px; font-weight: 700; font-size: 13px; }
+  .ax-on { background: rgba(239,68,68,.2); color: #fca5a5; }
+  .ax-off { background: rgba(34,197,94,.18); color: #86efac; }
+  .ax-cyc { padding: 10px 12px; margin: 8px 0; border-radius: 10px; background: rgba(255,255,255,.05); }
+  .ax-cyc.now { border: 1px solid #f59e0b; }
+  .ax-x { float: right; background: transparent; border: 0; color: #cbd5e1; font-size: 26px; cursor: pointer; }
+  .ax-note { color: #9aa3c7; font-size: 12px; margin-top: 14px; }
+</style>
+<button id="ax-btn" type="button">Planets &amp; Sade Sati</button>
+<div id="ax-modal"><div id="ax-box"></div></div>
+<script>
+(() => {
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g,
+    c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const modal = document.getElementById('ax-modal'), box = document.getElementById('ax-box');
+  const PH = { 1: 'Rising phase (Saturn in 12th from Moon)', 2: 'Peak phase (Saturn over Moon sign)',
+               3: 'Setting phase (Saturn in 2nd from Moon)' };
+
+  function ctrl(label, fallback) {
+    for (const l of document.querySelectorAll('label')) {
+      if (l.textContent.trim().toLowerCase().indexOf(label) === 0) {
+        const el = l.control || l.querySelector('input,select') ||
+                   (l.parentElement && l.parentElement.querySelector('input,select'));
+        if (el) return el;
+      }
+    }
+    return fallback ? document.querySelector(fallback) : null;
+  }
+  const val = (el, usePh) => el ? ((el.value || (usePh ? el.placeholder : '') || '').trim()) : '';
+
+  function show(html) {
+    box.innerHTML = '<button class="ax-x" type="button" id="ax-close">&times;</button>' + html;
+    modal.classList.add('open');
+    document.getElementById('ax-close').onclick = () => modal.classList.remove('open');
+  }
+  modal.addEventListener('click', e => { if (e.target === modal) modal.classList.remove('open'); });
+
+  function render(d) {
+    const ch = d.chart, ss = d.sade_sati;
+    const rows = ch.planets.map(p => {
+      const tags = [];
+      if (p.retro) tags.push('R');
+      if (p.combust) tags.push('Combust');
+      if (p.dignity) tags.push(p.dignity);
+      return '<tr><td><b>' + esc(p.name) + '</b></td><td>' + esc(p.sign) + '</td><td>' + esc(p.deg) +
+        '</td><td>' + esc(p.nakshatra) + ' (' + p.pada + ')</td><td>' + p.house + '</td><td>' +
+        esc(tags.join(', ')) + '</td><td>' + esc(p.rules.join(', ')) + '</td></tr>';
+    }).join('');
+
+    const status = ss.active
+      ? '<span class="ax-pill ax-on">Sade Sati ACTIVE</span> ' + esc(PH[ss.phase])
+      : '<span class="ax-pill ax-off">Sade Sati not active</span>';
+    const dh = ss.dhaiya ? '<p><b>Dhaiya:</b> ' + esc(ss.dhaiya) + '</p>' : '';
+    const cyc = ss.cycles.map(c => {
+      const ph = c.phases.map(p => '<li>' + esc(PH[p.phase]) + ' in ' + esc(p.sign) + ': ' +
+        esc(p.start || 'earlier') + ' to ' + esc(p.end || 'later') + '</li>').join('');
+      return '<div class="ax-cyc' + (c.current ? ' now' : '') + '"><b>' + esc(c.start || 'earlier') +
+        ' to ' + esc(c.end || 'later') + '</b>' + (c.current ? ' (current)' : '') + '<ul>' + ph + '</ul></div>';
+    }).join('') || '<p>No Sade Sati in the next/previous 35 years.</p>';
+
+    show('<h3>Planet positions</h3><div>Lahiri sidereal, whole-sign houses. Moon sign: <b>' +
+      esc(ch.moon_sign_name) + '</b></div><div class="ax-wrap"><table><tr><th>Planet</th><th>Sign</th>' +
+      '<th>Degree</th><th>Nakshatra (pada)</th><th>House</th><th>Status</th><th>Rules</th></tr>' + rows +
+      '</table></div><h4>Sade Sati</h4><p>' + status + ' &nbsp; Saturn is now in ' + esc(ss.saturn_sign) +
+      '.</p>' + dh + cyc +
+      '<p class="ax-note">R = retrograde. Dates are Saturn sign changes; Saturn can move back into a sign briefly. ' +
+      'Planet positions use the Moshier ephemeris.</p>');
+  }
+
+  document.getElementById('ax-btn').onclick = async () => {
+    const date = val(document.querySelector('input[type=date]'));
+    const time = val(document.querySelector('input[type=time]'));
+    const tz = val(ctrl('time zone', 'input[value*="/"]')) || 'Asia/Kolkata';
+    const lat = val(ctrl('latitude'), true), lon = val(ctrl('longitude'), true);
+    if (!date || !time) { show('<h3>Birth details needed</h3><p>Fill in Date and Time of birth in the form first.</p>'); return; }
+    show('<h3>Calculating...</h3>');
+    try {
+      const r = await fetch('/api/astro-extra', { method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ date: date, time: time, lat: lat, lon: lon, tz: tz }) });
+      const d = await r.json();
+      if (!d.ok) { show('<h3>Could not calculate</h3><p>' + esc(d.error) + '</p>'); return; }
+      render(d);
+    } catch (e) { show('<h3>Error</h3><p>' + esc(e.message) + '</p>'); }
+  };
+})();
+</script>
+<!--AX-END-->
 </body>
 </html>
+
 
 
 
