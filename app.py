@@ -8,7 +8,7 @@ from pathlib import Path
 import swisseph as swe
 
 from devserver import App, html, jsonify, request
-from divine import ai, consult, engine, places, report, service, store
+from divine import ai, consult, engine, pages, places, report, service, store
 from divine.panchang import daily_panchang
 
 ROOT = Path(__file__).resolve().parent
@@ -123,6 +123,26 @@ def pay_verify():
 @app.post("/api/consultations/video-session")
 def video_session():
     return _api(lambda: consult.video_room(request.get_json()))
+
+
+@app.get("/privacy")
+def privacy_page():
+    return html(pages.privacy())
+
+
+@app.get("/terms")
+def terms_page():
+    return html(pages.terms())
+
+
+@app.get("/refund")
+def refund_page():
+    return html(pages.refund())
+
+
+@app.get("/contact")
+def contact_page():
+    return html(pages.contact())
 
 
 @app.get("/report")

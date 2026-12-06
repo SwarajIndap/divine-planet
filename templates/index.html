@@ -16,7 +16,7 @@ header{display:flex;justify-content:space-between;align-items:center;gap:12px;fl
 .brand h1{font:700 1.4rem Georgia,"Times New Roman",serif;letter-spacing:.04em;color:var(--accent);white-space:nowrap}
 #galaxy{position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,rgba(251,191,36,.12),transparent 36%),radial-gradient(ellipse at 22% 28%,rgba(56,189,248,.13),transparent 48%),radial-gradient(ellipse at 78% 68%,rgba(168,85,247,.12),transparent 50%),linear-gradient(180deg,#030610,#070d1f 55%,#03050c)}
 :root[data-theme="light"] #galaxy{display:none}
-:root:not([data-theme="light"]) body{background:#030610} :root:not([data-theme="light"]) .card{background:rgba(8,13,28,.72);backdrop-filter:blur(8px)}
+:root:not([data-theme="light"]) body{background:#030610} :root:not([data-theme="light"]) .card{background:rgba(8,13,28,.5);backdrop-filter:blur(3px)}
 .consult{margin-top:20px} .consult .grid2 .card{transition:transform .2s,border-color .2s} .consult .grid2 .card:hover{transform:translateY(-3px);border-color:var(--accent)}
 .tag{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
 a.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;border-radius:8px;padding:8px 12px;border:1px solid var(--inb);color:var(--text);background:var(--input)}
@@ -167,7 +167,7 @@ footer{color:var(--muted);font-size:.8rem;text-align:center;margin:24px 0 8px}
       <div class="btnrow"><a class="btn primary" id="c-tel">Call now</a><a class="btn" id="c-wacall" target="_blank" rel="noopener noreferrer">WhatsApp call</a></div></div>
   </div>
 </section>
-<footer>Readings apply classical Jyotish rules to calculated positions. They are traditional interpretations, not scientifically established predictions, and not medical, legal or financial advice.</footer>
+<footer><a href="/privacy" style="color:var(--accent)">Privacy</a> &middot; <a href="/terms" style="color:var(--accent)">Terms</a> &middot; <a href="/refund" style="color:var(--accent)">Refunds</a> &middot; <a href="/contact" style="color:var(--accent)">Contact</a><br>Readings apply classical Jyotish rules to calculated positions. They are traditional interpretations, not scientifically established predictions, and not medical, legal or financial advice.</footer>
 </div>
 
 <script>
@@ -441,57 +441,68 @@ $("#c-vid").onclick = async () => {
     out.innerHTML = `<a href="${esc(r.join_url)}" target="_blank" rel="noopener noreferrer" style="color:var(--accent);font-weight:700">Join room</a> · <a href="${esc(share)}" target="_blank" rel="noopener noreferrer" style="color:var(--accent)">Send link on WhatsApp</a><br><span class="muted">${esc(r.join_url)}</span>`;
   } catch(e){ out.textContent = e.message; } };
 
-/* ---------------- galaxy + zodiac background (dark theme only) ---------------- */
+/* ---------------- galaxy HQ-GALAXY-V2: spiral galaxy + zodiac ring (dark theme only) ---------------- */
 (function(){
   const cv = $("#galaxy-canvas"), ctx = cv.getContext("2d");
   if (!ctx || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  const SIGNS = [..."\u2648\u2649\u264A\u264B\u264C\u264D\u264E\u264F\u2650\u2651\u2652\u2653"].map(c => c + "\uFE0E"), PL = [["\u2609",.30,"#fde68a"],["\u263D",.38,"#e5e7eb"],["\u2642",.47,"#f87171"],["\u263F",.56,"#7dd3fc"],["\u2643",.66,"#fbbf24"],["\u2640",.76,"#f9a8d4"],["\u2644",.86,"#a78bfa"]].map(x => [x[0] + "\uFE0E", x[1], x[2]]);
-  let w, h, stars = [], shoot = null, nextShoot = 3, last = performance.now(), t = 0;
+  const SIGNS = [..."\u2648\u2649\u264A\u264B\u264C\u264D\u264E\u264F\u2650\u2651\u2652\u2653"].map(c => c + "\uFE0E");
+  const PL = [["\u2609",.30,"#fde68a"],["\u263D",.38,"#e5e7eb"],["\u2642",.47,"#f87171"],["\u263F",.56,"#7dd3fc"],["\u2643",.66,"#fbbf24"],["\u2640",.76,"#f9a8d4"],["\u2644",.86,"#a78bfa"]].map(x => [x[0] + "\uFE0E", x[1], x[2]]);
+  const FONT = "'Segoe UI Symbol','DejaVu Sans','Noto Sans Symbols',serif", FLAT = .55;
+  let w, h, R, stars = [], bg = [], neb = null, shoot = null, nextShoot = 2.5, last = performance.now(), t = 0;
+  const gauss = () => (Math.random() + Math.random() + Math.random() - 1.5) / 1.5;
+  function build(){
+    R = Math.max(w, h) * .6;
+    const n = Math.min(1100, Math.max(450, Math.floor(w * h / 1700)));
+    stars = Array.from({length:n}, (_, i) => { const u = Math.pow(Math.random(), .62), arm = i % 2;
+      const a = arm * Math.PI + u * 5.4 + gauss() * (.22 + u * .5);
+      const warm = Math.random() < (1 - u) * .8 + .1;
+      return {r:u*R, a, s:.5 + Math.random()*1.6 + (1-u)*.9, al:.35 + Math.random()*.65, tw:1 + Math.random()*3, ph:Math.random()*6.28,
+              c: warm ? "255,226,150" : (Math.random() < .5 ? "150,205,255" : "245,247,255")}; });
+    bg = Array.from({length:150}, () => ({x:Math.random()*w, y:Math.random()*h, s:.4 + Math.random()*1.1, al:.2 + Math.random()*.6, tw:.8 + Math.random()*2.5, ph:Math.random()*6.28}));
+    const S = Math.ceil(R * 2), nc = document.createElement("canvas"); nc.width = nc.height = S; const g = nc.getContext("2d");
+    g.globalCompositeOperation = "lighter";
+    for (let i = 0; i < 90; i++){ const u = Math.pow(Math.random(), .8), arm = i % 2, a = arm*Math.PI + u*5.4 + gauss()*.25, rr = u*R*.95;
+      const x = S/2 + Math.cos(a)*rr, y = S/2 + Math.sin(a)*rr, rad = R*(.10 + Math.random()*.16);
+      const col = Math.random() < .5 ? "130,80,220" : (Math.random() < .5 ? "60,140,230" : "230,150,70");
+      const gr = g.createRadialGradient(x, y, 0, x, y, rad); gr.addColorStop(0, `rgba(${col},.085)`); gr.addColorStop(1, `rgba(${col},0)`);
+      g.fillStyle = gr; g.beginPath(); g.arc(x, y, rad, 0, 6.283); g.fill(); }
+    neb = nc;
+  }
   function resize(){
     const dpr = Math.min(devicePixelRatio || 1, 2); w = innerWidth; h = innerHeight;
-    cv.width = w * dpr; cv.height = h * dpr; cv.style.width = w + "px"; cv.style.height = h + "px"; ctx.setTransform(dpr,0,0,dpr,0,0);
-    const n = Math.min(420, Math.max(180, Math.floor(w * h / 4500))), R = Math.max(w, h) * .62;
-    stars = Array.from({length:n}, (_, i) => { const u = Math.pow(Math.random(), .7);
-      return {r:u*R, a:(i%4)*1.5708 + u*3.4 + (Math.random()-.5)*.5, sp:.02+(1-u)*.05, s:.6+Math.random()*1.7,
-              al:.35+Math.random()*.65, tw:1.2+Math.random()*2.5, ph:Math.random()*6.28,
-              c: i%7===0 ? "253,230,138" : i%4===0 ? "125,211,252" : i%9===0 ? "216,180,254" : "248,250,252"}; });
+    cv.width = w * dpr; cv.height = h * dpr; cv.style.width = w + "px"; cv.style.height = h + "px"; ctx.setTransform(dpr,0,0,dpr,0,0); build();
   }
   function frame(now){
     const dt = Math.min(now - last, 50) / 1000; last = now;
     if (document.documentElement.dataset.theme !== "light" && !document.hidden){
       t += dt; ctx.clearRect(0, 0, w, h);
-      const cx = w/2, cy = h*.5, m = Math.min(w, h);
-      // glowing core
-      const g = ctx.createRadialGradient(cx, cy, 2, cx, cy, m*.45);
-      g.addColorStop(0,"rgba(251,191,36,.20)"); g.addColorStop(.4,"rgba(168,85,247,.08)"); g.addColorStop(1,"rgba(3,6,16,0)");
-      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, m*.45, 0, 6.283); ctx.fill();
-      // stars
-      for (const s of stars){ s.a += s.sp*dt; s.ph += s.tw*dt;
-        ctx.fillStyle = `rgba(${s.c},${(s.al*(.65+.35*Math.sin(s.ph))).toFixed(3)})`;
-        ctx.beginPath(); ctx.arc(cx + Math.cos(s.a)*s.r, cy + Math.sin(s.a)*s.r*.62, s.s, 0, 6.283); ctx.fill(); }
-      // zodiac ring (slowly turning) with sign glyphs
-      const zr = m*.46; ctx.save(); ctx.translate(cx, cy); ctx.scale(1, .62);
-      ctx.strokeStyle = "rgba(251,191,36,.22)"; ctx.lineWidth = 1;
-      ctx.beginPath(); ctx.arc(0, 0, zr, 0, 6.283); ctx.stroke();
-      ctx.beginPath(); ctx.arc(0, 0, zr*.88, 0, 6.283); ctx.stroke();
-      ctx.font = Math.round(m*.034) + "px 'Segoe UI Symbol','DejaVu Sans','Noto Sans Symbols',serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillStyle = "rgba(253,230,138,.5)";
-      for (let i = 0; i < 12; i++){ const an = t*.03 + i*Math.PI/6;
-        ctx.fillText(SIGNS[i], Math.cos(an)*zr*.94, Math.sin(an)*zr*.94); }
-      // orbiting planets
-      ctx.font = Math.round(m*.03) + "px 'Segoe UI Symbol','DejaVu Sans','Noto Sans Symbols',serif";
+      const cx = w/2, cy = h*.48, m = Math.min(w, h), rot = t*.035;
+      ctx.globalCompositeOperation = "lighter";
+      for (const b of bg){ ctx.fillStyle = `rgba(255,255,255,${(b.al*(.6+.4*Math.sin(t*b.tw+b.ph))).toFixed(3)})`; ctx.fillRect(b.x, b.y, b.s, b.s); }
+      ctx.save(); ctx.translate(cx, cy); ctx.scale(1, FLAT); ctx.rotate(rot); ctx.drawImage(neb, -R, -R); ctx.restore();
+      for (const s of stars){ const a = s.a + rot, x = cx + Math.cos(a)*s.r, y = cy + Math.sin(a)*s.r*FLAT;
+        ctx.fillStyle = `rgba(${s.c},${Math.min(1, s.al*(.6+.4*Math.sin(t*s.tw+s.ph))).toFixed(3)})`;
+        ctx.beginPath(); ctx.arc(x, y, s.s, 0, 6.283); ctx.fill(); }
+      const cr = m*.34, core = ctx.createRadialGradient(cx, cy, 0, cx, cy, cr);
+      core.addColorStop(0, "rgba(255,244,214,.55)"); core.addColorStop(.12, "rgba(255,206,120,.34)"); core.addColorStop(.4, "rgba(190,110,230,.12)"); core.addColorStop(1, "rgba(3,6,16,0)");
+      ctx.save(); ctx.translate(cx, cy); ctx.scale(1, FLAT); ctx.translate(-cx, -cy); ctx.fillStyle = core; ctx.beginPath(); ctx.arc(cx, cy, cr, 0, 6.283); ctx.fill(); ctx.restore();
+      ctx.globalCompositeOperation = "source-over";
+      const zr = m*.5; ctx.save(); ctx.translate(cx, cy); ctx.scale(1, FLAT);
+      ctx.strokeStyle = "rgba(251,191,36,.34)"; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.arc(0, 0, zr, 0, 6.283); ctx.stroke(); ctx.beginPath(); ctx.arc(0, 0, zr*.88, 0, 6.283); ctx.stroke();
+      ctx.font = Math.round(m*.045) + "px " + FONT; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillStyle = "rgba(253,230,138,.75)";
+      for (let i = 0; i < 12; i++){ const an = t*.03 + i*Math.PI/6; ctx.fillText(SIGNS[i], Math.cos(an)*zr*.94, Math.sin(an)*zr*.94); }
+      ctx.font = Math.round(m*.04) + "px " + FONT;
       PL.forEach(([glyph, rr, col], i) => { const an = t*(.22/(i+1.6)) + i*1.1;
-        const x = Math.cos(an)*zr*rr*1.0, y = Math.sin(an)*zr*rr*1.0;
-        ctx.strokeStyle = "rgba(148,163,184,.08)"; ctx.beginPath(); ctx.arc(0, 0, zr*rr, 0, 6.283); ctx.stroke();
-        ctx.shadowColor = col; ctx.shadowBlur = 12; ctx.fillStyle = col; ctx.fillText(glyph, x, y); ctx.shadowBlur = 0; });
+        ctx.strokeStyle = "rgba(148,163,184,.12)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(0, 0, zr*rr, 0, 6.283); ctx.stroke();
+        ctx.shadowColor = col; ctx.shadowBlur = 16; ctx.fillStyle = col; ctx.fillText(glyph, Math.cos(an)*zr*rr, Math.sin(an)*zr*rr); ctx.shadowBlur = 0; });
       ctx.restore();
-      // shooting star
       nextShoot -= dt;
-      if (!shoot && nextShoot <= 0){ shoot = {x:Math.random()*w*.8, y:Math.random()*h*.4, vx:520+Math.random()*300, vy:220+Math.random()*160, life:0}; nextShoot = 5 + Math.random()*7; }
+      if (!shoot && nextShoot <= 0){ shoot = {x:Math.random()*w*.8, y:Math.random()*h*.4, vx:560+Math.random()*320, vy:240+Math.random()*180, life:0}; nextShoot = 4 + Math.random()*6; }
       if (shoot){ shoot.life += dt; shoot.x += shoot.vx*dt; shoot.y += shoot.vy*dt;
-        const al = Math.max(0, 1 - shoot.life/1.1), L = .07;
-        const gr = ctx.createLinearGradient(shoot.x, shoot.y, shoot.x - shoot.vx*L, shoot.y - shoot.vy*L);
+        const al = Math.max(0, 1 - shoot.life/1.1), L = .09, gr = ctx.createLinearGradient(shoot.x, shoot.y, shoot.x - shoot.vx*L, shoot.y - shoot.vy*L);
         gr.addColorStop(0, `rgba(255,255,255,${al})`); gr.addColorStop(1, "rgba(255,255,255,0)");
-        ctx.strokeStyle = gr; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(shoot.x, shoot.y); ctx.lineTo(shoot.x - shoot.vx*L, shoot.y - shoot.vy*L); ctx.stroke();
+        ctx.strokeStyle = gr; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.moveTo(shoot.x, shoot.y); ctx.lineTo(shoot.x - shoot.vx*L, shoot.y - shoot.vy*L); ctx.stroke();
         if (shoot.life > 1.1) shoot = null; }
     }
     requestAnimationFrame(frame);
