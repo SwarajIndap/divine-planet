@@ -1257,8 +1257,141 @@ loadProfiles();
 })();
 </script>
 <!--NOSUB-END-->
+<!--FIRE-START-->
+<style>
+  .fxl { cursor: pointer; transition: transform .4s cubic-bezier(.2,.8,.2,1); }
+  .fxl.fxl-hot { transform: scale(1.12); animation: fxlBurn .16s ease-in-out infinite alternate; }
+  @keyframes fxlBurn {
+    from { filter: brightness(1.25) saturate(1.5) drop-shadow(0 0 6px #ff9a1f) drop-shadow(0 -4px 14px #ff4d00); }
+    to   { filter: brightness(1.50) saturate(1.8) drop-shadow(0 0 11px #ffd23f) drop-shadow(0 -9px 22px #ff2a00); }
+  }
+  #fxl-cv { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 9990; pointer-events: none; }
+  @media (prefers-reduced-motion: reduce) { .fxl.fxl-hot { animation: none; filter: brightness(1.3) drop-shadow(0 0 10px #ff8a1f); } }
+</style>
+<canvas id="fxl-cv"></canvas>
+<script>
+(() => {
+  const cv = document.getElementById('fxl-cv'), ctx = cv.getContext('2d');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let D = 1, logo = null, inten = 0, target = 0, parts = [], raf = 0, tapTimer;
+
+  function size() { D = window.devicePixelRatio || 1; cv.width = innerWidth * D; cv.height = innerHeight * D; }
+  addEventListener('resize', size); size();
+
+  function findLogo() {
+    let t = null;
+    for (const el of document.querySelectorAll('h1,h2,h3,div,span,a,p,b,strong')) {
+      if (el.children.length === 0 && /^\s*Divine Planet\s*$/i.test(el.textContent)) { t = el; break; }
+    }
+    if (!t) return null;
+    let p = t;
+    for (let i = 0; i < 5 && p.parentElement; i++) {
+      p = p.parentElement;
+      for (const c of p.querySelectorAll('img,svg,canvas,[class*="logo"],[class*="brand"] > *')) {
+        if (c.contains(t) || t.contains(c)) continue;
+        const r = c.getBoundingClientRect();
+        if (r.width >= 24 && r.width <= 140 && Math.abs(r.width - r.height) < 14) return c;
+      }
+    }
+    return null;
+  }
+
+  function start() { if (!raf) raf = requestAnimationFrame(draw); }
+  function on() { target = 1; if (logo) logo.classList.add('fxl-hot'); start(); }
+  function off() { target = 0; if (logo) logo.classList.remove('fxl-hot'); start(); }
+
+  function attach() {
+    if (logo && logo.isConnected) return;
+    logo = findLogo();
+    if (!logo) return;
+    logo.classList.add('fxl');
+    logo.addEventListener('mouseenter', on);
+    logo.addEventListener('mouseleave', off);
+    logo.addEventListener('pointerdown', e => {
+      if (e.pointerType === 'mouse') return;
+      on(); clearTimeout(tapTimer); tapTimer = setTimeout(off, 2000);
+    });
+  }
+  attach();
+  const retry = setInterval(attach, 800);
+  setTimeout(() => clearInterval(retry), 20000);
+  new MutationObserver(() => { if (!logo || !logo.isConnected) attach(); })
+    .observe(document.body, { childList: true, subtree: true });
+
+  function draw(t) {
+    raf = 0;
+    inten += (target - inten) * 0.12;
+    if (Math.abs(target - inten) < 0.01) inten = target;
+    ctx.clearRect(0, 0, cv.width, cv.height);
+
+    if (logo && logo.isConnected && (inten > 0 || parts.length)) {
+      const light = document.documentElement.classList.contains('gx-light');
+      const r0 = logo.getBoundingClientRect();
+      const cx = (r0.left + r0.width / 2) * D, cy = (r0.top + r0.height / 2) * D;
+      const R = Math.min(r0.width, r0.height) / 2 * D;
+      const flick = 0.85 + 0.15 * Math.sin(t * 0.03) + 0.10 * Math.sin(t * 0.071 + 1.3);
+      const I = inten * flick;
+      ctx.globalCompositeOperation = light ? 'source-over' : 'lighter';
+
+      if (inten > 0) {
+        // fire aura
+        const g = ctx.createRadialGradient(cx, cy, R * 0.5, cx, cy, R * 2.3);
+        g.addColorStop(0,    'rgba(255,205,80,' + (0.55 * I) + ')');
+        g.addColorStop(0.35, 'rgba(255,110,20,' + (0.40 * I) + ')');
+        g.addColorStop(0.70, 'rgba(220,40,10,'  + (0.18 * I) + ')');
+        g.addColorStop(1,    'rgba(120,10,0,0)');
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, R * 2.3, 0, 6.2832); ctx.fill();
+
+        // flame tongues around the top
+        for (let k = 0; k < 11; k++) {
+          const ang = -Math.PI * 0.98 + k * (Math.PI * 0.96 / 10);
+          const w = Math.sin(t * 0.011 + k * 2.3), h = R * (0.55 + 0.45 * (0.5 + 0.5 * w)) * inten;
+          const bx = cx + Math.cos(ang) * R * 0.88, by = cy + Math.sin(ang) * R * 0.88;
+          const tx = bx + Math.cos(ang) * h * 0.6 + Math.sin(t * 0.013 + k) * R * 0.16;
+          const ty = by + Math.sin(ang) * h - R * 0.12 * inten;
+          const nx = -Math.sin(ang), ny = Math.cos(ang), wd = R * 0.17;
+          const gl = ctx.createLinearGradient(bx, by, tx, ty);
+          gl.addColorStop(0, 'rgba(255,170,40,' + (0.85 * I) + ')');
+          gl.addColorStop(0.55, 'rgba(255,90,15,' + (0.55 * I) + ')');
+          gl.addColorStop(1, 'rgba(255,40,0,0)');
+          ctx.fillStyle = gl;
+          ctx.beginPath();
+          ctx.moveTo(bx + nx * wd, by + ny * wd);
+          ctx.quadraticCurveTo((bx + tx) / 2 + nx * wd * 1.1, (by + ty) / 2 + ny * wd * 1.1, tx, ty);
+          ctx.quadraticCurveTo((bx + tx) / 2 - nx * wd * 1.1, (by + ty) / 2 - ny * wd * 1.1, bx - nx * wd, by - ny * wd);
+          ctx.closePath(); ctx.fill();
+        }
+
+        // embers
+        if (!reduce && target) {
+          for (let i = 0; i < 3; i++) {
+            const a = -Math.PI * (0.1 + Math.random() * 0.8);
+            parts.push({ x: cx + Math.cos(a) * R * 0.9, y: cy + Math.sin(a) * R * 0.9,
+              vx: (Math.random() - 0.5) * 0.9 * D, vy: -(0.7 + Math.random() * 1.6) * D,
+              life: 1, dec: 0.012 + Math.random() * 0.02, s: (0.8 + Math.random() * 1.8) * D,
+              h: 15 + Math.random() * 38 });
+          }
+        }
+      }
+
+      for (let i = parts.length - 1; i >= 0; i--) {
+        const p = parts[i];
+        p.x += p.vx + Math.sin(t * 0.01 + i) * 0.25 * D; p.y += p.vy; p.vy *= 0.995; p.life -= p.dec;
+        if (p.life <= 0) { parts.splice(i, 1); continue; }
+        ctx.fillStyle = 'hsla(' + p.h + ',100%,' + (light ? 50 : 62) + '%,' + (p.life * 0.9) + ')';
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.s * (0.4 + p.life * 0.6), 0, 6.2832); ctx.fill();
+      }
+      ctx.globalCompositeOperation = 'source-over';
+    }
+
+    if (inten > 0 || target || parts.length) raf = requestAnimationFrame(draw);
+  }
+})();
+</script>
+<!--FIRE-END-->
 </body>
 </html>
+
 
 
 
