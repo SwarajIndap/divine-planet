@@ -1,0 +1,137 @@
+﻿"""Divine Planet — local web app and JSON API."""
+from __future__ import annotations
+
+import os
+import traceback
+from pathlib import Path
+
+import swisseph as swe
+
+from devserver import App, html, jsonify, request
+from divine import ai, consult, engine, places, report, service, store
+from divine.panchang import daily_panchang
+
+ROOT = Path(__file__).resolve().parent
+app = App()
+
+
+def _api(fn):
+    """Run fn; user-input problems become HTTP 400, anything else 500 with the trace logged."""
+    try:
+        return jsonify(fn())
+    except ValueError as exc:
+        return jsonify({"error": str(exc)}, 400)
+    except Exception as exc:
+        traceback.print_exc()
+        return jsonify({"error": f"Internal error: {exc}"}, 500)
+
+
+@app.get("/")
+def index():
+    return html((ROOT / "templates" / "index.html").read_text(encoding="utf-8"))
+
+
+@app.get("/api/health")
+def health():
+    return jsonify({"ok": True, "engine": f"Swiss Ephemeris {swe.version}",
+                    "ayanamsas": {k: v[1] for k, v in engine.AYANAMSAS.items()},
+                    "house_systems": engine.HOUSE_SYSTEMS, "ai_enabled": bool(os.environ.get("ANTHROPIC_API_KEY"))})
+
+
+@app.get("/api/places")
+def places_api():
+    return jsonify({"results": places.search(request.args.get("q", ""))})
+
+
+@app.post("/api/chart")
+def chart_api():
+    return _api(lambda: service.full_chart(request.get_json()))
+
+
+@app.post("/api/varga")
+def varga_api():
+    return _api(lambda: service.varga_svg(request.get_json()))
+
+
+@app.post("/api/forecast")
+def forecast_api():
+    return _api(lambda: service.forecast(request.get_json()))
+
+
+@app.post("/api/panchang")
+def panchang_api():
+    return _api(lambda: daily_panchang(request.get_json()))
+
+
+@app.post("/api/matching")
+def matching_api():
+    return _api(lambda: service.match(request.get_json()))
+
+
+@app.post("/api/ask")
+def ask_api():
+    def run():
+        body = request.get_json()
+        return ai.ask(service.full_chart(body.get("birth") or {}), body.get("question", ""))
+    return _api(run)
+
+
+@app.get("/api/profiles")
+def profiles_list():
+    return _api(lambda: {"profiles": store.list_profiles()})
+
+
+@app.post("/api/profiles")
+def profiles_save():
+    def run():
+        body = request.get_json()
+        engine.calculate_chart(body)          # validate before saving
+        return store.save_profile(body)
+    return _api(run)
+
+
+@app.post("/api/profiles/delete")
+def profiles_delete():
+    return _api(lambda: {"deleted": store.delete_profile(request.get_json().get("id", ""))})
+
+
+@app.get("/api/contact")
+def contact_api():
+    return _api(consult.contact)
+
+
+@app.post("/api/payments/create-order")
+def pay_create():
+    return _api(lambda: consult.create_order(request.get_json()))
+
+
+@app.post("/api/payments/verify")
+def pay_verify():
+    return _api(lambda: consult.verify_payment(request.get_json()))
+
+
+@app.post("/api/consultations/video-session")
+def video_session():
+    return _api(lambda: consult.video_room(request.get_json()))
+
+
+@app.get("/report")
+def report_page():
+    try:
+        args = dict(request.args)
+        if args.get("profile"):
+            p = store.get_profile(args["profile"])
+            if not p:
+                raise ValueError("Profile not found.")
+            args = p
+        return html(report.render(args))
+    except ValueError as exc:
+        return html(f"<p style='font-family:sans-serif'>Could not build report: {exc}</p>", 400)
+
+
+# --- extra astrology routes ---
+from astro_extra import bp as astro_extra_bp
+app.register_blueprint(astro_extra_bp)
+
+if __name__ == "__main__":
+    app.run(host="127.0.0.1", port=int(os.environ.get("PORT", 5000)))

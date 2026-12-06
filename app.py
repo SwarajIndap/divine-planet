@@ -130,8 +130,16 @@ def report_page():
 
 
 # --- extra astrology routes ---
-from astro_extra import bp as astro_extra_bp
-app.register_blueprint(astro_extra_bp)
+try:
+    from astro_extra import bp as astro_extra_bp
+    app.register_blueprint(astro_extra_bp)
+except Exception as _astro_exc:
+    _astro_err = repr(_astro_exc)
+
+    @app.route("/api/astro-extra", methods=["POST"])
+    def _astro_extra_unavailable():
+        return jsonify(ok=False, error="astro_extra failed to load: " + _astro_err), 500
 
 if __name__ == "__main__":
     app.run(host="127.0.0.1", port=int(os.environ.get("PORT", 5000)))
+

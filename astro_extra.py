@@ -192,7 +192,7 @@ def sade_sati(moon_sign, now_jd):
             "saturn_sign": SIGNS[sat_now], "dhaiya": dhaiya, "cycles": cycles}
 
 
-@bp.post("/api/astro-extra")
+@bp.route("/api/astro-extra", methods=["POST"])
 def astro_extra():
     try:
         d = request.get_json(force=True)
@@ -202,3 +202,4 @@ def astro_extra():
         return jsonify(ok=True, chart=chart, sade_sati=ss, ayanamsa="Lahiri")
     except Exception as e:
         return jsonify(ok=False, error=str(e)), 400
+
