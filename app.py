@@ -182,14 +182,11 @@ except Exception as _e_site_extra:
 try:
     from horoscope_api import bp as horoscope_api_bp
     app.register_blueprint(horoscope_api_bp)
+from shop import shop as shop_bp
+app.secret_key = app.secret_key or __import__('os').environ.get('SECRET_KEY', 'dev-change-me')
+app.register_blueprint(shop_bp)
 except Exception as _e_hor:
     print('horoscope_api failed to load:', _e_hor)
 
 if __name__ == "__main__":
     app.run(host=os.environ.get("HOST", "0.0.0.0" if PUBLIC else "127.0.0.1"), port=int(os.environ.get("PORT", 5000)))
-
-
-# --- shop ---
-from shop import shop as shop_bp
-app.secret_key = app.secret_key or __import__('os').environ.get('SECRET_KEY', 'dev-change-me')
-app.register_blueprint(shop_bp)
