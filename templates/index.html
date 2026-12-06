@@ -69,7 +69,7 @@ footer{color:var(--muted);font-size:.8rem;text-align:center;margin:24px 0 8px}
   <div class="brand"><span class="logo" aria-label="Divine Planet emblem"><svg viewBox="0 0 64 64" width="30" height="30" fill="none" aria-hidden="true">
     <circle cx="32" cy="32" r="27" stroke="#fffbeb" stroke-width="1.5" stroke-dasharray="3 3"/><circle cx="32" cy="32" r="14" stroke="#fffbeb" stroke-width="1.6"/>
     <path d="M36 21A12 12 0 1 0 36 43A9.5 9.5 0 1 1 36 21Z" fill="#fffbeb"/>
-    <path d="M32 6V12M32 52V58M6 32H12M52 32H58M13.6 13.6L17.8 17.8M46.2 46.2L50.4 50.4M50.4 13.6L46.2 17.8M17.8 46.2L13.6 50.4" stroke="#fef3c7" stroke-width="1.8" stroke-linecap="round"/></svg></span><div><h1>Divine Planet</h1><small data-i="tagline">Vedic astrology calculation suite</small></div></div>
+    <path d="M32 6V12M32 52V58M6 32H12M52 32H58M13.6 13.6L17.8 17.8M46.2 46.2L50.4 50.4M50.4 13.6L46.2 17.8M17.8 46.2L13.6 50.4" stroke="#fef3c7" stroke-width="1.8" stroke-linecap="round"/></svg></span><div><h1>Divine Planet</h1></div></div>
   <div class="tools">
     <select id="lang" aria-label="Language" style="width:auto"><option value="en">English</option><option value="hi">हिन्दी</option><option value="mr">मराठी</option></select>
     <button id="theme" aria-label="Toggle theme">◐</button>
@@ -1241,8 +1241,25 @@ loadProfiles();
 })();
 </script>
 <!--FX-END-->
+<!--NOSUB-START-->
+<script>
+(() => {
+  const RE = /^\s*(Vedic astrology calculation suite|वैदिक ज्योतिष गणना सूट|वैदिक ज्योतिष गणना संच)\s*$/;
+  function hide() {
+    document.querySelectorAll('body *').forEach(el => {
+      if (el.children.length === 0 && RE.test(el.textContent) && el.style.display !== 'none') {
+        el.style.display = 'none';
+      }
+    });
+  }
+  hide();
+  new MutationObserver(hide).observe(document.body, { subtree: true, childList: true, characterData: true });
+})();
+</script>
+<!--NOSUB-END-->
 </body>
 </html>
+
 
 
 
