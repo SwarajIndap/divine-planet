@@ -1906,7 +1906,7 @@ loadProfiles();
   }
 
   // ---------- legal ----------
-  const CONTACT = '<p><b>Contact:</b> Santosh Indap' + (EMAIL ? ', ' + esc(EMAIL) : '') + ', ' + esc(PHONE) + '.</p>';
+  const CONTACT = '<p><b>Contact:</b> Santosh Indap' + (EMAIL ? ', ' + esc(EMAIL) : '') + ', ' + esc(PHONE) + ', Instagram @santosh.indap.</p>';
   const LEGAL = {
     terms: ['Terms of Use', `
       <p>By using Divine Planet you agree to these terms.</p>
@@ -1955,8 +1955,35 @@ loadProfiles();
 </script>
 <!--SX-END-->
 <!--NOFOOT-START--><style>#sx-foot{display:none!important}</style><!--NOFOOT-END-->
+<!--IG-START-->
+<script>
+(() => {
+  const URL_IG = 'https://www.instagram.com/santosh.indap/';
+  const SRC = /^(whatsapp call|whatsapp कॉल)$/i;
+  function add() {
+    if (document.getElementById('ig-btn')) return;
+    const src = Array.from(document.querySelectorAll('button, a')).find(b => SRC.test(b.textContent.trim()));
+    if (!src) return;
+    const b = src.cloneNode(false);
+    b.id = 'ig-btn';
+    b.textContent = 'Instagram';
+    b.removeAttribute('onclick');
+    if (b.tagName === 'A') { b.href = URL_IG; b.target = '_blank'; b.rel = 'noopener'; }
+    else { b.type = 'button'; b.addEventListener('click', () => window.open(URL_IG, '_blank', 'noopener')); }
+    b.style.flex = '1 1 100%';
+    b.style.marginTop = '8px';
+    if (src.parentElement) src.parentElement.style.flexWrap = 'wrap';
+    src.insertAdjacentElement('afterend', b);
+  }
+  add();
+  setInterval(add, 1000);
+  new MutationObserver(add).observe(document.body, { childList: true, subtree: true });
+})();
+</script>
+<!--IG-END-->
 </body>
 </html>
+
 
 
 
