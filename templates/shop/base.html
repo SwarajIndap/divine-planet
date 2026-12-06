@@ -2,22 +2,47 @@
 <html><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{% block title %}Shop{% endblock %} - Divine Planet</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#0b1220;color:#eee}
-header{display:flex;justify-content:space-between;padding:16px 24px;background:#111a2e}
-header a{color:#ffb300;text-decoration:none;font-weight:bold}
-main{max-width:1000px;margin:0 auto;padding:24px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:18px}
-.card{background:#16213a;border-radius:10px;padding:14px}
-.card img{width:100%;height:160px;object-fit:cover;border-radius:8px;background:#222}
-.noimg{height:160px;border-radius:8px;background:#222;display:flex;align-items:center;justify-content:center;color:#666}
-.price{color:#ffb300;font-weight:bold;margin:6px 0}
-button,.btn{background:#ff8c00;color:#fff;border:0;padding:10px 16px;border-radius:6px;cursor:pointer;text-decoration:none;display:inline-block;font-size:15px}
-input,textarea{width:100%;padding:10px;margin:6px 0 12px;border-radius:6px;border:1px solid #333;background:#0b1220;color:#eee;font-size:15px}
-table{width:100%;border-collapse:collapse}
-td,th{padding:10px;border-bottom:1px solid #223;text-align:left}
+body{margin:0;font-family:'Inter',system-ui,sans-serif;color:rgba(236,232,250,.85);
+  background:radial-gradient(1200px 600px at 50% -10%,#1d1a40 0%,#0a0a1c 60%,#06060f 100%);min-height:100vh}
+header{display:flex;justify-content:space-between;align-items:center;padding:18px 28px;
+  background:rgba(14,13,34,.8);backdrop-filter:blur(12px);border-bottom:1px solid rgba(226,190,120,.3)}
+header a{color:#e9c27a;text-decoration:none;font-weight:500;letter-spacing:.04em}
+.brand{font-family:'Cormorant Garamond',Georgia,serif;font-size:28px;font-weight:700;letter-spacing:.07em;
+  background:linear-gradient(180deg,#fffbe8,#ffc94d 70%,#f0a81c);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+main{max-width:1100px;margin:0 auto;padding:36px 20px 60px}
+h1,h2,h3{font-family:'Cormorant Garamond',Georgia,serif;font-weight:600;color:#f1cf8c;letter-spacing:.01em;line-height:1.15}
+h1{font-size:clamp(34px,5vw,50px);margin:0 0 6px}
+.sub{color:rgba(235,232,250,.65);margin:0 0 28px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:22px}
+.card{position:relative;background:linear-gradient(160deg,rgba(24,22,48,.85),rgba(10,10,26,.8));
+  border:1px solid rgba(226,190,120,.22);border-radius:20px;padding:22px;
+  box-shadow:0 18px 50px rgba(0,0,0,.5);transition:transform .35s,border-color .35s,box-shadow .35s}
+.card:hover{transform:translateY(-5px);border-color:rgba(240,205,130,.55);box-shadow:0 26px 70px rgba(0,0,0,.6)}
+.card img{width:100%;height:170px;object-fit:cover;border-radius:14px}
+.gem{height:170px;border-radius:14px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.03)}
+.gem i{display:block;width:84px;height:84px;border-radius:50%;
+  background:radial-gradient(circle at 32% 28%,#fff 0%,var(--c) 38%,#000 130%);
+  box-shadow:0 0 40px var(--c),inset 0 0 18px rgba(0,0,0,.4)}
+.card h3{font-size:26px;margin:16px 0 6px}
+.card p{font-size:14px;line-height:1.55;margin:0 0 12px;color:rgba(235,232,250,.7)}
+.price{font-family:'Cormorant Garamond',Georgia,serif;font-size:28px;font-weight:700;color:#ffd98a;margin:4px 0 14px}
+button,.btn{background:linear-gradient(135deg,#f6d894,#e0a23c 55%,#c47f1c);color:#1b1205;border:0;
+  padding:12px 20px;border-radius:12px;cursor:pointer;text-decoration:none;display:inline-block;
+  font-size:15px;font-weight:600;letter-spacing:.03em;box-shadow:0 8px 22px rgba(224,162,60,.3);transition:transform .2s,filter .2s}
+button:hover,.btn:hover{transform:translateY(-2px);filter:brightness(1.07)}
+.card button{width:100%}
+input,textarea{width:100%;padding:13px 14px;margin:6px 0 14px;border-radius:12px;border:1px solid rgba(226,190,120,.25);
+  background:rgba(255,255,255,.04);color:#f3efe6;font-size:15px;font-family:inherit}
+input:focus,textarea:focus{outline:none;border-color:#e6b862;box-shadow:0 0 0 3px rgba(230,184,98,.15)}
+label{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#d9b36a}
+table{width:100%;border-collapse:collapse;margin-bottom:10px}
+td,th{padding:14px 10px;border-bottom:1px solid rgba(226,190,120,.15);text-align:left}
+th{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#d9b36a;font-weight:600}
 </style></head><body>
-<header><a href="/">Divine Planet</a><span><a href="{{ url_for('shop.index') }}">Shop</a> &nbsp; <a href="{{ url_for('shop.cart') }}">Cart ({{ cart_count }})</a></span></header>
+<header><a class="brand" href="/">Divine Planet</a>
+<span><a href="{{ url_for('shop.index') }}">Shop</a> &nbsp;&nbsp; <a href="{{ url_for('shop.cart') }}">Cart ({{ cart_count }})</a></span></header>
 <main>{% block body %}{% endblock %}</main>
 </body></html>

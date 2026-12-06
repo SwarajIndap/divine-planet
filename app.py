@@ -187,3 +187,12 @@ except Exception as _e_hor:
 
 if __name__ == "__main__":
     app.run(host=os.environ.get("HOST", "0.0.0.0" if PUBLIC else "127.0.0.1"), port=int(os.environ.get("PORT", 5000)))
+
+
+# --- shop ---
+try:
+    from shop import shop as shop_bp
+    app.secret_key = app.secret_key or __import__('os').environ.get('SECRET_KEY', 'dev-change-me')
+    app.register_blueprint(shop_bp)
+except Exception as _e:
+    print("shop failed to load:", _e)

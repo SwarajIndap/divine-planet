@@ -1,5 +1,10 @@
 [
-  {"id":"p1","name":"Sample Product 1","price":499,"desc":"Short description here.","image":""},
-  {"id":"p2","name":"Sample Product 2","price":799,"desc":"Short description here.","image":""},
-  {"id":"p3","name":"Sample Product 3","price":999,"desc":"Short description here.","image":""}
+  {"id":"ruby","name":"Ruby (Manik)","price":4999,"desc":"Natural ruby gemstone. Set in silver or gold on request.","image":"","color":"#c1121f"},
+  {"id":"pearl","name":"Pearl (Moti)","price":1999,"desc":"Natural pearl gemstone with a soft lustre.","image":"","color":"#e8e4dc"},
+  {"id":"coral","name":"Red Coral (Moonga)","price":2499,"desc":"Natural red coral, hand polished.","image":"","color":"#e5383b"},
+  {"id":"emerald","name":"Emerald (Panna)","price":5999,"desc":"Natural emerald gemstone.","image":"","color":"#1b9e5a"},
+  {"id":"yellow-sapphire","name":"Yellow Sapphire (Pukhraj)","price":6999,"desc":"Natural yellow sapphire gemstone.","image":"","color":"#f2b705"},
+  {"id":"blue-sapphire","name":"Blue Sapphire (Neelam)","price":7999,"desc":"Natural blue sapphire gemstone.","image":"","color":"#1d4ed8"},
+  {"id":"hessonite","name":"Hessonite (Gomed)","price":2999,"desc":"Natural hessonite garnet gemstone.","image":"","color":"#b8651b"},
+  {"id":"rudraksha","name":"5 Mukhi Rudraksha","price":599,"desc":"Natural rudraksha bead on a sacred thread.","image":"","color":"#6b3f1d"}
 ]
