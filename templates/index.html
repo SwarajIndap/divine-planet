@@ -1554,8 +1554,59 @@ loadProfiles();
 })();
 </script>
 <!--PREM-END-->
+<!--MAIL-START-->
+<script>
+(() => {
+  const TO = '';
+  const mobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+  const isMailBtn = t => /^(email|ईमेल)$/i.test((t || '').trim());
+
+  function gmail(to, su, body) {
+    return 'https://mail.google.com/mail/?view=cm&fs=1&to=' + encodeURIComponent(to) +
+           '&su=' + encodeURIComponent(su || '') + '&body=' + encodeURIComponent(body || '');
+  }
+  function openMail(to, su, body) {
+    if (mobile) {
+      location.href = 'mailto:' + to + '?subject=' + encodeURIComponent(su || '') + '&body=' + encodeURIComponent(body || '');
+      return;
+    }
+    const w = window.open(gmail(to, su, body), '_blank', 'noopener');
+    if (!w) location.href = gmail(to, su, body);
+  }
+
+  document.addEventListener('click', e => {
+    // 1) any mailto: link on the page
+    const a = e.target.closest && e.target.closest('a[href^="mailto:"]');
+    if (a && !mobile) {
+      e.preventDefault(); e.stopImmediatePropagation();
+      const u = new URL(a.getAttribute('href'));
+      openMail(decodeURIComponent(u.pathname) || TO, u.searchParams.get('subject'), u.searchParams.get('body'));
+      return;
+    }
+    // 2) the Email button in the Reports & Sessions card
+    const b = e.target.closest && e.target.closest('button, [role="button"], a');
+    if (!b || !isMailBtn(b.textContent)) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+
+    let c = b;
+    while (c && !c.querySelector('select')) c = c.parentElement;
+    const sel = c && c.querySelector('select');
+    const nameEl = c && c.querySelector('input[type=text], input:not([type])');
+    const item = sel && sel.selectedOptions[0] ? sel.selectedOptions[0].text.trim() : '';
+    const name = nameEl ? nameEl.value.trim() : '';
+
+    const su = 'Divine Planet' + (item ? ' - ' + item : ' - enquiry');
+    const body = 'Namaste,\n\nI would like to order' + (item ? ': ' + item : ' a report') + '.\n' +
+                 (name ? 'Name: ' + name + '\n' : '') +
+                 '\nBirth details:\nDate:\nTime:\nPlace:\n\nThank you.';
+    openMail(TO, su, body);
+  }, true);
+})();
+</script>
+<!--MAIL-END-->
 </body>
 </html>
+
 
 
 
