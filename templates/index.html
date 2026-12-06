@@ -2318,6 +2318,46 @@ h3{font-size:clamp(23px,3vw,30px) !important}
 })();
 </script>
 <!--FONTS-END-->
+<!--CLEANWELCOME-START-->
+<script>
+(function(){
+  function bar(){
+    var all=document.body.querySelectorAll('*'),best=null;
+    for(var i=0;i<all.length;i++){var e=all[i];
+      if(/^(SCRIPT|STYLE|LINK|BODY)$/.test(e.tagName))continue;
+      var t=e.textContent.toLowerCase();
+      if(t.indexOf('welcome to divine planet')>-1&&t.indexOf('razorpay')>-1){
+        if(!best||e.textContent.length<best.textContent.length)best=e;}}
+    return best;
+  }
+  function clean(root){
+    var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null),n,list=[];
+    while(n=w.nextNode())list.push(n);
+    list.forEach(function(n){
+      var s=n.nodeValue;
+      var o=s.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu,'')
+             .replace(/Good\s+(morning|afternoon|evening|night),?\s*and\s+welcome/i,'Welcome')
+             .replace(/Good\s+(morning|afternoon|evening|night),?\s*/i,'');
+      if(o!==s)n.nodeValue=o.replace(/^\s+/,'');
+    });
+    root.querySelectorAll('span,i,em').forEach(function(x){
+      if(!x.textContent.trim()&&!x.children.length&&x.parentElement)x.parentElement.removeChild(x);
+    });
+  }
+  var b=bar();
+  if(!b)return;
+  clean(b);
+  var busy=false;
+  var mo=new MutationObserver(function(){
+    if(busy)return;busy=true;
+    clean(b);
+    setTimeout(function(){busy=false;},50);
+  });
+  mo.observe(b,{childList:true,subtree:true,characterData:true});
+  setTimeout(function(){mo.disconnect();},8000);
+})();
+</script>
+<!--CLEANWELCOME-END-->
 </body>
 </html>
 
