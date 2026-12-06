@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -2116,27 +2116,6 @@ loadProfiles();
 })();
 </script>
 <!--WORLD-END-->
-<!--SHOPCARD-START-->
-<script>
-(function(){
-  function leaf(root,t){var a=root.querySelectorAll('*');for(var i=0;i<a.length;i++){var e=a[i];if(e.children.length===0&&e.textContent.trim().toLowerCase()===t)return e;}return null;}
-  function btn(root,t){var a=root.querySelectorAll('a,button');for(var i=0;i<a.length;i++){if(a[i].textContent.trim().toLowerCase().indexOf(t)>-1)return a[i];}return null;}
-  function mk(el,href,text){var a=document.createElement('a');a.className=el.className;a.href=href;a.textContent=text;a.style.textDecoration='none';el.parentNode.replaceChild(a,el);}
-  var ph=leaf(document.body,'call directly'), vd=leaf(document.body,'live video consultation');
-  if(!ph||!vd)return;
-  var card=ph;
-  while(card.parentElement && !card.parentElement.contains(vd) && !/pay now/i.test(card.parentElement.textContent)) card=card.parentElement;
-  var c=card.cloneNode(true);
-  var l=leaf(c,'phone'); if(l) l.textContent='SHOP';
-  var h=leaf(c,'call directly'); if(h) h.textContent='Shop & login';
-  var cp=btn(c,'copy'); if(cp&&cp.parentElement&&cp.parentElement!==c) cp.parentElement.remove();
-  var ig=btn(c,'instagram'); if(ig) ig.remove();
-  var cn=btn(c,'call now'); if(cn) mk(cn,'/shop','Shop now');
-  var wc=btn(c,'whatsapp'); if(wc) mk(wc,'/login','Login');
-  card.parentNode.insertBefore(c,card.nextSibling);
-})();
-</script>
-<!--SHOPCARD-END-->
 </body>
 </html>
 
