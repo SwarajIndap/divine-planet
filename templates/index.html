@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -507,5 +507,68 @@ $("#lang").value = store.get("lang") || "en"; setLang($("#lang").value);
 $("#pc-date").value = today(); $("#fc-date").value = today();
 loadProfiles();
 </script>
+<!--GX-START-->
+<style>
+  html { background: #03030a !important; }
+  body { background: transparent !important; }
+  #gx { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: -1; pointer-events: none; display: block; }
+  aside, [class*="card"], [class*="panel"], [class*="sidebar"], [class*="result"] {
+    background: rgba(12, 14, 36, 0.38) !important;
+    backdrop-filter: blur(5px) saturate(130%);
+    -webkit-backdrop-filter: blur(5px) saturate(130%);
+  }
+</style>
+<canvas id="gx"></canvas>
+<script>
+(() => {
+  const c = document.getElementById('gx'), ctx = c.getContext('2d');
+  let W, H, stars = [];
+  const ARMS = 3, N = window.innerWidth < 700 ? 3000 : 6500;
+  function resize() {
+    const d = window.devicePixelRatio || 1;
+    W = c.width = innerWidth * d; H = c.height = innerHeight * d;
+    stars = Array.from({ length: N }, () => {
+      const r = Math.pow(Math.random(), 1.5);
+      const arm = Math.floor(Math.random() * ARMS);
+      const spread = (Math.random() - 0.5) * 0.9 * (1 - r * 0.5);
+      return { r, a: (arm / ARMS) * Math.PI * 2 + r * 5.5 + spread,
+               s: Math.random() * 1.5 + 0.5, h: 205 + r * 95 + Math.random() * 30,
+               t: Math.random() * 6.28 };
+    });
+  }
+  function frame(t) {
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.clearRect(0, 0, W, H);
+    const d = window.devicePixelRatio || 1;
+    const cx = W * 0.62, cy = H * 0.52, R = Math.min(W, H) * 0.7;
+    ctx.globalCompositeOperation = 'lighter';
+    [[0.6,'rgba(130,80,255,.30)'],[1.0,'rgba(60,120,255,.16)'],[1.4,'rgba(255,90,180,.10)']]
+      .forEach(([k, col]) => {
+        const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, R * k);
+        g.addColorStop(0, col); g.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      });
+    const rot = t * 0.00002;
+    for (const p of stars) {
+      const ang = p.a + rot * (1.4 - p.r);
+      const x = cx + Math.cos(ang) * p.r * R;
+      const y = cy + Math.sin(ang) * p.r * R * 0.5;
+      const tw = 0.7 + 0.3 * Math.sin(t * 0.002 + p.t);
+      ctx.fillStyle = 'hsla(' + p.h + ',90%,' + (72 + (1 - p.r) * 20) + '%,' + (0.9 * tw) + ')';
+      ctx.beginPath(); ctx.arc(x, y, p.s * d, 0, 6.2832); ctx.fill();
+    }
+    const core = ctx.createRadialGradient(cx, cy, 0, cx, cy, R * 0.25);
+    core.addColorStop(0, 'rgba(255,248,225,1)');
+    core.addColorStop(0.15, 'rgba(255,214,160,.8)');
+    core.addColorStop(0.5, 'rgba(170,130,255,.28)');
+    core.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = core; ctx.fillRect(0, 0, W, H);
+    requestAnimationFrame(frame);
+  }
+  addEventListener('resize', resize); resize(); requestAnimationFrame(frame);
+})();
+</script>
+<!--GX-END-->
 </body>
 </html>
+
