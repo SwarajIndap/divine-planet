@@ -1742,8 +1742,221 @@ loadProfiles();
 })();
 </script>
 <!--STAR-END-->
+<!--SX-START-->
+<style>
+  #ax-btn { display: none !important; }
+  #sx-fab { position: fixed; right: 18px; bottom: 18px; z-index: 9998; padding: 11px 20px; border: 0; border-radius: 999px;
+    background: #d97706; color: #fff; font-weight: 700; cursor: pointer; box-shadow: 0 6px 22px rgba(217,119,6,.45); }
+  #sx-menu { position: fixed; right: 18px; bottom: 70px; z-index: 9997; display: flex; flex-direction: column;
+    gap: 8px; align-items: flex-end; pointer-events: none; }
+  #sx-menu button { opacity: 0; transform: translateY(10px) scale(.96); pointer-events: none; padding: 10px 16px; border-radius: 999px;
+    border: 1px solid rgba(255,255,255,.18); background: rgba(12,14,38,.92); color: #f1f1fa; font-weight: 600; cursor: pointer;
+    transition: opacity .25s ease, transform .3s cubic-bezier(.2,.8,.2,1); transition-delay: var(--d, 0ms); }
+  #sx-menu.open { pointer-events: auto; }
+  #sx-menu.open button { opacity: 1; transform: none; pointer-events: auto; }
+  html.gx-light #sx-menu button { background: rgba(255,255,255,.96); color: #1c1f3d; border-color: rgba(70,70,140,.25); }
+
+  #sx-modal { position: fixed; inset: 0; z-index: 9999; display: none; align-items: center; justify-content: center;
+    background: rgba(3,4,16,.72); backdrop-filter: blur(4px); }
+  #sx-modal.open { display: flex; }
+  #sx-box { width: min(900px, 94vw); max-height: 88vh; overflow: auto; padding: 22px 24px; border-radius: 16px;
+    background: rgba(12,14,38,.95); border: 1px solid rgba(255,255,255,.12); color: #e8e8f4; line-height: 1.55;
+    animation: sxIn .35s cubic-bezier(.16,1,.3,1) both; }
+  @keyframes sxIn { from { opacity: 0; transform: translateY(14px) scale(.97); } to { opacity: 1; transform: none; } }
+  #sx-box h3 { margin: 0 0 6px; color: #f59e0b; font-family: Georgia, serif; font-size: 22px; }
+  #sx-box h4 { margin: 18px 0 8px; color: #f59e0b; }
+  #sx-box p, #sx-box li { font-size: 14.5px; }
+  #sx-box ul { padding-left: 20px; }
+  .sx-x { float: right; background: transparent; border: 0; color: #cbd5e1; font-size: 28px; cursor: pointer; line-height: 1; }
+  .sx-note { color: #9aa3c7; font-size: 12px; margin-top: 14px; }
+  .sx-row { padding: 12px 14px; margin: 8px 0; border-radius: 12px; background: rgba(255,255,255,.05); }
+  .sx-pill { display: inline-block; padding: 2px 11px; border-radius: 999px; font-weight: 700; font-size: 12px; margin-left: 8px; }
+  .sx-on { background: rgba(245,158,11,.2); color: #fcd34d; }
+  .sx-bad { background: rgba(239,68,68,.2); color: #fca5a5; }
+  .sx-off { background: rgba(34,197,94,.16); color: #86efac; }
+  .sx-f { background: rgba(34,197,94,.18); color: #86efac; }
+  .sx-m { background: rgba(245,158,11,.2); color: #fcd34d; }
+  .sx-c { background: rgba(239,68,68,.2); color: #fca5a5; }
+  .sx-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; margin: 12px 0; }
+  .sx-sign { padding: 10px 6px; border-radius: 12px; border: 1px solid rgba(255,255,255,.14); background: rgba(255,255,255,.05);
+    color: inherit; cursor: pointer; text-align: center; font-weight: 600; }
+  .sx-sign span { display: block; font-size: 22px; line-height: 1.2; }
+  .sx-sign.on { border-color: #f59e0b; background: rgba(245,158,11,.18); }
+  details.sx-q { margin: 8px 0; padding: 10px 14px; border-radius: 12px; background: rgba(255,255,255,.05); }
+  details.sx-q summary { cursor: pointer; font-weight: 600; }
+  details.sx-q p { margin: 8px 0 2px; }
+
+  #sx-foot { position: relative; z-index: 1; text-align: center; padding: 30px 16px 90px; font-size: 13px; color: #9aa3c7; }
+  #sx-foot a { color: #f59e0b; cursor: pointer; margin: 0 10px; text-decoration: none; }
+  #sx-foot a:hover { text-decoration: underline; }
+  #sx-foot p { margin: 8px auto 0; max-width: 640px; }
+
+  html.gx-light #sx-box { background: rgba(255,255,255,.96); color: #1c1f3d; border-color: rgba(70,70,140,.25); }
+  html.gx-light #sx-modal { background: rgba(230,232,255,.65); }
+  html.gx-light #sx-box h3, html.gx-light #sx-box h4, html.gx-light #sx-foot a { color: #b45309; }
+  html.gx-light .sx-row, html.gx-light details.sx-q, html.gx-light .sx-sign { background: rgba(60,60,130,.06); border-color: rgba(60,60,130,.18); }
+  html.gx-light .sx-sign.on { background: rgba(245,158,11,.2); }
+  html.gx-light .sx-x { color: #475569; }
+  html.gx-light #sx-foot, html.gx-light .sx-note { color: #5a5f88; }
+</style>
+<div id="sx-menu"></div>
+<button id="sx-fab" type="button">Tools</button>
+<div id="sx-modal"><div id="sx-box"></div></div>
+<div id="sx-foot">
+  <div><a data-l="terms">Terms</a><a data-l="privacy">Privacy</a><a data-l="refund">Refund Policy</a><a data-l="faq">FAQ</a></div>
+  <p>For guidance and entertainment. Not a substitute for medical, legal or financial advice.</p>
+  <p>&copy; <span id="sx-year"></span> Divine Planet</p>
+</div>
+<script>
+(() => {
+  const EMAIL = '', PHONE = '+91 9702618727';
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const SYM = ['\u2648','\u2649','\u264A','\u264B','\u264C','\u264D','\u264E','\u264F','\u2650','\u2651','\u2652','\u2653'].map(s => s + '\uFE0E');
+  document.getElementById('sx-year').textContent = new Date().getFullYear();
+  const modal = document.getElementById('sx-modal'), box = document.getElementById('sx-box');
+  const menu = document.getElementById('sx-menu'), fab = document.getElementById('sx-fab');
+
+  function show(html) {
+    box.innerHTML = '<button class="sx-x" type="button">&times;</button>' + html;
+    box.querySelector('.sx-x').onclick = close;
+    modal.classList.add('open'); box.scrollTop = 0;
+  }
+  function close() { modal.classList.remove('open'); }
+  modal.addEventListener('click', e => { if (e.target === modal) close(); });
+  addEventListener('keydown', e => { if (e.key === 'Escape') { close(); menu.classList.remove('open'); } });
+
+  // ---------- form reading ----------
+  function ctrl(label) {
+    for (const l of document.querySelectorAll('label')) {
+      if (l.textContent.trim().toLowerCase().indexOf(label) === 0) {
+        const el = l.control || l.querySelector('input,select') || (l.parentElement && l.parentElement.querySelector('input,select'));
+        if (el) return el;
+      }
+    }
+    return null;
+  }
+  const val = (el, ph) => el ? ((el.value || (ph ? el.placeholder : '') || '').trim()) : '';
+  function birth() {
+    const nums = Array.from(document.querySelectorAll('input')).filter(i => /^-?\d+\.\d+$/.test(i.value || i.placeholder));
+    const tzEl = ctrl('time zone') || document.querySelector('input[value*="/"]');
+    return {
+      date: val(document.querySelector('input[type=date]')),
+      time: val(document.querySelector('input[type=time]')),
+      lat: val(ctrl('latitude') || nums[0], true), lon: val(ctrl('longitude') || nums[1], true),
+      tz: val(tzEl) || 'Asia/Kolkata'
+    };
+  }
+
+  // ---------- Yogas & Doshas ----------
+  async function openYogas() {
+    const b = birth();
+    if (!b.date || !b.time) { show('<h3>Yogas &amp; Doshas</h3><p>Fill in Date and Time of birth in the form first, then open this again.</p>'); return; }
+    show('<h3>Yogas &amp; Doshas</h3><p>Calculating...</p>');
+    try {
+      const r = await fetch('/api/yogas', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) });
+      const d = await r.json();
+      if (!d.ok) { show('<h3>Could not calculate</h3><p>' + esc(d.error || 'Server error') + '</p>'); return; }
+      const dos = d.items.filter(x => x.kind === 'dosha'), yg = d.items.filter(x => x.kind === 'yoga' && x.present);
+      let h = '<h3>Yogas &amp; Doshas</h3><p>Moon sign: <b>' + esc(d.moon_sign) + '</b></p><h4>Doshas</h4>';
+      h += dos.map(x => '<div class="sx-row"><b>' + esc(x.name) + '</b><span class="sx-pill ' + (x.present ? 'sx-bad' : 'sx-off') + '">' +
+        (x.present ? 'Present' : 'Not present') + '</span><div>' + esc(x.note) + '</div></div>').join('');
+      h += '<h4>Yogas formed</h4>';
+      h += yg.length ? yg.map(x => '<div class="sx-row"><b>' + esc(x.name) + '</b><span class="sx-pill sx-on">Formed</span><div>' + esc(x.note) + '</div></div>').join('')
+                     : '<p>None of the yogas checked here are formed in this chart. Many other yogas exist; an astrologer can review the full chart.</p>';
+      h += '<p class="sx-note">Based on simplified classical rules using the whole-sign Lahiri chart. Many astrologers apply extra conditions and cancellations, so treat this as a starting point and not a verdict.</p>';
+      show(h);
+    } catch (e) { show('<h3>Error</h3><p>' + esc(e.message) + '</p>'); }
+  }
+
+  // ---------- Daily Horoscope ----------
+  async function openHoro() {
+    show('<h3>Daily Horoscope</h3><p>Loading...</p>');
+    try {
+      const r = await fetch('/api/horoscope'); const d = await r.json();
+      if (!d.ok) { show('<h3>Could not load</h3><p>' + esc(d.error || 'Server error') + '</p>'); return; }
+      const cls = { Favourable: 'sx-f', Mixed: 'sx-m', Challenging: 'sx-c' };
+      let h = '<h3>Daily Horoscope</h3><p>' + esc(d.date) + '. Moon in <b>' + esc(d.moon_sign) + '</b>, ' + esc(d.nakshatra) +
+        ' nakshatra. Lucky colour today: <b>' + esc(d.colour) + '</b>.</p><p>Choose your Moon sign (Rashi):</p><div class="sx-grid">' +
+        d.signs.map((s, i) => '<button type="button" class="sx-sign" data-i="' + i + '"><span>' + SYM[i] + '</span>' + esc(s.sign) + '</button>').join('') +
+        '</div><div id="sx-hr"></div><p class="sx-note">General guidance from the Moon\'s position today, counted from your Moon sign. It is not a personal prediction. For that, use your Kundli.</p>';
+      show(h);
+      const pick = i => {
+        const s = d.signs[i];
+        box.querySelectorAll('.sx-sign').forEach((b, k) => b.classList.toggle('on', k === i));
+        box.querySelector('#sx-hr').innerHTML = '<div class="sx-row"><b>' + esc(s.sign) + '</b><span class="sx-pill ' + (cls[s.tone] || 'sx-m') + '">' +
+          esc(s.tone) + '</span><div>Moon is in house ' + s.house + ' from your sign.</div><p>' + esc(s.text) + '</p></div>';
+      };
+      box.querySelectorAll('.sx-sign').forEach(b => { b.onclick = () => pick(+b.dataset.i); });
+      pick(0);
+    } catch (e) { show('<h3>Error</h3><p>' + esc(e.message) + '</p>'); }
+  }
+
+  // ---------- FAQ ----------
+  const FAQ = [
+    ['How accurate is the Kundli?', 'Positions are calculated with the Swiss Ephemeris using the Lahiri ayanamsa. Accuracy depends on your birth date, exact time and place, so please double-check them. An error of a few minutes can change the Ascendant.'],
+    ['What if I do not know my exact birth time?', 'You can still generate a chart, but the Ascendant, houses and divisional charts may be wrong. Planet signs are usually fine, and the Moon sign is reliable unless the Moon changed sign that day.'],
+    ['Is my birth data private?', 'Yes. We use it only to calculate your chart and deliver your report. We do not sell or share it. See the Privacy page, and you can ask us to delete it at any time.'],
+    ['How do I get a report after paying?', 'After payment you receive a payment reference. We then contact you to confirm birth details and send the report, usually within 24 to 48 hours.'],
+    ['Can I talk to the astrologer?', 'Yes. Use Start video call, WhatsApp chat or Call now at the bottom of the page.'],
+    ['Which payment methods work?', 'UPI, cards, net banking and wallets, processed securely by Razorpay. We never see your card or UPI details.'],
+    ['Are predictions guaranteed?', 'No. Astrology is guidance and not a guarantee. Please do not use it as a substitute for medical, legal or financial advice.']
+  ];
+  function openFaq() {
+    show('<h3>Frequently asked questions</h3>' + FAQ.map(q => '<details class="sx-q"><summary>' + esc(q[0]) + '</summary><p>' + esc(q[1]) + '</p></details>').join(''));
+  }
+
+  // ---------- legal ----------
+  const CONTACT = '<p><b>Contact:</b> Santosh Indap' + (EMAIL ? ', ' + esc(EMAIL) : '') + ', ' + esc(PHONE) + '.</p>';
+  const LEGAL = {
+    terms: ['Terms of Use', `
+      <p>By using Divine Planet you agree to these terms.</p>
+      <h4>Service</h4><p>Divine Planet provides Vedic astrology calculations, reports and consultations for guidance and entertainment. Results are interpretations and are not guaranteed.</p>
+      <h4>Your responsibility</h4><ul><li>Enter correct birth details. Wrong details give wrong charts.</li><li>Do not rely on astrology for medical, legal, financial or safety decisions.</li><li>Do not misuse the site or try to disrupt it.</li></ul>
+      <h4>Payments</h4><p>Payments for reports and sessions are processed by Razorpay. Prices are shown in Indian rupees before you pay. Refunds follow the Refund Policy.</p>
+      <h4>Intellectual property</h4><p>Site content, design and reports are owned by Divine Planet and are for your personal use. Please do not resell or republish them.</p>
+      <h4>Limit of liability</h4><p>We are not liable for decisions you make based on the site, reports or consultations, to the extent permitted by law.</p>
+      <h4>Governing law</h4><p>These terms are governed by the laws of India. Courts in Maharashtra have jurisdiction.</p>
+      <h4>Changes</h4><p>We may update these terms. Continued use means you accept the updated terms.</p>` + CONTACT],
+    privacy: ['Privacy Policy', `
+      <h4>What we collect</h4><p>Your name, date, time and place of birth, and optionally contact details you give us when you order or contact us. Payment details are handled by Razorpay and are not stored by us.</p>
+      <h4>How we use it</h4><p>Only to calculate your chart, deliver reports, respond to you and keep your saved profiles. We do not sell your data or use it for advertising.</p>
+      <h4>Sharing</h4><p>We share data only with service providers needed to run the site, such as hosting and Razorpay for payments, or when required by law.</p>
+      <h4>Your choices</h4><p>You can ask us to access, correct or delete your data at any time using the contact details below.</p>
+      <h4>Security</h4><p>We use secure connections and take reasonable steps to protect your data, but no online service is completely risk-free.</p>` + CONTACT],
+    refund: ['Refund Policy', `
+      <h4>Digital reports</h4><p>Reports are digital and personalised, so they cannot be returned once delivered. If a report has a genuine error on our side, we will correct it or refund you.</p>
+      <h4>When you get a refund</h4><ul><li>Payment was deducted but the report was not delivered within 3 working days.</li><li>You were charged twice for the same order.</li><li>The session or report could not be provided by us.</li></ul>
+      <h4>How</h4><p>Approved refunds go back to the original payment method within 5 to 7 working days. Your bank may take a few more days to show it.</p>
+      <h4>Session cancellations</h4><p>Tell us at least 12 hours before a booked session to reschedule or cancel for a refund.</p>
+      <h4>How to ask</h4><p>Contact us with your payment reference.</p>` + CONTACT]
+  };
+  function openLegal(k) { const L = LEGAL[k]; show('<h3>' + L[0] + '</h3>' + L[1]); }
+  document.getElementById('sx-foot').addEventListener('click', e => {
+    const a = e.target.closest('a[data-l]'); if (!a) return;
+    a.dataset.l === 'faq' ? openFaq() : openLegal(a.dataset.l);
+  });
+
+  // ---------- tools menu ----------
+  const ITEMS = [
+    ['Daily Horoscope', openHoro],
+    ['Yogas & Doshas', openYogas],
+    ['Planets & Sade Sati', () => { const b = document.getElementById('ax-btn'); b ? b.click() : show('<h3>Planets &amp; Sade Sati</h3><p>Not available right now.</p>'); }],
+    ['FAQ', openFaq]
+  ];
+  ITEMS.forEach((it, i) => {
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = it[0];
+    b.style.setProperty('--d', ((ITEMS.length - 1 - i) * 40) + 'ms');
+    b.onclick = () => { menu.classList.remove('open'); it[1](); };
+    menu.appendChild(b);
+  });
+  fab.onclick = e => { e.stopPropagation(); menu.classList.toggle('open'); };
+  document.addEventListener('click', e => { if (!menu.contains(e.target) && e.target !== fab) menu.classList.remove('open'); });
+})();
+</script>
+<!--SX-END-->
 </body>
 </html>
+
 
 
 

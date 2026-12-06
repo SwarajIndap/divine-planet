@@ -1,4 +1,4 @@
-"""Divine Planet - local web app and JSON API."""
+﻿"""Divine Planet - local web app and JSON API."""
 from __future__ import annotations
 
 import os
@@ -158,6 +158,25 @@ def report_page():
     except ValueError as exc:
         return html(f"<p style='font-family:sans-serif'>Could not build report: {exc}</p>", 400)
 
+
+# --- site extras ---
+try:
+    from astro_extra import bp as astro_extra_bp
+    app.register_blueprint(astro_extra_bp)
+except Exception as _e_astro_extra:
+    print('astro_extra failed to load:', _e_astro_extra)
+
+try:
+    from pay_webhook import bp as pay_webhook_bp
+    app.register_blueprint(pay_webhook_bp)
+except Exception as _e_pay_webhook:
+    print('pay_webhook failed to load:', _e_pay_webhook)
+
+try:
+    from site_extra import bp as site_extra_bp
+    app.register_blueprint(site_extra_bp)
+except Exception as _e_site_extra:
+    print('site_extra failed to load:', _e_site_extra)
 
 if __name__ == "__main__":
     app.run(host=os.environ.get("HOST", "0.0.0.0" if PUBLIC else "127.0.0.1"), port=int(os.environ.get("PORT", 5000)))
