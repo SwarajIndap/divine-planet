@@ -1,4 +1,4 @@
-"""Divine Planet — local web app and JSON API."""
+﻿"""Divine Planet — local web app and JSON API."""
 from __future__ import annotations
 
 import os
@@ -128,6 +128,10 @@ def report_page():
     except ValueError as exc:
         return html(f"<p style='font-family:sans-serif'>Could not build report: {exc}</p>", 400)
 
+
+# --- extra astrology routes ---
+from astro_extra import bp as astro_extra_bp
+app.register_blueprint(astro_extra_bp)
 
 if __name__ == "__main__":
     app.run(host="127.0.0.1", port=int(os.environ.get("PORT", 5000)))
