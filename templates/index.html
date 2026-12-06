@@ -1981,8 +1981,64 @@ loadProfiles();
 })();
 </script>
 <!--IG-END-->
+<!--ICON-START-->
+<style>
+  .ic-btn { display: inline-flex !important; align-items: center; justify-content: center; gap: 8px; }
+  .ic-svg { width: 18px; height: 18px; flex: none; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .ic-svg.sm { width: 14px; height: 14px; }
+</style>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <linearGradient id="icIg" gradientUnits="userSpaceOnUse" x1="2" y1="22" x2="22" y2="2">
+    <stop offset="0" stop-color="#feda75"/><stop offset=".35" stop-color="#fa7e1e"/>
+    <stop offset=".62" stop-color="#d62976"/><stop offset="1" stop-color="#4f5bd5"/>
+  </linearGradient>
+</defs></svg>
+<script>
+(() => {
+  const PH = 'M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z';
+  const ICONS = {
+    phone: ['currentColor', '<path d="' + PH + '"/>'],
+    wa: ['#25D366', '<path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/><g transform="translate(7 7) scale(.42)" stroke-width="4.5"><path d="' + PH + '"/></g>'],
+    mail: ['#EA4335', '<path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/>'],
+    ig: ['url(#icIg)', '<rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/>'],
+    video: ['currentColor', '<polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/>'],
+    lock: ['currentColor', '<rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>'],
+    copy: ['currentColor', '<rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>']
+  };
+  function kind(t) {
+    t = (t || '').trim();
+    if (!t || t.length > 30) return null;
+    if (/instagram/i.test(t)) return 'ig';
+    if (/whatsapp/i.test(t)) return 'wa';
+    if (/^(call now|\u0905\u092D\u0940 \u0915\u0949\u0932 \u0915\u0930\u0947\u0902|\u0906\u0924\u093E \u0915\u0949\u0932 \u0915\u0930\u093E)$/i.test(t)) return 'phone';
+    if (/^(email|\u0908\u092E\u0947\u0932)$/i.test(t)) return 'mail';
+    if (/^(start video call|\u0935\u0940\u0921\u093F\u092F\u094B \u0915\u0949\u0932 \u0936\u0941\u0930\u0942 \u0915\u0930\u0947\u0902|\u0935\u094D\u0939\u093F\u0921\u093F\u0913 \u0915\u0949\u0932 \u0938\u0941\u0930\u0942 \u0915\u0930\u093E)$/i.test(t)) return 'video';
+    if (/^(pay now|\u0905\u092D\u0940 \u092D\u0941\u0917\u0924\u093E\u0928 \u0915\u0930\u0947\u0902|\u0906\u0924\u093E \u092A\u0948\u0938\u0947 \u092D\u0930\u093E)$/i.test(t)) return 'lock';
+    if (/^(copy|\u0915\u0949\u092A\u0940 \u0915\u0930\u0947\u0902|\u0915\u0949\u092A\u0940 \u0915\u0930\u093E)$/i.test(t)) return 'copy';
+    return null;
+  }
+  function scan() {
+    document.querySelectorAll('button, a').forEach(el => {
+      if (el.querySelector(':scope > .ic-svg')) return;
+      const k = kind(el.textContent);
+      if (!k) return;
+      const ic = ICONS[k];
+      el.classList.add('ic-btn');
+      el.insertAdjacentHTML('afterbegin', '<svg class="ic-svg' + (k === 'copy' ? ' sm' : '') +
+        '" viewBox="0 0 24 24" stroke="' + ic[0] + '" aria-hidden="true">' + ic[1] + '</svg>');
+    });
+  }
+  let t;
+  const later = () => { clearTimeout(t); t = setTimeout(scan, 120); };
+  scan();
+  setInterval(scan, 1500);
+  new MutationObserver(later).observe(document.body, { childList: true, subtree: true });
+})();
+</script>
+<!--ICON-END-->
 </body>
 </html>
+
 
 
 
