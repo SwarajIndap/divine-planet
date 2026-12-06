@@ -760,8 +760,123 @@ loadProfiles();
 })();
 </script>
 <!--AX-END-->
+<!--TR-START-->
+<script>
+(() => {
+  // [English, Hindi, Marathi (omit if same as Hindi)]
+  const T = [
+    ['Sun','सूर्य'],['Moon','चंद्र'],['Mars','मंगल','मंगळ'],['Mercury','बुध'],['Jupiter','गुरु','गुरू'],
+    ['Venus','शुक्र'],['Saturn','शनि'],['Rahu','राहु'],['Ketu','केतु'],['Ascendant','लग्न'],['Moon sign','चंद्र राशि','चंद्र राशी'],
+    ['Aries','मेष'],['Taurus','वृषभ'],['Gemini','मिथुन'],['Cancer','कर्क'],['Leo','सिंह'],['Virgo','कन्या'],
+    ['Libra','तुला'],['Scorpio','वृश्चिक'],['Sagittarius','धनु'],['Capricorn','मकर'],['Aquarius','कुंभ'],['Pisces','मीन'],
+    ['Ashwini','अश्विनी'],['Bharani','भरणी'],['Krittika','कृत्तिका'],['Rohini','रोहिणी'],['Mrigashira','मृगशिरा'],
+    ['Ardra','आर्द्रा'],['Punarvasu','पुनर्वसु'],['Pushya','पुष्य'],['Ashlesha','आश्लेषा'],['Magha','मघा'],
+    ['Purva Phalguni','पूर्वा फाल्गुनी'],['Uttara Phalguni','उत्तरा फाल्गुनी'],['Hasta','हस्त'],['Chitra','चित्रा'],
+    ['Swati','स्वाति'],['Vishakha','विशाखा'],['Anuradha','अनुराधा'],['Jyeshtha','ज्येष्ठा'],['Mula','मूल'],['Moola','मूल'],
+    ['Purva Ashadha','पूर्वाषाढ़ा','पूर्वाषाढा'],['Uttara Ashadha','उत्तराषाढ़ा','उत्तराषाढा'],['Shravana','श्रवण'],
+    ['Dhanishta','धनिष्ठा'],['Shatabhisha','शतभिषा'],['Purva Bhadrapada','पूर्वा भाद्रपद'],
+    ['Uttara Bhadrapada','उत्तरा भाद्रपद'],['Revati','रेवती'],
+    ['Exalted','उच्च'],['Debilitated','नीच'],['Own sign','स्वराशि','स्वराशी'],["Friend's sign",'मित्र राशि','मित्र राशी'],
+    ["Enemy's sign",'शत्रु राशि','शत्रू राशी'],['Neutral sign','सम राशि','सम राशी'],['Combust','अस्त'],['Retrograde','वक्री'],
+    ['Planets','ग्रह'],['Planet','ग्रह'],['Sign','राशि','राशी'],['Degree','अंश'],['House','भाव'],['Nakshatra','नक्षत्र'],
+    ['Dignity','स्थिति'],['Birth Panchang','जन्म पंचांग'],['Tithi','तिथि','तिथी'],['Yoga','योग'],['Karana','करण'],
+    ['Weekday','वार'],['Vara','वार'],['Rashi (D1)','राशि (D1)','राशी (D1)'],['Printable report / PDF','प्रिंट योग्य रिपोर्ट / PDF','प्रिंट करण्यायोग्य अहवाल / PDF'],
+    ['Navamsa — marriage and inner strength','नवांश — विवाह और आंतरिक शक्ति','नवमांश — विवाह आणि अंतर्गत बळ'],
+    ['Navamsa','नवांश','नवमांश'],['Pada','पद','पद'],['pada','पद'],
+    ['Shukla','शुक्ल'],['Krishna','कृष्ण'],['Pratipada','प्रतिपदा'],['Dwitiya','द्वितीया'],['Tritiya','तृतीया'],
+    ['Chaturthi','चतुर्थी'],['Panchami','पंचमी'],['Shashthi','षष्ठी'],['Saptami','सप्तमी'],['Ashtami','अष्टमी'],
+    ['Navami','नवमी'],['Dashami','दशमी'],['Ekadashi','एकादशी'],['Dwadashi','द्वादशी'],['Trayodashi','त्रयोदशी'],
+    ['Chaturdashi','चतुर्दशी'],['Purnima','पूर्णिमा'],['Amavasya','अमावस्या','अमावास्या'],
+    ['Vishkambha','विष्कंभ'],['Priti','प्रीति'],['Ayushman','आयुष्मान'],['Saubhagya','सौभाग्य'],['Shobhana','शोभन'],
+    ['Atiganda','अतिगंड'],['Sukarma','सुकर्मा'],['Dhriti','धृति'],['Shula','शूल'],['Ganda','गंड'],['Vriddhi','वृद्धि'],
+    ['Dhruva','ध्रुव'],['Vyaghata','व्याघात'],['Harshana','हर्षण'],['Vajra','वज्र'],['Siddhi','सिद्धि'],
+    ['Vyatipata','व्यतीपात'],['Variyana','वरीयान'],['Parigha','परिघ'],['Shiva','शिव'],['Siddha','सिद्ध'],
+    ['Sadhya','साध्य'],['Shubha','शुभ'],['Brahma','ब्रह्म'],['Indra','ऐंद्र'],['Vaidhriti','वैधृति'],
+    ['Bava','बव'],['Balava','बालव'],['Kaulava','कौलव'],['Taitila','तैतिल'],['Garaja','गर'],['Garija','गर'],
+    ['Vanija','वणिज'],['Vishti','विष्टि'],['Shakuni','शकुनि'],['Chatushpada','चतुष्पाद'],['Naga','नाग'],['Kimstughna','किंस्तुघ्न'],
+    ['Sunday','रविवार'],['Monday','सोमवार'],['Tuesday','मंगलवार','मंगळवार'],['Wednesday','बुधवार'],
+    ['Thursday','गुरुवार'],['Friday','शुक्रवार'],['Saturday','शनिवार']
+  ];
+  // short names used inside the chart drawings (SVG only)
+  const AB = [['Asc','ल'],['Su','सू'],['Mo','चं'],['Ma','मं'],['Me','बु'],['Ju','गु'],['Ve','शु'],['Sa','श'],['Ra','रा'],['Ke','के']];
+
+  const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const build = (rows, idx) => {
+    const map = {};
+    rows.forEach(r => { map[r[0]] = r[idx] || r[1]; });
+    const keys = Object.keys(map).sort((a, b) => b.length - a.length).map(esc);
+    return { map, re: new RegExp('(?<![A-Za-z])(?:' + keys.join('|') + ')(?![A-Za-z])', 'g') };
+  };
+  const DICT = { hi: build(T, 1), mr: build(T, 2) };
+  const ABBR = { hi: build(AB, 1), mr: build(AB, 1) };
+  const SANSKRIT = /\b(Aries|Taurus|Gemini|Cancer|Leo|Virgo|Libra|Scorpio|Sagittarius|Capricorn|Aquarius|Pisces)\s*\([A-Za-z]+\)/g;
+
+  // dates + 12-hour AM/PM
+  const TIME = /(?:(\d{4})-(\d{2})-(\d{2})[ T]+)?(?<![\d:])([01]?\d|2[0-3]):([0-5]\d)(?::([0-5]\d))?(?![\d:]|\s?[AaPp][Mm])/g;
+  function fmtTime(s, lang) {
+    return s.replace(TIME, (m, y, mo, d, H, M, S) => {
+      let h = +H; const ap = h >= 12 ? 'PM' : 'AM'; h = h % 12 || 12;
+      const t = h + ':' + M + (S ? ':' + S : '') + ' ' + ap;
+      if (!y) return t;
+      const loc = lang === 'hi' ? 'hi-IN' : lang === 'mr' ? 'mr-IN' : 'en-GB';
+      const ds = new Date(Date.UTC(+y, +mo - 1, +d)).toLocaleDateString(loc,
+        { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+      return ds + ', ' + t;
+    });
+  }
+
+  function lang() {
+    for (const s of document.querySelectorAll('select')) {
+      const all = Array.from(s.options).map(o => o.text + ' ' + o.value).join(' ');
+      if (!/english/i.test(all)) continue;
+      const c = s.selectedOptions[0]; if (!c) return 'en';
+      const t = c.text + ' ' + c.value;
+      if (/hindi|हिं|(^|\s)hi(\s|$)/i.test(t)) return 'hi';
+      if (/marathi|मराठी|(^|\s)mr(\s|$)/i.test(t)) return 'mr';
+      return 'en';
+    }
+    return 'en';
+  }
+
+  function tr(src, lang, inSvg) {
+    let s = fmtTime(src, lang);
+    if (lang === 'en') return s;
+    s = s.replace(/[\u2019\u2018]/g, "'").replace(SANSKRIT, '$1');
+    const d = DICT[lang];
+    s = s.replace(d.re, m => d.map[m]);
+    if (inSvg) { const a = ABBR[lang]; s = s.replace(a.re, m => a.map[m]); }
+    return s;
+  }
+
+  const rec = new WeakMap();
+  let obs, timer;
+  function run() {
+    const L = lang();
+    const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    let n;
+    while ((n = w.nextNode())) {
+      const p = n.parentElement;
+      if (!p || /^(SCRIPT|STYLE|TEXTAREA|NOSCRIPT)$/.test(p.tagName)) continue;
+      const r = rec.get(n);
+      const src = (r && n.data === r.out) ? r.src : n.data;
+      if (!/[A-Za-z0-9]/.test(src)) continue;
+      const out = tr(src, L, p instanceof SVGElement);
+      if (out !== n.data) n.data = out;
+      rec.set(n, { src: src, out: out });
+    }
+    if (obs) obs.takeRecords();
+  }
+  const later = () => { clearTimeout(timer); timer = setTimeout(run, 80); };
+  obs = new MutationObserver(later);
+  obs.observe(document.body, { subtree: true, childList: true, characterData: true });
+  document.addEventListener('change', later, true);
+  run();
+})();
+</script>
+<!--TR-END-->
 </body>
 </html>
+
 
 
 
