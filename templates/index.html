@@ -507,68 +507,123 @@ $("#lang").value = store.get("lang") || "en"; setLang($("#lang").value);
 $("#pc-date").value = today(); $("#fc-date").value = today();
 loadProfiles();
 </script>
+
 <!--GX-START-->
 <style>
   html { background: #03030a !important; }
   body { background: transparent !important; }
   #gx { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: -1; pointer-events: none; display: block; }
   aside, [class*="card"], [class*="panel"], [class*="sidebar"], [class*="result"] {
-    background: rgba(12, 14, 36, 0.38) !important;
+    background: rgba(12, 14, 36, 0.34) !important;
     backdrop-filter: blur(5px) saturate(130%);
     -webkit-backdrop-filter: blur(5px) saturate(130%);
+  }
+  aside input, aside select, aside textarea,
+  [class*="panel"] input, [class*="panel"] select, [class*="card"] input, [class*="card"] select {
+    background: rgba(20, 24, 54, 0.45) !important;
   }
 </style>
 <canvas id="gx"></canvas>
 <script>
 (() => {
   const c = document.getElementById('gx'), ctx = c.getContext('2d');
-  let W, H, stars = [];
-  const ARMS = 3, N = window.innerWidth < 700 ? 3000 : 6500;
+  const small = innerWidth < 700;
+  const gauss = () => (Math.random() + Math.random() + Math.random() + Math.random() - 2) * 0.9;
+
+  // ---- pre-render the galaxy once ----
+  function buildGalaxy() {
+    const S = 1400, h = S / 2;
+    const o = document.createElement('canvas'); o.width = o.height = S;
+    const x = o.getContext('2d');
+    x.globalCompositeOperation = 'lighter';
+    const ARMS = 2, WIND = 3.6;
+
+    let g = x.createRadialGradient(h, h, 0, h, h, h);
+    g.addColorStop(0, 'rgba(120,90,255,.30)');
+    g.addColorStop(.35, 'rgba(70,90,220,.14)');
+    g.addColorStop(.7, 'rgba(110,50,160,.05)');
+    g.addColorStop(1, 'rgba(0,0,0,0)');
+    x.fillStyle = g; x.fillRect(0, 0, S, S);
+
+    const armPoint = (r, arm, sig) => {
+      const th = arm * (Math.PI * 2 / ARMS) + r * WIND;
+      return [h + Math.cos(th) * r * h * 0.95 + gauss() * sig * h,
+              h + Math.sin(th) * r * h * 0.95 + gauss() * sig * h];
+    };
+
+    // nebula clouds along the arms
+    const pal = ['140,90,255', '70,130,255', '255,100,190', '90,200,255'];
+    for (let i = 0; i < 220; i++) {
+      const r = 0.12 + Math.random() * 0.85, arm = i % ARMS;
+      const [px, py] = armPoint(r, arm, 0.03 + 0.05 * r);
+      const rad = h * (0.05 + Math.random() * 0.09);
+      const gg = x.createRadialGradient(px, py, 0, px, py, rad);
+      gg.addColorStop(0, 'rgba(' + pal[(Math.random() * 4) | 0] + ',' + (0.035 + Math.random() * 0.04) + ')');
+      gg.addColorStop(1, 'rgba(0,0,0,0)');
+      x.fillStyle = gg; x.fillRect(px - rad, py - rad, rad * 2, rad * 2);
+    }
+
+    // arm stars
+    const N = small ? 18000 : 42000;
+    for (let i = 0; i < N; i++) {
+      const r = Math.pow(Math.random(), 1.35), arm = i % ARMS;
+      const [px, py] = armPoint(r, arm, 0.025 + 0.075 * r);
+      const hue = r < 0.2 ? 40 : 205 + (r - 0.2) * 110;
+      const sz = 0.4 + Math.pow(Math.random(), 3) * 1.8;
+      x.fillStyle = 'hsla(' + hue + ',80%,' + (75 + Math.random() * 17) + '%,' + (0.3 + Math.random() * 0.5) + ')';
+      x.beginPath(); x.arc(px, py, sz, 0, 6.2832); x.fill();
+    }
+
+    // bulge
+    for (let i = 0; i < (small ? 3000 : 9000); i++) {
+      const px = h + gauss() * h * 0.11, py = h + gauss() * h * 0.11;
+      x.fillStyle = 'hsla(' + (35 + Math.random() * 15) + ',85%,' + (78 + Math.random() * 15) + '%,' + (0.25 + Math.random() * 0.5) + ')';
+      x.beginPath(); x.arc(px, py, 0.4 + Math.random() * 1.3, 0, 6.2832); x.fill();
+    }
+
+    // glowing core
+    const core = x.createRadialGradient(h, h, 0, h, h, h * 0.24);
+    core.addColorStop(0, 'rgba(255,250,230,1)');
+    core.addColorStop(.12, 'rgba(255,220,170,.85)');
+    core.addColorStop(.4, 'rgba(190,140,255,.30)');
+    core.addColorStop(1, 'rgba(0,0,0,0)');
+    x.fillStyle = core; x.fillRect(0, 0, S, S);
+    return o;
+  }
+  const galaxy = buildGalaxy();
+
+  // ---- background stars (re-made on resize) ----
+  let W, H, field;
   function resize() {
     const d = window.devicePixelRatio || 1;
     W = c.width = innerWidth * d; H = c.height = innerHeight * d;
-    stars = Array.from({ length: N }, () => {
-      const r = Math.pow(Math.random(), 1.5);
-      const arm = Math.floor(Math.random() * ARMS);
-      const spread = (Math.random() - 0.5) * 0.9 * (1 - r * 0.5);
-      return { r, a: (arm / ARMS) * Math.PI * 2 + r * 5.5 + spread,
-               s: Math.random() * 1.5 + 0.5, h: 205 + r * 95 + Math.random() * 30,
-               t: Math.random() * 6.28 };
-    });
-  }
-  function frame(t) {
-    ctx.globalCompositeOperation = 'source-over';
-    ctx.clearRect(0, 0, W, H);
-    const d = window.devicePixelRatio || 1;
-    const cx = W * 0.62, cy = H * 0.52, R = Math.min(W, H) * 0.7;
-    ctx.globalCompositeOperation = 'lighter';
-    [[0.6,'rgba(130,80,255,.30)'],[1.0,'rgba(60,120,255,.16)'],[1.4,'rgba(255,90,180,.10)']]
-      .forEach(([k, col]) => {
-        const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, R * k);
-        g.addColorStop(0, col); g.addColorStop(1, 'rgba(0,0,0,0)');
-        ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-      });
-    const rot = t * 0.00002;
-    for (const p of stars) {
-      const ang = p.a + rot * (1.4 - p.r);
-      const x = cx + Math.cos(ang) * p.r * R;
-      const y = cy + Math.sin(ang) * p.r * R * 0.5;
-      const tw = 0.7 + 0.3 * Math.sin(t * 0.002 + p.t);
-      ctx.fillStyle = 'hsla(' + p.h + ',90%,' + (72 + (1 - p.r) * 20) + '%,' + (0.9 * tw) + ')';
-      ctx.beginPath(); ctx.arc(x, y, p.s * d, 0, 6.2832); ctx.fill();
+    field = document.createElement('canvas'); field.width = W; field.height = H;
+    const f = field.getContext('2d');
+    for (let i = 0; i < 420; i++) {
+      f.fillStyle = 'rgba(' + (200 + Math.random() * 55) + ',' + (210 + Math.random() * 45) + ',255,' + (0.2 + Math.random() * 0.6) + ')';
+      f.beginPath(); f.arc(Math.random() * W, Math.random() * H, (0.4 + Math.random() * 0.9) * d, 0, 6.2832); f.fill();
     }
-    const core = ctx.createRadialGradient(cx, cy, 0, cx, cy, R * 0.25);
-    core.addColorStop(0, 'rgba(255,248,225,1)');
-    core.addColorStop(0.15, 'rgba(255,214,160,.8)');
-    core.addColorStop(0.5, 'rgba(170,130,255,.28)');
-    core.addColorStop(1, 'rgba(0,0,0,0)');
-    ctx.fillStyle = core; ctx.fillRect(0, 0, W, H);
+  }
+  addEventListener('resize', resize); resize();
+
+  function frame(t) {
+    ctx.clearRect(0, 0, W, H);
+    ctx.drawImage(field, 0, 0);
+    const cx = W * 0.66, cy = H * 0.58, D = Math.min(W, H) * 1.45;
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.scale(1, 0.58);                // tilt the disc
+    ctx.rotate(t * 0.00003);           // slow spin
+    ctx.globalAlpha = 0.9;
+    ctx.drawImage(galaxy, -D / 2, -D / 2, D, D);
+    ctx.restore();
     requestAnimationFrame(frame);
   }
-  addEventListener('resize', resize); resize(); requestAnimationFrame(frame);
+  requestAnimationFrame(frame);
 })();
 </script>
 <!--GX-END-->
 </body>
 </html>
+
 
