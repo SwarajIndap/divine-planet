@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -2116,6 +2116,104 @@ loadProfiles();
 })();
 </script>
 <!--WORLD-END-->
+<!--LUX-START-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+.dp-card{
+  position:relative !important;
+  background:linear-gradient(160deg,rgba(24,22,48,.82),rgba(10,10,26,.78)) !important;
+  -webkit-backdrop-filter:blur(14px) saturate(140%);backdrop-filter:blur(14px) saturate(140%);
+  border:1px solid rgba(226,190,120,.22) !important;
+  border-radius:20px !important;
+  padding:28px 26px !important;
+  box-shadow:0 18px 50px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,235,190,.08) !important;
+  transition:transform .35s ease,box-shadow .35s ease,border-color .35s ease;
+  font-family:'Inter',system-ui,sans-serif !important;
+}
+.dp-card::before{
+  content:"";position:absolute;left:26px;right:26px;top:0;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(240,205,130,.9),transparent);
+}
+.dp-card:hover{
+  transform:translateY(-4px);
+  border-color:rgba(240,205,130,.5) !important;
+  box-shadow:0 26px 70px rgba(0,0,0,.6),0 0 40px rgba(226,170,70,.12) !important;
+}
+.dp-eyebrow{
+  font-family:'Inter',sans-serif !important;font-size:11px !important;font-weight:600 !important;
+  letter-spacing:.28em !important;text-transform:uppercase !important;color:#d9b36a !important;
+  margin-bottom:10px !important;
+}
+.dp-title{
+  font-family:'Cormorant Garamond',Georgia,serif !important;font-size:30px !important;font-weight:600 !important;
+  line-height:1.15 !important;letter-spacing:.01em !important;margin:0 0 14px !important;
+  background:linear-gradient(180deg,#fff4d6,#e6b862);-webkit-background-clip:text;background-clip:text;
+  -webkit-text-fill-color:transparent;color:#f1cf8c !important;
+}
+.dp-card p,.dp-card span,.dp-card label{color:rgba(235,232,250,.78);font-size:14.5px;line-height:1.6}
+.dp-card input,.dp-card select{
+  background:rgba(255,255,255,.04) !important;border:1px solid rgba(226,190,120,.22) !important;
+  border-radius:12px !important;color:#f3efe6 !important;padding:13px 14px !important;
+  transition:border-color .25s,box-shadow .25s;
+}
+.dp-card input:focus,.dp-card select:focus{
+  outline:none !important;border-color:#e6b862 !important;box-shadow:0 0 0 3px rgba(230,184,98,.15) !important;
+}
+.dp-btn{
+  border-radius:12px !important;font-family:'Inter',sans-serif !important;font-weight:600 !important;
+  letter-spacing:.03em !important;transition:transform .2s ease,box-shadow .25s ease,filter .25s ease;
+  text-decoration:none !important;
+}
+.dp-btn:hover{transform:translateY(-2px)}
+.dp-btn-primary{
+  background:linear-gradient(135deg,#f6d894 0%,#e0a23c 55%,#c47f1c 100%) !important;
+  color:#1b1205 !important;border:0 !important;
+  box-shadow:0 8px 22px rgba(224,162,60,.35),inset 0 1px 0 rgba(255,255,255,.45) !important;
+}
+.dp-btn-primary *{color:#1b1205 !important}
+.dp-btn-primary:hover{filter:brightness(1.07);box-shadow:0 12px 30px rgba(224,162,60,.5),inset 0 1px 0 rgba(255,255,255,.5) !important}
+.dp-btn-ghost{
+  background:rgba(255,255,255,.04) !important;color:#f0e7d2 !important;
+  border:1px solid rgba(226,190,120,.28) !important;
+}
+.dp-btn-ghost:hover{background:rgba(226,190,120,.1) !important;border-color:rgba(240,205,130,.6) !important}
+@media (max-width:600px){.dp-title{font-size:26px !important}.dp-card{padding:22px 18px !important}}
+</style>
+<script>
+(function(){
+  var names=['reports & sessions','video call','phone','shop'];
+  function leafFor(t){
+    var a=document.body.querySelectorAll('*');
+    for(var i=0;i<a.length;i++){var e=a[i];
+      if(e.children.length===0&&e.textContent.trim().toLowerCase()===t&&!/^(SCRIPT|STYLE|OPTION)$/.test(e.tagName))return e;}
+    return null;
+  }
+  var eyes=[];names.forEach(function(n){var l=leafFor(n);if(l)eyes.push(l);});
+  eyes.forEach(function(eye){
+    var card=eye;
+    while(card.parentElement&&card.parentElement!==document.body){
+      var p=card.parentElement,others=0;
+      eyes.forEach(function(o){if(o!==eye&&p.contains(o))others++;});
+      if(others>0)break;
+      card=p;
+    }
+    card.classList.add('dp-card');
+    eye.classList.add('dp-eyebrow');
+    var t=eye.nextElementSibling;
+    if(!t&&eye.parentElement!==card)t=eye.parentElement.nextElementSibling;
+    if(t)t.classList.add('dp-title');
+    card.querySelectorAll('a,button').forEach(function(b){
+      var x=b.textContent.trim().toLowerCase();
+      if(x==='copy')return;
+      b.classList.add('dp-btn');
+      b.classList.add(/pay now|start|call now|shop now/.test(x)?'dp-btn-primary':'dp-btn-ghost');
+    });
+  });
+})();
+</script>
+<!--LUX-END-->
 </body>
 </html>
 
