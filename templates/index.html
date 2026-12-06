@@ -2358,6 +2358,38 @@ h3{font-size:clamp(23px,3vw,30px) !important}
 })();
 </script>
 <!--CLEANWELCOME-END-->
+<!--BRIGHT-START-->
+<style>
+.dp-brand-bright,.dp-brand-bright *{
+  font-family:'Cormorant Garamond',Georgia,serif !important;
+  font-weight:700 !important;
+  font-size:34px !important;
+  letter-spacing:.07em !important;
+  line-height:1.1 !important;
+  opacity:1 !important;
+  background:linear-gradient(180deg,#fffbe8 0%,#ffe9a8 35%,#ffc94d 70%,#f0a81c 100%) !important;
+  -webkit-background-clip:text !important;background-clip:text !important;
+  -webkit-text-fill-color:transparent !important;
+  color:#ffe9a8 !important;
+  filter:drop-shadow(0 0 10px rgba(255,190,70,.55)) drop-shadow(0 1px 0 rgba(0,0,0,.4));
+}
+@media (max-width:600px){.dp-brand-bright,.dp-brand-bright *{font-size:26px !important}}
+</style>
+<script>
+(function(){
+  var all=document.body.querySelectorAll('*'),best=null;
+  for(var i=0;i<all.length;i++){
+    var e=all[i];
+    if(/^(SCRIPT|STYLE|LINK|OPTION|TITLE|IMG|SVG|BODY|HTML)$/i.test(e.tagName))continue;
+    if(e.textContent.trim().toLowerCase()!=='divine planet')continue;
+    var r=e.getBoundingClientRect();
+    if(r.top>200)continue;
+    if(!best||e.querySelectorAll('*').length<best.querySelectorAll('*').length)best=e;
+  }
+  if(best)best.classList.add('dp-brand-bright');
+})();
+</script>
+<!--BRIGHT-END-->
 </body>
 </html>
 
