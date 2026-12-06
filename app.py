@@ -1,4 +1,4 @@
-"""Divine Planet — local web app and JSON API."""
+"""Divine Planet - local web app and JSON API."""
 from __future__ import annotations
 
 import os
@@ -13,6 +13,15 @@ from divine.panchang import daily_panchang
 
 ROOT = Path(__file__).resolve().parent
 app = App()
+# On a public host (Render sets RENDER=true) saved profiles stay in each visitor's browser instead of a
+# shared server file, so one visitor can never see another's birth data.
+# Hosting platforms (Render, Railway, Heroku...) set PORT; locally it is unset.
+PUBLIC = bool(os.environ.get("RENDER") or os.environ.get("DP_PUBLIC") or os.environ.get("PORT"))
+
+
+def _private_only():
+    if PUBLIC:
+        raise ValueError("Server-side profiles are disabled on the public site; profiles are kept in your browser.")
 
 
 def _api(fn):
@@ -35,7 +44,7 @@ def index():
 def health():
     return jsonify({"ok": True, "engine": f"Swiss Ephemeris {swe.version}",
                     "ayanamsas": {k: v[1] for k, v in engine.AYANAMSAS.items()},
-                    "house_systems": engine.HOUSE_SYSTEMS, "ai_enabled": bool(os.environ.get("ANTHROPIC_API_KEY"))})
+                    "house_systems": engine.HOUSE_SYSTEMS, "profiles_on_server": not PUBLIC, "ai_enabled": bool(os.environ.get("ANTHROPIC_API_KEY"))})
 
 
 @app.get("/api/places")
@@ -78,12 +87,13 @@ def ask_api():
 
 @app.get("/api/profiles")
 def profiles_list():
-    return _api(lambda: {"profiles": store.list_profiles()})
+    return _api(lambda: (_private_only(), {"profiles": store.list_profiles()})[1])
 
 
 @app.post("/api/profiles")
 def profiles_save():
     def run():
+        _private_only()
         body = request.get_json()
         engine.calculate_chart(body)          # validate before saving
         return store.save_profile(body)
@@ -92,7 +102,7 @@ def profiles_save():
 
 @app.post("/api/profiles/delete")
 def profiles_delete():
-    return _api(lambda: {"deleted": store.delete_profile(request.get_json().get("id", ""))})
+    return _api(lambda: _private_only() or {"deleted": store.delete_profile(request.get_json().get("id", ""))})
 
 
 @app.get("/api/contact")
@@ -119,7 +129,7 @@ def video_session():
 def report_page():
     try:
         args = dict(request.args)
-        if args.get("profile"):
+        if args.get("profile") and not PUBLIC:
             p = store.get_profile(args["profile"])
             if not p:
                 raise ValueError("Profile not found.")
@@ -130,4 +140,4 @@ def report_page():
 
 
 if __name__ == "__main__":
-    app.run(host="127.0.0.1", port=int(os.environ.get("PORT", 5000)))
+    app.run(host=os.environ.get("HOST", "0.0.0.0" if PUBLIC else "127.0.0.1"), port=int(os.environ.get("PORT", 5000)))
