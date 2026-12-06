@@ -1604,8 +1604,147 @@ loadProfiles();
 })();
 </script>
 <!--MAIL-END-->
+<!--STAR-START-->
+<style>
+  #sb-cv { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 99996; pointer-events: none; }
+  @keyframes sbPulse {
+    0%   { box-shadow: 0 0 0 0 rgba(245,158,11,.60), 0 0 0 0 rgba(255,214,102,.40); }
+    100% { box-shadow: 0 0 0 16px rgba(245,158,11,0), 0 0 0 30px rgba(255,214,102,0); }
+  }
+  .sb-pulse { animation: sbPulse .7s cubic-bezier(.2,.7,.2,1); }
+  @media (prefers-reduced-motion: reduce) { .sb-pulse { animation: none; } }
+</style>
+<canvas id="sb-cv"></canvas>
+<script>
+(() => {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const ANYWHERE = true;            // false = only buttons, tabs and links burst
+  const cv = document.getElementById('sb-cv'), ctx = cv.getContext('2d');
+  const PAL_D = ['255,214,102', '255,170,60', '255,244,214', '255,130,70'];
+  const PAL_L = ['217,119,6', '245,158,11', '180,83,9', '124,58,237'];
+  let D = 1, fx = [], raf = 0, last = 0;
+
+  function size() { D = window.devicePixelRatio || 1; cv.width = innerWidth * D; cv.height = innerHeight * D; }
+  addEventListener('resize', size); size();
+
+  const R = (a, b) => a + Math.random() * (b - a);
+  const ease = p => 1 - Math.pow(1 - p, 3);
+
+  function burst(x, y, big) {
+    x *= D; y *= D;
+    const s = big ? 1 : 0.62;
+    fx.push({ k: 'flash', x, y, age: 0, dur: 16, r: 54 * s * D, delay: 0 });
+    fx.push({ k: 'ring', x, y, age: 0, dur: 40, r: 50 * s * D, w: 2.4, delay: 0 });
+    fx.push({ k: 'ring', x, y, age: 0, dur: 46, r: 80 * s * D, w: 1.2, delay: 6 });
+    const rays = big ? 12 : 8, off = R(0, 6.28);
+    for (let i = 0; i < rays; i++) {
+      fx.push({ k: 'ray', x, y, age: 0, dur: R(26, 34), a: off + i * 6.2832 / rays,
+        r0: 12 * s * D, len: R(24, 40) * s * D, delay: 0 });
+    }
+    const stars = big ? 9 : 5;
+    for (let i = 0; i < stars; i++) {
+      const a = R(0, 6.2832), sp = R(1.6, 4.2) * s * D;
+      fx.push({ k: 'star', x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 0.4 * D,
+        age: 0, dur: R(34, 56), size: R(4, 9) * s * D, rot: R(0, 6.28), vr: R(-0.12, 0.12),
+        c: (Math.random() * 4) | 0, delay: R(0, 4) });
+    }
+    for (let i = 0; i < (big ? 14 : 8); i++) {
+      const a = R(0, 6.2832), sp = R(0.8, 3) * s * D;
+      fx.push({ k: 'dot', x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
+        age: 0, dur: R(24, 44), size: R(0.9, 2.2) * D, c: (Math.random() * 4) | 0, delay: 0 });
+    }
+    if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); }
+  }
+
+  function star(x, y, r, rot) {
+    ctx.beginPath();
+    for (let i = 0; i < 8; i++) {
+      const a = rot + i * Math.PI / 4, rr = i % 2 ? r * 0.26 : r;
+      const px = x + Math.cos(a) * rr, py = y + Math.sin(a) * rr;
+      i ? ctx.lineTo(px, py) : ctx.moveTo(px, py);
+    }
+    ctx.closePath(); ctx.fill();
+  }
+
+  function frame(now) {
+    raf = 0;
+    const dt = Math.min(2.4, (now - last) / 16.667 || 1); last = now;
+    const light = document.documentElement.classList.contains('gx-light');
+    const pal = light ? PAL_L : PAL_D;
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    ctx.globalCompositeOperation = light ? 'source-over' : 'lighter';
+    ctx.lineCap = 'round';
+
+    for (let i = fx.length - 1; i >= 0; i--) {
+      const f = fx[i];
+      if (f.delay > 0) { f.delay -= dt; continue; }
+      f.age += dt;
+      const p = f.age / f.dur;
+      if (p >= 1) { fx.splice(i, 1); continue; }
+
+      if (f.k === 'flash') {
+        const r = f.r * (0.5 + ease(p) * 0.9);
+        const g = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, r);
+        g.addColorStop(0, 'rgba(' + pal[2] + ',' + (0.85 * (1 - p)) + ')');
+        g.addColorStop(0.4, 'rgba(' + pal[0] + ',' + (0.40 * (1 - p)) + ')');
+        g.addColorStop(1, 'rgba(' + pal[1] + ',0)');
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(f.x, f.y, r, 0, 6.2832); ctx.fill();
+      } else if (f.k === 'ring') {
+        ctx.strokeStyle = 'rgba(' + pal[0] + ',' + (0.85 * (1 - p)) + ')';
+        ctx.lineWidth = Math.max(0.4, f.w * D * (1 - p));
+        ctx.beginPath(); ctx.arc(f.x, f.y, f.r * ease(p), 0, 6.2832); ctx.stroke();
+      } else if (f.k === 'ray') {
+        const e = ease(p), a0 = f.r0 + f.len * e * 0.9, a1 = a0 + f.len * (1 - p) * 0.9;
+        const x0 = f.x + Math.cos(f.a) * a0, y0 = f.y + Math.sin(f.a) * a0;
+        const x1 = f.x + Math.cos(f.a) * a1, y1 = f.y + Math.sin(f.a) * a1;
+        const g = ctx.createLinearGradient(x0, y0, x1, y1);
+        g.addColorStop(0, 'rgba(' + pal[1] + ',' + (0.9 * (1 - p)) + ')');
+        g.addColorStop(1, 'rgba(' + pal[0] + ',0)');
+        ctx.strokeStyle = g; ctx.lineWidth = 1.6 * D * (1 - p * 0.5);
+        ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+      } else if (f.k === 'star') {
+        f.x += f.vx * dt; f.y += f.vy * dt; f.vx *= Math.pow(0.955, dt); f.vy *= Math.pow(0.955, dt);
+        f.vy += 0.035 * D * dt; f.rot += f.vr * dt;
+        const tw = 0.75 + 0.25 * Math.sin(f.age * 0.7);
+        const sz = f.size * (1 - p * 0.65) * tw;
+        ctx.fillStyle = 'rgba(' + pal[f.c] + ',' + (0.95 * (1 - p)) + ')';
+        star(f.x, f.y, sz, f.rot);
+        if (!light) {
+          const g = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, sz * 2.4);
+          g.addColorStop(0, 'rgba(' + pal[f.c] + ',' + (0.30 * (1 - p)) + ')');
+          g.addColorStop(1, 'rgba(' + pal[f.c] + ',0)');
+          ctx.fillStyle = g; ctx.beginPath(); ctx.arc(f.x, f.y, sz * 2.4, 0, 6.2832); ctx.fill();
+        }
+      } else {
+        f.x += f.vx * dt; f.y += f.vy * dt; f.vx *= Math.pow(0.95, dt); f.vy *= Math.pow(0.95, dt);
+        ctx.fillStyle = 'rgba(' + pal[f.c] + ',' + (0.9 * (1 - p)) + ')';
+        ctx.beginPath(); ctx.arc(f.x, f.y, f.size * (1 - p * 0.5), 0, 6.2832); ctx.fill();
+      }
+    }
+    ctx.globalCompositeOperation = 'source-over';
+    if (fx.length) raf = requestAnimationFrame(frame);
+  }
+
+  const TEXTY = 'input:not([type=button]):not([type=submit]):not([type=checkbox]):not([type=radio]):not([type=range]),textarea,select,option';
+  document.addEventListener('pointerdown', e => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    const t = e.target;
+    if (!t || !t.closest) return;
+    if (t.closest(TEXTY)) return;
+    const hit = t.closest('button, [role="button"], a, summary, [class*="tab"], [class*="pill"]');
+    if (!hit && !ANYWHERE) return;
+    burst(e.clientX, e.clientY, !!hit);
+    if (hit && hit.tagName !== 'A') {
+      hit.classList.remove('sb-pulse'); void hit.offsetWidth; hit.classList.add('sb-pulse');
+      setTimeout(() => hit.classList.remove('sb-pulse'), 750);
+    }
+  }, true);
+})();
+</script>
+<!--STAR-END-->
 </body>
 </html>
+
 
 
 
