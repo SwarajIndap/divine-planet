@@ -1098,8 +1098,152 @@ loadProfiles();
 })();
 </script>
 <!--GX-END-->
+<!--FX-START-->
+<style>
+  html { scroll-behavior: smooth; scrollbar-width: thin; scrollbar-color: rgba(160,150,255,.38) transparent; }
+  * { scrollbar-width: thin; scrollbar-color: rgba(160,150,255,.38) transparent; }
+  ::selection { background: rgba(245,158,11,.35); }
+  body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+
+  /* smooth state changes (specific properties only, never "all") */
+  button, [role="button"], select, input, textarea, summary, a, aside,
+  [class*="card"], [class*="panel"], [class*="tab"], [class*="pill"] {
+    transition: background-color .25s ease, color .25s ease, border-color .25s ease,
+                box-shadow .3s ease, transform .28s cubic-bezier(.2,.8,.2,1),
+                filter .25s ease, opacity .25s ease;
+  }
+
+  /* buttons */
+  button:not(:disabled):hover { transform: translateY(-1px); filter: brightness(1.10); box-shadow: 0 6px 18px rgba(0,0,0,.22); }
+  button:not(:disabled):active { transform: translateY(0) scale(.97); filter: brightness(.96); box-shadow: none; transition-duration: .08s; }
+  button:disabled { opacity: .55; cursor: not-allowed; }
+  button { cursor: pointer; }
+
+  /* focus rings */
+  button:focus-visible, select:focus-visible, summary:focus-visible, a:focus-visible {
+    outline: none; box-shadow: 0 0 0 3px rgba(245,158,11,.38);
+  }
+  input:focus, select:focus, textarea:focus {
+    outline: none; border-color: #f59e0b !important; box-shadow: 0 0 0 3px rgba(245,158,11,.22);
+  }
+  select:hover, input:hover, textarea:hover { border-color: rgba(245,158,11,.45); }
+
+  /* cards */
+  html:not(.gx-light) aside:hover, html:not(.gx-light) [class*="card"]:hover, html:not(.gx-light) [class*="panel"]:hover {
+    border-color: rgba(245,158,11,.38) !important;
+  }
+  html.gx-light aside:hover, html.gx-light [class*="card"]:hover, html.gx-light [class*="panel"]:hover {
+    border-color: rgba(217,119,6,.45) !important;
+  }
+
+  /* entrance animation (added by the script below) */
+  @keyframes pxIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+  .px-in { animation: pxIn .5s cubic-bezier(.16,1,.3,1) both; animation-delay: var(--px-d, 0ms); }
+
+  details[open] > *:not(summary) { animation: pxIn .35s cubic-bezier(.16,1,.3,1) both; }
+  summary { cursor: pointer; }
+
+  /* popups */
+  @keyframes pxFade { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes pxPop  { from { opacity: 0; transform: translateY(14px) scale(.96); } to { opacity: 1; transform: none; } }
+  @keyframes pxToast { from { opacity: 0; transform: translate(-50%, 14px); } to { opacity: 1; transform: translate(-50%, 0); } }
+  #ax-modal.open { animation: pxFade .25s ease both; }
+  #ax-modal.open #ax-box { animation: pxPop .38s cubic-bezier(.16,1,.3,1) both; }
+  #ax-box > *:not(button) { animation: pxIn .4s cubic-bezier(.16,1,.3,1) both; }
+  #pay-toast { animation: pxToast .38s cubic-bezier(.16,1,.3,1) both; }
+
+  /* theme switch: colours cross-fade, galaxy dips instead of snapping */
+  @keyframes pxDip { 0% { opacity: 1; } 35% { opacity: .2; } 100% { opacity: 1; } }
+  html.px-theme *, html.px-theme *::before, html.px-theme *::after {
+    transition: background-color .5s ease, color .5s ease, border-color .5s ease,
+                box-shadow .5s ease, fill .5s ease, stroke .5s ease !important;
+  }
+  html.px-theme #gx { animation: pxDip .8s ease; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+    html { scroll-behavior: auto; }
+  }
+</style>
+<script>
+(() => {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const IGN = el => !!(el && el.closest && el.closest('#gx,#ax-modal,#pay-toast,script,style,select,option,.px-no'));
+
+  function pop(el, delay) {
+    if (!el || el.classList.contains('px-in')) return;
+    el.style.setProperty('--px-d', (delay || 0) + 'ms');
+    el.classList.add('px-in');
+    const clean = () => { el.classList.remove('px-in'); el.style.removeProperty('--px-d'); };
+    const done = e => { if (e.target !== el) return; el.removeEventListener('animationend', done); clean(); };
+    el.addEventListener('animationend', done);
+    setTimeout(clean, 1100);
+  }
+
+  // an existing element becoming visible (tab panels etc.)
+  const SHOWN = /^(active|show|shown|open|visible|current|selected|is-active)$/i;
+  const HIDE = /^(hidden|hide|d-none|is-hidden|collapsed)$/i;
+  const toks = s => (s || '').split(/\s+/).filter(Boolean);
+  function revealed(m) {
+    const t = m.target;
+    if (t === document.documentElement || t === document.body || t.tagName === 'BUTTON' || IGN(t)) return;
+    let show = false;
+    if (m.attributeName === 'hidden') {
+      show = m.oldValue !== null && !t.hasAttribute('hidden');
+    } else if (m.attributeName === 'style') {
+      show = /display\s*:\s*none/i.test(m.oldValue || '') && !/display\s*:\s*none/i.test(t.getAttribute('style') || '');
+    } else if (m.attributeName === 'class') {
+      const o = toks(m.oldValue), n = toks(t.getAttribute('class'));
+      const gained = n.some(x => !o.includes(x) && SHOWN.test(x));
+      const lostHide = o.some(x => !n.includes(x) && HIDE.test(x));
+      show = (gained && t.offsetHeight > 80) || lostHide;
+    }
+    if (show && t.getClientRects().length) pop(t, 0);
+  }
+
+  const mo = new MutationObserver(list => {
+    const added = [];
+    for (const m of list) {
+      if (m.type === 'childList') {
+        m.addedNodes.forEach(n => { if (n.nodeType === 1 && !IGN(n)) added.push(n); });
+      } else if (m.type === 'attributes') {
+        revealed(m);
+      }
+    }
+    const tops = added.filter(n => !added.some(o => o !== n && o.contains(n)));
+    tops.forEach((n, i) => {
+      if (n.isConnected && (n.offsetHeight > 28 || n.children.length)) pop(n, Math.min(i, 7) * 45);
+    });
+  });
+  mo.observe(document.body, { subtree: true, childList: true, attributes: true,
+                              attributeFilter: ['hidden', 'class', 'style'], attributeOldValue: true });
+
+  // staggered entrance on first load
+  requestAnimationFrame(() => {
+    const sel = Array.from(document.querySelectorAll('aside, [class*="card"], [class*="panel"]'))
+      .filter(e => !IGN(e));
+    const tops = sel.filter(e => !sel.some(o => o !== e && o.contains(e)));
+    tops.forEach((e, i) => pop(e, i * 70));
+  });
+
+  // theme toggle: cross-fade colours
+  document.addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    const sig = (b.textContent || '').trim() + ' ' + (b.getAttribute('aria-label') || '') + ' ' + (b.title || '');
+    if (/[\u25D0\u25D1\u25D2\u25D3\u2600\u263E\u{1F319}\u{1F31E}]|theme|dark|light/iu.test(sig)) {
+      const h = document.documentElement;
+      h.classList.add('px-theme');
+      clearTimeout(window.__pxT);
+      window.__pxT = setTimeout(() => h.classList.remove('px-theme'), 900);
+    }
+  }, true);
+})();
+</script>
+<!--FX-END-->
 </body>
 </html>
+
 
 
 
