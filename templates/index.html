@@ -1858,9 +1858,9 @@ loadProfiles();
       if (!d.ok) { show('<h3>Could not calculate</h3><p>' + esc(d.error || 'Server error') + '</p>'); return; }
       const dos = d.items.filter(x => x.kind === 'dosha'), yg = d.items.filter(x => x.kind === 'yoga' && x.present);
       let h = '<h3>Yogas &amp; Doshas</h3><p>Moon sign: <b>' + esc(d.moon_sign) + '</b></p><h4>Doshas</h4>';
-      h += dos.map(x => '<div class="sx-row"><b>' + esc(x.name) + '</b><span class="sx-pill ' + (x.present ? 'sx-bad' : 'sx-off') + '">' +
-        (x.present ? 'Present' : 'Not present') + '</span><div>' + esc(x.note) + '</div></div>').join('');
-      h += '<h4>Yogas formed</h4>';
+      h += dos.map(x => '<div class="sx-row"><b>' + esc(x.name) + '</b><span class="sx-pill ' + (x.present ? 'sx-on' : 'sx-off') + '">' +
+        (x.present ? 'Noted' : 'Clear') + '</span><div>' + esc(x.note) + '</div></div>').join('');
+      h += '<p class="sx-note">Doshas are traditional indicators, not a verdict. Many people with them live happy, successful lives, and context and remedies matter.</p><h4>Yogas formed</h4>';
       h += yg.length ? yg.map(x => '<div class="sx-row"><b>' + esc(x.name) + '</b><span class="sx-pill sx-on">Formed</span><div>' + esc(x.note) + '</div></div>').join('')
                      : '<p>None of the yogas checked here are formed in this chart. Many other yogas exist; an astrologer can review the full chart.</p>';
       h += '<p class="sx-note">Based on simplified classical rules using the whole-sign Lahiri chart. Many astrologers apply extra conditions and cancellations, so treat this as a starting point and not a verdict.</p>';
@@ -1874,7 +1874,7 @@ loadProfiles();
     try {
       const r = await fetch('/api/daily-horoscope'); const d = await r.json();
       if (!d.ok) { show('<h3>Could not load</h3><p>' + esc(d.error || 'Server error') + '</p>'); return; }
-      const cls = { Favourable: 'sx-f', Mixed: 'sx-m', Challenging: 'sx-c' };
+      const cls = { Favourable: 'sx-f', Mixed: 'sx-m', Challenging: 'sx-m' };
       let h = '<h3>Daily Horoscope</h3><p>' + esc(d.date) + '. Moon in <b>' + esc(d.moon_sign) + '</b>, ' + esc(d.nakshatra) +
         ' nakshatra. Lucky colour today: <b>' + esc(d.colour) + '</b>.</p><p>Choose your Moon sign (Rashi):</p><div class="sx-grid">' +
         d.signs.map((s, i) => '<button type="button" class="sx-sign" data-i="' + i + '"><span>' + SYM[i] + '</span>' + esc(s.sign) + '</button>').join('') +
@@ -1884,7 +1884,7 @@ loadProfiles();
         const s = d.signs[i];
         box.querySelectorAll('.sx-sign').forEach((b, k) => b.classList.toggle('on', k === i));
         box.querySelector('#sx-hr').innerHTML = '<div class="sx-row"><b>' + esc(s.sign) + '</b><span class="sx-pill ' + (cls[s.tone] || 'sx-m') + '">' +
-          esc(s.tone) + '</span><div>Moon is in house ' + s.house + ' from your sign.</div><p>' + esc(s.text) + '</p></div>';
+          esc(s.tone === 'Challenging' ? 'Go gently' : s.tone) + '</span><div>Moon is in house ' + s.house + ' from your sign.</div><p>' + esc(s.text) + '</p></div>';
       };
       box.querySelectorAll('.sx-sign').forEach(b => { b.onclick = () => pick(+b.dataset.i); });
       pick(0);
@@ -2036,8 +2036,89 @@ loadProfiles();
 })();
 </script>
 <!--ICON-END-->
+<!--WORLD-START-->
+<style>
+  #wd-bar { position: relative; z-index: 2; text-align: center; padding: 9px 40px; font-size: 13.5px; line-height: 1.45;
+    color: #f1ecff; background: linear-gradient(90deg, rgba(245,158,11,.16), rgba(124,58,237,.18), rgba(245,158,11,.16));
+    border-bottom: 1px solid rgba(245,158,11,.30); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+  #wd-bar .wd-l1 { font-weight: 700; }
+  #wd-bar .wd-l3 { font-size: 12px; opacity: .78; margin-top: 2px; }
+  #wd-bar .wd-x { position: absolute; right: 10px; top: 4px; background: transparent !important; border: 0 !important;
+    color: inherit; font-size: 20px; cursor: pointer; box-shadow: none !important; padding: 2px 8px; }
+  html.gx-light #wd-bar { color: #2a2150; background: linear-gradient(90deg, rgba(245,158,11,.20), rgba(124,58,237,.12), rgba(245,158,11,.20)); }
+  .wd-hint { display: block; font-size: 12px; opacity: .72; margin-top: 4px; }
+</style>
+<script>
+(() => {
+  let dismissed = false;
+  try { dismissed = sessionStorage.getItem('wdx') === '1'; } catch (e) {}
+  const tz = (Intl.DateTimeFormat().resolvedOptions().timeZone || '');
+  const india = /^Asia\/(Kolkata|Calcutta)$/.test(tz);
+  const greet = () => { const h = new Date().getHours(); return h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'; };
+  const tm = zone => {
+    try {
+      const o = { hour: 'numeric', minute: '2-digit', hour12: true };
+      if (zone) o.timeZone = zone;
+      return new Date().toLocaleTimeString('en-IN', o).toUpperCase();
+    } catch (e) { return ''; }
+  };
+
+  if (!dismissed) {
+    const bar = document.createElement('div');
+    bar.id = 'wd-bar';
+    bar.innerHTML = '<button type="button" class="wd-x" aria-label="Close">&times;</button><div class="wd-l1"></div><div class="wd-l2"></div><div class="wd-l3"></div>';
+    document.body.insertBefore(bar, document.body.firstChild);
+    const l1 = bar.querySelector('.wd-l1'), l2 = bar.querySelector('.wd-l2'), l3 = bar.querySelector('.wd-l3');
+    const update = () => {
+      l1.textContent = '\uD83D\uDE4F Namaste! ' + greet() + ', and welcome to Divine Planet.';
+      l2.textContent = india
+        ? 'Free Kundli, Panchang and daily horoscope for everyone. Reports and consultations are available too.'
+        : 'Welcome from around the world! Our astrologer is on India time (IST): it is ' + tm('Asia/Kolkata') +
+          ' IST there now and ' + tm() + ' for you. Use your birthplace time zone when making your chart.';
+      l3.textContent = 'Secure payments by Razorpay \u00B7 Your birth data stays private \u00B7 Helping people in India and worldwide';
+    };
+    update();
+    setInterval(update, 30000);
+    bar.querySelector('.wd-x').onclick = () => {
+      bar.remove();
+      try { sessionStorage.setItem('wdx', '1'); } catch (e) {}
+    };
+  }
+
+  // searchable time zone list + hint
+  function tzHelp() {
+    let inp = null;
+    for (const l of document.querySelectorAll('label')) {
+      if (l.textContent.trim().toLowerCase().indexOf('time zone') === 0) {
+        inp = l.control || l.querySelector('input') || (l.parentElement && l.parentElement.querySelector('input'));
+        break;
+      }
+    }
+    if (!inp) inp = document.querySelector('input[value*="/"]');
+    if (!inp || inp.dataset.wdTz) return !!(inp && inp.dataset.wdTz);
+    inp.dataset.wdTz = '1';
+    let zones = [];
+    try { zones = Intl.supportedValuesOf('timeZone').slice(); } catch (e) {}
+    if (zones.indexOf('Asia/Kolkata') < 0) zones.unshift('Asia/Kolkata');
+    const dl = document.createElement('datalist');
+    dl.id = 'wd-tzlist';
+    zones.forEach(z => { const o = document.createElement('option'); o.value = z; dl.appendChild(o); });
+    document.body.appendChild(dl);
+    inp.setAttribute('list', 'wd-tzlist');
+    const s = document.createElement('small');
+    s.className = 'wd-hint';
+    s.textContent = 'Use the time zone of your birthplace, e.g. America/New_York, Europe/London, Asia/Dubai.';
+    inp.insertAdjacentElement('afterend', s);
+    return true;
+  }
+  let tries = 0;
+  const iv = setInterval(() => { if (tzHelp() || ++tries > 25) clearInterval(iv); }, 800);
+})();
+</script>
+<!--WORLD-END-->
 </body>
 </html>
+
 
 
 
