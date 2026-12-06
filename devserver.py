@@ -73,10 +73,13 @@ class App:
             def do_POST(self):
                 self._dispatch()
 
+            def do_HEAD(self):
+                self._dispatch(head=True)
+
             def log_message(self, fmt, *args):
                 print("[Divine Planet] " + (fmt % args))
 
-            def _dispatch(self):
+            def _dispatch(self, head=False):
                 parts = urlsplit(self.path)
                 fn = app.routes.get((self.command, parts.path))
                 if fn is None:
@@ -97,7 +100,8 @@ class App:
                 self.send_header("X-Content-Type-Options", "nosniff")
                 self.send_header("Cache-Control", "no-store")
                 self.end_headers()
-                self.wfile.write(res.body)
+                if not head:
+                    self.wfile.write(res.body)
 
-        print(f"\nDivine Planet is running at http://{host}:{port}\nPress Ctrl+C to stop.\n")
+        print(f"\nDivine Planet is running at http://{host}:{port}\nPress Ctrl+C to stop.\n", flush=True)
         ThreadingHTTPServer((host, port), Handler).serve_forever()

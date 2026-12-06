@@ -16,7 +16,7 @@ header{display:flex;justify-content:space-between;align-items:center;gap:12px;fl
 .brand h1{font:700 1.4rem Georgia,"Times New Roman",serif;letter-spacing:.04em;color:var(--accent);white-space:nowrap}
 #galaxy{position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,rgba(251,191,36,.12),transparent 36%),radial-gradient(ellipse at 22% 28%,rgba(56,189,248,.13),transparent 48%),radial-gradient(ellipse at 78% 68%,rgba(168,85,247,.12),transparent 50%),linear-gradient(180deg,#030610,#070d1f 55%,#03050c)}
 :root[data-theme="light"] #galaxy{display:none}
-:root:not([data-theme="light"]) body{background:#030610} :root:not([data-theme="light"]) .card{background:rgba(8,13,28,.86);backdrop-filter:blur(10px)}
+:root:not([data-theme="light"]) body{background:#030610} :root:not([data-theme="light"]) .card{background:rgba(8,13,28,.72);backdrop-filter:blur(8px)}
 .consult{margin-top:20px} .consult .grid2 .card{transition:transform .2s,border-color .2s} .consult .grid2 .card:hover{transform:translateY(-3px);border-color:var(--accent)}
 .tag{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
 a.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;border-radius:8px;padding:8px 12px;border:1px solid var(--inb);color:var(--text);background:var(--input)}
@@ -39,8 +39,8 @@ button:disabled{opacity:.6;cursor:wait}
 .suggest{position:absolute;z-index:5;left:0;right:0;top:100%;background:var(--card);border:1px solid var(--inb);border-radius:8px;max-height:220px;overflow:auto;display:none}
 .suggest div{padding:7px 10px;cursor:pointer;font-size:.9rem} .suggest div:hover{background:var(--input)}
 details summary{cursor:pointer;color:var(--muted);font-size:.85rem;margin:6px 0}
-.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
-.tabs button{border-radius:999px;padding:6px 14px;font-size:.9rem}
+.tabs{display:flex;gap:6px;flex-wrap:nowrap;overflow-x:auto;margin-bottom:12px;padding-bottom:4px;scrollbar-width:thin}.tabs button{white-space:nowrap;flex:0 0 auto}
+.tabs button{border-radius:999px;padding:6px 12px;font-size:.88rem}
 .tabs button.on{background:var(--accent2);color:#fff;border-color:var(--accent2)}
 main,aside{min-width:0} .charts>*{min-width:0} #vsel{max-width:100%}
 .panel{display:none} .panel.on{display:block}
@@ -441,27 +441,58 @@ $("#c-vid").onclick = async () => {
     out.innerHTML = `<a href="${esc(r.join_url)}" target="_blank" rel="noopener noreferrer" style="color:var(--accent);font-weight:700">Join room</a> · <a href="${esc(share)}" target="_blank" rel="noopener noreferrer" style="color:var(--accent)">Send link on WhatsApp</a><br><span class="muted">${esc(r.join_url)}</span>`;
   } catch(e){ out.textContent = e.message; } };
 
-/* ---------------- galaxy background (dark theme only) ---------------- */
+/* ---------------- galaxy + zodiac background (dark theme only) ---------------- */
 (function(){
   const cv = $("#galaxy-canvas"), ctx = cv.getContext("2d");
   if (!ctx || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  let w, h, stars = [], last = performance.now();
+  const SIGNS = [..."\u2648\u2649\u264A\u264B\u264C\u264D\u264E\u264F\u2650\u2651\u2652\u2653"].map(c => c + "\uFE0E"), PL = [["\u2609",.30,"#fde68a"],["\u263D",.38,"#e5e7eb"],["\u2642",.47,"#f87171"],["\u263F",.56,"#7dd3fc"],["\u2643",.66,"#fbbf24"],["\u2640",.76,"#f9a8d4"],["\u2644",.86,"#a78bfa"]].map(x => [x[0] + "\uFE0E", x[1], x[2]]);
+  let w, h, stars = [], shoot = null, nextShoot = 3, last = performance.now(), t = 0;
   function resize(){
     const dpr = Math.min(devicePixelRatio || 1, 2); w = innerWidth; h = innerHeight;
     cv.width = w * dpr; cv.height = h * dpr; cv.style.width = w + "px"; cv.style.height = h + "px"; ctx.setTransform(dpr,0,0,dpr,0,0);
-    const n = Math.min(320, Math.max(140, Math.floor(w * h / 5600))), R = Math.min(w, h) * .56;
-    stars = Array.from({length:n}, (_, i) => { const t = Math.pow(Math.random(), .72);
-      return {r:t*R, a:(i%3)*2.094 + t*3.1 + (Math.random()-.5)*.45, sp:.045+(1-t)*.055, s:.7+Math.random()*1.6,
-              al:.35+Math.random()*.65, tw:1.5+Math.random()*2.5, ph:Math.random()*6.28,
-              c: i%6===0 ? "253,230,138" : i%4===0 ? "125,211,252" : "248,250,252"}; });
+    const n = Math.min(420, Math.max(180, Math.floor(w * h / 4500))), R = Math.max(w, h) * .62;
+    stars = Array.from({length:n}, (_, i) => { const u = Math.pow(Math.random(), .7);
+      return {r:u*R, a:(i%4)*1.5708 + u*3.4 + (Math.random()-.5)*.5, sp:.02+(1-u)*.05, s:.6+Math.random()*1.7,
+              al:.35+Math.random()*.65, tw:1.2+Math.random()*2.5, ph:Math.random()*6.28,
+              c: i%7===0 ? "253,230,138" : i%4===0 ? "125,211,252" : i%9===0 ? "216,180,254" : "248,250,252"}; });
   }
   function frame(now){
     const dt = Math.min(now - last, 50) / 1000; last = now;
     if (document.documentElement.dataset.theme !== "light" && !document.hidden){
-      ctx.clearRect(0, 0, w, h); const cx = w/2, cy = h*.48;
+      t += dt; ctx.clearRect(0, 0, w, h);
+      const cx = w/2, cy = h*.5, m = Math.min(w, h);
+      // glowing core
+      const g = ctx.createRadialGradient(cx, cy, 2, cx, cy, m*.45);
+      g.addColorStop(0,"rgba(251,191,36,.20)"); g.addColorStop(.4,"rgba(168,85,247,.08)"); g.addColorStop(1,"rgba(3,6,16,0)");
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, m*.45, 0, 6.283); ctx.fill();
+      // stars
       for (const s of stars){ s.a += s.sp*dt; s.ph += s.tw*dt;
         ctx.fillStyle = `rgba(${s.c},${(s.al*(.65+.35*Math.sin(s.ph))).toFixed(3)})`;
-        ctx.beginPath(); ctx.arc(cx + Math.cos(s.a)*s.r, cy + Math.sin(s.a)*s.r*.68, s.s, 0, 6.283); ctx.fill(); }
+        ctx.beginPath(); ctx.arc(cx + Math.cos(s.a)*s.r, cy + Math.sin(s.a)*s.r*.62, s.s, 0, 6.283); ctx.fill(); }
+      // zodiac ring (slowly turning) with sign glyphs
+      const zr = m*.46; ctx.save(); ctx.translate(cx, cy); ctx.scale(1, .62);
+      ctx.strokeStyle = "rgba(251,191,36,.22)"; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.arc(0, 0, zr, 0, 6.283); ctx.stroke();
+      ctx.beginPath(); ctx.arc(0, 0, zr*.88, 0, 6.283); ctx.stroke();
+      ctx.font = Math.round(m*.034) + "px 'Segoe UI Symbol','DejaVu Sans','Noto Sans Symbols',serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillStyle = "rgba(253,230,138,.5)";
+      for (let i = 0; i < 12; i++){ const an = t*.03 + i*Math.PI/6;
+        ctx.fillText(SIGNS[i], Math.cos(an)*zr*.94, Math.sin(an)*zr*.94); }
+      // orbiting planets
+      ctx.font = Math.round(m*.03) + "px 'Segoe UI Symbol','DejaVu Sans','Noto Sans Symbols',serif";
+      PL.forEach(([glyph, rr, col], i) => { const an = t*(.22/(i+1.6)) + i*1.1;
+        const x = Math.cos(an)*zr*rr*1.0, y = Math.sin(an)*zr*rr*1.0;
+        ctx.strokeStyle = "rgba(148,163,184,.08)"; ctx.beginPath(); ctx.arc(0, 0, zr*rr, 0, 6.283); ctx.stroke();
+        ctx.shadowColor = col; ctx.shadowBlur = 12; ctx.fillStyle = col; ctx.fillText(glyph, x, y); ctx.shadowBlur = 0; });
+      ctx.restore();
+      // shooting star
+      nextShoot -= dt;
+      if (!shoot && nextShoot <= 0){ shoot = {x:Math.random()*w*.8, y:Math.random()*h*.4, vx:520+Math.random()*300, vy:220+Math.random()*160, life:0}; nextShoot = 5 + Math.random()*7; }
+      if (shoot){ shoot.life += dt; shoot.x += shoot.vx*dt; shoot.y += shoot.vy*dt;
+        const al = Math.max(0, 1 - shoot.life/1.1), L = .07;
+        const gr = ctx.createLinearGradient(shoot.x, shoot.y, shoot.x - shoot.vx*L, shoot.y - shoot.vy*L);
+        gr.addColorStop(0, `rgba(255,255,255,${al})`); gr.addColorStop(1, "rgba(255,255,255,0)");
+        ctx.strokeStyle = gr; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(shoot.x, shoot.y); ctx.lineTo(shoot.x - shoot.vx*L, shoot.y - shoot.vy*L); ctx.stroke();
+        if (shoot.life > 1.1) shoot = null; }
     }
     requestAnimationFrame(frame);
   }
