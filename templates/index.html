@@ -1262,8 +1262,8 @@ loadProfiles();
   #fire-canvas{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:1}
   .fire-logo{position:relative;z-index:2;transition:filter .3s ease}
   .fire-logo.fire-on{
-    filter:sepia(1) saturate(4) hue-rotate(-12deg) brightness(1.1)
-           drop-shadow(0 0 3px #ff8c00) drop-shadow(0 0 8px rgba(255,60,0,.7));
+    filter:sepia(1) saturate(5) hue-rotate(-12deg) brightness(1.15)
+           drop-shadow(0 0 4px #ffa000) drop-shadow(0 0 12px rgba(255,80,0,.85)) drop-shadow(0 0 22px rgba(255,40,0,.5));
   }
 </style>
 <canvas id="fire-canvas"></canvas>
@@ -1282,8 +1282,8 @@ loadProfiles();
 
   var spr=document.createElement('canvas');spr.width=spr.height=64;
   var sc=spr.getContext('2d'),g=sc.createRadialGradient(32,32,0,32,32,32);
-  g.addColorStop(0,'rgba(255,190,50,.9)');
-  g.addColorStop(.4,'rgba(255,100,0,.45)');
+  g.addColorStop(0,'rgba(255,210,70,.95)');
+  g.addColorStop(.35,'rgba(255,110,0,.55)');
   g.addColorStop(1,'rgba(255,30,0,0)');
   sc.fillStyle=g;sc.fillRect(0,0,64,64);
 
@@ -1291,15 +1291,15 @@ loadProfiles();
 
   function emit(){
     var r=logo.getBoundingClientRect();
-    for(var i=0;i<2;i++){
+    for(var i=0;i<4;i++){
       parts.push({
-        x:r.left+r.width*(0.1+0.8*Math.random()),
-        y:r.top+r.height*(0.6+0.4*Math.random()),
-        vx:(Math.random()-.5)*.4,
-        vy:-(.8+Math.random()*1.4),
-        s:10+Math.random()*14,
+        x:r.left+r.width*(0.05+0.9*Math.random()),
+        y:r.top+r.height*(0.55+0.45*Math.random()),
+        vx:(Math.random()-.5)*.5,
+        vy:-(1+Math.random()*1.8),
+        s:14+Math.random()*20,
         life:1,
-        decay:.02+Math.random()*.02,
+        decay:.016+Math.random()*.02,
         ph:Math.random()*6.28
       });
     }
@@ -1312,12 +1312,12 @@ loadProfiles();
     ctx.globalCompositeOperation='lighter';
     for(var i=parts.length-1;i>=0;i--){
       var p=parts[i];
-      p.x+=p.vx+Math.sin(t*2+p.ph)*.3;
+      p.x+=p.vx+Math.sin(t*2+p.ph)*.4;
       p.y+=p.vy;
       p.life-=p.decay;
       if(p.life<=0){parts.splice(i,1);continue;}
-      var size=p.s*(.4+p.life*.7);
-      ctx.globalAlpha=p.life*.5;
+      var size=p.s*(.4+p.life*.8);
+      ctx.globalAlpha=p.life*.65;
       ctx.drawImage(spr,p.x-size/2,p.y-size/2,size,size);
     }
     ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
