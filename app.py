@@ -1,4 +1,4 @@
-﻿"""Divine Planet — local web app and JSON API."""
+"""Divine Planet — local web app and JSON API."""
 from __future__ import annotations
 
 import os
@@ -129,17 +129,5 @@ def report_page():
         return html(f"<p style='font-family:sans-serif'>Could not build report: {exc}</p>", 400)
 
 
-# --- extra astrology routes ---
-try:
-    from astro_extra import bp as astro_extra_bp
-    app.register_blueprint(astro_extra_bp)
-except Exception as _astro_exc:
-    _astro_err = repr(_astro_exc)
-
-    @app.route("/api/astro-extra", methods=["POST"])
-    def _astro_extra_unavailable():
-        return jsonify(ok=False, error="astro_extra failed to load: " + _astro_err), 500
-
 if __name__ == "__main__":
     app.run(host="127.0.0.1", port=int(os.environ.get("PORT", 5000)))
-
