@@ -2602,48 +2602,33 @@ h3{font-size:clamp(23px,3vw,30px) !important}
 <!--TOOLS-END-->
 
 
+
 <!--HOVER-START-->
 <style>
-  .gl-primary, .gl-plain { transition: filter .3s ease, box-shadow .3s ease, transform .28s cubic-bezier(.2,.8,.2,1), background .3s ease, border-color .3s ease !important; }
-  @keyframes glPulse {
-    from { box-shadow: inset 0 0 0 1px rgba(255,214,120,.70), 0 0 0 3px rgba(245,170,40,.16), 0 10px 30px -6px rgba(245,170,40,.70), 0 0 28px rgba(245,170,40,.40); }
-    to   { box-shadow: inset 0 0 0 1px rgba(255,226,150,.85), 0 0 0 6px rgba(245,170,40,.22), 0 14px 40px -4px rgba(245,170,40,.90), 0 0 46px rgba(245,170,40,.65); }
+  .ic-btn, #ig-btn {
+    transition: background .3s ease, color .3s ease, border-color .3s ease, box-shadow .3s ease, transform .28s cubic-bezier(.2,.8,.2,1) !important;
   }
+  .ic-btn .ic-svg { transition: stroke .3s ease; }
   @media (hover: hover) {
-    button.gl-primary:not(:disabled):hover, a.gl-primary:hover {
-      transform: translateY(-2px) !important;
-      filter: brightness(1.10) saturate(1.15) drop-shadow(0 0 12px rgba(255,190,70,.75)) !important;
-      animation: glPulse 1.1s ease-in-out infinite alternate !important;
+    .ic-btn:not(:disabled):hover, #ig-btn:hover {
+      background: linear-gradient(135deg, #f7dc93 0%, #e2a83a 55%, #c98414 100%) !important;
+      color: #1a1206 !important;
+      border-color: rgba(255,214,120,.65) !important;
+      box-shadow: inset 0 0 0 1px rgba(255,214,120,.55), 0 10px 26px -8px rgba(245,170,40,.60), 0 0 22px rgba(245,170,40,.25) !important;
+      transform: translateY(-1px);
     }
-    button.gl-plain:not(:disabled):hover, a.gl-plain:hover {
-      transform: none !important;
-      filter: none !important;
-      box-shadow: none !important;
-      animation: none !important;
-      background-image: none !important;
-    }
+    .ic-btn:not(:disabled):hover .ic-svg { stroke: #1a1206 !important; }
   }
-  button.gl-primary:not(:disabled):active { transform: translateY(0) scale(.98) !important; }
+  .ic-btn:not(:disabled):active, #ig-btn:active {
+    background: linear-gradient(135deg, #f7dc93 0%, #e2a83a 55%, #c98414 100%) !important;
+    color: #1a1206 !important;
+  }
+  .ic-btn:not(:disabled):active .ic-svg { stroke: #1a1206 !important; }
 </style>
-<script>
-(() => {
-  const PRIMARY = /^(pay now|call now|start video call|\u0905\u092D\u0940 \u092D\u0941\u0917\u0924\u093E\u0928 \u0915\u0930\u0947\u0902|\u0906\u0924\u093E \u092A\u0948\u0938\u0947 \u092D\u0930\u093E|\u0905\u092D\u0940 \u0915\u0949\u0932 \u0915\u0930\u0947\u0902|\u0906\u0924\u093E \u0915\u0949\u0932 \u0915\u0930\u093E|\u0935\u0940\u0921\u093F\u092F\u094B \u0915\u0949\u0932 \u0936\u0941\u0930\u0942 \u0915\u0930\u0947\u0902|\u0935\u094D\u0939\u093F\u0921\u093F\u0913 \u0915\u0949\u0932 \u0938\u0941\u0930\u0942 \u0915\u0930\u093E)$/i;
-  const PLAIN = /^(email|\u0908\u092E\u0947\u0932|instagram|copy|\u0915\u0949\u092A\u0940 \u0915\u0930\u0947\u0902|\u0915\u0949\u092A\u0940 \u0915\u0930\u093E)$|whatsapp/i;
-  const mark = () => document.querySelectorAll('button, a').forEach(b => {
-    const t = (b.textContent || '').replace(/\s+/g, ' ').trim();
-    if (!t || t.length > 40) return;
-    const p = PRIMARY.test(t), q = !p && PLAIN.test(t);
-    b.classList.toggle('gl-primary', p);
-    b.classList.toggle('gl-plain', q);
-  });
-  mark();
-  setInterval(mark, 1000);
-  new MutationObserver(mark).observe(document.body, { childList: true, subtree: true });
-})();
-</script>
 <!--HOVER-END-->
 </body>
 </html>
+
 
 
 
