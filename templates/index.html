@@ -193,7 +193,19 @@ html{scroll-behavior:auto} #galaxy,#galaxy canvas{will-change:transform;transfor
   <div class="field"><label data-i="name">Name</label><input id="b-name" autocomplete="off"></div>
   <div class="row2">
     <div class="field"><label data-i="date">Date of birth</label><input id="b-date" type="date"></div>
-    <div class="field"><label data-i="time">Time of birth</label><input id="b-time" type="time" step="1"></div>
+    <div class="field">
+  <label data-i="time">Time of birth</label>
+  <div style="display:flex;align-items:center;gap:8px">
+    <input id="b-hour" type="number" min="1" max="12" placeholder="HH" style="width:75px">
+    <span>:</span>
+    <input id="b-minute" type="number" min="0" max="59" placeholder="MM" style="width:75px">
+    <select id="b-ampm" style="width:85px">
+      <option value="AM" selected>AM</option>
+      <option value="PM">PM</option>
+    </select>
+  </div>
+  <input id="b-time" type="hidden">
+</div>
   </div>
   <div class="field"><label data-i="place">Place of birth</label><input id="b-place" autocomplete="off" placeholder="Type a city…"><div class="suggest" id="b-sug"></div></div>
   <div class="row2">
@@ -312,6 +324,27 @@ const pill = v => `<span class="pill ${vcls(v)}">${esc(v)}</span>`;
 const ord = n => n + (n%100>=11 && n%100<=13 ? "th" : ({1:"st",2:"nd",3:"rd"}[n%10] || "th"));
 const today = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset()*60000).toISOString().slice(0,10); };
 
+function syncBirthTime(){
+  const hs = $("#b-hour").value;
+  const ms = $("#b-minute").value;
+  const h = Number(hs), m = Number(ms);
+
+  if (!hs || !ms || !Number.isInteger(h) || !Number.isInteger(m) ||
+      h < 1 || h > 12 || m < 0 || m > 59) {
+    $("#b-time").value = "";
+    return;
+  }
+
+  let h24 = h % 12;
+  if ($("#b-ampm").value === "PM") h24 += 12;
+
+  $("#b-time").value =
+    `${String(h24).padStart(2,"0")}:${String(m).padStart(2,"0")}:00`;
+}
+
+$("#b-hour").addEventListener("input", syncBirthTime);
+$("#b-minute").addEventListener("input", syncBirthTime);
+$("#b-ampm").addEventListener("change", syncBirthTime);
 function birth(){
   const d = $("#b-date").value, t = $("#b-time").value;
   return {name:$("#b-name").value.trim(), local_datetime: d && t ? `${d}T${t.length===5 ? t+":00" : t}` : "",
@@ -320,7 +353,20 @@ function birth(){
 }
 function fillBirth(p){
   $("#b-name").value = p.name || ""; const [d, t] = (p.local_datetime || "T").split("T");
-  $("#b-date").value = d || ""; $("#b-time").value = t || ""; $("#b-place").value = p.place || "";
+  $("#b-date").value = d || "";
+  const match = (t || "").match(/^(\d{2}):(\d{2})/);
+  if (match) {
+    const h24 = Number(match[1]);
+    $("#b-hour").value = String(h24 % 12 || 12);
+    $("#b-minute").value = match[2];
+    $("#b-ampm").value = h24 >= 12 ? "PM" : "AM";
+  } else {
+    $("#b-hour").value = "";
+    $("#b-minute").value = "";
+    $("#b-ampm").value = "AM";
+  }
+  syncBirthTime();
+  $("#b-place").value = p.place || "";
   $("#b-lat").value = p.latitude ?? ""; $("#b-lon").value = p.longitude ?? ""; $("#b-tz").value = p.timezone || "Asia/Kolkata";
   $("#s-ay").value = p.ayanamsa || "lahiri"; $("#s-node").value = p.node || "mean"; $("#s-hs").value = p.house_system || "W";
 }
@@ -2874,6 +2920,7 @@ h3{font-size:clamp(23px,3vw,30px) !important}
 <!--AMFIX-END-->
 </body>
 </html>
+
 
 
 
