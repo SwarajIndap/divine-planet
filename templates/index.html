@@ -313,7 +313,7 @@ const ord = n => n + (n%100>=11 && n%100<=13 ? "th" : ({1:"st",2:"nd",3:"rd"}[n%
 const today = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset()*60000).toISOString().slice(0,10); };
 
 function birth(){
-  const d = $("#b-date").value; let t = $("#b-time").value; if (!t) { const ss = document.querySelectorAll("#b-time ~ div select"); if (ss.length === 3 && ss[0].value && ss[1].value && ss[2].value) { let h = (+ss[0].value) % 12; if (ss[2].value === "PM") h += 12; t = String(h).padStart(2,"0") + ":" + ss[1].value + ":00"; } }
+  const d = $("#b-date").value, t = $("#b-time").value;
   return {name:$("#b-name").value.trim(), local_datetime: d && t ? `${d}T${t.length===5 ? t+":00" : t}` : "",
     timezone:$("#b-tz").value.trim(), latitude:$("#b-lat").value, longitude:$("#b-lon").value, place:$("#b-place").value.trim(),
     ayanamsa:$("#s-ay").value, node:$("#s-node").value, house_system:$("#s-hs").value};
