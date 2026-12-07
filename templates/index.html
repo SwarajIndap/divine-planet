@@ -2711,8 +2711,138 @@ h3{font-size:clamp(23px,3vw,30px) !important}
   }
 </style>
 <!--SIGNGLOW-END-->
+<!--ACC-START-->
+<style>
+  .ua { display: inline-flex; align-items: center; gap: 8px; padding: 4px 14px 4px 4px; margin-right: 8px; max-width: 270px;
+    border-radius: 999px; border: 1px solid rgba(255,255,255,.18); background: rgba(255,255,255,.07); cursor: pointer;
+    color: inherit; transition: border-color .25s ease, background .25s ease; }
+  .ua:hover { border-color: rgba(245,158,11,.55); background: rgba(245,158,11,.10); }
+  .ua-av { width: 32px; height: 32px; border-radius: 50%; overflow: hidden; flex: none; display: inline-flex; align-items: center;
+    justify-content: center; font-weight: 800; color: #1a1206; background: linear-gradient(135deg, #f7dc93, #c98414); }
+  .ua-av img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .ua-txt { display: flex; flex-direction: column; line-height: 1.15; min-width: 0; text-align: left; }
+  .ua-txt b { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ua-txt small { font-size: 11px; opacity: .72; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  @media (max-width: 760px) { .ua { padding: 3px; margin-right: 6px; } .ua-txt { display: none; } }
+  #ua-pop { position: fixed; z-index: 10001; display: none; min-width: 240px; max-width: 86vw; padding: 16px; border-radius: 16px;
+    background: rgba(12,14,38,.96); border: 1px solid rgba(255,255,255,.14); color: #e8e8f4; text-align: center;
+    box-shadow: 0 20px 50px -10px rgba(0,0,0,.6); }
+  #ua-pop.open { display: block; animation: uaIn .25s cubic-bezier(.16,1,.3,1) both; }
+  @keyframes uaIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  #ua-pop .ua-av { width: 56px; height: 56px; font-size: 22px; margin: 0 auto 10px; }
+  #ua-pop b { display: block; font-size: 16px; }
+  #ua-pop .em { display: block; font-size: 13px; opacity: .8; margin-top: 2px; word-break: break-all; }
+  #ua-pop .pv { display: block; font-size: 12px; margin-top: 10px; color: #f59e0b; }
+  html.gx-light .ua { border-color: rgba(70,70,140,.28); background: rgba(255,255,255,.65); }
+  html.gx-light #ua-pop { background: rgba(255,255,255,.98); color: #1c1f3d; border-color: rgba(70,70,140,.25); }
+  html.gx-light #ua-pop .pv { color: #b45309; }
+</style>
+<div id="ua-pop"></div>
+<script>
+(() => {
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const OUT = /^(sign\s*out|log\s*out|\u0938\u093E\u0907\u0928 \u0906\u0909\u091F|\u0932\u0949\u0917 \u0906\u0909\u091F)/i;
+  const pop = document.getElementById('ua-pop');
+  let chip = null, shown = '';
+
+  const norm = u => ({
+    name: u.displayName || '', email: u.email || '', photo: u.photoURL || '',
+    provider: (u.providerData && u.providerData[0] && u.providerData[0].providerId) || ''
+  });
+
+  function readIDB() {
+    return new Promise(res => {
+      if (!window.indexedDB || !indexedDB.databases) return res(null);
+      indexedDB.databases().then(list => {
+        if (!list.some(d => d.name === 'firebaseLocalStorageDb')) return res(null);
+        const rq = indexedDB.open('firebaseLocalStorageDb');
+        rq.onerror = () => res(null);
+        rq.onsuccess = () => {
+          const db = rq.result;
+          try {
+            if (!db.objectStoreNames.contains('firebaseLocalStorage')) { db.close(); return res(null); }
+            const g = db.transaction('firebaseLocalStorage').objectStore('firebaseLocalStorage').getAll();
+            g.onsuccess = () => {
+              db.close();
+              const r = (g.result || []).find(x => /^firebase:authUser:/.test(x.fbase_key || ''));
+              res(r ? r.value : null);
+            };
+            g.onerror = () => { db.close(); res(null); };
+          } catch (e) { try { db.close(); } catch (_) {} res(null); }
+        };
+      }).catch(() => res(null));
+    });
+  }
+
+  async function getUser() {
+    try {
+      if (window.firebase && firebase.auth) {
+        const u = firebase.auth().currentUser;
+        if (u) return norm(u);
+      }
+    } catch (e) {}
+    for (const st of [localStorage, sessionStorage]) {
+      try {
+        for (let i = 0; i < st.length; i++) {
+          const k = st.key(i);
+          if (/^firebase:authUser:/.test(k)) { const u = JSON.parse(st.getItem(k)); if (u) return norm(u); }
+        }
+      } catch (e) {}
+    }
+    const v = await readIDB();
+    return v ? norm(v) : null;
+  }
+
+  const avatar = u => {
+    const ini = esc((u.name || u.email || '?').trim().charAt(0).toUpperCase());
+    return u.photo ? '<span class="ua-av"><img src="' + esc(u.photo) + '" alt="" referrerpolicy="no-referrer" onerror="this.parentNode.textContent=\'' + ini + '\'"></span>'
+                   : '<span class="ua-av">' + ini + '</span>';
+  };
+  const provName = p => ({ 'google.com': 'Google', 'facebook.com': 'Facebook', 'apple.com': 'Apple', 'password': 'email and password', 'phone': 'phone number' }[p] || '');
+
+  function build(u) {
+    if (!chip) {
+      chip = document.createElement('div');
+      chip.id = 'ua-chip'; chip.className = 'ua'; chip.setAttribute('role', 'button'); chip.tabIndex = 0;
+      chip.addEventListener('click', e => { e.stopPropagation(); toggle(); });
+      chip.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } });
+    }
+    chip.title = (u.name ? u.name + ' - ' : '') + u.email;
+    chip.innerHTML = avatar(u) + '<span class="ua-txt"><b>' + esc(u.name || u.email) + '</b>' + (u.name ? '<small>' + esc(u.email) + '</small>' : '') + '</span>';
+    const pv = provName(u.provider);
+    pop.innerHTML = avatar(u) + '<b>' + esc(u.name || 'Signed in') + '</b><span class="em">' + esc(u.email) + '</span>' +
+      (pv ? '<span class="pv">Signed in with ' + esc(pv) + '</span>' : '');
+  }
+  function toggle() {
+    if (pop.classList.contains('open')) { pop.classList.remove('open'); return; }
+    const r = chip.getBoundingClientRect();
+    pop.style.top = (r.bottom + 8) + 'px';
+    pop.style.right = Math.max(8, window.innerWidth - r.right) + 'px';
+    pop.classList.add('open');
+  }
+  document.addEventListener('click', () => pop.classList.remove('open'));
+  addEventListener('keydown', e => { if (e.key === 'Escape') pop.classList.remove('open'); });
+  addEventListener('scroll', () => pop.classList.remove('open'), { passive: true });
+
+  function remove() { if (chip && chip.parentNode) chip.parentNode.removeChild(chip); pop.classList.remove('open'); shown = ''; }
+
+  async function tick() {
+    const btn = Array.from(document.querySelectorAll('button')).find(b => OUT.test((b.textContent || '').trim()));
+    if (!btn) { remove(); return; }
+    const u = await getUser();
+    if (!u || !(u.email || u.name)) { remove(); return; }
+    const sig = [u.name, u.email, u.photo, u.provider].join('|');
+    if (sig !== shown) { build(u); shown = sig; }
+    if (chip.nextSibling !== btn || chip.parentNode !== btn.parentNode) btn.parentNode.insertBefore(chip, btn);
+  }
+  tick();
+  setInterval(tick, 1500);
+})();
+</script>
+<!--ACC-END-->
 </body>
 </html>
+
 
 
 
