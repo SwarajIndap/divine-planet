@@ -2500,6 +2500,74 @@ h3{font-size:clamp(23px,3vw,30px) !important}
 </style>
 <a class="dp-shop-btn" href="/shop">&#10022; Shop Gemstones</a>
 <!--SHOPBTN-END-->
+<script>/* HQ-FIREBASE-V1: Google sign-in and synced profiles */
+(function(){
+  var CFG = {apiKey:"AIzaSyCqo67Egbigm1C6f-qLeWr7T3BtKCUtWUI", authDomain:"divine-planet.firebaseapp.com", projectId:"divine-planet", storageBucket:"divine-planet.firebasestorage.app", messagingSenderId:"146581118295", appId:"1:146581118295:web:10a736f29e83286c02f212"};
+  var B = "https://www.gstatic.com/firebasejs/10.14.1/";
+  var fb = null, user = null, btn = null, wrapped = false;
+  function serverMode(){ return typeof SERVER_PROFILES !== "undefined" && SERVER_PROFILES; }
+  function note(){
+    var n = document.getElementById("dp-sync-note"); if (!n) return;
+    n.textContent = user ? "Signed in as " + (user.email || user.displayName || "your account") + ". Your saved profiles sync to your account and follow you to other devices."
+                         : "Sign in with Google to keep your saved profiles safe and use them on other devices. Without signing in, profiles stay only in this browser.";
+  }
+  function ui(){
+    if (btn) return;
+    btn = document.createElement("button"); btn.id = "dp-auth"; btn.type = "button"; btn.textContent = "Sign in"; btn.onclick = onClick;
+    var host = document.querySelector(".tools");
+    if (host) host.insertBefore(btn, host.firstChild);
+    else { btn.style.cssText = "position:fixed;top:10px;right:10px;z-index:50"; document.body.appendChild(btn); }
+    var out = document.getElementById("pr-out");
+    if (out && !document.getElementById("dp-sync-note")){ var n = document.createElement("p"); n.id = "dp-sync-note"; n.className = "muted"; n.style.margin = "0 0 8px"; out.parentNode.insertBefore(n, out); }
+    note();
+  }
+  function onClick(){
+    if (!fb){ alert("Sign-in is still loading. Please try again in a moment."); return; }
+    if (user){
+      if (!confirm("Sign out? Profiles on this device will be removed from this device. They stay safe in your account.")) return;
+      fb.A.signOut(fb.auth).then(function(){ try { store.set("profiles", "[]"); } catch(e){} if (typeof loadProfiles === "function") loadProfiles(); });
+      return;
+    }
+    var p = new fb.A.GoogleAuthProvider();
+    fb.A.signInWithPopup(fb.auth, p).catch(function(e){
+      var c = e && e.code;
+      if (c === "auth/popup-blocked" || c === "auth/operation-not-supported-in-this-environment") return fb.A.signInWithRedirect(fb.auth, p);
+      if (c !== "auth/popup-closed-by-user" && c !== "auth/cancelled-popup-request") alert("Sign-in failed: " + ((e && (e.message || e.code)) || "unknown error"));
+    });
+  }
+  function dref(id){ return fb.F.doc(fb.db, "users", user.uid, "profiles", id); }
+  function cloudSet(rec){ try { fb.F.setDoc(dref(rec.id), JSON.parse(JSON.stringify(rec))).catch(function(e){ console.warn("cloud save failed", e); }); } catch(e){ console.warn(e); } }
+  function cloudDel(id){ try { fb.F.deleteDoc(dref(id)).catch(function(e){ console.warn("cloud delete failed", e); }); } catch(e){ console.warn(e); } }
+  async function sync(){
+    if (serverMode()) return;
+    try {
+      var snap = await fb.F.getDocs(fb.F.collection(fb.db, "users", user.uid, "profiles")), merged = {};
+      snap.forEach(function(d){ var v = d.data(); v.id = d.id; merged[d.id] = v; });
+      var local = []; try { local = JSON.parse(store.get("profiles") || "[]"); } catch(e){}
+      local.forEach(function(p){ if (p && p.id && !merged[p.id]){ merged[p.id] = p; cloudSet(p); } });
+      store.set("profiles", JSON.stringify(Object.keys(merged).map(function(k){ return merged[k]; })));
+      if (typeof loadProfiles === "function") loadProfiles();
+    } catch(e){ console.warn("profile sync failed", e); }
+  }
+  function wrap(){
+    if (wrapped || typeof PStore === "undefined") return; wrapped = true;
+    var s = PStore.save, r = PStore.remove;
+    PStore.save = async function(p){ var rec = await s.call(PStore, p); if (user && rec && rec.id && !serverMode()) cloudSet(rec); return rec; };
+    PStore.remove = async function(id){ var x = await r.call(PStore, id); if (user && !serverMode()) cloudDel(id); return x; };
+  }
+  function onUser(u){ user = u || null; if (btn) btn.textContent = user ? "Sign out" : "Sign in"; note(); if (user) sync(); }
+  function boot(){
+    ui();
+    Promise.all([import(B + "firebase-app.js"), import(B + "firebase-auth.js"), import(B + "firebase-firestore.js")]).then(function(m){
+      var a = m[0].initializeApp(CFG);
+      fb = {auth: m[1].getAuth(a), A: m[1], db: m[2].getFirestore(a), F: m[2]};
+      wrap(); m[1].onAuthStateChanged(fb.auth, onUser);
+    }).catch(function(e){ console.warn("Firebase unavailable", e); if (btn) btn.style.display = "none"; });
+  }
+  function start(){ ui(); if (window.requestIdleCallback) requestIdleCallback(boot, {timeout: 3000}); else setTimeout(boot, 1500); }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
+})();
+</script>
 </body>
 </html>
 

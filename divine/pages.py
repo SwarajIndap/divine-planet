@@ -44,9 +44,9 @@ This page explains what information we handle and why.</p>
 <li><b>Messages you send us</b> by phone, WhatsApp or email.</li></ul>
 <h2>Where your details live</h2>
 <ul><li>Charts are calculated on our server and are not saved there.</li>
-<li>If you press <b>Save</b>, the profile is stored <b>only in your own browser</b> on your device. We cannot see it. Clearing your browser data deletes it, and you can delete a profile any time from the Profiles tab.</li></ul>
+<li>If you press <b>Save</b> without signing in, the profile is stored <b>only in your own browser</b> on your device. We cannot see it. Clearing your browser data deletes it, and you can delete a profile any time from the Profiles tab.</li><li>If you <b>sign in with Google</b>, your saved profiles are stored in your account on Google Firebase (Mumbai region) so you can use them on other devices. Only you can read them. Signing out removes them from that device, and deleting a profile removes it from your account.</li></ul>
 <h2>Other services involved</h2>
-<ul><li><b>Razorpay</b> processes payments under its own privacy policy.</li>
+<ul><li><b>Razorpay</b> processes payments under its own privacy policy.</li><li><b>Google Firebase</b> provides sign-in and stores your saved profiles if you sign in, under Google's privacy policy.</li>
 <li><b>Jitsi Meet</b> (meet.jit.si) hosts video calls. The room link is shared only with you and the astrologer.</li>
 <li><b>WhatsApp</b> is used if you choose to message or call us there.</li>
 <li><b>AI answers</b> (only when switched on): your question and the calculated chart data are sent to an AI provider to write the answer.</li></ul>
