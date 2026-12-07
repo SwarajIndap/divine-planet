@@ -120,6 +120,15 @@ input:focus,select:focus,textarea:focus{border-color:var(--inb)!important}
 tbody tr:hover{background:transparent!important}
 footer a:hover{border-bottom-color:transparent!important}
 ::selection{background:rgba(245,158,11,.35);color:inherit}
+
+/* HQ-MOBILE-PERF : smooth on phones */
+@media (max-width:900px){
+ :root:not([data-theme="light"]) .card,.tabs button{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+ :root:not([data-theme="light"]) .card{background:rgba(8,13,28,.72)!important;box-shadow:none!important}
+ .logo,.brand h1{animation:none!important;filter:none!important}
+ .layout>*,.consult,header,body,.panel.on,.panel.on *{animation:none!important;filter:none!important}
+}
+html{scroll-behavior:auto} #galaxy,#galaxy canvas{will-change:transform;transform:translateZ(0)}
 </style>
 </head>
 <body>
@@ -518,63 +527,69 @@ $("#c-vid").onclick = async () => {
     out.innerHTML = `<a href="${esc(r.join_url)}" target="_blank" rel="noopener noreferrer" style="color:var(--accent);font-weight:700">Join room</a> · <a href="${esc(share)}" target="_blank" rel="noopener noreferrer" style="color:var(--accent)">Send link on WhatsApp</a><br><span class="muted">${esc(r.join_url)}</span>`;
   } catch(e){ out.textContent = e.message; } };
 
-/* ---------------- galaxy HQ-GALAXY-V2: spiral galaxy + zodiac ring (dark theme only) ---------------- */
+/* ---------------- galaxy HQ-GALAXY-V3: pre-rendered layers, 60 fps ---------------- */
 (function(){
   const cv = $("#galaxy-canvas"), ctx = cv.getContext("2d");
   if (!ctx || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const SIGNS = [..."\u2648\u2649\u264A\u264B\u264C\u264D\u264E\u264F\u2650\u2651\u2652\u2653"].map(c => c + "\uFE0E");
   const PL = [["\u2609",.30,"#fde68a"],["\u263D",.38,"#e5e7eb"],["\u2642",.47,"#f87171"],["\u263F",.56,"#7dd3fc"],["\u2643",.66,"#fbbf24"],["\u2640",.76,"#f9a8d4"],["\u2644",.86,"#a78bfa"]].map(x => [x[0] + "\uFE0E", x[1], x[2]]);
-  const FONT = "'Segoe UI Symbol','DejaVu Sans','Noto Sans Symbols',serif", FLAT = .55;
-  let w, h, R, stars = [], bg = [], neb = null, shoot = null, nextShoot = 2.5, last = performance.now(), t = 0;
+  const FONT = "'Segoe UI Symbol','DejaVu Sans','Noto Sans Symbols',serif", FLAT = .55, TAU = 6.283;
+  let w = 0, h = 0, R = 0, S = 0, Z = 0, zr = 0, dpr = 1, bgS = null, galS = null, ringS = null, signS = [], plS = [], tw = [], last = performance.now(), t = 0;
   const gauss = () => (Math.random() + Math.random() + Math.random() - 1.5) / 1.5;
+  const mk = (W, H) => { const c = document.createElement("canvas"); c.width = Math.ceil(W * dpr); c.height = Math.ceil(H * dpr); const g = c.getContext("2d"); g.scale(dpr, dpr); return [c, g]; };
+  function glyph(ch, px, col, glow){
+    const pad = glow ? 18 : 3, sz = Math.ceil(px + pad * 2), [c, g] = mk(sz, sz);
+    g.font = px + "px " + FONT; g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = col;
+    if (glow){ g.shadowColor = col; g.shadowBlur = glow; } g.fillText(ch, sz / 2, sz / 2); return {c, sz};
+  }
   function build(){
-    R = Math.max(w, h) * .6;
-    const n = Math.min(1100, Math.max(450, Math.floor(w * h / 1700)));
-    stars = Array.from({length:n}, (_, i) => { const u = Math.pow(Math.random(), .62), arm = i % 2;
-      const a = arm * Math.PI + u * 5.4 + gauss() * (.22 + u * .5);
-      const warm = Math.random() < (1 - u) * .8 + .1;
-      return {r:u*R, a, s:.5 + Math.random()*1.6 + (1-u)*.9, al:.35 + Math.random()*.65, tw:1 + Math.random()*3, ph:Math.random()*6.28,
-              c: warm ? "255,226,150" : (Math.random() < .5 ? "150,205,255" : "245,247,255")}; });
-    bg = Array.from({length:150}, () => ({x:Math.random()*w, y:Math.random()*h, s:.4 + Math.random()*1.1, al:.2 + Math.random()*.6, tw:.8 + Math.random()*2.5, ph:Math.random()*6.28}));
-    const S = Math.ceil(R * 2), nc = document.createElement("canvas"); nc.width = nc.height = S; const g = nc.getContext("2d");
-    g.globalCompositeOperation = "lighter";
-    for (let i = 0; i < 90; i++){ const u = Math.pow(Math.random(), .8), arm = i % 2, a = arm*Math.PI + u*5.4 + gauss()*.25, rr = u*R*.95;
-      const x = S/2 + Math.cos(a)*rr, y = S/2 + Math.sin(a)*rr, rad = R*(.10 + Math.random()*.16);
+    const m = Math.min(w, h), phone = innerWidth < 900; R = Math.max(w, h) * .6; S = Math.ceil(R * 2); zr = m * .5; Z = Math.ceil(zr + 4);
+    let [c, g] = mk(w, h); g.fillStyle = "#fff";
+    for (let i = 0; i < (phone ? 70 : 150); i++){ g.globalAlpha = .2 + Math.random() * .6; const s = .4 + Math.random() * 1.1; g.fillRect(Math.random() * w, Math.random() * h, s, s); }
+    bgS = c;
+    [c, g] = mk(S, S); g.globalCompositeOperation = "lighter";
+    for (let i = 0; i < 90; i++){ const u = Math.pow(Math.random(), .8), a = (i % 2) * Math.PI + u * 5.4 + gauss() * .25, rr = u * R * .95;
+      const x = S / 2 + Math.cos(a) * rr, y = S / 2 + Math.sin(a) * rr, rad = R * (.10 + Math.random() * .16);
       const col = Math.random() < .5 ? "130,80,220" : (Math.random() < .5 ? "60,140,230" : "230,150,70");
-      const gr = g.createRadialGradient(x, y, 0, x, y, rad); gr.addColorStop(0, `rgba(${col},.085)`); gr.addColorStop(1, `rgba(${col},0)`);
-      g.fillStyle = gr; g.beginPath(); g.arc(x, y, rad, 0, 6.283); g.fill(); }
-    neb = nc;
+      const gr = g.createRadialGradient(x, y, 0, x, y, rad); gr.addColorStop(0, "rgba(" + col + ",.085)"); gr.addColorStop(1, "rgba(" + col + ",0)");
+      g.fillStyle = gr; g.beginPath(); g.arc(x, y, rad, 0, TAU); g.fill(); }
+    const n = Math.min(1300, Math.max(600, Math.floor(w * h / 1500)));
+    for (let i = 0; i < n; i++){ const u = Math.pow(Math.random(), .62), a = (i % 2) * Math.PI + u * 5.4 + gauss() * (.22 + u * .5), r = u * R;
+      const warm = Math.random() < (1 - u) * .8 + .1, col = warm ? "255,226,150" : (Math.random() < .5 ? "150,205,255" : "245,247,255");
+      g.fillStyle = "rgba(" + col + "," + (.35 + Math.random() * .65).toFixed(2) + ")"; g.beginPath();
+      g.arc(S / 2 + Math.cos(a) * r, S / 2 + Math.sin(a) * r, .5 + Math.random() * 1.6 + (1 - u) * .9, 0, TAU); g.fill(); }
+    const cr = m * .34, core = g.createRadialGradient(S / 2, S / 2, 0, S / 2, S / 2, cr);
+    core.addColorStop(0, "rgba(255,244,214,.55)"); core.addColorStop(.12, "rgba(255,206,120,.34)"); core.addColorStop(.4, "rgba(190,110,230,.12)"); core.addColorStop(1, "rgba(3,6,16,0)");
+    g.fillStyle = core; g.beginPath(); g.arc(S / 2, S / 2, cr, 0, TAU); g.fill();
+    galS = c;
+    [c, g] = mk(Z * 2, Z * 2); g.translate(Z, Z); g.strokeStyle = "rgba(251,191,36,.34)"; g.lineWidth = 1.2;
+    g.beginPath(); g.arc(0, 0, zr, 0, TAU); g.stroke(); g.beginPath(); g.arc(0, 0, zr * .88, 0, TAU); g.stroke();
+    g.strokeStyle = "rgba(148,163,184,.12)"; g.lineWidth = 1;
+    PL.forEach(p => { g.beginPath(); g.arc(0, 0, zr * p[1], 0, TAU); g.stroke(); });
+    ringS = c;
+    signS = SIGNS.map(ch => glyph(ch, Math.round(m * .045), "rgba(253,230,138,.75)", 0));
+    plS = PL.map(p => glyph(p[0], Math.round(m * .04), p[2], 14));
+    tw = Array.from({length: phone ? 25 : 45}, () => ({x: Math.random() * w, y: Math.random() * h, s: .8 + Math.random() * 1.4, tw: 1 + Math.random() * 3, ph: Math.random() * 6.28}));
   }
   function resize(){
-    const dpr = Math.min(devicePixelRatio || 1, 2); w = innerWidth; h = innerHeight;
-    cv.width = w * dpr; cv.height = h * dpr; cv.style.width = w + "px"; cv.style.height = h + "px"; ctx.setTransform(dpr,0,0,dpr,0,0); build();
+    if (w && Math.abs(innerWidth - w) < 2 && Math.abs(innerHeight - h) < 160) return;
+    dpr = Math.min(devicePixelRatio || 1, innerWidth < 900 ? 1.5 : 2); w = innerWidth; h = innerHeight;
+    cv.width = Math.ceil(w * dpr); cv.height = Math.ceil(h * dpr); cv.style.width = w + "px"; cv.style.height = h + "px"; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); build();
   }
   function frame(now){
     const dt = Math.min(now - last, 50) / 1000; last = now;
     if (document.documentElement.dataset.theme !== "light" && !document.hidden){
-      t += dt; ctx.clearRect(0, 0, w, h);
-      const cx = w/2, cy = h*.48, m = Math.min(w, h), rot = t*.035;
-      ctx.globalCompositeOperation = "lighter";
-      for (const b of bg){ ctx.fillStyle = `rgba(255,255,255,${(b.al*(.6+.4*Math.sin(t*b.tw+b.ph))).toFixed(3)})`; ctx.fillRect(b.x, b.y, b.s, b.s); }
-      ctx.save(); ctx.translate(cx, cy); ctx.scale(1, FLAT); ctx.rotate(rot); ctx.drawImage(neb, -R, -R); ctx.restore();
-      for (const s of stars){ const a = s.a + rot, x = cx + Math.cos(a)*s.r, y = cy + Math.sin(a)*s.r*FLAT;
-        ctx.fillStyle = `rgba(${s.c},${Math.min(1, s.al*(.6+.4*Math.sin(t*s.tw+s.ph))).toFixed(3)})`;
-        ctx.beginPath(); ctx.arc(x, y, s.s, 0, 6.283); ctx.fill(); }
-      const cr = m*.34, core = ctx.createRadialGradient(cx, cy, 0, cx, cy, cr);
-      core.addColorStop(0, "rgba(255,244,214,.55)"); core.addColorStop(.12, "rgba(255,206,120,.34)"); core.addColorStop(.4, "rgba(190,110,230,.12)"); core.addColorStop(1, "rgba(3,6,16,0)");
-      ctx.save(); ctx.translate(cx, cy); ctx.scale(1, FLAT); ctx.translate(-cx, -cy); ctx.fillStyle = core; ctx.beginPath(); ctx.arc(cx, cy, cr, 0, 6.283); ctx.fill(); ctx.restore();
-      ctx.globalCompositeOperation = "source-over";
-      const zr = m*.5; ctx.save(); ctx.translate(cx, cy); ctx.scale(1, FLAT);
-      ctx.strokeStyle = "rgba(251,191,36,.34)"; ctx.lineWidth = 1.2;
-      ctx.beginPath(); ctx.arc(0, 0, zr, 0, 6.283); ctx.stroke(); ctx.beginPath(); ctx.arc(0, 0, zr*.88, 0, 6.283); ctx.stroke();
-      ctx.font = Math.round(m*.045) + "px " + FONT; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillStyle = "rgba(253,230,138,.75)";
-      for (let i = 0; i < 12; i++){ const an = t*.03 + i*Math.PI/6; ctx.fillText(SIGNS[i], Math.cos(an)*zr*.94, Math.sin(an)*zr*.94); }
-      ctx.font = Math.round(m*.04) + "px " + FONT;
-      PL.forEach(([glyph, rr, col], i) => { const an = t*(.22/(i+1.6)) + i*1.1;
-        ctx.strokeStyle = "rgba(148,163,184,.12)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(0, 0, zr*rr, 0, 6.283); ctx.stroke();
-        ctx.shadowColor = col; ctx.shadowBlur = 16; ctx.fillStyle = col; ctx.fillText(glyph, Math.cos(an)*zr*rr, Math.sin(an)*zr*rr); ctx.shadowBlur = 0; });
-      ctx.restore();
-      /* HQ-NOSHOOT: shooting star removed */
+      t += dt; const cx = w / 2, cy = h * .48, rot = t * .035;
+      ctx.clearRect(0, 0, w, h); ctx.drawImage(bgS, 0, 0, w, h);
+      ctx.fillStyle = "#fff";
+      for (const b of tw){ ctx.globalAlpha = .25 + .6 * (.5 + .5 * Math.sin(t * b.tw + b.ph)); ctx.fillRect(b.x, b.y, b.s, b.s); }
+      ctx.globalAlpha = 1;
+      ctx.save(); ctx.translate(cx, cy); ctx.scale(1, FLAT); ctx.rotate(rot); ctx.drawImage(galS, -R, -R, S, S);
+      ctx.rotate(-rot); ctx.drawImage(ringS, -Z, -Z, Z * 2, Z * 2); ctx.restore();
+      for (let i = 0; i < 12; i++){ const an = t * .03 + i * Math.PI / 6, sp = signS[i];
+        ctx.drawImage(sp.c, cx + Math.cos(an) * zr * .94 - sp.sz / 2, cy + Math.sin(an) * zr * .94 * FLAT - sp.sz / 2, sp.sz, sp.sz); }
+      for (let i = 0; i < 7; i++){ const an = t * (.22 / (i + 1.6)) + i * 1.1, rr = PL[i][1], sp = plS[i];
+        ctx.drawImage(sp.c, cx + Math.cos(an) * zr * rr - sp.sz / 2, cy + Math.sin(an) * zr * rr * FLAT - sp.sz / 2, sp.sz, sp.sz); }
     }
     requestAnimationFrame(frame);
   }
