@@ -1,4 +1,4 @@
-﻿"""Policy pages (privacy, terms, refunds, contact). Texts are plain-language defaults:
+"""Policy pages (privacy, terms, refunds, contact). Texts are plain-language defaults:
 the astrologer should read them and adjust anything that does not match how the business really works."""
 from __future__ import annotations
 
@@ -98,7 +98,7 @@ def refund() -> str:
 def contact() -> str:
     c, mail = _c()
     wa = f"https://wa.me/{c['phone_digits']}"
-    email_line = f'<br>Email: <a href="mailto:{e(c["email"])}">{e(c["email"])}</a><br>Instagram: <a href="https://www.instagram.com/santosh.indap/" target="_blank" rel="noopener">@santosh.indap</a>' if c["email"] else ""
+    email_line = f'<br>Email: <a href="mailto:{e(c["email"])}">{e(c["email"])}</a>' if c["email"] else ""
     return _page("Contact", f"""
 <div class="box"><p><b>{e(c['name'])}</b><br>Vedic astrologer</p>
 <p>Phone: <a href="tel:+{e(c['phone_digits'])}">{e(c['phone_display'])}</a><br>
@@ -108,4 +108,3 @@ WhatsApp: <a href="{e(wa)}">{e(c['phone_display'])}</a>{email_line}</p>
 
 
 PAGES = {"privacy": privacy, "terms": terms, "refund": refund, "contact": contact}
-

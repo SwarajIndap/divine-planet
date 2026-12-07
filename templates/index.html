@@ -60,6 +60,53 @@ th{color:var(--muted);font-weight:600} .scroll{overflow-x:auto}
 .seg{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
 .seg button.on{border-color:var(--accent);color:var(--accent)}
 footer{color:var(--muted);font-size:.8rem;text-align:center;margin:24px 0 8px}
+
+/* HQ-PREMIUM-V1 : luxury styling and transitions */
+:root{--gold:linear-gradient(135deg,#fff1b8 0%,#f5b72e 38%,#d9890a 62%,#fde7a0 100%);--ease:cubic-bezier(.22,.8,.24,1)}
+@keyframes dpRise{from{opacity:0;transform:translateY(14px) scale(.985);filter:blur(4px)}to{opacity:1;transform:none;filter:none}}
+@keyframes dpFade{from{opacity:0}to{opacity:1}}
+@keyframes dpShine{0%{transform:translateX(-130%) skewX(-20deg)}60%,100%{transform:translateX(330%) skewX(-20deg)}}
+@keyframes dpPulse{0%,100%{box-shadow:0 0 14px rgba(251,191,36,.45),0 0 0 0 rgba(251,191,36,.35)}50%{box-shadow:0 0 22px rgba(251,191,36,.7),0 0 0 9px rgba(251,191,36,0)}}
+@keyframes dpLoad{0%{background-position:-200% 0}100%{background-position:200% 0}}
+@keyframes dpDrop{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}
+body{animation:dpFade .9s var(--ease) both}
+header{animation:dpDrop .8s var(--ease) both}
+.layout>*{animation:dpRise .8s var(--ease) both} .layout>aside{animation-delay:.12s} .layout>main{animation-delay:.24s}
+.consult{animation:dpRise .8s var(--ease) .35s both}
+.brand h1{background:var(--gold);-webkit-background-clip:text;background-clip:text;color:transparent;letter-spacing:.06em;filter:drop-shadow(0 0 12px rgba(245,158,11,.35))}
+.logo{animation:dpPulse 4.5s ease-in-out infinite}
+.card h2{background:var(--gold);-webkit-background-clip:text;background-clip:text;color:transparent;letter-spacing:.02em}
+:root[data-theme="light"] .brand h1,:root[data-theme="light"] .card h2{background:none;color:var(--accent);filter:none}
+/* glass cards with gold edge, hover lift and mouse spotlight */
+:root:not([data-theme="light"]) .card{position:relative;border:1px solid rgba(251,191,36,.2);box-shadow:0 10px 40px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.06);transition:transform .35s var(--ease),box-shadow .35s,border-color .35s}
+:root:not([data-theme="light"]) .card:hover{border-color:rgba(251,191,36,.5);box-shadow:0 16px 50px rgba(0,0,0,.55),0 0 28px rgba(245,158,11,.14),inset 0 1px 0 rgba(255,255,255,.09)}
+.consult .grid2 .card:hover{transform:none}
+/* tabs */
+.tabs button{transition:all .3s var(--ease);border-color:rgba(251,191,36,.18);background:rgba(8,13,28,.55);backdrop-filter:blur(3px)}
+.tabs button.on{background:var(--gold);color:#2a1500;border-color:#f5b72e;font-weight:700;box-shadow:0 4px 18px rgba(245,158,11,.4)}
+/* panel switch and result reveal */
+.panel.on{animation:dpRise .55s var(--ease) both}
+.panel.on .charts>*,.panel.on .item,.panel.on .grid2>*,.panel.on .kv,.panel.on table,.panel.on .notice{animation:dpRise .6s var(--ease) both}
+.panel.on .charts>*:nth-child(2),.panel.on .grid2>*:nth-child(2){animation-delay:.08s}
+.panel.on .charts>*:nth-child(3),.panel.on .grid2>*:nth-child(3){animation-delay:.16s}
+.panel.on .charts>*:nth-child(4),.panel.on .grid2>*:nth-child(4){animation-delay:.24s}
+.panel.on .item:nth-child(2){animation-delay:.05s} .panel.on .item:nth-child(3){animation-delay:.1s} .panel.on .item:nth-child(4){animation-delay:.15s} .panel.on .item:nth-child(n+5){animation-delay:.2s}
+/* buttons with gold gradient and shine sweep */
+button,a.btn{transition:transform .25s var(--ease),box-shadow .25s,background .25s,border-color .25s}
+button.primary,a.btn.primary{position:relative;overflow:hidden;background:var(--gold);color:#2a1500;border-color:#f5b72e;font-weight:700;box-shadow:0 4px 18px rgba(245,158,11,.35)}
+button.primary:hover,a.btn.primary:hover{background:var(--gold)}
+button.primary::before,a.btn.primary::before{content:"";position:absolute;top:0;left:0;width:40%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);transform:translateX(-130%) skewX(-20deg);animation:dpShine 4.2s ease-in-out infinite;pointer-events:none}
+button.primary:disabled{background:linear-gradient(90deg,#8a5a08,#f5b72e,#8a5a08);background-size:200% 100%;animation:dpLoad 1.2s linear infinite;color:#2a1500;opacity:.9}
+/* inputs */
+select,input,textarea{transition:border-color .25s,box-shadow .25s,background .25s}
+select:focus,input:focus,textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(245,158,11,.22),0 0 18px rgba(245,158,11,.18)}
+.suggest{animation:dpDrop .25s var(--ease);box-shadow:0 14px 40px rgba(0,0,0,.5)}
+tbody tr{transition:background .2s} tbody tr:hover{background:rgba(245,158,11,.07)}
+.notice{border-image:linear-gradient(180deg,#fde68a,#d97706) 1;border-image-slice:1}
+::-webkit-scrollbar{height:8px;width:8px} ::-webkit-scrollbar-thumb{background:linear-gradient(#f5b72e,#b45309);border-radius:8px} ::-webkit-scrollbar-track{background:transparent}
+::selection{background:#f5b72e;color:#1a0f00}
+footer a{text-decoration:none;border-bottom:1px solid transparent;transition:border-color .2s} footer a:hover{border-bottom-color:var(--accent)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -514,13 +561,7 @@ $("#c-vid").onclick = async () => {
         ctx.strokeStyle = "rgba(148,163,184,.12)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(0, 0, zr*rr, 0, 6.283); ctx.stroke();
         ctx.shadowColor = col; ctx.shadowBlur = 16; ctx.fillStyle = col; ctx.fillText(glyph, Math.cos(an)*zr*rr, Math.sin(an)*zr*rr); ctx.shadowBlur = 0; });
       ctx.restore();
-      nextShoot -= dt;
-      if (!shoot && nextShoot <= 0){ shoot = {x:Math.random()*w*.8, y:Math.random()*h*.4, vx:560+Math.random()*320, vy:240+Math.random()*180, life:0}; nextShoot = 4 + Math.random()*6; }
-      if (shoot){ shoot.life += dt; shoot.x += shoot.vx*dt; shoot.y += shoot.vy*dt;
-        const al = Math.max(0, 1 - shoot.life/1.1), L = .09, gr = ctx.createLinearGradient(shoot.x, shoot.y, shoot.x - shoot.vx*L, shoot.y - shoot.vy*L);
-        gr.addColorStop(0, `rgba(255,255,255,${al})`); gr.addColorStop(1, "rgba(255,255,255,0)");
-        ctx.strokeStyle = gr; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.moveTo(shoot.x, shoot.y); ctx.lineTo(shoot.x - shoot.vx*L, shoot.y - shoot.vy*L); ctx.stroke();
-        if (shoot.life > 1.1) shoot = null; }
+      /* HQ-NOSHOOT: shooting star removed */
     }
     requestAnimationFrame(frame);
   }
