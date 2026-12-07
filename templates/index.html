@@ -369,7 +369,7 @@ $("#go").onclick = async () => {
     }
   }
 
-  if (!b.local_datetime || !b.latitude || !b.longitude || !b.timezone){ showErr("#b-err", "Enter date and time, then select your city from the suggestions."); return; }
+  const missing = []; if (!$("#b-date").value) missing.push("date"); if (!$("#b-time").value) missing.push("time"); if (!b.latitude) missing.push("latitude"); if (!b.longitude) missing.push("longitude"); if (!b.timezone) missing.push("time zone"); if (missing.length){ showErr("#b-err", "Missing: " + missing.join(", ") + ". Please complete these fields."); return; }
   $("#go").disabled = true; $("#go").textContent = "Calculating…";
   try { FULL = await api("/api/chart", b); renderAll(); $("#pc-lat").value = b.latitude; $("#pc-lon").value = b.longitude; $("#pc-tz").value = b.timezone; $("#pc-place").value = b.place; }
   catch(e){ showErr("#b-err", e.message); }
