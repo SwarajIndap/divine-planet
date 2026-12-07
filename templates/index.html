@@ -2600,8 +2600,32 @@ h3{font-size:clamp(23px,3vw,30px) !important}
 })();
 </script>
 <!--TOOLS-END-->
+<!--HOVER-START-->
+<style>
+  .ic-btn, #ig-btn {
+    transition: background .3s ease, color .3s ease, border-color .3s ease, box-shadow .3s ease, transform .28s cubic-bezier(.2,.8,.2,1) !important;
+  }
+  .ic-btn .ic-svg { transition: stroke .3s ease; }
+  @media (hover: hover) {
+    .ic-btn:not(:disabled):hover, #ig-btn:hover {
+      background: linear-gradient(135deg, #f7dc93 0%, #e2a83a 55%, #c98414 100%) !important;
+      color: #1a1206 !important;
+      border-color: rgba(255,214,120,.65) !important;
+      box-shadow: inset 0 0 0 1px rgba(255,214,120,.55), 0 10px 26px -8px rgba(245,170,40,.60), 0 0 22px rgba(245,170,40,.25) !important;
+      transform: translateY(-1px);
+    }
+    .ic-btn:not(:disabled):hover .ic-svg { stroke: #1a1206 !important; }
+  }
+  .ic-btn:not(:disabled):active, #ig-btn:active {
+    background: linear-gradient(135deg, #f7dc93 0%, #e2a83a 55%, #c98414 100%) !important;
+    color: #1a1206 !important;
+  }
+  .ic-btn:not(:disabled):active .ic-svg { stroke: #1a1206 !important; }
+</style>
+<!--HOVER-END-->
 </body>
 </html>
+
 
 
 
