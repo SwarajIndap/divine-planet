@@ -430,6 +430,87 @@ html{scroll-behavior:auto} #galaxy,#galaxy canvas{will-change:transform;transfor
 </div>
 
 <script>
+const ORIGINAL_PAGE_TITLE = document.title;
+const ORIGINAL_BRAND = "Divine Planet";
+let translationBusy = false;
+let translationTimer = null;
+const translatedCache = new Map();
+
+async function translatePageContent() {
+  const lang = document.querySelector("#lang")?.value || "en";
+  if (lang === "en" || translationBusy) return;
+
+  const nodes = [];
+  const walker = document.createTreeWalker(
+    document.body,
+    NodeFilter.SHOW_TEXT
+  );
+
+  let node;
+  while ((node = walker.nextNode())) {
+    const text = node.nodeValue.trim();
+    if (!text || text === ORIGINAL_BRAND || text.length < 2) continue;
+    if (node.parentElement?.closest("script,style,svg,code,textarea")) continue;
+    if (node.parentElement?.closest("#lang")) continue;
+    nodes.push({node, text});
+  }
+
+  translationBusy = true;
+  try {
+    for (let i = 0; i < nodes.length; i += 30) {
+      if (document.querySelector("#lang")?.value !== lang) break;
+
+      const batch = nodes.slice(i, i + 30);
+      const missing = [...new Set(batch.map(x => x.text).filter(x => !translatedCache.has(lang + "|" + x)))];
+
+      if (missing.length) {
+        const response = await fetch("/api/translate", {
+          method: "POST",
+          headers: {"Content-Type": "application/json"},
+          body: JSON.stringify({language: lang, content: missing})
+        });
+
+        if (!response.ok) throw new Error("Translation service returned " + response.status);
+        const result = await response.json();
+        const translated = result.translated;
+
+        if (!Array.isArray(translated) || translated.length !== missing.length) {
+          throw new Error("Unexpected translation response");
+        }
+
+        missing.forEach((text, index) => translatedCache.set(lang + "|" + text, translated[index]));
+      }
+
+      batch.forEach(({node, text}) => {
+        if (node.isConnected && node.nodeValue.trim() === text) {
+          const translated = translatedCache.get(lang + "|" + text);
+          if (translated) node.nodeValue = node.nodeValue.replace(text, translated);
+        }
+      });
+    }
+  } catch (error) {
+    console.error("Divine Planet translation error:", error);
+    const message = document.querySelector("#translation-error");
+    if (message) message.textContent = "Translation unavailable. Please try again.";
+  } finally {
+    translationBusy = false;
+  }
+}
+
+function schedulePageTranslation() {
+  clearTimeout(translationTimer);
+  translationTimer = setTimeout(translatePageContent, 400);
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  const selector = document.querySelector("#lang");
+  if (selector) selector.addEventListener("change", schedulePageTranslation);
+
+  new MutationObserver(schedulePageTranslation).observe(document.body, {
+    childList: true,
+    subtree: true
+  });
+});
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const store = {get(k){try{return localStorage.getItem(k)}catch(e){return null}}, set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
