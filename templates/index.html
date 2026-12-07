@@ -720,8 +720,8 @@ loadProfiles();
     const date = val(document.querySelector('input[type=date]'));
     const time = val(document.querySelector('input[type=time]'));
     const tz = val(ctrl('time zone', 'input[value*="/"]')) || 'Asia/Kolkata';
-    const lat = val(ctrl('latitude'), true), lon = val(ctrl('longitude'), true);
-    if (!date || !time) { show('<h3>Birth details needed</h3><p>Fill in Date and Time of birth in the form first.</p>'); return; }
+    const lat = val(ctrl('latitude'), false), lon = val(ctrl('longitude'), false);
+    if (!date || !time || !lat || !lon) { show('<h3>Birth details needed</h3><p>Fill in Date, Time and Place of birth first. Choose your city so Latitude and Longitude fill in.</p>'); return; }
     show('<h3>Calculating...</h3>');
     try {
       const r = await fetch('/api/astro-extra', { method: 'POST',
@@ -1935,7 +1935,7 @@ loadProfiles();
     return {
       date: val(document.querySelector('input[type=date]')),
       time: val(document.querySelector('input[type=time]')),
-      lat: val(ctrl('latitude') || nums[0], true), lon: val(ctrl('longitude') || nums[1], true),
+      lat: val(ctrl('latitude') || nums[0], false), lon: val(ctrl('longitude') || nums[1], false),
       tz: val(tzEl) || 'Asia/Kolkata'
     };
   }
@@ -1943,7 +1943,7 @@ loadProfiles();
   // ---------- Yogas & Doshas ----------
   async function openYogas() {
     const b = birth();
-    if (!b.date || !b.time) { show('<h3>Yogas &amp; Doshas</h3><p>Fill in Date and Time of birth in the form first, then open this again.</p>'); return; }
+    if (!b.date || !b.time || !b.lat || !b.lon) { show('<h3>Yogas &amp; Doshas</h3><p>Fill in Date, Time and Place of birth first. Choose your city so Latitude and Longitude fill in, then open this again.</p>'); return; }
     show('<h3>Yogas &amp; Doshas</h3><p>Calculating...</p>');
     try {
       const r = await fetch('/api/yogas', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) });
@@ -2713,6 +2713,7 @@ h3{font-size:clamp(23px,3vw,30px) !important}
 <!--SIGNGLOW-END-->
 </body>
 </html>
+
 
 
 
