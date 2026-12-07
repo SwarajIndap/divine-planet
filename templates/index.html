@@ -1,6 +1,30 @@
 <!doctype html>
 <html lang="en">
 <head>
+<script>/* HQ-WELCOME-FIX: welcome bar always shows the plain text, no emoji, no time greeting */
+(function(){
+  var TARGET = "Namaste! Welcome to Divine Planet.";
+  var RX = /^(?:[\u{1F300}-\u{1FAFF}\u2600-\u27BF\uFE0F\s]*)Namaste!?\s*(?:,?\s*(?:good\s+(?:morning|afternoon|evening|night)),?\s*(?:and\s+)?)?welcome\s+to\s+Divine\s+Planet\.?\s*$/iu;
+  var busy = false;
+  function fix(){
+    if (busy) return; busy = true;
+    try{
+      var els = document.querySelectorAll("h1,h2,h3,h4,h5,p,div,span,strong,b");
+      for (var i = 0; i < els.length; i++){
+        var el = els[i];
+        if (el.children.length > 3) continue;
+        var t = (el.textContent || "").replace(/\s+/g, " ").trim();
+        if (t.length > 140 || t.length < 20) continue;
+        if (t !== TARGET && RX.test(t)) el.textContent = TARGET;
+      }
+    } finally { busy = false; }
+  }
+  fix();
+  new MutationObserver(fix).observe(document.documentElement, {childList:true, subtree:true, characterData:true});
+  document.addEventListener("DOMContentLoaded", fix); addEventListener("load", fix);
+})();
+</script>
+
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Divine Planet | Vedic Astrology</title>
