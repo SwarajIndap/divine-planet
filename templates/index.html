@@ -154,25 +154,42 @@ footer a:hover{border-bottom-color:transparent!important}
 }
 html{scroll-behavior:auto} #galaxy,#galaxy canvas{will-change:transform;transform:translateZ(0)}
 
-/* Birth time AM/PM selector - responsive layout */
-#b-hour,
-#b-minute,
-#b-ampm {
+
+
+
+/* Birth time selector - prevent overflow */
+.birth-time-controls {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) 76px;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
   box-sizing: border-box;
+}
+
+.birth-time-controls input,
+.birth-time-controls select {
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  height: 42px;
+  box-sizing: border-box !important;
+  padding-left: 6px;
+  padding-right: 6px;
+}
+
+.field:has(.birth-time-controls) {
   min-width: 0;
   max-width: 100%;
-  height: 44px;
 }
 
-#b-hour,
-#b-minute {
-  width: 100%;
-  flex: 1 1 0;
-}
-
-#b-ampm {
-  width: 82px;
-  flex: 0 0 82px;
+@media (max-width: 480px) {
+  .birth-time-controls {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) 68px;
+    gap: 4px;
+  }
 }
 
 </style>
@@ -192,25 +209,42 @@ html{scroll-behavior:auto} #galaxy,#galaxy canvas{will-change:transform;transfor
   @keyframes pxLn{to{width:min(320px,60vw)}}
   @media (prefers-reduced-motion:reduce){#px-intro{display:none}}
 
-/* Birth time AM/PM selector - responsive layout */
-#b-hour,
-#b-minute,
-#b-ampm {
+
+
+
+/* Birth time selector - prevent overflow */
+.birth-time-controls {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) 76px;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
   box-sizing: border-box;
+}
+
+.birth-time-controls input,
+.birth-time-controls select {
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  height: 42px;
+  box-sizing: border-box !important;
+  padding-left: 6px;
+  padding-right: 6px;
+}
+
+.field:has(.birth-time-controls) {
   min-width: 0;
   max-width: 100%;
-  height: 44px;
 }
 
-#b-hour,
-#b-minute {
-  width: 100%;
-  flex: 1 1 0;
-}
-
-#b-ampm {
-  width: 82px;
-  flex: 0 0 82px;
+@media (max-width: 480px) {
+  .birth-time-controls {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) 68px;
+    gap: 4px;
+  }
 }
 
 </style>
@@ -239,11 +273,11 @@ html{scroll-behavior:auto} #galaxy,#galaxy canvas{will-change:transform;transfor
     <div class="field"><label data-i="date">Date of birth</label><input id="b-date" type="date"></div>
     <div class="field">
   <label data-i="time">Time of birth</label>
-  <div style="display:flex;align-items:center;gap:8px">
-    <input id="b-hour" type="number" min="1" max="12" placeholder="HH" style="width:75px">
+  <div class="birth-time-controls">
+    <input id="b-hour" type="number" min="1" max="12" placeholder="HH">
     <span>:</span>
-    <input id="b-minute" type="number" min="0" max="59" placeholder="MM" style="width:75px">
-    <select id="b-ampm" style="width:85px">
+    <input id="b-minute" type="number" min="0" max="59" placeholder="MM">
+    <select id="b-ampm">
       <option value="AM" selected>AM</option>
       <option value="PM">PM</option>
     </select>
@@ -765,25 +799,42 @@ loadProfiles();
   .ax-x { float: right; background: transparent; border: 0; color: #cbd5e1; font-size: 26px; cursor: pointer; }
   .ax-note { color: #9aa3c7; font-size: 12px; margin-top: 14px; }
 
-/* Birth time AM/PM selector - responsive layout */
-#b-hour,
-#b-minute,
-#b-ampm {
+
+
+
+/* Birth time selector - prevent overflow */
+.birth-time-controls {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) 76px;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
   box-sizing: border-box;
+}
+
+.birth-time-controls input,
+.birth-time-controls select {
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  height: 42px;
+  box-sizing: border-box !important;
+  padding-left: 6px;
+  padding-right: 6px;
+}
+
+.field:has(.birth-time-controls) {
   min-width: 0;
   max-width: 100%;
-  height: 44px;
 }
 
-#b-hour,
-#b-minute {
-  width: 100%;
-  flex: 1 1 0;
-}
-
-#b-ampm {
-  width: 82px;
-  flex: 0 0 82px;
+@media (max-width: 480px) {
+  .birth-time-controls {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) 68px;
+    gap: 4px;
+  }
 }
 
 </style>
@@ -1165,25 +1216,42 @@ loadProfiles();
   html.gx-light #ax-modal { background: rgba(230,232,255,.65) !important; }
   html.gx-light #pay-toast { background: rgba(255,255,255,.96) !important; color: #1c1f3d !important; border-color: rgba(70,70,140,.25) !important; }
 
-/* Birth time AM/PM selector - responsive layout */
-#b-hour,
-#b-minute,
-#b-ampm {
+
+
+
+/* Birth time selector - prevent overflow */
+.birth-time-controls {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) 76px;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
   box-sizing: border-box;
+}
+
+.birth-time-controls input,
+.birth-time-controls select {
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  height: 42px;
+  box-sizing: border-box !important;
+  padding-left: 6px;
+  padding-right: 6px;
+}
+
+.field:has(.birth-time-controls) {
   min-width: 0;
   max-width: 100%;
-  height: 44px;
 }
 
-#b-hour,
-#b-minute {
-  width: 100%;
-  flex: 1 1 0;
-}
-
-#b-ampm {
-  width: 82px;
-  flex: 0 0 82px;
+@media (max-width: 480px) {
+  .birth-time-controls {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) 68px;
+    gap: 4px;
+  }
 }
 
 </style>
@@ -1440,25 +1508,42 @@ loadProfiles();
     html { scroll-behavior: auto; }
   }
 
-/* Birth time AM/PM selector - responsive layout */
-#b-hour,
-#b-minute,
-#b-ampm {
+
+
+
+/* Birth time selector - prevent overflow */
+.birth-time-controls {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) 76px;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
   box-sizing: border-box;
+}
+
+.birth-time-controls input,
+.birth-time-controls select {
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  height: 42px;
+  box-sizing: border-box !important;
+  padding-left: 6px;
+  padding-right: 6px;
+}
+
+.field:has(.birth-time-controls) {
   min-width: 0;
   max-width: 100%;
-  height: 44px;
 }
 
-#b-hour,
-#b-minute {
-  width: 100%;
-  flex: 1 1 0;
-}
-
-#b-ampm {
-  width: 82px;
-  flex: 0 0 82px;
+@media (max-width: 480px) {
+  .birth-time-controls {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) 68px;
+    gap: 4px;
+  }
 }
 
 </style>
@@ -1563,25 +1648,42 @@ loadProfiles();
            drop-shadow(0 0 4px #ffa000) drop-shadow(0 0 12px rgba(255,80,0,.85)) drop-shadow(0 0 22px rgba(255,40,0,.5));
   }
 
-/* Birth time AM/PM selector - responsive layout */
-#b-hour,
-#b-minute,
-#b-ampm {
+
+
+
+/* Birth time selector - prevent overflow */
+.birth-time-controls {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) 76px;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
   box-sizing: border-box;
+}
+
+.birth-time-controls input,
+.birth-time-controls select {
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  height: 42px;
+  box-sizing: border-box !important;
+  padding-left: 6px;
+  padding-right: 6px;
+}
+
+.field:has(.birth-time-controls) {
   min-width: 0;
   max-width: 100%;
-  height: 44px;
 }
 
-#b-hour,
-#b-minute {
-  width: 100%;
-  flex: 1 1 0;
-}
-
-#b-ampm {
-  width: 82px;
-  flex: 0 0 82px;
+@media (max-width: 480px) {
+  .birth-time-controls {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) 68px;
+    gap: 4px;
+  }
 }
 
 </style>
@@ -1717,25 +1819,42 @@ loadProfiles();
     .px-ripple { display: none; }
   }
 
-/* Birth time AM/PM selector - responsive layout */
-#b-hour,
-#b-minute,
-#b-ampm {
+
+
+
+/* Birth time selector - prevent overflow */
+.birth-time-controls {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) 76px;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
   box-sizing: border-box;
+}
+
+.birth-time-controls input,
+.birth-time-controls select {
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  height: 42px;
+  box-sizing: border-box !important;
+  padding-left: 6px;
+  padding-right: 6px;
+}
+
+.field:has(.birth-time-controls) {
   min-width: 0;
   max-width: 100%;
-  height: 44px;
 }
 
-#b-hour,
-#b-minute {
-  width: 100%;
-  flex: 1 1 0;
-}
-
-#b-ampm {
-  width: 82px;
-  flex: 0 0 82px;
+@media (max-width: 480px) {
+  .birth-time-controls {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) 68px;
+    gap: 4px;
+  }
 }
 
 </style>
@@ -1927,25 +2046,42 @@ loadProfiles();
   .sb-pulse { animation: sbPulse .7s cubic-bezier(.2,.7,.2,1); }
   @media (prefers-reduced-motion: reduce) { .sb-pulse { animation: none; } }
 
-/* Birth time AM/PM selector - responsive layout */
-#b-hour,
-#b-minute,
-#b-ampm {
+
+
+
+/* Birth time selector - prevent overflow */
+.birth-time-controls {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) 76px;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
   box-sizing: border-box;
+}
+
+.birth-time-controls input,
+.birth-time-controls select {
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  height: 42px;
+  box-sizing: border-box !important;
+  padding-left: 6px;
+  padding-right: 6px;
+}
+
+.field:has(.birth-time-controls) {
   min-width: 0;
   max-width: 100%;
-  height: 44px;
 }
 
-#b-hour,
-#b-minute {
-  width: 100%;
-  flex: 1 1 0;
-}
-
-#b-ampm {
-  width: 82px;
-  flex: 0 0 82px;
+@media (max-width: 480px) {
+  .birth-time-controls {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) 68px;
+    gap: 4px;
+  }
 }
 
 </style>
@@ -2134,25 +2270,42 @@ loadProfiles();
   html.gx-light .sx-x { color: #475569; }
   html.gx-light #sx-foot, html.gx-light .sx-note { color: #5a5f88; }
 
-/* Birth time AM/PM selector - responsive layout */
-#b-hour,
-#b-minute,
-#b-ampm {
+
+
+
+/* Birth time selector - prevent overflow */
+.birth-time-controls {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) 76px;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
   box-sizing: border-box;
+}
+
+.birth-time-controls input,
+.birth-time-controls select {
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  height: 42px;
+  box-sizing: border-box !important;
+  padding-left: 6px;
+  padding-right: 6px;
+}
+
+.field:has(.birth-time-controls) {
   min-width: 0;
   max-width: 100%;
-  height: 44px;
 }
 
-#b-hour,
-#b-minute {
-  width: 100%;
-  flex: 1 1 0;
-}
-
-#b-ampm {
-  width: 82px;
-  flex: 0 0 82px;
+@media (max-width: 480px) {
+  .birth-time-controls {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) 68px;
+    gap: 4px;
+  }
 }
 
 </style>
@@ -2310,25 +2463,42 @@ loadProfiles();
 </script>
 <!--SX-END-->
 <!--NOFOOT-START--><style>#sx-foot{display:none!important}
-/* Birth time AM/PM selector - responsive layout */
-#b-hour,
-#b-minute,
-#b-ampm {
+
+
+
+/* Birth time selector - prevent overflow */
+.birth-time-controls {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) 76px;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
   box-sizing: border-box;
+}
+
+.birth-time-controls input,
+.birth-time-controls select {
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  height: 42px;
+  box-sizing: border-box !important;
+  padding-left: 6px;
+  padding-right: 6px;
+}
+
+.field:has(.birth-time-controls) {
   min-width: 0;
   max-width: 100%;
-  height: 44px;
 }
 
-#b-hour,
-#b-minute {
-  width: 100%;
-  flex: 1 1 0;
-}
-
-#b-ampm {
-  width: 82px;
-  flex: 0 0 82px;
+@media (max-width: 480px) {
+  .birth-time-controls {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) 68px;
+    gap: 4px;
+  }
 }
 
 </style><!--NOFOOT-END-->
@@ -2364,25 +2534,42 @@ loadProfiles();
   .ic-svg { width: 18px; height: 18px; flex: none; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   .ic-svg.sm { width: 14px; height: 14px; }
 
-/* Birth time AM/PM selector - responsive layout */
-#b-hour,
-#b-minute,
-#b-ampm {
+
+
+
+/* Birth time selector - prevent overflow */
+.birth-time-controls {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) 76px;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
   box-sizing: border-box;
+}
+
+.birth-time-controls input,
+.birth-time-controls select {
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  height: 42px;
+  box-sizing: border-box !important;
+  padding-left: 6px;
+  padding-right: 6px;
+}
+
+.field:has(.birth-time-controls) {
   min-width: 0;
   max-width: 100%;
-  height: 44px;
 }
 
-#b-hour,
-#b-minute {
-  width: 100%;
-  flex: 1 1 0;
-}
-
-#b-ampm {
-  width: 82px;
-  flex: 0 0 82px;
+@media (max-width: 480px) {
+  .birth-time-controls {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) 68px;
+    gap: 4px;
+  }
 }
 
 </style>
@@ -2447,25 +2634,42 @@ loadProfiles();
   html.gx-light #wd-bar { color: #2a2150; background: linear-gradient(90deg, rgba(245,158,11,.20), rgba(124,58,237,.12), rgba(245,158,11,.20)); }
   .wd-hint { display: block; font-size: 12px; opacity: .72; margin-top: 4px; }
 
-/* Birth time AM/PM selector - responsive layout */
-#b-hour,
-#b-minute,
-#b-ampm {
+
+
+
+/* Birth time selector - prevent overflow */
+.birth-time-controls {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) 76px;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
   box-sizing: border-box;
+}
+
+.birth-time-controls input,
+.birth-time-controls select {
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  height: 42px;
+  box-sizing: border-box !important;
+  padding-left: 6px;
+  padding-right: 6px;
+}
+
+.field:has(.birth-time-controls) {
   min-width: 0;
   max-width: 100%;
-  height: 44px;
 }
 
-#b-hour,
-#b-minute {
-  width: 100%;
-  flex: 1 1 0;
-}
-
-#b-ampm {
-  width: 82px;
-  flex: 0 0 82px;
+@media (max-width: 480px) {
+  .birth-time-controls {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) 68px;
+    gap: 4px;
+  }
 }
 
 </style>
@@ -2602,25 +2806,42 @@ loadProfiles();
 .dp-btn-ghost:hover{background:rgba(226,190,120,.1) !important;border-color:rgba(240,205,130,.6) !important}
 @media (max-width:600px){.dp-title{font-size:26px !important}.dp-card{padding:22px 18px !important}}
 
-/* Birth time AM/PM selector - responsive layout */
-#b-hour,
-#b-minute,
-#b-ampm {
+
+
+
+/* Birth time selector - prevent overflow */
+.birth-time-controls {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) 76px;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
   box-sizing: border-box;
+}
+
+.birth-time-controls input,
+.birth-time-controls select {
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  height: 42px;
+  box-sizing: border-box !important;
+  padding-left: 6px;
+  padding-right: 6px;
+}
+
+.field:has(.birth-time-controls) {
   min-width: 0;
   max-width: 100%;
-  height: 44px;
 }
 
-#b-hour,
-#b-minute {
-  width: 100%;
-  flex: 1 1 0;
-}
-
-#b-ampm {
-  width: 82px;
-  flex: 0 0 82px;
+@media (max-width: 480px) {
+  .birth-time-controls {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) 68px;
+    gap: 4px;
+  }
 }
 
 </style>
@@ -2697,25 +2918,42 @@ loadProfiles();
   .dp-welcome-fine{font-size:10px !important;letter-spacing:.1em !important}
 }
 
-/* Birth time AM/PM selector - responsive layout */
-#b-hour,
-#b-minute,
-#b-ampm {
+
+
+
+/* Birth time selector - prevent overflow */
+.birth-time-controls {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) 76px;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
   box-sizing: border-box;
+}
+
+.birth-time-controls input,
+.birth-time-controls select {
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  height: 42px;
+  box-sizing: border-box !important;
+  padding-left: 6px;
+  padding-right: 6px;
+}
+
+.field:has(.birth-time-controls) {
   min-width: 0;
   max-width: 100%;
-  height: 44px;
 }
 
-#b-hour,
-#b-minute {
-  width: 100%;
-  flex: 1 1 0;
-}
-
-#b-ampm {
-  width: 82px;
-  flex: 0 0 82px;
+@media (max-width: 480px) {
+  .birth-time-controls {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) 68px;
+    gap: 4px;
+  }
 }
 
 </style>
@@ -2769,25 +3007,42 @@ h3{font-size:clamp(23px,3vw,30px) !important}
 }
 @media (max-width:600px){.dp-brand{font-size:24px !important}}
 
-/* Birth time AM/PM selector - responsive layout */
-#b-hour,
-#b-minute,
-#b-ampm {
+
+
+
+/* Birth time selector - prevent overflow */
+.birth-time-controls {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) 76px;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
   box-sizing: border-box;
+}
+
+.birth-time-controls input,
+.birth-time-controls select {
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  height: 42px;
+  box-sizing: border-box !important;
+  padding-left: 6px;
+  padding-right: 6px;
+}
+
+.field:has(.birth-time-controls) {
   min-width: 0;
   max-width: 100%;
-  height: 44px;
 }
 
-#b-hour,
-#b-minute {
-  width: 100%;
-  flex: 1 1 0;
-}
-
-#b-ampm {
-  width: 82px;
-  flex: 0 0 82px;
+@media (max-width: 480px) {
+  .birth-time-controls {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) 68px;
+    gap: 4px;
+  }
 }
 
 </style>
@@ -2862,25 +3117,42 @@ h3{font-size:clamp(23px,3vw,30px) !important}
 }
 @media (max-width:600px){.dp-brand-bright,.dp-brand-bright *{font-size:26px !important}}
 
-/* Birth time AM/PM selector - responsive layout */
-#b-hour,
-#b-minute,
-#b-ampm {
+
+
+
+/* Birth time selector - prevent overflow */
+.birth-time-controls {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) 76px;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
   box-sizing: border-box;
+}
+
+.birth-time-controls input,
+.birth-time-controls select {
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  height: 42px;
+  box-sizing: border-box !important;
+  padding-left: 6px;
+  padding-right: 6px;
+}
+
+.field:has(.birth-time-controls) {
   min-width: 0;
   max-width: 100%;
-  height: 44px;
 }
 
-#b-hour,
-#b-minute {
-  width: 100%;
-  flex: 1 1 0;
-}
-
-#b-ampm {
-  width: 82px;
-  flex: 0 0 82px;
+@media (max-width: 480px) {
+  .birth-time-controls {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) 68px;
+    gap: 4px;
+  }
 }
 
 </style>
@@ -2914,25 +3186,42 @@ h3{font-size:clamp(23px,3vw,30px) !important}
 .dp-shop-btn:hover{transform:translateY(-3px);filter:brightness(1.08);box-shadow:0 16px 40px rgba(224,162,60,.6),inset 0 1px 0 rgba(255,255,255,.5)}
 @media (max-width:900px){.dp-shop-btn{display:none}}
 
-/* Birth time AM/PM selector - responsive layout */
-#b-hour,
-#b-minute,
-#b-ampm {
+
+
+
+/* Birth time selector - prevent overflow */
+.birth-time-controls {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) 76px;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
   box-sizing: border-box;
+}
+
+.birth-time-controls input,
+.birth-time-controls select {
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  height: 42px;
+  box-sizing: border-box !important;
+  padding-left: 6px;
+  padding-right: 6px;
+}
+
+.field:has(.birth-time-controls) {
   min-width: 0;
   max-width: 100%;
-  height: 44px;
 }
 
-#b-hour,
-#b-minute {
-  width: 100%;
-  flex: 1 1 0;
-}
-
-#b-ampm {
-  width: 82px;
-  flex: 0 0 82px;
+@media (max-width: 480px) {
+  .birth-time-controls {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) 68px;
+    gap: 4px;
+  }
 }
 
 </style>
@@ -3017,25 +3306,42 @@ h3{font-size:clamp(23px,3vw,30px) !important}
   #sx-fab::before { content: "\2726"; font-size: 15px; }
   #sx-fab:hover { filter: brightness(1.08); }
 
-/* Birth time AM/PM selector - responsive layout */
-#b-hour,
-#b-minute,
-#b-ampm {
+
+
+
+/* Birth time selector - prevent overflow */
+.birth-time-controls {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) 76px;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
   box-sizing: border-box;
+}
+
+.birth-time-controls input,
+.birth-time-controls select {
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  height: 42px;
+  box-sizing: border-box !important;
+  padding-left: 6px;
+  padding-right: 6px;
+}
+
+.field:has(.birth-time-controls) {
   min-width: 0;
   max-width: 100%;
-  height: 44px;
 }
 
-#b-hour,
-#b-minute {
-  width: 100%;
-  flex: 1 1 0;
-}
-
-#b-ampm {
-  width: 82px;
-  flex: 0 0 82px;
+@media (max-width: 480px) {
+  .birth-time-controls {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) 68px;
+    gap: 4px;
+  }
 }
 
 </style>
@@ -3085,25 +3391,42 @@ h3{font-size:clamp(23px,3vw,30px) !important}
   }
   .ic-btn:not(:disabled):active .ic-svg { stroke: #1a1206 !important; }
 
-/* Birth time AM/PM selector - responsive layout */
-#b-hour,
-#b-minute,
-#b-ampm {
+
+
+
+/* Birth time selector - prevent overflow */
+.birth-time-controls {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) 76px;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
   box-sizing: border-box;
+}
+
+.birth-time-controls input,
+.birth-time-controls select {
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  height: 42px;
+  box-sizing: border-box !important;
+  padding-left: 6px;
+  padding-right: 6px;
+}
+
+.field:has(.birth-time-controls) {
   min-width: 0;
   max-width: 100%;
-  height: 44px;
 }
 
-#b-hour,
-#b-minute {
-  width: 100%;
-  flex: 1 1 0;
-}
-
-#b-ampm {
-  width: 82px;
-  flex: 0 0 82px;
+@media (max-width: 480px) {
+  .birth-time-controls {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) 68px;
+    gap: 4px;
+  }
 }
 
 </style>
@@ -3192,25 +3515,42 @@ h3{font-size:clamp(23px,3vw,30px) !important}
     background: rgba(245,158,11,.22) !important;
   }
 
-/* Birth time AM/PM selector - responsive layout */
-#b-hour,
-#b-minute,
-#b-ampm {
+
+
+
+/* Birth time selector - prevent overflow */
+.birth-time-controls {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) 76px;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
   box-sizing: border-box;
+}
+
+.birth-time-controls input,
+.birth-time-controls select {
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  height: 42px;
+  box-sizing: border-box !important;
+  padding-left: 6px;
+  padding-right: 6px;
+}
+
+.field:has(.birth-time-controls) {
   min-width: 0;
   max-width: 100%;
-  height: 44px;
 }
 
-#b-hour,
-#b-minute {
-  width: 100%;
-  flex: 1 1 0;
-}
-
-#b-ampm {
-  width: 82px;
-  flex: 0 0 82px;
+@media (max-width: 480px) {
+  .birth-time-controls {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) 68px;
+    gap: 4px;
+  }
 }
 
 </style>
@@ -3241,25 +3581,42 @@ h3{font-size:clamp(23px,3vw,30px) !important}
   html.gx-light #ua-pop { background: rgba(255,255,255,.98); color: #1c1f3d; border-color: rgba(70,70,140,.25); }
   html.gx-light #ua-pop .pv { color: #b45309; }
 
-/* Birth time AM/PM selector - responsive layout */
-#b-hour,
-#b-minute,
-#b-ampm {
+
+
+
+/* Birth time selector - prevent overflow */
+.birth-time-controls {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) 76px;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
   box-sizing: border-box;
+}
+
+.birth-time-controls input,
+.birth-time-controls select {
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  height: 42px;
+  box-sizing: border-box !important;
+  padding-left: 6px;
+  padding-right: 6px;
+}
+
+.field:has(.birth-time-controls) {
   min-width: 0;
   max-width: 100%;
-  height: 44px;
 }
 
-#b-hour,
-#b-minute {
-  width: 100%;
-  flex: 1 1 0;
-}
-
-#b-ampm {
-  width: 82px;
-  flex: 0 0 82px;
+@media (max-width: 480px) {
+  .birth-time-controls {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) 68px;
+    gap: 4px;
+  }
 }
 
 </style>
@@ -3382,6 +3739,7 @@ h3{font-size:clamp(23px,3vw,30px) !important}
 <!--AMFIX-END-->
 </body>
 </html>
+
 
 
 
