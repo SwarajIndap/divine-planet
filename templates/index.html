@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="en">
 <head>
 <script>/* HQ-WELCOME-FIX: welcome bar always shows the plain text, no emoji, no time greeting */
@@ -440,11 +440,186 @@ const I18N = {
  hi:{tagline:"वैदिक ज्योतिष गणना",birth:"जन्म विवरण",saved:"सहेजी प्रोफ़ाइल",name:"नाम",date:"जन्म तिथि",time:"जन्म समय",place:"जन्म स्थान",lat:"अक्षांश",lon:"देशांतर",tz:"समय क्षेत्र",settings:"गणना सेटिंग",style:"चार्ट शैली",generate:"कुंडली बनाएं",save:"सहेजें",coordnote:"निर्देशांक लग्न तय करते हैं। छोटे शहरों के लिए जाँच लें।",t_kundli:"कुंडली",t_predict:"फलादेश",t_forecast:"राशिफल",t_dasha:"दशा",t_transit:"गोचर",t_panchang:"पंचांग",t_match:"गुण मिलान",t_profiles:"प्रोफ़ाइल",t_ask:"प्रश्न",empty:"जन्म विवरण भरें और कुंडली बनाएं दबाएँ।",from:"तिथि से",show:"दिखाएँ",groom:"वर",bride:"वधू",match:"मिलान करें",ask:"पूछें"},
  mr:{tagline:"वैदिक ज्योतिष गणना",birth:"जन्म तपशील",saved:"जतन प्रोफाइल",name:"नाव",date:"जन्म तारीख",time:"जन्म वेळ",place:"जन्म ठिकाण",lat:"अक्षांश",lon:"रेखांश",tz:"वेळ क्षेत्र",settings:"गणना सेटिंग",style:"चार्ट शैली",generate:"कुंडली तयार करा",save:"जतन करा",coordnote:"निर्देशांक लग्न ठरवतात. लहान गावांसाठी तपासा.",t_kundli:"कुंडली",t_predict:"भविष्य",t_forecast:"राशीभविष्य",t_dasha:"दशा",t_transit:"गोचर",t_panchang:"पंचांग",t_match:"गुण मिलन",t_profiles:"प्रोफाइल",t_ask:"प्रश्न",empty:"जन्म तपशील भरा आणि कुंडली तयार करा दाबा.",from:"तारखेपासून",show:"दाखवा",groom:"वर",bride:"वधू",match:"जुळवा",ask:"विचारा"}};
 const EN = {}; document.querySelectorAll("[data-i]").forEach(el => EN[el.dataset.i] = el.textContent);
+const EXTRA_I18N = {
+hi: {
+"Birth details":"जन्म विवरण",
+"Saved profile":"सहेजी गई प्रोफ़ाइल",
+"Date of birth":"जन्म तिथि",
+"Time of birth":"जन्म समय",
+"Place of birth":"जन्म स्थान",
+"Calculation settings":"गणना सेटिंग्स",
+"Chart style":"कुंडली शैली",
+"Generate Kundli":"कुंडली बनाएं",
+"Predictions":"भविष्यफल",
+"Forecast":"राशिफल",
+"Transits":"गोचर",
+"Matching":"गुण मिलान",
+"Profiles":"प्रोफ़ाइल",
+"Show forecast":"राशिफल दिखाएं",
+"Show":"दिखाएं",
+"Daily":"दैनिक",
+"Weekly":"साप्ताहिक",
+"Monthly":"मासिक",
+"Yearly":"वार्षिक",
+"Planets":"ग्रह",
+"Planet":"ग्रह",
+"Sign":"राशि",
+"Degree":"अंश",
+"House":"भाव",
+"Nakshatra":"नक्षत्र",
+"Dignity":"स्थिति",
+"Birth Panchang":"जन्म पंचांग",
+"Tithi":"तिथि",
+"Yoga":"योग",
+"Karana":"करण",
+"Vara":"वार",
+"Sunrise":"सूर्योदय",
+"Sunset":"सूर्यास्त",
+"Day length":"दिन की अवधि",
+"Rahu Kalam":"राहु काल",
+"Yamaganda":"यमगंड",
+"Gulika":"गुलिक काल",
+"Abhijit":"अभिजीत मुहूर्त",
+"Brahma Muhurta":"ब्रह्म मुहूर्त",
+"Core reading":"मुख्य फलादेश",
+"Running period":"वर्तमान दशा",
+"Life areas":"जीवन के क्षेत्र",
+"Yogas":"योग",
+"Doshas":"दोष",
+"Better days":"शुभ दिन",
+"Caution days":"सावधानी के दिन",
+"Planetary events":"ग्रहों की घटनाएं",
+"All periods":"सभी दशाएं",
+"From":"से",
+"To":"तक",
+"Result":"परिणाम",
+"Groom":"वर",
+"Bride":"वधू",
+"Match":"मिलान करें",
+"Ask":"पूछें",
+"Name":"नाम",
+"Phone number":"फ़ोन नंबर",
+"Delivery address":"डिलीवरी का पता",
+"Your Cart":"आपकी कार्ट",
+"Checkout":"चेकआउट",
+"Total":"कुल",
+"Remove":"हटाएं",
+"Add to Cart":"कार्ट में जोड़ें",
+"Continue Shopping":"खरीदारी जारी रखें",
+"Thank you! Your order is confirmed.":"धन्यवाद! आपका ऑर्डर कन्फर्म हो गया है।",
+"Calculating…":"गणना हो रही है…",
+"Thinking…":"सोचा जा रहा है…",
+"Generate a Kundli first.":"पहले कुंडली बनाएं।",
+"None of the checked yogas are formed.":"जांचे गए योगों में से कोई योग नहीं बना है।"
+},
+mr: {
+"Birth details":"जन्म तपशील",
+"Saved profile":"जतन केलेले प्रोफाइल",
+"Date of birth":"जन्म तारीख",
+"Time of birth":"जन्म वेळ",
+"Place of birth":"जन्म ठिकाण",
+"Calculation settings":"गणना सेटिंग्ज",
+"Chart style":"कुंडली शैली",
+"Generate Kundli":"कुंडली तयार करा",
+"Predictions":"भविष्य",
+"Forecast":"राशीभविष्य",
+"Transits":"गोचर",
+"Matching":"गुणमिलन",
+"Profiles":"प्रोफाइल",
+"Show forecast":"भविष्य दाखवा",
+"Show":"दाखवा",
+"Daily":"दैनिक",
+"Weekly":"साप्ताहिक",
+"Monthly":"मासिक",
+"Yearly":"वार्षिक",
+"Planets":"ग्रह",
+"Planet":"ग्रह",
+"Sign":"राशी",
+"Degree":"अंश",
+"House":"भाव",
+"Nakshatra":"नक्षत्र",
+"Dignity":"स्थिती",
+"Birth Panchang":"जन्म पंचांग",
+"Tithi":"तिथी",
+"Yoga":"योग",
+"Karana":"करण",
+"Vara":"वार",
+"Sunrise":"सूर्योदय",
+"Sunset":"सूर्यास्त",
+"Day length":"दिवसाचा कालावधी",
+"Rahu Kalam":"राहुकाळ",
+"Yamaganda":"यमगंड",
+"Gulika":"गुलिक काळ",
+"Abhijit":"अभिजित मुहूर्त",
+"Brahma Muhurta":"ब्रह्म मुहूर्त",
+"Core reading":"मुख्य फलादेश",
+"Running period":"सध्याची दशा",
+"Life areas":"जीवनातील क्षेत्रे",
+"Yogas":"योग",
+"Doshas":"दोष",
+"Better days":"चांगले दिवस",
+"Caution days":"सावधगिरीचे दिवस",
+"Planetary events":"ग्रहांच्या घटना",
+"All periods":"सर्व दशा",
+"From":"पासून",
+"To":"पर्यंत",
+"Result":"निकाल",
+"Groom":"वर",
+"Bride":"वधू",
+"Match":"जुळवा",
+"Ask":"विचारा",
+"Name":"नाव",
+"Phone number":"फोन नंबर",
+"Delivery address":"वितरणाचा पत्ता",
+"Your Cart":"तुमची कार्ट",
+"Checkout":"चेकआउट",
+"Total":"एकूण",
+"Remove":"काढा",
+"Add to Cart":"कार्टमध्ये जोडा",
+"Continue Shopping":"खरेदी सुरू ठेवा",
+"Thank you! Your order is confirmed.":"धन्यवाद! तुमची ऑर्डर निश्चित झाली आहे.",
+"Calculating…":"गणना सुरू आहे…",
+"Thinking…":"विचार सुरू आहे…",
+"Generate a Kundli first.":"आधी कुंडली तयार करा.",
+"None of the checked yogas are formed.":"तपासलेल्या योगांपैकी कोणताही योग तयार झालेला नाही."
+}
+};
+
+function translateStatic(lang) {
+  const dict = EXTRA_I18N[lang];
+  if (!dict) return;
+
+  const walker = document.createTreeWalker(
+    document.body, NodeFilter.SHOW_TEXT
+  );
+  let node;
+  while (node = walker.nextNode()) {
+    const original = node.nodeValue;
+    const trimmed = original.trim();
+    if (dict[trimmed]) {
+      node.nodeValue = original.replace(trimmed, dict[trimmed]);
+    }
+  }
+
+  document.querySelectorAll("[placeholder], [title], [aria-label]").forEach(el => {
+    ["placeholder", "title", "aria-label"].forEach(attr => {
+      const value = el.getAttribute(attr);
+      if (value && dict[value]) el.setAttribute(attr, dict[value]);
+    });
+  });
+}
 function setLang(l){ document.documentElement.lang = l; const d = I18N[l] || {};
-  document.querySelectorAll("[data-i]").forEach(el => el.textContent = d[el.dataset.i] || EN[el.dataset.i]); store.set("lang", l); }
+  document.querySelectorAll("[data-i]").forEach(el => el.textContent = d[el.dataset.i] || EN[el.dataset.i]); translateStatic(l); store.set("lang", l); }
 $("#lang").onchange = e => setLang(e.target.value);
 
 /* ---------------- theme ---------------- */
+
+try {
+  new MutationObserver(() => {
+    const lang = document.querySelector("#lang")?.value || "en";
+    if (lang !== "en") translateStatic(lang);
+  }).observe(document.body, {childList:true, subtree:true});
+} catch(e) {}
 function setTheme(t){ document.documentElement.dataset.theme = t; store.set("theme", t); }
 $("#theme").onclick = () => setTheme(document.documentElement.dataset.theme === "light" ? "dark" : "light");
 
