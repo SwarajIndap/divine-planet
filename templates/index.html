@@ -192,6 +192,34 @@ html{scroll-behavior:auto} #galaxy,#galaxy canvas{will-change:transform;transfor
   }
 }
 
+
+/* Birth time dropdown layout */
+.birth-time-controls {
+  display: grid !important;
+  grid-template-columns: minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);
+  gap: 6px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.birth-time-controls select {
+  display: block;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  height: 44px;
+  padding: 0 5px;
+  box-sizing: border-box !important;
+  overflow: hidden;
+}
+
+.field:has(.birth-time-controls) {
+  min-width: 0;
+  max-width: 100%;
+}
+
 </style>
 </head>
 <body>
@@ -247,6 +275,34 @@ html{scroll-behavior:auto} #galaxy,#galaxy canvas{will-change:transform;transfor
   }
 }
 
+
+/* Birth time dropdown layout */
+.birth-time-controls {
+  display: grid !important;
+  grid-template-columns: minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);
+  gap: 6px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.birth-time-controls select {
+  display: block;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  height: 44px;
+  padding: 0 5px;
+  box-sizing: border-box !important;
+  overflow: hidden;
+}
+
+.field:has(.birth-time-controls) {
+  min-width: 0;
+  max-width: 100%;
+}
+
 </style>
 <div id="px-intro"><div class="t">Divine Planet</div><div class="l"></div></div>
 <script>try{var __i=document.getElementById('px-intro');if(sessionStorage.getItem('pxi')){__i.remove()}else{sessionStorage.setItem('pxi','1')}}catch(e){}</script>
@@ -274,15 +330,18 @@ html{scroll-behavior:auto} #galaxy,#galaxy canvas{will-change:transform;transfor
     <div class="field">
   <label data-i="time">Time of birth</label>
   <div class="birth-time-controls">
-    <input id="b-hour" type="number" min="1" max="12" placeholder="HH">
-    <span>:</span>
-    <input id="b-minute" type="number" min="0" max="59" placeholder="MM">
-    <select id="b-ampm">
-      <option value="AM" selected>AM</option>
-      <option value="PM">PM</option>
-    </select>
-  </div>
-  <input id="b-time" type="hidden">
+  <select id="b-hour" aria-label="Hour">
+    <option value="">HH</option><option value="0">00</option><option value="1">01</option><option value="2">02</option><option value="3">03</option><option value="4">04</option><option value="5">05</option><option value="6">06</option><option value="7">07</option><option value="8">08</option><option value="9">09</option><option value="10">10</option><option value="11">11</option><option value="12">12</option>
+  </select>
+  <select id="b-minute" aria-label="Minute">
+    <option value="">MM</option><option value="00">00</option><option value="01">01</option><option value="02">02</option><option value="03">03</option><option value="04">04</option><option value="05">05</option><option value="06">06</option><option value="07">07</option><option value="08">08</option><option value="09">09</option><option value="10">10</option><option value="11">11</option><option value="12">12</option><option value="13">13</option><option value="14">14</option><option value="15">15</option><option value="16">16</option><option value="17">17</option><option value="18">18</option><option value="19">19</option><option value="20">20</option><option value="21">21</option><option value="22">22</option><option value="23">23</option><option value="24">24</option><option value="25">25</option><option value="26">26</option><option value="27">27</option><option value="28">28</option><option value="29">29</option><option value="30">30</option><option value="31">31</option><option value="32">32</option><option value="33">33</option><option value="34">34</option><option value="35">35</option><option value="36">36</option><option value="37">37</option><option value="38">38</option><option value="39">39</option><option value="40">40</option><option value="41">41</option><option value="42">42</option><option value="43">43</option><option value="44">44</option><option value="45">45</option><option value="46">46</option><option value="47">47</option><option value="48">48</option><option value="49">49</option><option value="50">50</option><option value="51">51</option><option value="52">52</option><option value="53">53</option><option value="54">54</option><option value="55">55</option><option value="56">56</option><option value="57">57</option><option value="58">58</option><option value="59">59</option>
+  </select>
+  <select id="b-ampm" aria-label="AM or PM">
+    <option value="AM" selected>AM</option>
+    <option value="PM">PM</option>
+  </select>
+</div>
+<input id="b-time" type="hidden">
 </div>
   </div>
   <div class="field"><label data-i="place">Place of birth</label><input id="b-place" autocomplete="off" placeholder="Type a city…"><div class="suggest" id="b-sug"></div></div>
@@ -837,6 +896,34 @@ loadProfiles();
   }
 }
 
+
+/* Birth time dropdown layout */
+.birth-time-controls {
+  display: grid !important;
+  grid-template-columns: minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);
+  gap: 6px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.birth-time-controls select {
+  display: block;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  height: 44px;
+  padding: 0 5px;
+  box-sizing: border-box !important;
+  overflow: hidden;
+}
+
+.field:has(.birth-time-controls) {
+  min-width: 0;
+  max-width: 100%;
+}
+
 </style>
 <button id="ax-btn" type="button">Planets &amp; Sade Sati</button>
 <div id="ax-modal"><div id="ax-box"></div></div>
@@ -1254,6 +1341,34 @@ loadProfiles();
   }
 }
 
+
+/* Birth time dropdown layout */
+.birth-time-controls {
+  display: grid !important;
+  grid-template-columns: minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);
+  gap: 6px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.birth-time-controls select {
+  display: block;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  height: 44px;
+  padding: 0 5px;
+  box-sizing: border-box !important;
+  overflow: hidden;
+}
+
+.field:has(.birth-time-controls) {
+  min-width: 0;
+  max-width: 100%;
+}
+
 </style>
 <canvas id="gx"></canvas>
 <script>
@@ -1546,6 +1661,34 @@ loadProfiles();
   }
 }
 
+
+/* Birth time dropdown layout */
+.birth-time-controls {
+  display: grid !important;
+  grid-template-columns: minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);
+  gap: 6px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.birth-time-controls select {
+  display: block;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  height: 44px;
+  padding: 0 5px;
+  box-sizing: border-box !important;
+  overflow: hidden;
+}
+
+.field:has(.birth-time-controls) {
+  min-width: 0;
+  max-width: 100%;
+}
+
 </style>
 <script>
 (() => {
@@ -1684,6 +1827,34 @@ loadProfiles();
     grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) 68px;
     gap: 4px;
   }
+}
+
+
+/* Birth time dropdown layout */
+.birth-time-controls {
+  display: grid !important;
+  grid-template-columns: minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);
+  gap: 6px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.birth-time-controls select {
+  display: block;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  height: 44px;
+  padding: 0 5px;
+  box-sizing: border-box !important;
+  overflow: hidden;
+}
+
+.field:has(.birth-time-controls) {
+  min-width: 0;
+  max-width: 100%;
 }
 
 </style>
@@ -1855,6 +2026,34 @@ loadProfiles();
     grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) 68px;
     gap: 4px;
   }
+}
+
+
+/* Birth time dropdown layout */
+.birth-time-controls {
+  display: grid !important;
+  grid-template-columns: minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);
+  gap: 6px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.birth-time-controls select {
+  display: block;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  height: 44px;
+  padding: 0 5px;
+  box-sizing: border-box !important;
+  overflow: hidden;
+}
+
+.field:has(.birth-time-controls) {
+  min-width: 0;
+  max-width: 100%;
 }
 
 </style>
@@ -2084,6 +2283,34 @@ loadProfiles();
   }
 }
 
+
+/* Birth time dropdown layout */
+.birth-time-controls {
+  display: grid !important;
+  grid-template-columns: minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);
+  gap: 6px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.birth-time-controls select {
+  display: block;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  height: 44px;
+  padding: 0 5px;
+  box-sizing: border-box !important;
+  overflow: hidden;
+}
+
+.field:has(.birth-time-controls) {
+  min-width: 0;
+  max-width: 100%;
+}
+
 </style>
 <canvas id="sb-cv"></canvas>
 <script>
@@ -2308,6 +2535,34 @@ loadProfiles();
   }
 }
 
+
+/* Birth time dropdown layout */
+.birth-time-controls {
+  display: grid !important;
+  grid-template-columns: minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);
+  gap: 6px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.birth-time-controls select {
+  display: block;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  height: 44px;
+  padding: 0 5px;
+  box-sizing: border-box !important;
+  overflow: hidden;
+}
+
+.field:has(.birth-time-controls) {
+  min-width: 0;
+  max-width: 100%;
+}
+
 </style>
 <div id="sx-menu"></div>
 <button id="sx-fab" type="button">Tools</button>
@@ -2501,6 +2756,34 @@ loadProfiles();
   }
 }
 
+
+/* Birth time dropdown layout */
+.birth-time-controls {
+  display: grid !important;
+  grid-template-columns: minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);
+  gap: 6px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.birth-time-controls select {
+  display: block;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  height: 44px;
+  padding: 0 5px;
+  box-sizing: border-box !important;
+  overflow: hidden;
+}
+
+.field:has(.birth-time-controls) {
+  min-width: 0;
+  max-width: 100%;
+}
+
 </style><!--NOFOOT-END-->
 <!--IG-START-->
 <script>
@@ -2570,6 +2853,34 @@ loadProfiles();
     grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) 68px;
     gap: 4px;
   }
+}
+
+
+/* Birth time dropdown layout */
+.birth-time-controls {
+  display: grid !important;
+  grid-template-columns: minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);
+  gap: 6px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.birth-time-controls select {
+  display: block;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  height: 44px;
+  padding: 0 5px;
+  box-sizing: border-box !important;
+  overflow: hidden;
+}
+
+.field:has(.birth-time-controls) {
+  min-width: 0;
+  max-width: 100%;
 }
 
 </style>
@@ -2670,6 +2981,34 @@ loadProfiles();
     grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) 68px;
     gap: 4px;
   }
+}
+
+
+/* Birth time dropdown layout */
+.birth-time-controls {
+  display: grid !important;
+  grid-template-columns: minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);
+  gap: 6px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.birth-time-controls select {
+  display: block;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  height: 44px;
+  padding: 0 5px;
+  box-sizing: border-box !important;
+  overflow: hidden;
+}
+
+.field:has(.birth-time-controls) {
+  min-width: 0;
+  max-width: 100%;
 }
 
 </style>
@@ -2844,6 +3183,34 @@ loadProfiles();
   }
 }
 
+
+/* Birth time dropdown layout */
+.birth-time-controls {
+  display: grid !important;
+  grid-template-columns: minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);
+  gap: 6px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.birth-time-controls select {
+  display: block;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  height: 44px;
+  padding: 0 5px;
+  box-sizing: border-box !important;
+  overflow: hidden;
+}
+
+.field:has(.birth-time-controls) {
+  min-width: 0;
+  max-width: 100%;
+}
+
 </style>
 <script>
 (function(){
@@ -2956,6 +3323,34 @@ loadProfiles();
   }
 }
 
+
+/* Birth time dropdown layout */
+.birth-time-controls {
+  display: grid !important;
+  grid-template-columns: minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);
+  gap: 6px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.birth-time-controls select {
+  display: block;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  height: 44px;
+  padding: 0 5px;
+  box-sizing: border-box !important;
+  overflow: hidden;
+}
+
+.field:has(.birth-time-controls) {
+  min-width: 0;
+  max-width: 100%;
+}
+
 </style>
 <script>
 (function(){
@@ -3043,6 +3438,34 @@ h3{font-size:clamp(23px,3vw,30px) !important}
     grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) 68px;
     gap: 4px;
   }
+}
+
+
+/* Birth time dropdown layout */
+.birth-time-controls {
+  display: grid !important;
+  grid-template-columns: minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);
+  gap: 6px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.birth-time-controls select {
+  display: block;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  height: 44px;
+  padding: 0 5px;
+  box-sizing: border-box !important;
+  overflow: hidden;
+}
+
+.field:has(.birth-time-controls) {
+  min-width: 0;
+  max-width: 100%;
 }
 
 </style>
@@ -3155,6 +3578,34 @@ h3{font-size:clamp(23px,3vw,30px) !important}
   }
 }
 
+
+/* Birth time dropdown layout */
+.birth-time-controls {
+  display: grid !important;
+  grid-template-columns: minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);
+  gap: 6px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.birth-time-controls select {
+  display: block;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  height: 44px;
+  padding: 0 5px;
+  box-sizing: border-box !important;
+  overflow: hidden;
+}
+
+.field:has(.birth-time-controls) {
+  min-width: 0;
+  max-width: 100%;
+}
+
 </style>
 <script>
 (function(){
@@ -3222,6 +3673,34 @@ h3{font-size:clamp(23px,3vw,30px) !important}
     grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) 68px;
     gap: 4px;
   }
+}
+
+
+/* Birth time dropdown layout */
+.birth-time-controls {
+  display: grid !important;
+  grid-template-columns: minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);
+  gap: 6px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.birth-time-controls select {
+  display: block;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  height: 44px;
+  padding: 0 5px;
+  box-sizing: border-box !important;
+  overflow: hidden;
+}
+
+.field:has(.birth-time-controls) {
+  min-width: 0;
+  max-width: 100%;
 }
 
 </style>
@@ -3344,6 +3823,34 @@ h3{font-size:clamp(23px,3vw,30px) !important}
   }
 }
 
+
+/* Birth time dropdown layout */
+.birth-time-controls {
+  display: grid !important;
+  grid-template-columns: minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);
+  gap: 6px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.birth-time-controls select {
+  display: block;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  height: 44px;
+  padding: 0 5px;
+  box-sizing: border-box !important;
+  overflow: hidden;
+}
+
+.field:has(.birth-time-controls) {
+  min-width: 0;
+  max-width: 100%;
+}
+
 </style>
 <script>
 (() => {
@@ -3427,6 +3934,34 @@ h3{font-size:clamp(23px,3vw,30px) !important}
     grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) 68px;
     gap: 4px;
   }
+}
+
+
+/* Birth time dropdown layout */
+.birth-time-controls {
+  display: grid !important;
+  grid-template-columns: minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);
+  gap: 6px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.birth-time-controls select {
+  display: block;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  height: 44px;
+  padding: 0 5px;
+  box-sizing: border-box !important;
+  overflow: hidden;
+}
+
+.field:has(.birth-time-controls) {
+  min-width: 0;
+  max-width: 100%;
 }
 
 </style>
@@ -3553,6 +4088,34 @@ h3{font-size:clamp(23px,3vw,30px) !important}
   }
 }
 
+
+/* Birth time dropdown layout */
+.birth-time-controls {
+  display: grid !important;
+  grid-template-columns: minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);
+  gap: 6px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.birth-time-controls select {
+  display: block;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  height: 44px;
+  padding: 0 5px;
+  box-sizing: border-box !important;
+  overflow: hidden;
+}
+
+.field:has(.birth-time-controls) {
+  min-width: 0;
+  max-width: 100%;
+}
+
 </style>
 <!--SIGNGLOW-END-->
 <!--ACC-START-->
@@ -3617,6 +4180,34 @@ h3{font-size:clamp(23px,3vw,30px) !important}
     grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) 68px;
     gap: 4px;
   }
+}
+
+
+/* Birth time dropdown layout */
+.birth-time-controls {
+  display: grid !important;
+  grid-template-columns: minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);
+  gap: 6px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.birth-time-controls select {
+  display: block;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  height: 44px;
+  padding: 0 5px;
+  box-sizing: border-box !important;
+  overflow: hidden;
+}
+
+.field:has(.birth-time-controls) {
+  min-width: 0;
+  max-width: 100%;
 }
 
 </style>
@@ -3739,6 +4330,7 @@ h3{font-size:clamp(23px,3vw,30px) !important}
 <!--AMFIX-END-->
 </body>
 </html>
+
 
 
 
