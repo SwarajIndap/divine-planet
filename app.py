@@ -1,4 +1,5 @@
-﻿"""Divine Planet - local web app and JSON API."""
+﻿from translation import translate_data
+"""Divine Planet - local web app and JSON API."""
 from __future__ import annotations
 
 import os
@@ -196,3 +197,11 @@ try:
     app.register_blueprint(shop_bp)
 except Exception as _e:
     print("shop failed to load:", _e)
+@app.post("/api/translate")
+def translate_api():
+    from flask import jsonify
+    data = request.get_json(silent=True) or {}
+    language = data.get("language", "en")
+    if language not in ("en", "hi", "mr"):
+        return jsonify({"error": "Unsupported language"}), 400
+    return jsonify({"translated": translate_data(data.get("content"), language)})

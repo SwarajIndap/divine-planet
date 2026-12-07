@@ -5,3 +5,5 @@ tzdata
 requests
 
 firebase-admin
+
+deep-translator
