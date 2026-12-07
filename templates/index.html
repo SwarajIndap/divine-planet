@@ -107,6 +107,19 @@ tbody tr{transition:background .2s} tbody tr:hover{background:rgba(245,158,11,.0
 ::selection{background:#f5b72e;color:#1a0f00}
 footer a{text-decoration:none;border-bottom:1px solid transparent;transition:border-color .2s} footer a:hover{border-bottom-color:var(--accent)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* HQ-NOTOUCH : no click, tap, hover or focus effects */
+*{-webkit-tap-highlight-color:transparent}
+button,a.btn,.tabs button,select,input,textarea,.card,tbody tr,.suggest div,footer a,summary{transition:none!important}
+button:hover,button:active,button:focus,a.btn:hover,a.btn:active,.tabs button:hover,.tabs button:active{transform:none!important;filter:none!important}
+button.primary:hover,button.primary:active,a.btn.primary:hover,a.btn.primary:active{background:var(--gold)!important;box-shadow:0 4px 18px rgba(245,158,11,.35)!important}
+button.primary::before,a.btn.primary::before{display:none!important;animation:none!important}
+:root:not([data-theme="light"]) .card:hover{border-color:rgba(251,191,36,.2)!important;box-shadow:0 10px 40px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.06)!important}
+select:focus,input:focus,textarea:focus,button:focus,button:focus-visible{outline:none!important;box-shadow:none!important}
+input:focus,select:focus,textarea:focus{border-color:var(--inb)!important}
+tbody tr:hover{background:transparent!important}
+footer a:hover{border-bottom-color:transparent!important}
+::selection{background:rgba(245,158,11,.35);color:inherit}
 </style>
 </head>
 <body>
@@ -1671,7 +1684,7 @@ loadProfiles();
   const R = (a, b) => a + Math.random() * (b - a);
   const ease = p => 1 - Math.pow(1 - p, 3);
 
-  function burst(x, y, big) {
+  function burst(x, y, big) { return; /* HQ-NOBURST: click stars disabled */
     x *= D; y *= D;
     const s = big ? 1 : 0.62;
     fx.push({ k: 'flash', x, y, age: 0, dur: 16, r: 54 * s * D, delay: 0 });
