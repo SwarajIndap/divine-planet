@@ -2684,8 +2684,36 @@ h3{font-size:clamp(23px,3vw,30px) !important}
 })();
 </script>
 <!--HZ-END-->
+<!--SIGNGLOW-START-->
+<style>
+  .sx-sign { transition: border-color .25s ease, background .25s ease, box-shadow .3s ease, transform .25s cubic-bezier(.2,.8,.2,1) !important; }
+  .sx-sign.on, .sx-sign:focus-visible {
+    border-color: #f59e0b !important;
+    background: rgba(245,158,11,.18) !important;
+    box-shadow: 0 0 0 1px rgba(245,158,11,.35), 0 0 18px rgba(245,158,11,.30) !important;
+  }
+  @media (hover: hover) {
+    .sx-sign:hover {
+      border-color: #f59e0b !important;
+      background: rgba(245,158,11,.18) !important;
+      box-shadow: 0 0 0 1px rgba(245,158,11,.45), 0 8px 24px -6px rgba(245,158,11,.60), 0 0 22px rgba(245,158,11,.35) !important;
+      transform: translateY(-2px);
+    }
+  }
+  .sx-sign:active {
+    border-color: #f59e0b !important;
+    background: rgba(245,158,11,.24) !important;
+    transform: scale(.97);
+  }
+  html.gx-light .sx-sign.on, html.gx-light .sx-sign:hover, html.gx-light .sx-sign:focus-visible {
+    border-color: #d97706 !important;
+    background: rgba(245,158,11,.22) !important;
+  }
+</style>
+<!--SIGNGLOW-END-->
 </body>
 </html>
+
 
 
 
