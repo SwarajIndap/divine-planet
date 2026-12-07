@@ -349,7 +349,27 @@ $("#tabs").onclick = e => { const b = e.target.closest("button"); if (!b) return
 /* ---------------- generate ---------------- */
 $("#go").onclick = async () => {
   showErr("#b-err"); const b = birth();
-  if (!b.local_datetime || !b.latitude || !b.longitude || !b.timezone){ showErr("#b-err", "Fill in date, time, latitude, longitude and time zone (pick a city to fill coordinates)."); return; }
+
+  if ((!b.latitude || !b.longitude) && b.place) {
+    try {
+      const data = await api("/api/places?q=" + encodeURIComponent(b.place));
+      const results = data.results || [];
+      if (results.length) {
+        const r = results[0];
+        $("#b-lat").value = r.latitude;
+        $("#b-lon").value = r.longitude;
+        $("#b-tz").value = r.timezone || "Asia/Kolkata";
+        b.latitude = r.latitude;
+        b.longitude = r.longitude;
+        b.timezone = r.timezone || "Asia/Kolkata";
+      }
+    } catch(e) {
+      showErr("#b-err", "Could not find your city. Please select it from the suggestions.");
+      return;
+    }
+  }
+
+  if (!b.local_datetime || !b.latitude || !b.longitude || !b.timezone){ showErr("#b-err", "Enter date and time, then select your city from the suggestions."); return; }
   $("#go").disabled = true; $("#go").textContent = "Calculating…";
   try { FULL = await api("/api/chart", b); renderAll(); $("#pc-lat").value = b.latitude; $("#pc-lon").value = b.longitude; $("#pc-tz").value = b.timezone; $("#pc-place").value = b.place; }
   catch(e){ showErr("#b-err", e.message); }
@@ -1930,16 +1950,14 @@ loadProfiles();
   }
   const val = (el, ph) => el ? ((el.value || (ph ? el.placeholder : '') || '').trim()) : '';
   function birth() {
-    const nums = Array.from(document.querySelectorAll('input')).filter(i => /^-?\d+\.\d+$/.test(i.value || i.placeholder));
-    const tzEl = ctrl('time zone') || document.querySelector('input[value*="/"]');
     return {
-      date: val(document.querySelector('input[type=date]')),
-      time: val(document.querySelector('input[type=time]')),
-      lat: val(ctrl('latitude') || nums[0], false), lon: val(ctrl('longitude') || nums[1], false),
-      tz: val(tzEl) || 'Asia/Kolkata'
+      date: document.getElementById('b-date').value.trim(),
+      time: document.getElementById('b-time').value.trim(),
+      lat: document.getElementById('b-lat').value.trim(),
+      lon: document.getElementById('b-lon').value.trim(),
+      tz: document.getElementById('b-tz').value.trim() || 'Asia/Kolkata'
     };
   }
-
   // ---------- Yogas & Doshas ----------
   async function openYogas() {
     const b = birth();
