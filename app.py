@@ -1,7 +1,7 @@
-﻿from translation import translate_data
 """Divine Planet - local web app and JSON API."""
 from __future__ import annotations
-
+
+from translation import translate_data
 import os
 import traceback
 from pathlib import Path
