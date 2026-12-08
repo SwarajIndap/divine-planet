@@ -4612,6 +4612,67 @@ html.dp-indic .dp-card{overflow:visible !important}
 })();
 </script>
 <!--LOCALPROF-END-->
+<!--GEO-START-->
+<script>
+/* Worldwide place search: any city, town or village, with latitude, longitude and time zone */
+(function(){
+  if (typeof api !== "function") return;
+  var orig = api, cache = {};
+  function fmt(n){ return Number(Number(n).toFixed(4)); }
+  async function J(url, ms){
+    var c = new AbortController(), t = setTimeout(function(){ c.abort(); }, ms || 6000);
+    try { var r = await fetch(url, {signal: c.signal}); if (!r.ok) throw new Error("bad"); return await r.json(); }
+    finally { clearTimeout(t); }
+  }
+  function join(){ var a = [].slice.call(arguments).filter(Boolean); return a.filter(function(v,i){ return a.indexOf(v) === i; }).join(", "); }
+  async function meteo(q){
+    var d = await J("https://geocoding-api.open-meteo.com/v1/search?name=" + encodeURIComponent(q) + "&count=10&language=en&format=json");
+    var rows = (d.results || []).map(function(x){ return {name:x.name, a1:x.admin1, a2:x.admin2, c:x.country,
+      latitude:fmt(x.latitude), longitude:fmt(x.longitude), timezone:x.timezone || ""}; });
+    var seen = {}; rows.forEach(function(r){ var k = r.name + "|" + r.a1; seen[k] = (seen[k] || 0) + 1; });
+    return rows.filter(function(r){ return r.timezone; }).map(function(r){
+      var dup = seen[r.name + "|" + r.a1] > 1;
+      return {name:r.name, region: dup ? join(r.a2, r.a1, r.c) : join(r.a1, r.c),
+              latitude:r.latitude, longitude:r.longitude, timezone:r.timezone};
+    });
+  }
+  async function photon(q){
+    var d = await J("https://photon.komoot.io/api/?q=" + encodeURIComponent(q) + "&limit=8&lang=en");
+    var out = (d.features || []).filter(function(f){ return f.geometry && f.properties && (f.properties.name || f.properties.city); }).map(function(f){
+      var p = f.properties, nm = p.name || p.city;
+      return {name:nm, region: join(p.city !== nm ? p.city : "", p.state, p.country),
+              latitude:fmt(f.geometry.coordinates[1]), longitude:fmt(f.geometry.coordinates[0]), timezone:""};
+    }).slice(0, 5);
+    await Promise.all(out.map(async function(r){
+      try { var t = await J("https://api.open-meteo.com/v1/forecast?latitude=" + r.latitude + "&longitude=" + r.longitude + "&current=temperature_2m&timezone=auto", 5000); r.timezone = t.timezone || ""; } catch(e){}
+    }));
+    return out.filter(function(r){ return r.timezone; });
+  }
+  api = async function(path, body){
+    var s = String(path);
+    if (!body && s.indexOf("/api/places?q=") === 0){
+      var q = decodeURIComponent(s.split("q=")[1] || "").trim();
+      if (cache[q]) return {results: cache[q]};
+      try {
+        var res = await meteo(q).catch(function(){ return []; });
+        if (res.length < 4){
+          var more = await photon(q).catch(function(){ return []; });
+          more.forEach(function(m){
+            var dupe = res.some(function(r){ return r.name.toLowerCase() === m.name.toLowerCase() && Math.abs(r.latitude - m.latitude) < 0.1 && Math.abs(r.longitude - m.longitude) < 0.1; });
+            if (!dupe) res.push(m);
+          });
+        }
+        if (res.length){ res = res.slice(0, 8); cache[q] = res; return {results: res}; }
+      } catch(e){}
+      return orig.apply(this, arguments);
+    }
+    return orig.apply(this, arguments);
+  };
+  ["b-place","pc-place"].forEach(function(id){ var el = document.getElementById(id); if (el) el.placeholder = "Type any city, town or village"; });
+  ["b-sug","pc-sug"].forEach(function(id){ var el = document.getElementById(id); if (el){ el.setAttribute("translate","no"); el.classList.add("notranslate"); } });
+})();
+</script>
+<!--GEO-END-->
 </body>
 </html>
 
