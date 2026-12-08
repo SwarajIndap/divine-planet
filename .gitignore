@@ -8,3 +8,7 @@ instance/
 # Firebase private keys
 *firebase-adminsdk*.json
 service-account*.json
+
+*.backup*
+
+*.backup*

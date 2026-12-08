@@ -5092,6 +5092,33 @@ html.dp-indic .dp-card{overflow:visible !important}
 })();
 </script>
 <!--KEEPSTATE-END-->
+<!--SAVEFIX-START-->
+<script>
+/* Show saved profiles on page load and right after the first Save click */
+(function(){
+  var known=["renderProfiles","loadProfiles","renderSaved","showSaved","refreshProfiles","loadSaved","renderSavedProfiles","showProfiles","listProfiles","loadSavedProfiles"];
+  function findFns(){
+    var out=[];
+    known.forEach(function(n){ try{ var f=eval(n); if(typeof f==="function") out.push(f); }catch(e){} });
+    if(!out.length){
+      Object.keys(window).forEach(function(k){
+        if(/^(render|load|show|refresh|list|fetch|get).*(profile|saved)/i.test(k) && typeof window[k]==="function") out.push(window[k]);
+      });
+    }
+    return out;
+  }
+  function refresh(){ findFns().forEach(function(f){ try{ f(); }catch(e){} }); }
+  window.addEventListener("load",function(){ setTimeout(refresh,500); });
+  document.addEventListener("click",function(e){
+    var b=e.target.closest&&e.target.closest("button");
+    if(b && /^\s*save/i.test(b.textContent||"")){
+      setTimeout(refresh,300);
+      setTimeout(refresh,1200);
+    }
+  },true);
+})();
+</script>
+<!--SAVEFIX-END-->
 </body>
 </html>
 
