@@ -4472,6 +4472,50 @@ body{top:0 !important;position:static !important}
 })();
 </script>
 <!--GT-END-->
+<!--SIGNS-START-->
+<style>
+.sx-grid{grid-template-columns:repeat(6,minmax(0,1fr)) !important;gap:10px !important}
+.sx-sign{display:flex !important;flex-direction:column;align-items:center;justify-content:center;min-height:84px;text-align:center;line-height:1.25}
+.sx-sign span{display:block}
+@media (max-width:560px){.sx-grid{grid-template-columns:repeat(3,minmax(0,1fr)) !important}}
+</style>
+<script>
+(function(){
+  var lang='en';try{lang=localStorage.getItem('lang')||'en';}catch(e){}
+  if(lang!=='hi'&&lang!=='mr')return;
+  var EN=['Aries','Taurus','Gemini','Cancer','Leo','Virgo','Libra','Scorpio','Sagittarius','Capricorn','Aquarius','Pisces'];
+  var D={
+    hi:['मेष','वृषभ','मिथुन','कर्क','सिंह','कन्या','तुला','वृश्चिक','धनु','मकर','कुंभ','मीन'],
+    mr:['मेष','वृषभ','मिथुन','कर्क','सिंह','कन्या','तूळ','वृश्चिक','धनू','मकर','कुंभ','मीन']
+  }[lang];
+  var busy=false,timer=null;
+  function fix(){
+    if(busy)return;busy=true;
+    try{
+      document.querySelectorAll('.sx-sign').forEach(function(b,k){
+        var want=D[k];if(!want)return;
+        var tag=b.querySelector('.dp-sign-name');
+        if(tag&&tag.textContent===want&&b.childNodes.length<=2)return;
+        var sym=b.querySelector('span:not(.dp-sign-name)');
+        while(b.firstChild)b.removeChild(b.firstChild);
+        if(sym)b.appendChild(sym);
+        var n=document.createElement('span');n.className='dp-sign-name notranslate';
+        n.setAttribute('translate','no');n.textContent=want;b.appendChild(n);
+        b.setAttribute('translate','no');b.classList.add('notranslate');
+      });
+      document.querySelectorAll('#sx-hr b,.sx-row b').forEach(function(x){
+        var t=x.textContent.trim(),i=EN.indexOf(t);
+        if(i>-1){x.textContent=D[i];x.setAttribute('translate','no');x.classList.add('notranslate');}
+      });
+    }catch(e){}
+    busy=false;
+  }
+  new MutationObserver(function(){clearTimeout(timer);timer=setTimeout(fix,120);})
+    .observe(document.body,{childList:true,subtree:true,characterData:true});
+  fix();
+})();
+</script>
+<!--SIGNS-END-->
 </body>
 </html>
 
