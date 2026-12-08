@@ -5094,28 +5094,69 @@ html.dp-indic .dp-card{overflow:visible !important}
 <!--KEEPSTATE-END-->
 <!--SAVEFIX-START-->
 <script>
-/* Show saved profiles on page load and right after the first Save click */
+/* Saved profile dropdown: always fresh, no duplicates */
 (function(){
-  var known=["renderProfiles","loadProfiles","renderSaved","showSaved","refreshProfiles","loadSaved","renderSavedProfiles","showProfiles","listProfiles","loadSavedProfiles"];
-  function findFns(){
-    var out=[];
-    known.forEach(function(n){ try{ var f=eval(n); if(typeof f==="function") out.push(f); }catch(e){} });
-    if(!out.length){
-      Object.keys(window).forEach(function(k){
-        if(/^(render|load|show|refresh|list|fetch|get).*(profile|saved)/i.test(k) && typeof window[k]==="function") out.push(window[k]);
-      });
+  var origFetch = window.fetch.bind(window);
+  function findSel(){
+    var labels = document.querySelectorAll("label");
+    for (var i=0;i<labels.length;i++){
+      if (/saved profile/i.test(labels[i].textContent)){
+        var f = labels[i].getAttribute("for"), el = f && document.getElementById(f);
+        if (el && el.tagName==="SELECT") return el;
+        var s = labels[i].parentElement && labels[i].parentElement.querySelector("select");
+        if (s) return s;
+        var n = labels[i].nextElementSibling;
+        if (n && n.tagName==="SELECT") return n;
+      }
     }
-    return out;
+    var all = document.querySelectorAll("select");
+    for (var j=0;j<all.length;j++){ if (/prof|saved/i.test(all[j].id)) return all[j]; }
+    return null;
   }
-  function refresh(){ findFns().forEach(function(f){ try{ f(); }catch(e){} }); }
-  window.addEventListener("load",function(){ setTimeout(refresh,500); });
-  document.addEventListener("click",function(e){
-    var b=e.target.closest&&e.target.closest("button");
-    if(b && /^\s*save/i.test(b.textContent||"")){
-      setTimeout(refresh,300);
-      setTimeout(refresh,1200);
+  function dateOf(p){
+    var re=/^\d{4}-\d{2}-\d{2}/;
+    var pref=["date","birth_date","dob","birthdate"];
+    for (var a=0;a<pref.length;a++){ if (typeof p[pref[a]]==="string" && re.test(p[pref[a]])) return p[pref[a]].slice(0,10); }
+    var ks=Object.keys(p);
+    for (var i=0;i<ks.length;i++){
+      var v=p[ks[i]];
+      if (typeof v==="string" && re.test(v)) return v.slice(0,10);
+      if (v && typeof v==="object"){
+        var k2=Object.keys(v);
+        for (var j=0;j<k2.length;j++){ if (typeof v[k2[j]]==="string" && re.test(v[k2[j]])) return v[k2[j]].slice(0,10); }
+      }
     }
-  },true);
+    return "";
+  }
+  function refresh(){
+    var sel = findSel(); if (!sel) return;
+    origFetch("/api/profiles", {cache:"no-store"}).then(function(r){ return r.json(); }).then(function(d){
+      var list=(d && d.profiles) || [], seen={}, keep=sel.value;
+      sel.innerHTML="";
+      var ph=document.createElement("option"); ph.value=""; ph.textContent="\u2014"; sel.appendChild(ph);
+      list.forEach(function(p){
+        var name=(p.name||p.label||"").trim(), date=dateOf(p);
+        if (!name) return;
+        var key=name.toLowerCase()+"|"+date; if (seen[key]) return; seen[key]=1;
+        var o=document.createElement("option");
+        o.value=p.id; o.textContent=name+(date?" \u00b7 "+date:"");
+        sel.appendChild(o);
+      });
+      for (var i=0;i<sel.options.length;i++){ if (sel.options[i].value===keep){ sel.value=keep; break; } }
+    }).catch(function(){});
+  }
+  window.fetch = function(u,o){
+    var p = origFetch(u,o);
+    try{
+      var url = typeof u==="string" ? u : ((u && u.url) || "");
+      if (/\/api\/profiles(\/delete)?(\?|$)/.test(url) && o && /post/i.test(o.method||"")){
+        p.then(function(){ setTimeout(refresh,150); });
+      }
+    }catch(e){}
+    return p;
+  };
+  document.addEventListener("focusin", function(e){ if (e.target===findSel()) refresh(); });
+  window.addEventListener("load", function(){ setTimeout(refresh,400); });
 })();
 </script>
 <!--SAVEFIX-END-->
