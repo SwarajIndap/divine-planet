@@ -1,0 +1,199 @@
+﻿"""Divine Planet - local web app and JSON API."""
+from __future__ import annotations
+import os
+import traceback
+from pathlib import Path
+
+import swisseph as swe
+
+from devserver import App, html, jsonify, request
+from divine import ai, consult, engine, pages, places, report, service, store
+from divine.panchang import daily_panchang
+
+ROOT = Path(__file__).resolve().parent
+app = App()
+# On a public host (Render sets RENDER=true) saved profiles stay in each visitor's browser instead of a
+# shared server file, so one visitor can never see another's birth data.
+# Hosting platforms (Render, Railway, Heroku...) set PORT; locally it is unset.
+PUBLIC = bool(os.environ.get("RENDER") or os.environ.get("DP_PUBLIC") or os.environ.get("PORT"))
+
+
+def _private_only():
+    if PUBLIC:
+        raise ValueError("Server-side profiles are disabled on the public site; profiles are kept in your browser.")
+
+
+def _api(fn):
+    """Run fn; user-input problems become HTTP 400, anything else 500 with the trace logged."""
+    try:
+        return jsonify(fn())
+    except ValueError as exc:
+        return jsonify({"error": str(exc)}, 400)
+    except Exception as exc:
+        traceback.print_exc()
+        return jsonify({"error": f"Internal error: {exc}"}, 500)
+
+
+@app.get("/")
+def index():
+    return html((ROOT / "templates" / "index.html").read_text(encoding="utf-8"))
+
+
+@app.get("/api/health")
+def health():
+    return jsonify({"ok": True, "engine": f"Swiss Ephemeris {swe.version}",
+                    "ayanamsas": {k: v[1] for k, v in engine.AYANAMSAS.items()},
+                    "house_systems": engine.HOUSE_SYSTEMS, "profiles_on_server": not PUBLIC, "ai_enabled": bool(os.environ.get("ANTHROPIC_API_KEY"))})
+
+
+@app.get("/api/places")
+def places_api():
+    return jsonify({"results": places.search(request.args.get("q", ""))})
+
+
+@app.post("/api/chart")
+def chart_api():
+    return _api(lambda: service.full_chart(request.get_json()))
+
+
+@app.post("/api/varga")
+def varga_api():
+    return _api(lambda: service.varga_svg(request.get_json()))
+
+
+@app.post("/api/forecast")
+def forecast_api():
+    return _api(lambda: service.forecast(request.get_json()))
+
+
+@app.post("/api/panchang")
+def panchang_api():
+    return _api(lambda: daily_panchang(request.get_json()))
+
+
+@app.post("/api/matching")
+def matching_api():
+    return _api(lambda: service.match(request.get_json()))
+
+
+@app.post("/api/ask")
+def ask_api():
+    def run():
+        body = request.get_json()
+        return ai.ask(service.full_chart(body.get("birth") or {}), body.get("question", ""))
+    return _api(run)
+
+
+@app.get("/api/profiles")
+def profiles_list():
+    return _api(lambda: (_private_only(), {"profiles": store.list_profiles()})[1])
+
+
+@app.post("/api/profiles")
+def profiles_save():
+    def run():
+        _private_only()
+        body = request.get_json()
+        engine.calculate_chart(body)          # validate before saving
+        return store.save_profile(body)
+    return _api(run)
+
+
+@app.post("/api/profiles/delete")
+def profiles_delete():
+    return _api(lambda: _private_only() or {"deleted": store.delete_profile(request.get_json().get("id", ""))})
+
+
+@app.get("/api/contact")
+def contact_api():
+    return _api(consult.contact)
+
+
+@app.post("/api/payments/create-order")
+def pay_create():
+    return _api(lambda: consult.create_order(request.get_json()))
+
+
+@app.post("/api/payments/verify")
+def pay_verify():
+    return _api(lambda: consult.verify_payment(request.get_json()))
+
+
+@app.post("/api/consultations/video-session")
+def video_session():
+    return _api(lambda: consult.video_room(request.get_json()))
+
+
+@app.get("/privacy")
+def privacy_page():
+    return html(pages.privacy())
+
+
+@app.get("/terms")
+def terms_page():
+    return html(pages.terms())
+
+
+@app.get("/refund")
+def refund_page():
+    return html(pages.refund())
+
+
+@app.get("/contact")
+def contact_page():
+    return html(pages.contact())
+
+
+@app.get("/report")
+def report_page():
+    try:
+        args = dict(request.args)
+        if args.get("profile") and not PUBLIC:
+            p = store.get_profile(args["profile"])
+            if not p:
+                raise ValueError("Profile not found.")
+            args = p
+        return html(report.render(args))
+    except ValueError as exc:
+        return html(f"<p style='font-family:sans-serif'>Could not build report: {exc}</p>", 400)
+
+
+# --- site extras ---
+try:
+    from astro_extra import bp as astro_extra_bp
+    app.register_blueprint(astro_extra_bp)
+except Exception as _e_astro_extra:
+    print('astro_extra failed to load:', _e_astro_extra)
+
+try:
+    from pay_webhook import bp as pay_webhook_bp
+    app.register_blueprint(pay_webhook_bp)
+except Exception as _e_pay_webhook:
+    print('pay_webhook failed to load:', _e_pay_webhook)
+
+try:
+    from site_extra import bp as site_extra_bp
+    app.register_blueprint(site_extra_bp)
+except Exception as _e_site_extra:
+    print('site_extra failed to load:', _e_site_extra)
+
+# --- horoscope ---
+try:
+    from horoscope_api import bp as horoscope_api_bp
+    app.register_blueprint(horoscope_api_bp)
+except Exception as _e_hor:
+    print('horoscope_api failed to load:', _e_hor)
+
+if __name__ == "__main__":
+    app.run(host=os.environ.get("HOST", "0.0.0.0" if PUBLIC else "127.0.0.1"), port=int(os.environ.get("PORT", 5000)))
+
+
+# --- shop ---
+try:
+    from shop import shop as shop_bp
+    app.secret_key = app.secret_key or __import__('os').environ.get('SECRET_KEY', 'dev-change-me')
+    app.register_blueprint(shop_bp)
+except Exception as _e:
+    print("shop failed to load:", _e)
+
+

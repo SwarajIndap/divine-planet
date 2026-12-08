@@ -689,7 +689,7 @@ function translateStatic(lang) {
     });
   });
 }
-function setLang(l){ document.documentElement.lang = l; const d = I18N[l] || {};
+function setLang(l){ document.documentElement.lang = l; const d = {};
   document.querySelectorAll("[data-i]").forEach(el => el.textContent = d[el.dataset.i] || EN[el.dataset.i]); translateStatic(l); store.set("lang", l); }
 $("#lang").onchange = e => setLang(e.target.value);
 
@@ -1262,184 +1262,6 @@ loadProfiles();
 </script>
 <!--AX-END-->
 
-<!--TR-START-->
-<script>
-(() => {
-  // [English, Hindi, Marathi (omit if same as Hindi)]
-  const T = [
-    // ---- grahas, signs, nakshatras ----
-    ['Sun','सूर्य'],['Moon','चंद्र'],['Mars','मंगल','मंगळ'],['Mercury','बुध'],['Jupiter','गुरु','गुरू'],
-    ['Venus','शुक्र'],['Saturn','शनि'],['Rahu','राहु'],['Ketu','केतु'],['Ascendant','लग्न'],['Moon sign','चंद्र राशि','चंद्र राशी'],
-    ['Aries','मेष'],['Taurus','वृषभ'],['Gemini','मिथुन'],['Cancer','कर्क'],['Leo','सिंह'],['Virgo','कन्या'],
-    ['Libra','तुला'],['Scorpio','वृश्चिक'],['Sagittarius','धनु'],['Capricorn','मकर'],['Aquarius','कुंभ'],['Pisces','मीन'],
-    ['Ashwini','अश्विनी'],['Bharani','भरणी'],['Krittika','कृत्तिका'],['Rohini','रोहिणी'],['Mrigashira','मृगशिरा'],
-    ['Ardra','आर्द्रा'],['Punarvasu','पुनर्वसु'],['Pushya','पुष्य'],['Ashlesha','आश्लेषा'],['Magha','मघा'],
-    ['Purva Phalguni','पूर्वा फाल्गुनी'],['Uttara Phalguni','उत्तरा फाल्गुनी'],['Hasta','हस्त'],['Chitra','चित्रा'],
-    ['Swati','स्वाति'],['Vishakha','विशाखा'],['Anuradha','अनुराधा'],['Jyeshtha','ज्येष्ठा'],['Mula','मूल'],['Moola','मूल'],
-    ['Purva Ashadha','पूर्वाषाढ़ा','पूर्वाषाढा'],['Uttara Ashadha','उत्तराषाढ़ा','उत्तराषाढा'],['Shravana','श्रवण'],
-    ['Dhanishta','धनिष्ठा'],['Shatabhisha','शतभिषा'],['Purva Bhadrapada','पूर्वा भाद्रपद'],
-    ['Uttara Bhadrapada','उत्तरा भाद्रपद'],['Revati','रेवती'],
-    // ---- table / panchang ----
-    ['Exalted','उच्च'],['Debilitated','नीच'],['Own sign','स्वराशि','स्वराशी'],["Friend's sign",'मित्र राशि','मित्र राशी'],
-    ["Enemy's sign",'शत्रु राशि','शत्रू राशी'],['Neutral sign','सम राशि','सम राशी'],['Combust','अस्त'],['Retrograde','वक्री'],
-    ['Planets','ग्रह'],['Planet','ग्रह'],['Sign','राशि','राशी'],['Degree','अंश'],['House','भाव'],['Nakshatra','नक्षत्र'],
-    ['Dignity','स्थिति'],['Status','स्थिति'],['Birth Panchang','जन्म पंचांग'],['Tithi','तिथि','तिथी'],['Yoga','योग'],['Karana','करण'],
-    ['Weekday','वार'],['Vara','वार'],['Rashi (D1)','राशि (D1)','राशी (D1)'],['Rashi','राशि','राशी'],
-    ['Printable report / PDF','प्रिंट योग्य रिपोर्ट / PDF','प्रिंट करण्यायोग्य अहवाल / PDF'],
-    ['Pada','पद'],['pada','पद'],
-    ['Shukla','शुक्ल'],['Krishna','कृष्ण'],['Pratipada','प्रतिपदा'],['Dwitiya','द्वितीया'],['Tritiya','तृतीया'],
-    ['Chaturthi','चतुर्थी'],['Panchami','पंचमी'],['Shashthi','षष्ठी'],['Saptami','सप्तमी'],['Ashtami','अष्टमी'],
-    ['Navami','नवमी'],['Dashami','दशमी'],['Ekadashi','एकादशी'],['Dwadashi','द्वादशी'],['Trayodashi','त्रयोदशी'],
-    ['Chaturdashi','चतुर्दशी'],['Purnima','पूर्णिमा'],['Amavasya','अमावस्या','अमावास्या'],
-    ['Vishkambha','विष्कंभ'],['Priti','प्रीति'],['Ayushman','आयुष्मान'],['Saubhagya','सौभाग्य'],['Shobhana','शोभन'],
-    ['Atiganda','अतिगंड'],['Sukarma','सुकर्मा'],['Dhriti','धृति'],['Shula','शूल'],['Ganda','गंड'],['Vriddhi','वृद्धि'],
-    ['Dhruva','ध्रुव'],['Vyaghata','व्याघात'],['Harshana','हर्षण'],['Vajra','वज्र'],['Siddhi','सिद्धि'],
-    ['Vyatipata','व्यतीपात'],['Variyana','वरीयान'],['Parigha','परिघ'],['Shiva','शिव'],['Siddha','सिद्ध'],
-    ['Sadhya','साध्य'],['Shubha','शुभ'],['Brahma','ब्रह्म'],['Indra','ऐंद्र'],['Vaidhriti','वैधृति'],
-    ['Bava','बव'],['Balava','बालव'],['Kaulava','कौलव'],['Taitila','तैतिल'],['Garaja','गर'],['Garija','गर'],
-    ['Vanija','वणिज'],['Vishti','विष्टि'],['Shakuni','शकुनि'],['Chatushpada','चतुष्पाद'],['Naga','नाग'],['Kimstughna','किंस्तुघ्न'],
-    ['Sunday','रविवार'],['Monday','सोमवार'],['Tuesday','मंगलवार','मंगळवार'],['Wednesday','बुधवार'],
-    ['Thursday','गुरुवार'],['Friday','शुक्रवार'],['Saturday','शनिवार'],
-    // ---- divisional chart dropdown ----
-    ['D1 Rashi \u2014 body and overall life','D1 राशि \u2014 शरीर और समग्र जीवन','D1 राशी \u2014 शरीर आणि एकंदर जीवन'],
-    ['D2 Hora \u2014 wealth','D2 होरा \u2014 धन','D2 होरा \u2014 संपत्ती'],
-    ['D3 Drekkana \u2014 siblings and courage','D3 द्रेष्काण \u2014 भाई-बहन और साहस','D3 द्रेष्काण \u2014 भावंडे आणि धैर्य'],
-    ['D4 Chaturthamsa \u2014 property and fortune','D4 चतुर्थांश \u2014 संपत्ति और भाग्य','D4 चतुर्थांश \u2014 मालमत्ता आणि भाग्य'],
-    ['D7 Saptamsa \u2014 children','D7 सप्तांश \u2014 संतान','D7 सप्तांश \u2014 संतती'],
-    ['D9 Navamsa \u2014 marriage and inner strength','D9 नवांश \u2014 विवाह और आंतरिक शक्ति','D9 नवमांश \u2014 विवाह आणि अंतर्गत बळ'],
-    ['D10 Dasamsa \u2014 career','D10 दशमांश \u2014 करियर','D10 दशमांश \u2014 करिअर'],
-    ['D12 Dwadasamsa \u2014 parents','D12 द्वादशांश \u2014 माता-पिता','D12 द्वादशांश \u2014 आई-वडील'],
-    ['D16 Shodasamsa \u2014 vehicles and comforts','D16 षोडशांश \u2014 वाहन और सुख-सुविधाएँ','D16 षोडशांश \u2014 वाहने आणि सुखसोयी'],
-    ['D20 Vimsamsa \u2014 spiritual practice','D20 विंशांश \u2014 आध्यात्मिक साधना'],
-    ['D24 Chaturvimsamsa \u2014 learning','D24 चतुर्विंशांश \u2014 विद्या'],
-    ['D27 Bhamsa \u2014 strengths and weaknesses','D27 भांश \u2014 बल और कमज़ोरियाँ','D27 भांश \u2014 बळ आणि कमकुवतपणा'],
-    ['D30 Trimsamsa \u2014 misfortunes','D30 त्रिंशांश \u2014 दुर्भाग्य','D30 त्रिंशांश \u2014 दुर्दैव'],
-    ['D40 Khavedamsa \u2014 maternal legacy','D40 खवेदांश \u2014 मातृ पक्ष की विरासत','D40 खवेदांश \u2014 मातृपक्षाचा वारसा'],
-    ['D45 Akshavedamsa \u2014 paternal legacy and character','D45 अक्षवेदांश \u2014 पितृ पक्ष की विरासत और चरित्र','D45 अक्षवेदांश \u2014 पितृपक्षाचा वारसा आणि चारित्र्य'],
-    ['D60 Shashtiamsa \u2014 past karma (needs an exact birth time)','D60 षष्ट्यंश \u2014 पूर्व कर्म (सटीक जन्म समय ज़रूरी)','D60 षष्ट्यंश \u2014 पूर्व कर्म (अचूक जन्मवेळ आवश्यक)'],
-    ['Hora','होरा'],['Drekkana','द्रेष्काण'],['Navamsa','नवांश','नवमांश'],['Chaturthamsa','चतुर्थांश'],['Saptamsa','सप्तांश'],
-    ['Dasamsa','दशमांश'],['Dwadasamsa','द्वादशांश'],['Shodasamsa','षोडशांश'],['Vimsamsa','विंशांश'],
-    ['Chaturvimsamsa','चतुर्विंशांश'],['Bhamsa','भांश'],['Trimsamsa','त्रिंशांश'],['Khavedamsa','खवेदांश'],
-    ['Akshavedamsa','अक्षवेदांश'],['Shashtiamsa','षष्ट्यंश'],
-    // ---- header, tabs ----
-    ['Vedic astrology calculation suite','वैदिक ज्योतिष गणना सूट','वैदिक ज्योतिष गणना संच'],
-    ['Kundli','कुंडली'],['Predictions','भविष्यफल'],['Forecast','पूर्वानुमान','अंदाज'],['Dasha','दशा'],['Transits','गोचर'],
-    ['Panchang','पंचांग'],['Matching','गुणमिलन'],['Profiles','प्रोफ़ाइल','प्रोफाइल'],
-    ['Ask about this chart','इस कुंडली के बारे में पूछें','या कुंडलीबद्दल विचारा'],
-    // ---- birth form ----
-    ['Birth details','जन्म विवरण','जन्म तपशील'],['Saved profile','सहेजी गई प्रोफ़ाइल','जतन केलेली प्रोफाइल'],
-    ['Name','नाम','नाव'],['Date','तारीख'],['Time of birth','जन्म समय','जन्मवेळ'],['Place','स्थान','ठिकाण'],
-    ['Latitude','अक्षांश'],['Longitude','देशांतर','रेखांश'],['Time zone (IANA)','समय क्षेत्र (IANA)','वेळ क्षेत्र (IANA)'],
-    ['Calculation settings','गणना सेटिंग्स','गणना सेटिंग्ज'],['Generate Kundli','कुंडली बनाएँ','कुंडली तयार करा'],
-    ['Save','सहेजें','जतन करा'],['Type a city...','शहर लिखें...','शहर लिहा...'],
-    ['Coordinates set the Ascendant. City search fills them in; check them for small towns.',
-     'निर्देशांक लग्न तय करते हैं। शहर खोजने पर ये अपने आप भर जाते हैं; छोटे कस्बों के लिए इन्हें जाँच लें।',
-     'निर्देशांक लग्न ठरवतात. शहर शोधल्यावर ते आपोआप भरले जातात; लहान गावांसाठी ते तपासा.'],
-    ['Enter birth details and press Generate Kundli.','जन्म विवरण दर्ज करें और "कुंडली बनाएँ" दबाएँ।','जन्म तपशील भरा आणि "कुंडली तयार करा" दाबा.'],
-    // ---- contact cards ----
-    ['Santosh Indap','संतोष इंदप'],['Reports & Sessions','रिपोर्ट और सत्र','अहवाल आणि सत्रे'],
-    ['Detailed Kundli & Dasha Report','विस्तृत कुंडली और दशा रिपोर्ट','सविस्तर कुंडली आणि दशा अहवाल'],
-    ['Your name','आपका नाम','तुमचे नाव'],['Pay now','अभी भुगतान करें','आता पैसे भरा'],['Email','ईमेल'],
-    ['Video call','वीडियो कॉल','व्हिडिओ कॉल'],['Live video consultation','लाइव वीडियो परामर्श','थेट व्हिडिओ सल्लामसलत'],
-    ['Creates a private Jitsi Meet room. Send the link to the astrologer on WhatsApp so you both join the same room.',
-     'एक निजी Jitsi Meet रूम बनाता है। लिंक ज्योतिषी को WhatsApp पर भेजें ताकि आप दोनों एक ही रूम में जुड़ सकें।',
-     'खाजगी Jitsi Meet रूम तयार करते. लिंक ज्योतिषांना WhatsApp वर पाठवा म्हणजे तुम्ही दोघे एकाच रूममध्ये सामील व्हाल.'],
-    ['Start video call','वीडियो कॉल शुरू करें','व्हिडिओ कॉल सुरू करा'],['WhatsApp chat','WhatsApp चैट','WhatsApp चॅट'],
-    ['WhatsApp call','WhatsApp कॉल'],['Phone','फ़ोन','फोन'],['Call directly','सीधे कॉल करें','थेट कॉल करा'],
-    ['Call now','अभी कॉल करें','आता कॉल करा'],['Copy','कॉपी करें','कॉपी करा'],
-    // ---- Planets & Sade Sati popup ----
-    ['Planets & Sade Sati','ग्रह और साढ़े साती','ग्रह आणि साडेसाती'],['Planet positions','ग्रह स्थिति','ग्रहस्थिती'],
-    ['Sade Sati','साढ़े साती','साडेसाती'],['Dhaiya','ढैया','अडीचकी'],['Calculating...','गणना हो रही है...','गणना सुरू आहे...']
-  ];
-  // short names used inside the chart drawings (SVG only)
-  const AB = [['Asc','ल'],['Su','सू'],['Mo','चं'],['Ma','मं'],['Me','बु'],['Ju','गु'],['Ve','शु'],['Sa','श'],['Ra','रा'],['Ke','के']];
-
-  const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  const build = (rows, idx, flags) => {
-    const map = {};
-    rows.forEach(r => { map[r[0].toLowerCase()] = r[idx] || r[1]; });
-    const keys = Object.keys(map).sort((a, b) => b.length - a.length).map(esc);
-    return { map, re: new RegExp('(?<![A-Za-z])(?:' + keys.join('|') + ')(?![A-Za-z])', flags) };
-  };
-  const DICT = { hi: build(T, 1, 'gi'), mr: build(T, 2, 'gi') };
-  const ABBR = { hi: build(AB, 1, 'g'), mr: build(AB, 1, 'g') };
-  const SANSKRIT = /\b(Aries|Taurus|Gemini|Cancer|Leo|Virgo|Libra|Scorpio|Sagittarius|Capricorn|Aquarius|Pisces)\s*\([A-Za-z]+\)/g;
-
-  // dates + 12-hour AM/PM
-  const TIME = /(?:(\d{4})-(\d{2})-(\d{2})[ T]+)?(?<![\d:])([01]?\d|2[0-3]):([0-5]\d)(?::([0-5]\d))?(?![\d:]|\s?[AaPp][Mm])/g;
-  function fmtTime(s, lang) {
-    return s.replace(TIME, (m, y, mo, d, H, M, S) => {
-      let h = +H; const ap = h >= 12 ? 'PM' : 'AM'; h = h % 12 || 12;
-      const t = h + ':' + M + (S ? ':' + S : '') + ' ' + ap;
-      if (!y) return t;
-      const loc = lang === 'hi' ? 'hi-IN' : lang === 'mr' ? 'mr-IN' : 'en-GB';
-      const ds = new Date(Date.UTC(+y, +mo - 1, +d)).toLocaleDateString(loc,
-        { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
-      return ds + ', ' + t;
-    });
-  }
-
-  function lang() {
-    for (const s of document.querySelectorAll('select')) {
-      const all = Array.from(s.options).map(o => o.text + ' ' + o.value).join(' ');
-      if (!/english/i.test(all)) continue;
-      const c = s.selectedOptions[0]; if (!c) return 'en';
-      const t = c.text + ' ' + c.value;
-      if (/hindi|हिं|(^|\s)hi(\s|$)/i.test(t)) return 'hi';
-      if (/marathi|मराठी|(^|\s)mr(\s|$)/i.test(t)) return 'mr';
-      return 'en';
-    }
-    return 'en';
-  }
-
-  function tr(src, lang, inSvg) {
-    let s = fmtTime(src, lang);
-    if (lang === 'en') return s;
-    s = s.replace(/[\u2019\u2018]/g, "'").replace(/\u2026/g, '...').replace(SANSKRIT, '$1');
-    const d = DICT[lang];
-    s = s.replace(d.re, m => d.map[m.toLowerCase()] || m);
-    if (inSvg) { const a = ABBR[lang]; s = s.replace(a.re, m => a.map[m.toLowerCase()] || m); }
-    return s;
-  }
-
-  const rec = new WeakMap();
-  const ATTRS = ['placeholder', 'title', 'aria-label'];
-  let obs, timer;
-  function run() {
-    const L = lang();
-    const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-    let n;
-    while ((n = w.nextNode())) {
-      const p = n.parentElement;
-      if (!p || /^(SCRIPT|STYLE|TEXTAREA|NOSCRIPT)$/.test(p.tagName)) continue;
-      const r = rec.get(n);
-      const src = (r && n.data === r.out) ? r.src : n.data;
-      if (!/[A-Za-z0-9]/.test(src)) continue;
-      const out = tr(src, L, p instanceof SVGElement);
-      if (out !== n.data) n.data = out;
-      rec.set(n, { src: src, out: out });
-    }
-    document.querySelectorAll('[placeholder],[title],[aria-label]').forEach(el => {
-      const st = el.__tr || (el.__tr = {});
-      ATTRS.forEach(a => {
-        if (!el.hasAttribute(a)) return;
-        const cur = el.getAttribute(a), r = st[a];
-        const src = (r && cur === r.out) ? r.src : cur;
-        const out = tr(src, L, false);
-        if (out !== cur) el.setAttribute(a, out);
-        st[a] = { src: src, out: out };
-      });
-    });
-    if (obs) obs.takeRecords();
-  }
-  const later = () => { clearTimeout(timer); timer = setTimeout(run, 80); };
-  obs = new MutationObserver(later);
-  obs.observe(document.body, { subtree: true, childList: true, characterData: true });
-  document.addEventListener('change', later, true);
-  run();
-})();
-</script>
-<!--TR-END-->
 <!--AMPM-START-->
 <script>
 (() => {
@@ -4584,6 +4406,72 @@ h3{font-size:clamp(23px,3vw,30px) !important}
 })();
 </script>
 <!--AMFIX-END-->
+<!--GT-START-->
+<style>
+.goog-te-banner-frame,.goog-te-balloon-frame,#goog-gt-tt,.goog-tooltip,iframe.skiptranslate{display:none !important}
+body{top:0 !important;position:static !important}
+#google_translate_element{position:absolute;left:-9999px;top:0;height:0;overflow:hidden}
+.goog-text-highlight{background:none !important;box-shadow:none !important}
+</style>
+<div id="google_translate_element"></div>
+<script>
+(function(){
+  var lang='en';
+  try{lang=localStorage.getItem('lang')||'en';}catch(e){}
+  var TITLE='Divine Planet | Vedic Astrology';
+  document.title=TITLE;
+  try{
+    new MutationObserver(function(){ if(document.title!==TITLE) document.title=TITLE; })
+      .observe(document.querySelector('title'),{childList:true,characterData:true,subtree:true});
+  }catch(e){}
+
+  function setCk(v){
+    var h=location.hostname,val=v?'/en/'+v:'',exp=v?'':';expires=Thu, 01 Jan 1970 00:00:00 GMT';
+    document.cookie='googtrans='+val+';path=/'+exp;
+    document.cookie='googtrans='+val+';path=/;domain='+h+exp;
+    document.cookie='googtrans='+val+';path=/;domain=.'+h+exp;
+  }
+
+  function protect(){
+    var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,null),n,list=[];
+    while(n=w.nextNode()){ if(/Divine\s+Planet/i.test(n.nodeValue)) list.push(n); }
+    list.forEach(function(n){
+      var p=n.parentElement;
+      if(!p||/^(SCRIPT|STYLE|TEXTAREA|TITLE)$/.test(p.tagName)||p.closest('.notranslate'))return;
+      if(/^\s*Divine\s+Planet\s*$/i.test(n.nodeValue)){p.setAttribute('translate','no');p.classList.add('notranslate');return;}
+      var frag=document.createDocumentFragment(),parts=n.nodeValue.split(/(Divine\s+Planet)/i);
+      parts.forEach(function(s){
+        if(/^Divine\s+Planet$/i.test(s)){var sp=document.createElement('span');sp.className='notranslate';sp.setAttribute('translate','no');sp.textContent=s;frag.appendChild(sp);}
+        else if(s){frag.appendChild(document.createTextNode(s));}
+      });
+      p.replaceChild(frag,n);
+    });
+  }
+
+  var sel=document.getElementById('lang');
+  if(sel){
+    sel.setAttribute('translate','no');sel.classList.add('notranslate');
+    sel.addEventListener('change',function(){
+      var v=sel.value;
+      try{localStorage.setItem('lang',v);}catch(e){}
+      setCk(v==='en'?'':v);
+      location.reload();
+    });
+  }
+
+  if(lang==='hi'||lang==='mr'){
+    setCk(lang);
+    protect();
+    window.googleTranslateElementInit=function(){
+      new google.translate.TranslateElement({pageLanguage:'en',includedLanguages:'hi,mr',autoDisplay:false},'google_translate_element');
+    };
+    var s=document.createElement('script');
+    s.src='https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit';
+    document.head.appendChild(s);
+  } else { setCk(''); }
+})();
+</script>
+<!--GT-END-->
 </body>
 </html>
 
