@@ -4962,41 +4962,43 @@ html.dp-indic .dp-card{overflow:visible !important}
 </script>
 <!--PK-END-->
 
+
 <!--KEEP-START-->
 <script>
 (() => {
-  const K = 'dp_form_v2', GEN = /^(generate kundli|\u0915\u0941\u0902\u0921\u0932\u0940 \u092C\u0928\u093E\u090F\u0901|\u0915\u0941\u0902\u0921\u0932\u0940 \u0924\u092F\u093E\u0930 \u0915\u0930\u093E)$/i;
+  const K = 'dp_form_v3';
   const skip = e => ['button', 'submit', 'file', 'hidden'].includes(e.type) || /^(Hour|Minute|AM or PM)$/.test(e.getAttribute('aria-label') || '') ||
     (e.tagName === 'SELECT' && Array.from(e.options).some(o => /english/i.test(o.text)));
-  const btn = () => Array.from(document.querySelectorAll('button')).find(b => GEN.test((b.textContent || '').trim()));
-  function els() {
-    let c = btn();
-    while (c && c.querySelectorAll('input,select').length < 5) c = c.parentElement;
-    return c ? Array.from(c.querySelectorAll('input,select,textarea')).filter(e => !skip(e)) : [];
-  }
+  const dateEl = () => document.querySelector('input[type=date]');
+  function form() { let c = dateEl(); while (c && c.querySelectorAll('input,select,textarea').length < 6) c = c.parentElement; return c; }
+  const els = () => { const c = form(); return c ? Array.from(c.querySelectorAll('input,select,textarea')).filter(e => !skip(e)) : []; };
   const isCk = e => e.type === 'checkbox' || e.type === 'radio';
   const get = e => isCk(e) ? (e.checked ? '1' : '0') : e.value;
   const load = () => { try { return JSON.parse(sessionStorage.getItem(K) || 'null'); } catch (x) { return null; } };
   const put = o => { try { sessionStorage.setItem(K, JSON.stringify(o)); } catch (x) {} };
-  const dateEl = () => document.querySelector('input[type=date]');
-  let busy = false, t, did = 0;
+  const widest = () => {
+    const c = form(); if (!c) return null;
+    return Array.from(c.querySelectorAll('button')).filter(b => b.offsetWidth > 0).sort((a, b) => b.offsetWidth - a.offsetWidth)[0] || null;
+  };
+  let busy = false, t, did = 0, lastIn = 0;
 
   function save() {
     if (busy) return;
-    const l = els(), d = dateEl();
-    if (l.length < 5 || !d) return;
+    const d = dateEl(), l = els();
+    if (!d || !d.value || l.length < 6) return;
     const o = load() || {};
-    o.v = l.map(get); o.d = d.value;
-    put(o);
+    o.v = l.map(get); o.d = d.value; put(o);
   }
-  const later = () => { clearTimeout(t); t = setTimeout(save, 400); };
-  document.addEventListener('input', later, true);
-  document.addEventListener('change', later, true);
-  document.addEventListener('click', e => {
-    const b = e.target.closest && e.target.closest('button');
-    if (b && GEN.test((b.textContent || '').trim())) { const o = load() || {}; o.gen = true; put(o); }
-  }, true);
+  const touch = () => { lastIn = Date.now(); clearTimeout(t); t = setTimeout(save, 400); };
+  document.addEventListener('input', touch, true);
+  document.addEventListener('change', touch, true);
   addEventListener('pagehide', save);
+
+  document.addEventListener('click', e => {
+    const b = e.target.closest && e.target.closest('button'), c = form();
+    if (!b || !c || !c.contains(b)) return;
+    if (b === widest()) { const o = load() || {}; o.gen = true; put(o); }
+  }, true);
 
   function restore(o) {
     const l = els();
@@ -5011,12 +5013,16 @@ html.dp-indic .dp-card{overflow:visible !important}
     busy = false;
     return true;
   }
+
   setInterval(() => {
     const o = load(), d = dateEl();
-    if (!o || !o.d || !d || d.value) return;          // nothing saved, or the form is not empty
-    if (restore(o) && o.gen && Date.now() - did > 8000) {
+    if (!o || !o.d || !d || d.value) return;
+    const c = form();
+    if (!c || c.contains(document.activeElement) || Date.now() - lastIn < 4000) return;
+    if (!restore(o)) return;
+    if (o.gen && Date.now() - did > 8000) {
       did = Date.now();
-      setTimeout(() => { const b = btn(); if (b) b.click(); }, 1200);
+      setTimeout(() => { const b = widest(); if (b) b.click(); }, 1500);
     }
   }, 1200);
 })();
@@ -5024,6 +5030,7 @@ html.dp-indic .dp-card{overflow:visible !important}
 <!--KEEP-END-->
 </body>
 </html>
+
 
 
 
