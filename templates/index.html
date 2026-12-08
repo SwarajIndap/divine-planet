@@ -4548,6 +4548,36 @@ html.dp-indic .dp-card p,html.dp-indic .dp-card span{line-height:1.75 !important
 html.dp-indic .dp-card{overflow:visible !important}
 </style>
 <!--INDIC-END-->
+<!--CHARTTR-START-->
+<script>
+(function(){
+  var l='en';try{l=localStorage.getItem('lang')||'en';}catch(e){}
+  if(l!=='hi'&&l!=='mr')return;
+  var M={Asc:'लग्न',Su:'सू',Mo:'चं',Ma:'मं',Me:'बु',Ju:'गु',Ve:'शु',Sa:'श',Ra:'रा',Ke:'के'};
+  var RX=/(^|[^A-Za-z])(Asc|Su|Mo|Ma|Me|Ju|Ve|Sa|Ra|Ke)(?![A-Za-z])/g;
+  var busy=false,timer=null;
+  function run(){
+    if(busy)return;busy=true;
+    try{
+      document.querySelectorAll('svg').forEach(function(svg){
+        svg.setAttribute('translate','no');svg.classList.add('notranslate');
+        var w=document.createTreeWalker(svg,NodeFilter.SHOW_TEXT,null),n;
+        while(n=w.nextNode()){
+          var s=n.nodeValue;
+          if(!/(Asc|Su|Mo|Ma|Me|Ju|Ve|Sa|Ra|Ke)/.test(s))continue;
+          var o=s.replace(RX,function(m,a,b){return a+M[b];});
+          if(o!==s)n.nodeValue=o;
+        }
+      });
+    }catch(e){}
+    busy=false;
+  }
+  new MutationObserver(function(){clearTimeout(timer);timer=setTimeout(run,100);})
+    .observe(document.body,{childList:true,subtree:true,characterData:true});
+  run();
+})();
+</script>
+<!--CHARTTR-END-->
 </body>
 </html>
 
