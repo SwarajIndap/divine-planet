@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="en">
 <head>
 <script>/* HQ-WELCOME-FIX: welcome bar always shows the plain text, no emoji, no time greeting */
@@ -5034,6 +5034,64 @@ html.dp-indic .dp-card{overflow:visible !important}
 })();
 </script>
 <!--KEEP-END-->
+<!--KEEPSTATE-START-->
+<script>
+/* Keep everything the visitor entered when the language is switched (the page reloads once) */
+(function(){
+  var KS="dp_state", KF="dp_switch";
+  var sel=document.getElementById("lang");
+  if(sel) sel.addEventListener("change",function(){ try{ sessionStorage.setItem(KF,String(Date.now())); }catch(e){} });
+
+  window.addEventListener("beforeunload",function(){
+    try{
+      var f=+sessionStorage.getItem(KF)||0;
+      if(!f||Date.now()-f>15000) return;
+      var o={fields:{},t:0};
+      document.querySelectorAll("input[id],select[id],textarea[id]").forEach(function(el){
+        if(el.id==="lang"||el.type==="password"||el.type==="file") return;
+        o.fields[el.id]=(el.type==="checkbox"||el.type==="radio")?{c:el.checked}:{v:el.value};
+      });
+      var tb=document.querySelector("#tabs button.on"); if(tb) o.tab=tb.dataset.t;
+      var fk=document.querySelector("#fc-kind button.on"); if(fk) o.fk=fk.dataset.k;
+      try{ o.gen=(typeof FULL!=="undefined"&&!!FULL); }catch(e){ o.gen=false; }
+      var vs=document.getElementById("vsel"); if(vs) o.vsel=vs.value;
+      o.y=window.scrollY||0; o.t=Date.now();
+      sessionStorage.setItem(KS,JSON.stringify(o));
+    }catch(e){}
+  });
+
+  function restore(){
+    var raw=null; try{ raw=sessionStorage.getItem(KS); }catch(e){}
+    if(!raw) return;
+    var o; try{ o=JSON.parse(raw); }catch(e){ return; }
+    try{ sessionStorage.removeItem(KS); sessionStorage.removeItem(KF); }catch(e){}
+    if(!o||Date.now()-o.t>60000) return;
+    Object.keys(o.fields||{}).forEach(function(id){
+      var el=document.getElementById(id), d=o.fields[id]; if(!el) return;
+      if(id==="vsel") return;
+      if("c" in d){ el.checked=d.c; return; }
+      if(el.tagName==="SELECT"){
+        var ok=false; for(var i=0;i<el.options.length;i++){ if(el.options[i].value===d.v){ok=true;break;} }
+        if(!ok) return;
+      }
+      el.value=d.v;
+      if(el.tagName==="SELECT"&&/^s-/.test(id)) el.dispatchEvent(new Event("change",{bubbles:true}));
+      else el.dispatchEvent(new Event("input",{bubbles:true}));
+    });
+    if(o.fk){ var k=document.querySelector('#fc-kind button[data-k="'+o.fk+'"]'); if(k) k.click(); }
+    var go=document.getElementById("go");
+    function finish(){
+      if(o.tab){ var t=document.querySelector('#tabs button[data-t="'+o.tab+'"]'); if(t) t.click(); }
+      var vs=document.getElementById("vsel");
+      if(vs&&o.vsel){ for(var i=0;i<vs.options.length;i++){ if(vs.options[i].value===o.vsel){ vs.value=o.vsel; vs.dispatchEvent(new Event("change",{bubbles:true})); break; } } }
+      setTimeout(function(){ window.scrollTo(0,o.y||0); },200);
+    }
+    if(o.gen&&go){ go.click(); setTimeout(finish,2500); } else { finish(); }
+  }
+  window.addEventListener("load",function(){ setTimeout(restore,700); });
+})();
+</script>
+<!--KEEPSTATE-END-->
 </body>
 </html>
 
