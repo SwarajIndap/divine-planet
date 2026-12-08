@@ -4674,8 +4674,297 @@ html.dp-indic .dp-card{overflow:visible !important}
 </script>
 <!--GEO-END-->
 
+<!--PK-START-->
+<style>
+  .pk-box { margin-top: 18px; padding: 16px 18px; border-radius: 16px; border: 1px solid rgba(255,255,255,.14);
+    background: rgba(12,14,38,.35); backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px); }
+  .pk-box h4 { margin: 0 0 10px; color: #f59e0b; font-family: Georgia, serif; font-size: 18px; }
+  .pk-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; }
+  .pk-chip { padding: 6px 12px; border-radius: 999px; border: 1px solid rgba(245,158,11,.40); background: rgba(245,158,11,.10); font-size: 13px; }
+  .pk-chip small { display: block; font-size: 10.5px; opacity: .7; letter-spacing: .04em; }
+  .pk-chip b { font-size: 14px; }
+  .pk-row { display: flex; flex-wrap: wrap; gap: 22px; align-items: flex-start; }
+  .pk-wheel { flex: 1 1 300px; max-width: 480px; margin: 0 auto; }
+  .pk-svg { width: 100%; height: auto; display: block; }
+  .pk-t { fill: currentColor; }
+  .pk-pl { cursor: pointer; outline: none; }
+  .pk-pl .b { transition: transform .2s ease, filter .2s ease; transform-box: fill-box; transform-origin: center; }
+  .pk-pl:hover .b, .pk-pl:focus .b, .pk-pl.sel .b { transform: scale(1.2); filter: drop-shadow(0 0 7px rgba(255,200,90,.95)); }
+  .pk-note { font-size: 12px; opacity: .7; margin: 8px 0 0; text-align: center; }
+  .pk-info { min-height: 40px; margin-top: 10px; padding: 9px 12px; border-radius: 12px; background: rgba(255,255,255,.06);
+    font-size: 13.5px; text-align: center; }
+  .pk-leg { flex: 1 1 280px; min-width: 0; }
+  .pk-leg summary { cursor: pointer; font-weight: 700; margin-bottom: 8px; color: #f59e0b; }
+  .pk-li { padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,.08); font-size: 13.5px; line-height: 1.5; }
+  .pk-li b { display: block; margin-bottom: 1px; }
+  .pk-li span { opacity: .86; }
+  html.gx-light .pk-box { background: rgba(255,255,255,.62); border-color: rgba(70,70,140,.22); }
+  html.gx-light .pk-box h4, html.gx-light .pk-leg summary { color: #b45309; }
+  html.gx-light .pk-chip { background: rgba(245,158,11,.16); border-color: rgba(217,119,6,.45); }
+  html.gx-light .pk-info { background: rgba(60,60,130,.07); }
+  html.gx-light .pk-li { border-bottom-color: rgba(60,60,130,.14); }
+</style>
+<script>
+(() => {
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const SIGN_EN = ['Aries','Taurus','Gemini','Cancer','Leo','Virgo','Libra','Scorpio','Sagittarius','Capricorn','Aquarius','Pisces'];
+  const SIGN_HI = ['\u092E\u0947\u0937','\u0935\u0943\u0937\u092D','\u092E\u093F\u0925\u0941\u0928','\u0915\u0930\u094D\u0915','\u0938\u093F\u0902\u0939','\u0915\u0928\u094D\u092F\u093E','\u0924\u0941\u0932\u093E','\u0935\u0943\u0936\u094D\u091A\u093F\u0915','\u0927\u0928\u0941','\u092E\u0915\u0930','\u0915\u0941\u0902\u092D','\u092E\u0940\u0928'];
+  const SYM = ['\u2648','\u2649','\u264A','\u264B','\u264C','\u264D','\u264E','\u264F','\u2650','\u2651','\u2652','\u2653'].map(s => s + '\uFE0E');
+  const SIGN_IDX = {};
+  SIGN_EN.forEach((n, i) => { SIGN_IDX[n.toLowerCase()] = i; });
+  SIGN_HI.forEach((n, i) => { SIGN_IDX[n] = i; });
+
+  const PLN = {};
+  [['asc', ['Ascendant', '\u0932\u0917\u094D\u0928']],
+   ['sun', ['Sun', '\u0938\u0942\u0930\u094D\u092F']],
+   ['moon', ['Moon', '\u091A\u0902\u0926\u094D\u0930']],
+   ['mars', ['Mars', '\u092E\u0902\u0917\u0932', '\u092E\u0902\u0917\u0933']],
+   ['mercury', ['Mercury', '\u092C\u0941\u0927']],
+   ['jupiter', ['Jupiter', '\u0917\u0941\u0930\u0941', '\u0917\u0941\u0930\u0942']],
+   ['venus', ['Venus', '\u0936\u0941\u0915\u094D\u0930']],
+   ['saturn', ['Saturn', '\u0936\u0928\u093F']],
+   ['rahu', ['Rahu', '\u0930\u093E\u0939\u0941', '\u0930\u093E\u0939\u0942']],
+   ['ketu', ['Ketu', '\u0915\u0947\u0924\u0941', '\u0915\u0947\u0924\u0942']]
+  ].forEach(r => r[1].forEach(n => { PLN[n.toLowerCase()] = r[0]; }));
+
+  const COL = { sun: '#f59e0b', moon: '#e8ecf5', mars: '#ef5350', mercury: '#4ade80', jupiter: '#facc15',
+                venus: '#f472b6', saturn: '#60a5fa', rahu: '#a78bfa', ketu: '#c4b5fd' };
+  const AB_EN = { asc: 'Asc', sun: 'Su', moon: 'Mo', mars: 'Ma', mercury: 'Me', jupiter: 'Ju', venus: 'Ve', saturn: 'Sa', rahu: 'Ra', ketu: 'Ke' };
+  const AB_HI = { asc: '\u0932', sun: '\u0938\u0942', moon: '\u091A\u0902', mars: '\u092E\u0902', mercury: '\u092C\u0941', jupiter: '\u0917\u0941',
+                  venus: '\u0936\u0941', saturn: '\u0936', rahu: '\u0930\u093E', ketu: '\u0915\u0947' };
+
+  const LANG = {
+    en: { title: 'Planet diagram', keyTitle: 'Key: short forms explained', tap: 'Tap a planet to see its details.', center: 'Lagna',
+          house: 'House', retro: 'Retrograde', combust: 'Combust', pada: 'pada',
+          chips: ['Rising sign (Lagna)', 'Moon sign (Rashi)', 'Sun sign', 'Birth star (Nakshatra)'],
+          note: 'Signs run around the wheel. The rising sign (Asc) is on the left and the numbers are the houses.',
+          leg: [
+            ['Asc \u00B7 Lagna', 'The rising sign at your birth time. It is house 1 and shapes body, personality and how life is seen.'],
+            ['Su Mo Ma Me Ju Ve Sa', 'Sun, Moon, Mars, Mercury, Jupiter, Venus, Saturn: the seven main planets (grahas).'],
+            ['Ra \u00B7 Ke', 'Rahu and Ketu are shadow points of the Moon, always exactly opposite each other. They are not physical planets.'],
+            ['\u211E Retrograde', 'The planet seems to move backwards when seen from Earth. Traditionally read as more inward or delayed results.'],
+            ['Combust', 'Very close to the Sun, so its light is overpowered. Traditionally read as weaker.'],
+            ['Degree', 'Position inside the sign, from 0\u00B0 to 30\u00B0.'],
+            ['House 1 to 12', 'Area of life: 1 self, 2 money and family, 3 courage and effort, 4 home and mother, 5 children and creativity, 6 work and health, 7 partnerships, 8 change and hidden matters, 9 fortune and father, 10 career, 11 gains and friends, 12 expenses and rest.'],
+            ['Nakshatra (pada)', 'The Moon\u2019s 27 star groups, each split into 4 quarters (padas). The planet in brackets is the ruler of that nakshatra.'],
+            ['Dignity', 'How comfortable a planet is in its sign: Exalted (strongest), Own sign (strong), Friend\u2019s sign (supportive), Neutral sign (average), Enemy\u2019s sign (uneasy), Debilitated (weakest).'],
+            ['D1 \u00B7 D9', 'D1 is the main birth chart. D9 (Navamsa) is a finer chart read for marriage and inner strength.'],
+            ['Reading tip', 'A planet\u2019s meaning combines its sign, house, dignity and the planets near it. One detail alone is never the full picture.']
+          ] },
+    hi: { title: '\u0917\u094D\u0930\u0939 \u091A\u093F\u0924\u094D\u0930', keyTitle: '\u0938\u0902\u0915\u0947\u0924: \u0938\u0902\u0915\u094D\u0937\u093F\u092A\u094D\u0924 \u0930\u0942\u092A \u0915\u093E \u0905\u0930\u094D\u0925',
+          tap: '\u0935\u093F\u0935\u0930\u0923 \u0926\u0947\u0916\u0928\u0947 \u0915\u0947 \u0932\u093F\u090F \u0915\u093F\u0938\u0940 \u0917\u094D\u0930\u0939 \u092A\u0930 \u091F\u0948\u092A \u0915\u0930\u0947\u0902\u0964',
+          center: '\u0932\u0917\u094D\u0928', house: '\u092D\u093E\u0935', retro: '\u0935\u0915\u094D\u0930\u0940', combust: '\u0905\u0938\u094D\u0924', pada: '\u092A\u0926',
+          chips: ['\u0932\u0917\u094D\u0928', '\u091A\u0902\u0926\u094D\u0930 \u0930\u093E\u0936\u093F', '\u0938\u0942\u0930\u094D\u092F \u0930\u093E\u0936\u093F', '\u091C\u0928\u094D\u092E \u0928\u0915\u094D\u0937\u0924\u094D\u0930'],
+          note: '\u091A\u0915\u094D\u0930 \u0915\u0947 \u091A\u093E\u0930\u094B\u0902 \u0913\u0930 \u0930\u093E\u0936\u093F\u092F\u093E\u0901 \u0939\u0948\u0902\u0964 \u0932\u0917\u094D\u0928 (\u0932) \u092C\u093E\u0908\u0902 \u0913\u0930 \u0939\u0948 \u0914\u0930 \u0905\u0902\u0915 \u092D\u093E\u0935 \u0926\u093F\u0916\u093E\u0924\u0947 \u0939\u0948\u0902\u0964',
+          leg: [
+            ['\u0932 \u00B7 \u0932\u0917\u094D\u0928', '\u091C\u0928\u094D\u092E \u0915\u0947 \u0938\u092E\u092F \u0909\u0926\u093F\u0924 \u0930\u093E\u0936\u093F\u0964 \u092F\u0939 \u092A\u0939\u0932\u093E \u092D\u093E\u0935 \u0939\u0948 \u0914\u0930 \u0936\u0930\u0940\u0930, \u0938\u094D\u0935\u092D\u093E\u0935 \u0924\u0925\u093E \u091C\u0940\u0935\u0928-\u0926\u0943\u0937\u094D\u091F\u093F \u0926\u0930\u094D\u0936\u093E\u0924\u0940 \u0939\u0948\u0964'],
+            ['\u0938\u0942 \u091A\u0902 \u092E\u0902 \u092C\u0941 \u0917\u0941 \u0936\u0941 \u0936', '\u0938\u0942\u0930\u094D\u092F, \u091A\u0902\u0926\u094D\u0930, \u092E\u0902\u0917\u0932, \u092C\u0941\u0927, \u0917\u0941\u0930\u0941, \u0936\u0941\u0915\u094D\u0930, \u0936\u0928\u093F: \u0938\u093E\u0924 \u092E\u0941\u0916\u094D\u092F \u0917\u094D\u0930\u0939\u0964'],
+            ['\u0930\u093E \u00B7 \u0915\u0947', '\u0930\u093E\u0939\u0941-\u0915\u0947\u0924\u0941 \u091B\u093E\u092F\u093E \u092C\u093F\u0902\u0926\u0941 \u0939\u0948\u0902, \u0938\u0926\u093E \u090F\u0915-\u0926\u0942\u0938\u0930\u0947 \u0938\u0947 \u0920\u0940\u0915 \u0938\u093E\u092E\u0928\u0947\u0964 \u092F\u0947 \u092D\u094C\u0924\u093F\u0915 \u0917\u094D\u0930\u0939 \u0928\u0939\u0940\u0902 \u0939\u0948\u0902\u0964'],
+            ['\u211E \u0935\u0915\u094D\u0930\u0940', '\u092A\u0943\u0925\u094D\u0935\u0940 \u0938\u0947 \u0926\u0947\u0916\u0928\u0947 \u092A\u0930 \u0917\u094D\u0930\u0939 \u0909\u0932\u091F\u093E \u091A\u0932\u0924\u093E \u0926\u093F\u0916\u0924\u093E \u0939\u0948\u0964 \u092A\u0930\u0902\u092A\u0930\u093E \u092E\u0947\u0902 \u0907\u0938\u0947 \u0905\u0902\u0924\u0930\u094D\u092E\u0941\u0916\u0940 \u092F\u093E \u0926\u0947\u0930 \u0938\u0947 \u092E\u093F\u0932\u0928\u0947 \u0935\u093E\u0932\u0947 \u092B\u0932 \u0938\u0947 \u091C\u094B\u0921\u093C\u093E \u091C\u093E\u0924\u093E \u0939\u0948\u0964'],
+            ['\u0905\u0938\u094D\u0924', '\u0938\u0942\u0930\u094D\u092F \u0915\u0947 \u092C\u0939\u0941\u0924 \u092A\u093E\u0938 \u0939\u094B\u0928\u0947 \u0938\u0947 \u0917\u094D\u0930\u0939 \u0915\u093E \u092A\u094D\u0930\u0915\u093E\u0936 \u0926\u092C \u091C\u093E\u0924\u093E \u0939\u0948\u0964 \u092A\u0930\u0902\u092A\u0930\u093E \u092E\u0947\u0902 \u0907\u0938\u0947 \u0915\u092E\u091C\u093C\u094B\u0930 \u092E\u093E\u0928\u093E \u091C\u093E\u0924\u093E \u0939\u0948\u0964'],
+            ['\u0905\u0902\u0936', '\u0930\u093E\u0936\u093F \u0915\u0947 \u092D\u0940\u0924\u0930 \u0938\u094D\u0925\u093F\u0924\u093F, 0\u00B0 \u0938\u0947 30\u00B0 \u0924\u0915\u0964'],
+            ['\u092D\u093E\u0935 1 \u0938\u0947 12', '\u091C\u0940\u0935\u0928 \u0915\u093E \u0915\u094D\u0937\u0947\u0924\u094D\u0930: 1 \u0938\u094D\u0935\u092F\u0902, 2 \u0927\u0928 \u0935 \u092A\u0930\u093F\u0935\u093E\u0930, 3 \u0938\u093E\u0939\u0938 \u0935 \u092A\u094D\u0930\u092F\u093E\u0938, 4 \u0918\u0930 \u0935 \u092E\u093E\u0924\u093E, 5 \u0938\u0902\u0924\u093E\u0928 \u0935 \u0930\u091A\u0928\u093E\u0924\u094D\u092E\u0915\u0924\u093E, 6 \u0928\u094C\u0915\u0930\u0940 \u0935 \u0938\u094D\u0935\u093E\u0938\u094D\u0925\u094D\u092F, 7 \u0938\u093E\u091D\u0947\u0926\u093E\u0930\u0940, 8 \u092A\u0930\u093F\u0935\u0930\u094D\u0924\u0928 \u0935 \u091B\u093F\u092A\u0940 \u092C\u093E\u0924\u0947\u0902, 9 \u092D\u093E\u0917\u094D\u092F \u0935 \u092A\u093F\u0924\u093E, 10 \u0915\u0930\u093F\u092F\u0930, 11 \u0932\u093E\u092D \u0935 \u092E\u093F\u0924\u094D\u0930, 12 \u0916\u0930\u094D\u091A \u0935 \u0935\u093F\u0936\u094D\u0930\u093E\u092E\u0964'],
+            ['\u0928\u0915\u094D\u0937\u0924\u094D\u0930 (\u092A\u0926)', '\u091A\u0902\u0926\u094D\u0930 \u0915\u0947 27 \u0924\u093E\u0930\u093E-\u0938\u092E\u0942\u0939, \u0939\u0930 \u090F\u0915 \u0915\u0947 4 \u092A\u0926\u0964 \u0915\u094B\u0937\u094D\u0920\u0915 \u092E\u0947\u0902 \u0932\u093F\u0916\u093E \u0917\u094D\u0930\u0939 \u0909\u0938 \u0928\u0915\u094D\u0937\u0924\u094D\u0930 \u0915\u093E \u0938\u094D\u0935\u093E\u092E\u0940 \u0939\u0948\u0964'],
+            ['\u0938\u094D\u0925\u093F\u0924\u093F', '\u0917\u094D\u0930\u0939 \u0905\u092A\u0928\u0940 \u0930\u093E\u0936\u093F \u092E\u0947\u0902 \u0915\u093F\u0924\u0928\u093E \u0938\u0939\u091C \u0939\u0948: \u0909\u091A\u094D\u091A (\u0938\u092C\u0938\u0947 \u092C\u0932\u0935\u093E\u0928), \u0938\u094D\u0935\u0930\u093E\u0936\u093F (\u092C\u0932\u0935\u093E\u0928), \u092E\u093F\u0924\u094D\u0930 \u0930\u093E\u0936\u093F (\u0938\u0939\u093E\u092F\u0915), \u0938\u092E \u0930\u093E\u0936\u093F (\u0938\u093E\u092E\u093E\u0928\u094D\u092F), \u0936\u0924\u094D\u0930\u0941 \u0930\u093E\u0936\u093F (\u0905\u0938\u0939\u091C), \u0928\u0940\u091A (\u0938\u092C\u0938\u0947 \u0915\u092E\u091C\u093C\u094B\u0930)\u0964'],
+            ['D1 \u00B7 D9', 'D1 \u092E\u0941\u0916\u094D\u092F \u091C\u0928\u094D\u092E \u0915\u0941\u0902\u0921\u0932\u0940 \u0939\u0948\u0964 D9 (\u0928\u0935\u093E\u0902\u0936) \u0938\u0942\u0915\u094D\u0937\u094D\u092E \u0915\u0941\u0902\u0921\u0932\u0940 \u0939\u0948, \u091C\u093F\u0938\u0938\u0947 \u0935\u093F\u0935\u093E\u0939 \u0914\u0930 \u0906\u0902\u0924\u0930\u093F\u0915 \u0936\u0915\u094D\u0924\u093F \u0926\u0947\u0916\u0940 \u091C\u093E\u0924\u0940 \u0939\u0948\u0964'],
+            ['\u092A\u0922\u093C\u0928\u0947 \u0915\u0940 \u0938\u0932\u093E\u0939', '\u0917\u094D\u0930\u0939 \u0915\u093E \u092B\u0932 \u0909\u0938\u0915\u0940 \u0930\u093E\u0936\u093F, \u092D\u093E\u0935, \u0938\u094D\u0925\u093F\u0924\u093F \u0914\u0930 \u0906\u0938\u092A\u093E\u0938 \u0915\u0947 \u0917\u094D\u0930\u0939\u094B\u0902 \u0938\u0947 \u092E\u093F\u0932\u0915\u0930 \u092C\u0928\u0924\u093E \u0939\u0948\u0964 \u0915\u0947\u0935\u0932 \u090F\u0915 \u092C\u093E\u0924 \u0938\u0947 \u092A\u0942\u0930\u0940 \u0924\u0938\u094D\u0935\u0940\u0930 \u0928\u0939\u0940\u0902 \u092C\u0928\u0924\u0940\u0964']
+          ] },
+    mr: { title: '\u0917\u094D\u0930\u0939 \u0906\u0915\u0943\u0924\u0940', keyTitle: '\u0938\u0902\u0915\u0947\u0924: \u0938\u0902\u0915\u094D\u0937\u093F\u092A\u094D\u0924 \u0930\u0942\u092A\u093E\u0902\u091A\u093E \u0905\u0930\u094D\u0925',
+          tap: '\u0924\u092A\u0936\u0940\u0932 \u092A\u093E\u0939\u0923\u094D\u092F\u093E\u0938\u093E\u0920\u0940 \u090F\u0916\u093E\u0926\u094D\u092F\u093E \u0917\u094D\u0930\u0939\u093E\u0935\u0930 \u091F\u0945\u092A \u0915\u0930\u093E.',
+          center: '\u0932\u0917\u094D\u0928', house: '\u092D\u093E\u0935', retro: '\u0935\u0915\u094D\u0930\u0940', combust: '\u0905\u0938\u094D\u0924', pada: '\u092A\u093E\u0926',
+          chips: ['\u0932\u0917\u094D\u0928', '\u091A\u0902\u0926\u094D\u0930 \u0930\u093E\u0936\u0940', '\u0938\u0942\u0930\u094D\u092F \u0930\u093E\u0936\u0940', '\u091C\u0928\u094D\u092E \u0928\u0915\u094D\u0937\u0924\u094D\u0930'],
+          note: '\u091A\u0915\u094D\u0930\u093E\u092D\u094B\u0935\u0924\u0940 \u0930\u093E\u0936\u0940 \u0906\u0939\u0947\u0924. \u0932\u0917\u094D\u0928 (\u0932) \u0921\u093E\u0935\u0940\u0915\u0921\u0947 \u0906\u0939\u0947 \u0906\u0923\u093F \u0905\u0902\u0915 \u092D\u093E\u0935 \u0926\u093E\u0916\u0935\u0924\u093E\u0924.',
+          leg: [
+            ['\u0932 \u00B7 \u0932\u0917\u094D\u0928', '\u091C\u0928\u094D\u092E\u0935\u0947\u0933\u0940 \u0909\u0926\u093F\u0924 \u0905\u0938\u0932\u0947\u0932\u0940 \u0930\u093E\u0936\u0940. \u0939\u0947 \u092A\u0939\u093F\u0932\u0947 \u092D\u093E\u0935 \u0905\u0938\u0942\u0928 \u0936\u0930\u0940\u0930, \u0938\u094D\u0935\u092D\u093E\u0935 \u0906\u0923\u093F \u091C\u0940\u0935\u0928\u0926\u0943\u0937\u094D\u091F\u0940 \u0926\u0930\u094D\u0936\u0935\u0924\u0947.'],
+            ['\u0938\u0942 \u091A\u0902 \u092E\u0902 \u092C\u0941 \u0917\u0941 \u0936\u0941 \u0936', '\u0938\u0942\u0930\u094D\u092F, \u091A\u0902\u0926\u094D\u0930, \u092E\u0902\u0917\u0933, \u092C\u0941\u0927, \u0917\u0941\u0930\u0942, \u0936\u0941\u0915\u094D\u0930, \u0936\u0928\u093F: \u0938\u093E\u0924 \u092E\u0941\u0916\u094D\u092F \u0917\u094D\u0930\u0939.'],
+            ['\u0930\u093E \u00B7 \u0915\u0947', '\u0930\u093E\u0939\u0942-\u0915\u0947\u0924\u0942 \u0939\u0947 \u091B\u093E\u092F\u093E \u092C\u093F\u0902\u0926\u0942 \u0906\u0939\u0947\u0924, \u0928\u0947\u0939\u092E\u0940 \u090F\u0915\u092E\u0947\u0915\u093E\u0902\u091A\u094D\u092F\u093E \u0905\u0917\u0926\u0940 \u0938\u092E\u094B\u0930. \u0924\u0947 \u092A\u094D\u0930\u0924\u094D\u092F\u0915\u094D\u0937 \u0917\u094D\u0930\u0939 \u0928\u093E\u0939\u0940\u0924.'],
+            ['\u211E \u0935\u0915\u094D\u0930\u0940', '\u092A\u0943\u0925\u094D\u0935\u0940\u0935\u0930\u0942\u0928 \u092A\u093E\u0939\u0924\u093E\u0928\u093E \u0917\u094D\u0930\u0939 \u0909\u0932\u091F\u093E \u091C\u093E\u0924\u093E\u0928\u093E \u0926\u093F\u0938\u0924\u094B. \u092A\u0930\u0902\u092A\u0930\u0947\u0924 \u092F\u093E\u0932\u093E \u0905\u0902\u0924\u0930\u094D\u092E\u0941\u0916 \u0915\u093F\u0902\u0935\u093E \u0909\u0936\u093F\u0930\u093E \u092E\u093F\u0933\u0923\u093E\u0931\u094D\u092F\u093E \u092B\u0932\u093E\u0936\u0940 \u091C\u094B\u0921\u0932\u0947 \u091C\u093E\u0924\u0947.'],
+            ['\u0905\u0938\u094D\u0924', '\u0938\u0942\u0930\u094D\u092F\u093E\u091A\u094D\u092F\u093E \u0916\u0942\u092A \u091C\u0935\u0933 \u0905\u0938\u0932\u094D\u092F\u093E\u0928\u0947 \u0917\u094D\u0930\u0939\u093E\u091A\u093E \u092A\u094D\u0930\u0915\u093E\u0936 \u0926\u092C\u0924\u094B. \u092A\u0930\u0902\u092A\u0930\u0947\u0924 \u0924\u094D\u092F\u093E\u0932\u093E \u0915\u092E\u0915\u0941\u0935\u0924 \u092E\u093E\u0928\u0932\u0947 \u091C\u093E\u0924\u0947.'],
+            ['\u0905\u0902\u0936', '\u0930\u093E\u0936\u0940\u0924\u0940\u0932 \u0938\u094D\u0925\u093E\u0928, 0\u00B0 \u0924\u0947 30\u00B0.'],
+            ['\u092D\u093E\u0935 1 \u0924\u0947 12', '\u091C\u0940\u0935\u0928\u093E\u091A\u0947 \u0915\u094D\u0937\u0947\u0924\u094D\u0930: 1 \u0938\u094D\u0935\u0924\u0903, 2 \u0927\u0928 \u0935 \u0915\u0941\u091F\u0941\u0902\u092C, 3 \u0927\u0948\u0930\u094D\u092F \u0935 \u092A\u094D\u0930\u092F\u0924\u094D\u0928, 4 \u0918\u0930 \u0935 \u0906\u0908, 5 \u0938\u0902\u0924\u0924\u0940 \u0935 \u0938\u0930\u094D\u091C\u0928\u0936\u0940\u0932\u0924\u093E, 6 \u0928\u094B\u0915\u0930\u0940 \u0935 \u0906\u0930\u094B\u0917\u094D\u092F, 7 \u092D\u093E\u0917\u0940\u0926\u093E\u0930\u0940, 8 \u092C\u0926\u0932 \u0935 \u0917\u0941\u092A\u094D\u0924 \u0917\u094B\u0937\u094D\u091F\u0940, 9 \u092D\u093E\u0917\u094D\u092F \u0935 \u0935\u0921\u0940\u0932, 10 \u0915\u0930\u093F\u0905\u0930, 11 \u0932\u093E\u092D \u0935 \u092E\u093F\u0924\u094D\u0930, 12 \u0916\u0930\u094D\u091A \u0935 \u0935\u093F\u0936\u094D\u0930\u093E\u0902\u0924\u0940.'],
+            ['\u0928\u0915\u094D\u0937\u0924\u094D\u0930 (\u092A\u093E\u0926)', '\u091A\u0902\u0926\u094D\u0930\u093E\u091A\u0947 27 \u0924\u093E\u0930\u0915\u093E\u0938\u092E\u0942\u0939, \u092A\u094D\u0930\u0924\u094D\u092F\u0947\u0915\u093E\u091A\u0947 4 \u092A\u093E\u0926. \u0915\u0902\u0938\u093E\u0924\u0940\u0932 \u0917\u094D\u0930\u0939 \u0924\u094D\u092F\u093E \u0928\u0915\u094D\u0937\u0924\u094D\u0930\u093E\u091A\u093E \u0938\u094D\u0935\u093E\u092E\u0940.'],
+            ['\u0938\u094D\u0925\u093F\u0924\u0940', '\u0917\u094D\u0930\u0939 \u0938\u094D\u0935\u0924\u0903\u091A\u094D\u092F\u093E \u0930\u093E\u0936\u0940\u0924 \u0915\u093F\u0924\u0940 \u0938\u0939\u091C \u0906\u0939\u0947: \u0909\u091A\u094D\u091A (\u0938\u0930\u094D\u0935\u093E\u0924 \u092C\u0932\u0935\u093E\u0928), \u0938\u094D\u0935\u0930\u093E\u0936\u0940 (\u092C\u0932\u0935\u093E\u0928), \u092E\u093F\u0924\u094D\u0930 \u0930\u093E\u0936\u0940 (\u0938\u0939\u093E\u092F\u094D\u092F\u0915), \u0938\u092E \u0930\u093E\u0936\u0940 (\u0938\u093E\u092E\u093E\u0928\u094D\u092F), \u0936\u0924\u094D\u0930\u0942 \u0930\u093E\u0936\u0940 (\u0905\u0938\u094D\u0935\u0938\u094D\u0925), \u0928\u0940\u091A (\u0938\u0930\u094D\u0935\u093E\u0924 \u0915\u092E\u0915\u0941\u0935\u0924).'],
+            ['D1 \u00B7 D9', 'D1 \u0939\u0940 \u092E\u0941\u0916\u094D\u092F \u091C\u0928\u094D\u092E\u0915\u0941\u0902\u0921\u0932\u0940. D9 (\u0928\u0935\u092E\u093E\u0902\u0936) \u0939\u0940 \u0938\u0942\u0915\u094D\u0937\u094D\u092E \u0915\u0941\u0902\u0921\u0932\u0940, \u091C\u094D\u092F\u093E\u0924\u0942\u0928 \u0935\u093F\u0935\u093E\u0939 \u0906\u0923\u093F \u0905\u0902\u0924\u0930\u094D\u0917\u0924 \u092C\u0933 \u092A\u093E\u0939\u093F\u0932\u0947 \u091C\u093E\u0924\u0947.'],
+            ['\u0935\u093E\u091A\u0928 \u0938\u0942\u091A\u0928\u093E', '\u0917\u094D\u0930\u0939\u093E\u091A\u0947 \u092B\u0932 \u0924\u094D\u092F\u093E\u091A\u0940 \u0930\u093E\u0936\u0940, \u092D\u093E\u0935, \u0938\u094D\u0925\u093F\u0924\u0940 \u0906\u0923\u093F \u091C\u0935\u0933\u091A\u0947 \u0917\u094D\u0930\u0939 \u092F\u093E\u0902\u091A\u094D\u092F\u093E \u090F\u0915\u0924\u094D\u0930\u093F\u0924 \u0905\u0930\u094D\u0925\u093E\u0935\u0930 \u0920\u0930\u0924\u0947. \u090F\u0915\u093E\u091A \u0917\u094B\u0937\u094D\u091F\u0940\u0924\u0942\u0928 \u092A\u0942\u0930\u094D\u0923 \u091A\u093F\u0924\u094D\u0930 \u092E\u093F\u0933\u0924 \u0928\u093E\u0939\u0940.']
+          ] }
+  };
+
+  function lang() {
+    for (const s of document.querySelectorAll('select')) {
+      const all = Array.from(s.options).map(o => o.text + ' ' + o.value).join(' ');
+      if (!/english/i.test(all)) continue;
+      const c = s.selectedOptions[0]; if (!c) return 'en';
+      const t = c.text + ' ' + c.value;
+      if (/hindi|\u0939\u093F\u0902|(^|\s)hi(\s|$)/i.test(t)) return 'hi';
+      if (/marathi|\u092E\u0930\u093E\u0920\u0940|(^|\s)mr(\s|$)/i.test(t)) return 'mr';
+      return 'en';
+    }
+    return 'en';
+  }
+
+  function readTable() {
+    for (const t of document.querySelectorAll('table')) {
+      const P = {};
+      Array.from(t.rows).forEach(r => {
+        if (r.cells.length < 4) return;
+        const key = PLN[(r.cells[0].textContent || '').trim().toLowerCase()];
+        if (!key || P[key]) return;
+        const sTxt = (r.cells[1].textContent || '').replace(/\(.*?\)/g, '').trim();
+        const si = SIGN_IDX[sTxt.toLowerCase()];
+        const dm = (r.cells[2].textContent || '').match(/(\d+)\D+(\d+)\D+([\d.]+)/);
+        if (si === undefined || !dm) return;
+        const rt = r.textContent || '';
+        P[key] = {
+          key: key, name: r.cells[0].textContent.trim(), signTxt: sTxt, si: si,
+          lon: si * 30 + (+dm[1]) + (+dm[2]) / 60 + (+dm[3]) / 3600,
+          deg: dm[1] + '\u00B0' + dm[2] + '\u2032',
+          house: parseInt(r.cells[3].textContent, 10) || 0,
+          nak: (r.cells[4] ? r.cells[4].textContent : '').replace(/\(.*?\)/g, '').trim(),
+          dig: (r.cells[5] ? r.cells[5].textContent : '').replace(/[\u2014-]/g, '').trim(),
+          retro: /\u211E/.test(rt),
+          combust: /combust|\u0905\u0938\u094D\u0924/i.test(rt)
+        };
+      });
+      if (P.asc && Object.keys(P).length >= 9) return { t: t, P: P };
+    }
+    return null;
+  }
+
+  function infoText(p, ab, L) {
+    let s = esc(p.name) + ' (' + esc(ab[p.key]) + ') \u00B7 ' + esc(p.signTxt) + ' ' + esc(p.deg) + ' \u00B7 ' + esc(L.house) + ' ' + p.house;
+    if (p.dig) s += ' \u00B7 ' + esc(p.dig);
+    if (p.retro) s += ' \u00B7 \u211E ' + esc(L.retro);
+    if (p.combust) s += ' \u00B7 ' + esc(L.combust);
+    return s;
+  }
+
+  function wheel(P, ab, L) {
+    const C = 240, RO = 208, RS = 172, RH = 144, RC = 50;
+    const asc = P.asc.lon, ascSign = Math.floor(asc / 30);
+    const pt = (lon, r) => { const a = (180 + (lon - asc)) * Math.PI / 180; return [C + r * Math.cos(a), C - r * Math.sin(a)]; };
+    const f = n => n.toFixed(1);
+    const sec = (a0, a1, r0, r1) => {
+      const p1 = pt(a0, r0), p2 = pt(a1, r0), p3 = pt(a1, r1), p4 = pt(a0, r1);
+      return 'M' + f(p1[0]) + ' ' + f(p1[1]) + ' A' + r0 + ' ' + r0 + ' 0 0 0 ' + f(p2[0]) + ' ' + f(p2[1]) +
+             ' L' + f(p3[0]) + ' ' + f(p3[1]) + ' A' + r1 + ' ' + r1 + ' 0 0 1 ' + f(p4[0]) + ' ' + f(p4[1]) + ' Z';
+    };
+    let s = '<svg class="pk-svg" viewBox="0 0 480 480" role="img" aria-label="' + esc(L.title) + '">';
+
+    for (let k = 0; k < 12; k++) {
+      const a0 = k * 30, a1 = a0 + 30;
+      const fillA = k === ascSign ? 'rgba(245,158,11,.22)' : (k % 2 ? 'rgba(160,150,255,.10)' : 'rgba(160,150,255,.04)');
+      s += '<path d="' + sec(a0, a1, RO, RS) + '" fill="' + fillA + '" stroke="currentColor" stroke-opacity=".28"/>';
+      s += '<path d="' + sec(a0, a1, RS, RH) + '" fill="rgba(160,150,255,.03)" stroke="currentColor" stroke-opacity=".22"/>';
+      const g = pt(a0 + 15, (RO + RS) / 2), h = pt(a0 + 15, (RS + RH) / 2);
+      s += '<text class="pk-t" x="' + f(g[0]) + '" y="' + f(g[1]) + '" text-anchor="middle" dominant-baseline="central" font-size="20" fill-opacity=".9">' + SYM[k] + '</text>';
+      s += '<text class="pk-t" x="' + f(h[0]) + '" y="' + f(h[1]) + '" text-anchor="middle" dominant-baseline="central" font-size="12" fill-opacity=".72">' + (((k - ascSign + 12) % 12) + 1) + '</text>';
+    }
+    s += '<circle cx="' + C + '" cy="' + C + '" r="' + RH + '" fill="rgba(0,0,0,.10)" stroke="currentColor" stroke-opacity=".2"/>';
+
+    if (P.rahu && P.ketu) {
+      const a = pt(P.rahu.lon, RH - 8), b = pt(P.ketu.lon, RH - 8);
+      s += '<line x1="' + f(a[0]) + '" y1="' + f(a[1]) + '" x2="' + f(b[0]) + '" y2="' + f(b[1]) + '" stroke="#a78bfa" stroke-opacity=".38" stroke-dasharray="4 5"/>';
+    }
+    s += '<line x1="' + (C - RC) + '" y1="' + C + '" x2="' + (C - RO - 6) + '" y2="' + C + '" stroke="#f59e0b" stroke-width="2.5" stroke-linecap="round"/>';
+    s += '<text x="16" y="' + (C - 12) + '" text-anchor="middle" font-size="12" font-weight="700" fill="#f59e0b">' + esc(ab.asc) + '</text>';
+
+    const keys = ['sun', 'moon', 'mars', 'mercury', 'jupiter', 'venus', 'saturn', 'rahu', 'ketu'].filter(k => P[k]);
+    const sorted = keys.slice().sort((a, b) => P[a].lon - P[b].lon);
+    const ang = (a, b) => { const d = Math.abs(a - b) % 360; return d > 180 ? 360 - d : d; };
+    const placed = [];
+    sorted.forEach(k => {
+      let tier = 0;
+      while (tier < 2 && placed.some(q => q.tier === tier && ang(q.lon, P[k].lon) < 14)) tier++;
+      placed.push({ k: k, lon: P[k].lon, tier: tier });
+    });
+    placed.forEach(q => {
+      const p = P[q.k], r = 116 - q.tier * 26, col = COL[q.k];
+      const b = pt(p.lon, r), e = pt(p.lon, RH - 1);
+      s += '<line x1="' + f(e[0]) + '" y1="' + f(e[1]) + '" x2="' + f(b[0]) + '" y2="' + f(b[1]) + '" stroke="' + col + '" stroke-opacity=".55"/>';
+      s += '<circle cx="' + f(e[0]) + '" cy="' + f(e[1]) + '" r="2.4" fill="' + col + '"/>';
+    });
+    placed.forEach(q => {
+      const p = P[q.k], r = 116 - q.tier * 26, col = COL[q.k];
+      const b = pt(p.lon, r);
+      s += '<g class="pk-pl" data-k="' + q.k + '" tabindex="0"><title>' + infoText(p, ab, L).replace(/<[^>]*>/g, '') + '</title>';
+      if (p.combust) s += '<circle cx="' + f(b[0]) + '" cy="' + f(b[1]) + '" r="16" fill="none" stroke="#f59e0b" stroke-dasharray="3 3"/>';
+      s += '<circle class="b" cx="' + f(b[0]) + '" cy="' + f(b[1]) + '" r="12" fill="' + col + '" stroke="rgba(0,0,0,.4)"/>';
+      s += '<text x="' + f(b[0]) + '" y="' + f(b[1]) + '" text-anchor="middle" dominant-baseline="central" font-size="11" font-weight="800" fill="#111" pointer-events="none">' + esc(ab[q.k]) + '</text>';
+      if (p.retro) s += '<text x="' + f(b[0] + 13) + '" y="' + f(b[1] - 10) + '" font-size="11" font-weight="700" fill="#fca5a5" pointer-events="none">\u211E</text>';
+      s += '</g>';
+    });
+
+    s += '<circle cx="' + C + '" cy="' + C + '" r="' + RC + '" fill="rgba(245,158,11,.10)" stroke="#f59e0b" stroke-opacity=".55"/>';
+    s += '<text class="pk-t" x="' + C + '" y="' + (C - 8) + '" text-anchor="middle" font-size="11" fill-opacity=".72">' + esc(L.center) + '</text>';
+    s += '<text class="pk-t" x="' + C + '" y="' + (C + 10) + '" text-anchor="middle" font-size="13" font-weight="700">' + esc(P.asc.signTxt) + '</text>';
+    return s + '</svg>';
+  }
+
+  function make(P, lg) {
+    const L = LANG[lg] || LANG.en, ab = lg === 'en' ? AB_EN : AB_HI;
+    const box = document.createElement('div');
+    box.className = 'pk-box'; box.id = 'pk-box';
+
+    let nak = '';
+    if (P.moon) { const m = P.moon.nak.match(/^(.*?)\s*(\d)$/); nak = m ? m[1].trim() + ' (' + L.pada + ' ' + m[2] + ')' : P.moon.nak; }
+    const chip = (a, b) => '<div class="pk-chip"><small>' + esc(a) + '</small><b>' + esc(b) + '</b></div>';
+    let chips = chip(L.chips[0], P.asc.signTxt);
+    if (P.moon) chips += chip(L.chips[1], P.moon.signTxt);
+    if (P.sun) chips += chip(L.chips[2], P.sun.signTxt);
+    if (nak) chips += chip(L.chips[3], nak);
+
+    const leg = L.leg.map(x => '<div class="pk-li"><b>' + esc(x[0]) + '</b><span>' + esc(x[1]) + '</span></div>').join('');
+    box.innerHTML = '<h4>' + esc(L.title) + '</h4><div class="pk-chips">' + chips + '</div>' +
+      '<div class="pk-row"><div class="pk-wheel">' + wheel(P, ab, L) +
+      '<div class="pk-info" id="pk-info">' + esc(L.tap) + '</div><p class="pk-note">' + esc(L.note) + '</p></div>' +
+      '<details class="pk-leg" open><summary>' + esc(L.keyTitle) + '</summary>' + leg + '</details></div>';
+
+    const info = box.querySelector('#pk-info');
+    const pick = g => {
+      box.querySelectorAll('.pk-pl').forEach(x => x.classList.toggle('sel', x === g));
+      const p = P[g.getAttribute('data-k')];
+      if (p) info.innerHTML = infoText(p, ab, L);
+    };
+    box.addEventListener('click', e => { const g = e.target.closest('.pk-pl'); if (g) pick(g); });
+    box.addEventListener('keydown', e => {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      const g = e.target.closest && e.target.closest('.pk-pl');
+      if (g) { e.preventDefault(); pick(g); }
+    });
+    return box;
+  }
+
+  function update() {
+    const d = readTable();
+    const old = document.getElementById('pk-box');
+    if (!d) { if (old) old.remove(); return; }
+    const lg = lang();
+    const sig = lg + '|' + Object.keys(d.P).map(k => {
+      const p = d.P[k];
+      return k + p.lon.toFixed(3) + p.signTxt + p.house + p.dig + p.retro + p.combust;
+    }).join(',');
+    let anchor = d.t;
+    const par = d.t.parentElement;
+    if (par && /(auto|scroll)/.test(getComputedStyle(par).overflowX)) anchor = par;
+    if (old && old.dataset.sig === sig && old.previousElementSibling === anchor) return;
+    if (old) old.remove();
+    const box = make(d.P, lg);
+    box.dataset.sig = sig;
+    anchor.insertAdjacentElement('afterend', box);
+  }
+
+  let timer;
+  const later = () => { clearTimeout(timer); timer = setTimeout(update, 350); };
+  update();
+  setInterval(update, 1500);
+  new MutationObserver(later).observe(document.body, { childList: true, subtree: true, characterData: true });
+})();
+</script>
+<!--PK-END-->
+
 </body>
 </html>
+
 
 
 
