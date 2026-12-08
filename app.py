@@ -198,3 +198,29 @@ except Exception as _e:
 
 
 
+
+
+# --- security ---
+try:
+    import os as _os
+    _sk = _os.environ.get("SECRET_KEY")
+    if _sk:
+        app.secret_key = _sk
+    app.config.update(
+        SESSION_COOKIE_HTTPONLY=True,
+        SESSION_COOKIE_SAMESITE="Lax",
+        SESSION_COOKIE_SECURE=bool(_os.environ.get("RENDER")),
+        MAX_CONTENT_LENGTH=2 * 1024 * 1024,
+    )
+
+    @app.after_request
+    def _security_headers(resp):
+        resp.headers.setdefault("X-Content-Type-Options", "nosniff")
+        resp.headers.setdefault("X-Frame-Options", "SAMEORIGIN")
+        resp.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+        resp.headers.setdefault("Permissions-Policy", "geolocation=(self), payment=(self)")
+        if _os.environ.get("RENDER"):
+            resp.headers.setdefault("Strict-Transport-Security", "max-age=31536000")
+        return resp
+except Exception as _e:
+    print("security setup failed:", _e)
