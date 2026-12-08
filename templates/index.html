@@ -4516,6 +4516,38 @@ body{top:0 !important;position:static !important}
 })();
 </script>
 <!--SIGNS-END-->
+<!--INDIC-START-->
+<script>
+(function(){
+  var l='en';try{l=localStorage.getItem('lang')||'en';}catch(e){}
+  if(l!=='hi'&&l!=='mr')return;
+  document.documentElement.classList.add('dp-indic');
+  var k=document.createElement('link');k.rel='stylesheet';
+  k.href='https://fonts.googleapis.com/css2?family=Noto+Serif+Devanagari:wght@500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600&display=swap';
+  document.head.appendChild(k);
+})();
+</script>
+<style>
+/* kill Google's blue hover highlight */
+html body .goog-text-highlight,html body font.goog-text-highlight,html body font[style*="background"]{
+  background:transparent !important;background-color:transparent !important;box-shadow:none !important;outline:0 !important}
+/* Devanagari-friendly headings: solid gold, no gradient clipping, roomy lines */
+html.dp-indic h1,html.dp-indic h2,html.dp-indic h3,html.dp-indic h4,html.dp-indic .dp-title,html.dp-indic .dp-welcome-title,html.dp-indic .dp-serif{
+  font-family:'Noto Serif Devanagari','Cormorant Garamond',Georgia,serif !important;
+  background:none !important;-webkit-background-clip:border-box !important;background-clip:border-box !important;
+  -webkit-text-fill-color:#f1cf8c !important;color:#f1cf8c !important;
+  line-height:1.45 !important;letter-spacing:0 !important;overflow:visible !important;padding-top:.08em;padding-bottom:.08em}
+html.dp-indic .dp-title *,html.dp-indic .dp-welcome-title *{-webkit-text-fill-color:#f1cf8c !important;color:#f1cf8c !important;background:none !important}
+/* no letter-spacing / uppercase on Indic text (it breaks the joined letters) */
+html.dp-indic .dp-eyebrow,html.dp-indic .dp-welcome-fine,html.dp-indic .dp-btn,html.dp-indic button,html.dp-indic label,html.dp-indic th,html.dp-indic .dp-shop-btn{
+  letter-spacing:0 !important;text-transform:none !important}
+html.dp-indic .dp-eyebrow{font-size:13px !important}
+html.dp-indic body,html.dp-indic p,html.dp-indic span,html.dp-indic button,html.dp-indic input,html.dp-indic select{
+  font-family:'Inter','Noto Sans Devanagari',system-ui,sans-serif}
+html.dp-indic .dp-card p,html.dp-indic .dp-card span{line-height:1.75 !important}
+html.dp-indic .dp-card{overflow:visible !important}
+</style>
+<!--INDIC-END-->
 </body>
 </html>
 
