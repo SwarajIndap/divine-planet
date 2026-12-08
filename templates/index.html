@@ -4963,73 +4963,80 @@ html.dp-indic .dp-card{overflow:visible !important}
 <!--PK-END-->
 
 
+
 <!--KEEP-START-->
 <script>
 (() => {
-  const K = 'dp_form_v3';
-  const skip = e => ['button', 'submit', 'file', 'hidden'].includes(e.type) || /^(Hour|Minute|AM or PM)$/.test(e.getAttribute('aria-label') || '') ||
-    (e.tagName === 'SELECT' && Array.from(e.options).some(o => /english/i.test(o.text)));
+  const K = 'dp_form_v4';
+  const isLang = s => !!s && s.tagName === 'SELECT' && Array.from(s.options).some(o => /english/i.test(o.text));
+  const skip = e => ['button', 'submit', 'file', 'hidden'].includes(e.type) || /^(Hour|Minute|AM or PM)$/.test(e.getAttribute('aria-label') || '') || isLang(e);
   const dateEl = () => document.querySelector('input[type=date]');
   function form() { let c = dateEl(); while (c && c.querySelectorAll('input,select,textarea').length < 6) c = c.parentElement; return c; }
-  const els = () => { const c = form(); return c ? Array.from(c.querySelectorAll('input,select,textarea')).filter(e => !skip(e)) : []; };
-  const isCk = e => e.type === 'checkbox' || e.type === 'radio';
-  const get = e => isCk(e) ? (e.checked ? '1' : '0') : e.value;
-  const load = () => { try { return JSON.parse(sessionStorage.getItem(K) || 'null'); } catch (x) { return null; } };
-  const put = o => { try { sessionStorage.setItem(K, JSON.stringify(o)); } catch (x) {} };
-  const widest = () => {
-    const c = form(); if (!c) return null;
-    return Array.from(c.querySelectorAll('button')).filter(b => b.offsetWidth > 0).sort((a, b) => b.offsetWidth - a.offsetWidth)[0] || null;
-  };
-  let busy = false, t, did = 0, lastIn = 0;
-
-  function save() {
-    if (busy) return;
-    const d = dateEl(), l = els();
-    if (!d || !d.value || l.length < 6) return;
-    const o = load() || {};
-    o.v = l.map(get); o.d = d.value; put(o);
-  }
-  const touch = () => { lastIn = Date.now(); clearTimeout(t); t = setTimeout(save, 400); };
-  document.addEventListener('input', touch, true);
-  document.addEventListener('change', touch, true);
-  addEventListener('pagehide', save);
-
-  document.addEventListener('click', e => {
-    const b = e.target.closest && e.target.closest('button'), c = form();
-    if (!b || !c || !c.contains(b)) return;
-    if (b === widest()) { const o = load() || {}; o.gen = true; put(o); }
-  }, true);
-
-  function restore(o) {
-    const l = els();
-    if (l.length !== o.v.length) return false;
-    busy = true;
-    l.forEach((e, i) => {
-      const v = o.v[i];
-      if (isCk(e)) e.checked = v === '1';
-      else if (e.tagName !== 'SELECT' || Array.from(e.options).some(x => x.value === v)) e.value = v;
-      e.dispatchEvent(new Event('change', { bubbles: true }));
+  function items() {
+    const c = form(), cnt = {}, out = [];
+    if (!c) return out;
+    Array.from(c.querySelectorAll('input,select,textarea')).filter(e => !skip(e)).forEach(e => {
+      const s = e.tagName.toLowerCase() + '/' + (e.type || ''); cnt[s] = (cnt[s] || 0) + 1;
+      out.push({ e: e, k: s + '#' + cnt[s] });
     });
-    busy = false;
-    return true;
+    return out;
   }
+  const val = e => (e.type === 'checkbox' || e.type === 'radio') ? (e.checked ? '1' : '0') : e.value;
+  const capture = () => { const m = {}; items().forEach(x => { m[x.k] = val(x.e); }); return m; };
+  const read = () => { try { return JSON.parse(sessionStorage.getItem(K) || 'null'); } catch (x) { return null; } };
+  const write = o => { try { sessionStorage.setItem(K, JSON.stringify(o)); } catch (x) {} };
+  const hasChart = () => Array.from(document.querySelectorAll('svg')).some(s =>
+    !s.closest('#gx,#pk-box,#px-intro,#sx-box,#sp-box,#ax-box,#ua-pop') && s.getBoundingClientRect().width > 250);
+  const hasDate = () => { const d = dateEl(); return !!(d && d.value); };
+  let quiet = 0, t, restoredAt = 0;
+
+  function snap(pend) {
+    const o = read() || {};
+    if (hasDate()) { o.m = capture(); o.d = dateEl().value; o.gen = hasChart(); }
+    if (pend) { o.pend = Date.now(); o.clicked = false; }
+    write(o);
+  }
+  const later = e => { if (isLang(e.target) || Date.now() < quiet) return; clearTimeout(t); t = setTimeout(() => snap(false), 400); };
+  document.addEventListener('input', later, true);
+  document.addEventListener('change', later, true);
+  document.addEventListener('change', e => { if (isLang(e.target)) snap(true); }, true);
+  addEventListener('pagehide', () => snap(true));
 
   setInterval(() => {
-    const o = load(), d = dateEl();
-    if (!o || !o.d || !d || d.value) return;
-    const c = form();
-    if (!c || c.contains(document.activeElement) || Date.now() - lastIn < 4000) return;
-    if (!restore(o)) return;
-    if (o.gen && Date.now() - did > 8000) {
-      did = Date.now();
-      setTimeout(() => { const b = widest(); if (b) b.click(); }, 1500);
+    const o = read();
+    if (!o || !o.pend || !o.m) return;
+    if (Date.now() - o.pend > 45000) { o.pend = 0; write(o); return; }
+    if (hasDate()) {
+      if (restoredAt && Date.now() - restoredAt > 4000) { o.pend = 0; write(o); }
+      return;
     }
-  }, 1200);
+    const list = items();
+    if (list.length < 6) return;
+    quiet = Date.now() + 1500;
+    list.forEach(x => {
+      const v = o.m[x.k]; if (v === undefined) return;
+      const e = x.e;
+      if (e.type === 'checkbox' || e.type === 'radio') e.checked = v === '1';
+      else if (e.tagName !== 'SELECT' || Array.from(e.options).some(op => op.value === v)) e.value = v;
+      e.dispatchEvent(new Event('input', { bubbles: true }));
+      e.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    restoredAt = Date.now();
+    if (o.gen && !o.clicked) {
+      o.clicked = true; write(o);
+      setTimeout(() => {
+        const c = form(); if (!c) return;
+        const b = Array.from(c.querySelectorAll('button')).filter(x => x.offsetWidth > 0).sort((a, b) => b.offsetWidth - a.offsetWidth)[0];
+        if (b) b.click();
+      }, 1000);
+    }
+  }, 600);
 })();
 </script>
 <!--KEEP-END-->
 </body>
 </html>
+
 
 
 
