@@ -5227,6 +5227,36 @@ html.dp-indic .dp-card{overflow:visible !important}
 })();
 </script>
 <!--AUTOSAVE-END-->
+<!--PROFSYNC-START-->
+<style>
+@media (max-width:900px){.dp-shop-btn{display:none !important}}
+</style>
+<script>
+/* Always show the saved profiles in the dropdown, also right after the page opens */
+(function(){
+  var KEY="profiles";
+  function stored(){ try{ var a=JSON.parse(localStorage.getItem(KEY)||"[]"); return Array.isArray(a)?a:[]; }catch(e){ return []; } }
+  function sel(){ return document.getElementById("profileSel")||document.querySelector("#b-profile,#saved,#profiles-select"); }
+  var busy=false;
+  async function sync(){
+    if(busy) return;
+    var s=sel(), n=stored().length;
+    if(!s||typeof loadProfiles!=="function") return;
+    var shown=Math.max(0,s.options.length-1);
+    if(shown===n) return;
+    busy=true;
+    try{ await loadProfiles(); }catch(e){}
+    busy=false;
+  }
+  [600,1800,3500,6000,10000].forEach(function(ms){ setTimeout(sync,ms); });
+  window.addEventListener("load",function(){ setTimeout(sync,300); });
+  window.addEventListener("focus",sync);
+  document.addEventListener("visibilitychange",function(){ if(!document.hidden) sync(); });
+  document.addEventListener("pointerdown",function(e){ if(e.target&&e.target.id===(sel()||{}).id) sync(); },true);
+  document.addEventListener("focusin",function(e){ if(e.target&&sel()&&e.target===sel()) sync(); },true);
+})();
+</script>
+<!--PROFSYNC-END-->
 </body>
 </html>
 
