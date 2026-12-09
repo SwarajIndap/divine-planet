@@ -5680,6 +5680,59 @@ html[data-theme="light"] .dp-gold, body.light .dp-gold{
 })();
 </script>
 <!--GOLDBTN-END-->
+<!--TIMEFIX-START-->
+<style>
+.dp-time-row{ grid-column:1 / -1 !important; width:100% !important; min-width:0 !important; }
+.dp-time-grp{ display:flex !important; gap:8px !important; width:100% !important; }
+.dp-time-grp select{
+  flex:1 1 0 !important;
+  min-width:0 !important;
+  width:auto !important;
+  height:44px !important;
+  padding:0 28px 0 12px !important;
+  font-size:15px !important;
+  font-weight:600 !important;
+  text-align:left !important;
+  text-overflow:clip !important;
+  overflow:visible !important;
+  color:#ffe9b0 !important;
+  -webkit-text-fill-color:#ffe9b0 !important;
+}
+.dp-time-grp select option{ color:#fff !important; background:#14142a !important; }
+</style>
+<script>
+/* Time of birth: wide, readable dropdowns */
+(function(){
+  var timer=null;
+  function findGroup(){
+    var sels=document.querySelectorAll("select");
+    for(var i=0;i<sels.length;i++){
+      var s=sels[i], hasAmPm=false;
+      for(var j=0;j<s.options.length;j++){ if(/^\s*(am|pm)\s*$/i.test(s.options[j].text)){ hasAmPm=true; break; } }
+      if(hasAmPm) return s.parentElement;
+    }
+    return null;
+  }
+  function apply(){
+    var g=findGroup(); if(!g) return;
+    g.classList.add("dp-time-grp");
+    var row=g.parentElement;
+    if(row && row.querySelectorAll("select").length===3 && !row.querySelector("input")){ row=row.parentElement; }
+    var cell=g;
+    while(cell && cell.parentElement && cell.parentElement.children.length===1){ cell=cell.parentElement; }
+    var container=g.parentElement;
+    if(container){ container.classList.add("dp-time-row"); }
+    var grid=container && container.parentElement;
+    if(grid){ grid.style.gridTemplateColumns="1fr"; grid.style.display="grid"; grid.style.gap="10px"; }
+  }
+  function schedule(){ clearTimeout(timer); timer=setTimeout(apply,150); }
+  window.addEventListener("load",function(){
+    apply(); setTimeout(apply,600); setTimeout(apply,1800);
+    new MutationObserver(schedule).observe(document.body,{childList:true,subtree:true});
+  });
+})();
+</script>
+<!--TIMEFIX-END-->
 </body>
 </html>
 
