@@ -5628,6 +5628,58 @@ html[data-theme="light"] .dp-gold, body.light .dp-gold{
 })();
 </script>
 <!--GOLDFIX-END-->
+<!--GOLDBTN-START-->
+<style>
+.dp-btn-gold, .dp-btn-gold *{
+  color:#2b1a00 !important;
+  -webkit-text-fill-color:#2b1a00 !important;
+  text-shadow:none !important;
+  font-weight:700 !important;
+  letter-spacing:.2px;
+  filter:none !important;
+  opacity:1 !important;
+}
+.dp-btn-gold{
+  background:linear-gradient(135deg,#fff0b0 0%,#ffd86b 35%,#f0b73a 70%,#ffe28f 100%) !important;
+  border:1px solid rgba(255,225,140,.7) !important;
+  box-shadow:0 4px 16px rgba(255,190,70,.35), inset 0 1px 0 rgba(255,255,255,.55) !important;
+}
+.dp-btn-gold:hover{ filter:brightness(1.06) !important; }
+.dp-btn-gold svg, .dp-btn-gold svg *{ stroke:#2b1a00 !important; }
+</style>
+<script>
+/* Brighter, crisper gold buttons */
+(function(){
+  var timer=null;
+  function isGold(cs){
+    var bg=cs.backgroundImage||"";
+    if(bg.indexOf("gradient")<0) return false;
+    var m=bg.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/g)||[];
+    for(var i=0;i<m.length;i++){
+      var n=m[i].match(/\d+/g).map(Number);
+      if(n[0]>170 && n[1]>110 && n[2]<150 && n[0]>n[2]+60) return true;
+    }
+    return false;
+  }
+  function apply(){
+    var els=document.querySelectorAll("button, a");
+    for(var i=0;i<els.length;i++){
+      var el=els[i];
+      if(el.classList.contains("dp-btn-gold")) continue;
+      if(isGold(getComputedStyle(el))){
+        el.classList.add("dp-btn-gold");
+        el.querySelectorAll(".dp-gold").forEach(function(x){ x.classList.remove("dp-gold"); });
+      }
+    }
+  }
+  function schedule(){ clearTimeout(timer); timer=setTimeout(apply,150); }
+  window.addEventListener("load",function(){
+    apply(); setTimeout(apply,800); setTimeout(apply,2000);
+    new MutationObserver(schedule).observe(document.body,{childList:true,subtree:true});
+  });
+})();
+</script>
+<!--GOLDBTN-END-->
 </body>
 </html>
 
