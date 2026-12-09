@@ -1,6 +1,35 @@
 <!doctype html>
 <html lang="en">
 <head>
+<!--PERF-HEAD-START-->
+<script>
+/* Smoothness: cap background animation at ~30fps and limit canvas pixel density (runs before the animations start) */
+(function(){
+  try{
+    var real=window.devicePixelRatio||1, cap=Math.min(real,1.5);
+    if(cap<real) Object.defineProperty(window,"devicePixelRatio",{get:function(){return cap;},configurable:true});
+  }catch(e){}
+  try{
+    var raf=window.requestAnimationFrame.bind(window), caf=window.cancelAnimationFrame.bind(window);
+    var seen=new WeakMap(), live={}, n=0;
+    window.requestAnimationFrame=function(cb){
+      var id=1000000000+(++n);
+      function run(t){
+        var l=seen.get(cb);
+        if(l!==undefined && t-l<24){ live[id]=raf(run); return; }
+        delete live[id]; seen.set(cb,t); cb(t);
+      }
+      live[id]=raf(run);
+      return id;
+    };
+    window.cancelAnimationFrame=function(id){
+      if(live[id]!==undefined){ caf(live[id]); delete live[id]; } else { caf(id); }
+    };
+  }catch(e){}
+})();
+</script>
+<!--PERF-HEAD-END-->
+
 <script>/* HQ-WELCOME-FIX: welcome bar always shows the plain text, no emoji, no time greeting */
 (function(){
   var TARGET = "Namaste! Welcome to Divine Planet.";
@@ -5258,6 +5287,14 @@ html.dp-indic .dp-card{overflow:visible !important}
 })();
 </script>
 <!--AUTOSAVE-END-->
+<!--PERF-CSS-START-->
+<style>
+/* the blur-glass effect is the most expensive thing to draw over a moving background */
+*,*::before,*::after{-webkit-backdrop-filter:none !important;backdrop-filter:none !important}
+canvas{pointer-events:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important}}
+</style>
+<!--PERF-CSS-END-->
 </body>
 </html>
 
