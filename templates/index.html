@@ -5583,36 +5583,50 @@ canvas{pointer-events:none}
 <!--FT-END-->
 <!--GOLDFIX-START-->
 <style>
-/* Premium gold for dark headings and logo */
-:root{
-  --gold-grad: linear-gradient(135deg,#fff1b8 0%,#f5d37a 35%,#e0a93b 70%,#f8e2a0 100%);
-  --gold-solid:#f0cd7c;
+.dp-gold{
+  color:#ffd978 !important;
+  -webkit-text-fill-color:#ffd978 !important;
+  background:none !important;
+  -webkit-background-clip:border-box !important;
+  background-clip:border-box !important;
+  opacity:1 !important;
+  filter:none !important;
+  mix-blend-mode:normal !important;
+  text-shadow:0 0 14px rgba(255,200,90,.45), 0 1px 2px rgba(0,0,0,.6) !important;
 }
-header h1, .brand, .logo, [class*="brand"], [class*="logo"],
-.card h2, .card h3, section h2, section h3, main h2, main h3, h1, h2, h3{
-  background: var(--gold-grad) !important;
-  -webkit-background-clip: text !important;
-  background-clip: text !important;
-  -webkit-text-fill-color: transparent !important;
-  color: var(--gold-solid) !important;
-  text-shadow: none !important;
-  filter: drop-shadow(0 1px 6px rgba(240,190,80,.28));
-}
-/* Keep buttons, tabs and form text normal */
-button, button *, select, input, textarea, label, option{
-  background-clip: border-box !important;
-  -webkit-background-clip: border-box !important;
-}
-/* Light theme: use a deeper gold so it stays readable */
-html[data-theme="light"] header h1, html[data-theme="light"] .brand, html[data-theme="light"] .logo,
-html[data-theme="light"] h1, html[data-theme="light"] h2, html[data-theme="light"] h3,
-body.light h1, body.light h2, body.light h3{
-  background: linear-gradient(135deg,#8a5a00,#b8860b,#7a4e00) !important;
-  -webkit-background-clip: text !important;
-  background-clip: text !important;
-  filter: none;
+html[data-theme="light"] .dp-gold, body.light .dp-gold{
+  color:#8a5a00 !important; -webkit-text-fill-color:#8a5a00 !important; text-shadow:none !important;
 }
 </style>
+<script>
+/* Premium gold for logo and serif headings */
+(function(){
+  var FONT=/cormorant|garamond|playfair|cinzel|didot|georgia/i;
+  var SKIP=/^(BUTTON|SELECT|INPUT|TEXTAREA|OPTION|SCRIPT|STYLE|SVG|PATH|LABEL)$/;
+  var timer=null;
+  function apply(){
+    var all=document.body.querySelectorAll("*");
+    for(var i=0;i<all.length;i++){
+      var el=all[i];
+      if(SKIP.test(el.tagName.toUpperCase())) continue;
+      var own=false;
+      for(var n=el.firstChild;n;n=n.nextSibling){ if(n.nodeType===3 && n.nodeValue.trim()){ own=true; break; } }
+      if(!own) continue;
+      var cs=getComputedStyle(el);
+      var isHead=/^H[1-3]$/.test(el.tagName);
+      var cls=(el.className&&el.className.toString)?el.className.toString():"";
+      var isBrand=/brand|logo/i.test(cls);
+      var serif=FONT.test(cs.fontFamily);
+      if(isHead||isBrand||serif){ el.classList.add("dp-gold"); }
+    }
+  }
+  function schedule(){ clearTimeout(timer); timer=setTimeout(apply,120); }
+  window.addEventListener("load",function(){
+    apply(); setTimeout(apply,800); setTimeout(apply,2000);
+    new MutationObserver(schedule).observe(document.body,{childList:true,subtree:true,characterData:true});
+  });
+})();
+</script>
 <!--GOLDFIX-END-->
 </body>
 </html>
