@@ -5160,6 +5160,73 @@ html.dp-indic .dp-card{overflow:visible !important}
 })();
 </script>
 <!--SAVEFIX-END-->
+<!--AUTOSAVE-START-->
+<style>
+.dp-toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);z-index:10000;
+  background:rgba(20,18,40,.95);color:#f1cf8c;border:1px solid rgba(226,190,120,.45);border-radius:999px;
+  padding:10px 20px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .3s,transform .3s}
+.dp-toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+<script>
+/* Auto-save: profile on Generate, and a draft of the form while typing */
+(function(){
+  var DK="dp_draft", IDS=["b-name","b-date","b-time","b-place","b-lat","b-lon","b-tz","s-ay","s-node","s-hs","s-style"];
+  var lang="en"; try{ lang=localStorage.getItem("lang")||"en"; }catch(e){}
+  var MSG={en:"Profile saved automatically",hi:"प्रोफ़ाइल अपने आप सेव हो गई",mr:"प्रोफाइल आपोआप सेव्ह झाली"};
+  var hadState=false; try{ hadState=!!sessionStorage.getItem("dp_state"); }catch(e){}
+
+  var toast=document.createElement("div"); toast.className="dp-toast notranslate"; toast.setAttribute("translate","no");
+  document.body.appendChild(toast);
+  function say(){ toast.textContent=MSG[lang]||MSG.en; toast.classList.add("on"); setTimeout(function(){ toast.classList.remove("on"); },2200); }
+
+  /* 1. draft while typing */
+  var t=null;
+  function saveDraft(){
+    try{
+      var o={}; IDS.forEach(function(id){ var el=document.getElementById(id); if(el) o[id]=el.value; });
+      localStorage.setItem(DK,JSON.stringify(o));
+    }catch(e){}
+  }
+  function onEdit(e){ if(e.target&&e.target.id&&IDS.indexOf(e.target.id)>-1){ clearTimeout(t); t=setTimeout(saveDraft,300); } }
+  document.addEventListener("input",onEdit,true);
+  document.addEventListener("change",onEdit,true);
+
+  window.addEventListener("load",function(){
+    setTimeout(function(){
+      if(hadState) return;
+      var d=null; try{ d=JSON.parse(localStorage.getItem(DK)||"null"); }catch(e){}
+      if(!d) return;
+      var need=["b-name","b-date","b-lat"].every(function(id){ var el=document.getElementById(id); return el&&!el.value; });
+      if(!need) return;
+      IDS.forEach(function(id){
+        var el=document.getElementById(id); if(!el||d[id]==null||d[id]==="") return;
+        if(el.tagName==="SELECT"){ var ok=false; for(var i=0;i<el.options.length;i++){ if(el.options[i].value===d[id]){ok=true;break;} } if(!ok) return; }
+        el.value=d[id];
+        el.dispatchEvent(new Event(el.tagName==="SELECT"?"change":"input",{bubbles:true}));
+      });
+    },1200);
+  });
+
+  /* 2. save the profile when Generate Kundli is pressed */
+  var go=document.getElementById("go");
+  if(go) go.addEventListener("click",function(){
+    setTimeout(async function(){
+      try{
+        if(typeof birth!=="function"||typeof api!=="function") return;
+        var b=birth();
+        if(!b||!b.local_datetime||!b.latitude||!b.longitude) return;
+        if(!b.name) b.name="Profile "+String(b.local_datetime).slice(0,10);
+        var list=(typeof PROFILES!=="undefined"&&PROFILES)?PROFILES:[];
+        var same=list.find(function(p){ return p.name===b.name&&p.local_datetime===b.local_datetime; });
+        await api("/api/profiles", same?Object.assign({},b,{id:same.id}):b);
+        if(typeof loadProfiles==="function") await loadProfiles();
+        say();
+      }catch(e){}
+    },1800);
+  });
+})();
+</script>
+<!--AUTOSAVE-END-->
 </body>
 </html>
 
