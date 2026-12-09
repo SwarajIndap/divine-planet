@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="en">
 <head>
 <!--PERF-HEAD-START-->
@@ -5330,8 +5330,71 @@ canvas{pointer-events:none}
 })();
 </script>
 <!--LANGFIX-END-->
+<!--SGN-START-->
+<script>
+(() => {
+  const CODES = ['Ar','Ta','Ge','Cn','Le','Vi','Li','Sc','Sg','Cp','Aq','Pi'];
+  const HI = ['मेष','वृषभ','मिथुन','कर्क','सिंह','कन्या','तुला','वृश्चिक','धनु','मकर','कुंभ','मीन'];
+  const MR = ['मेष','वृषभ','मिथुन','कर्क','सिंह','कन्या','तूळ','वृश्चिक','धनु','मकर','कुंभ','मीन'];
+  const STYLE = { 'South Indian': 'दक्षिण भारतीय', 'North Indian': 'उत्तर भारतीय', 'East Indian': 'पूर्व भारतीय' };
+  const DIG = '०१२३४५६७८९';
+  const orig = new WeakMap();
+  let timer;
+
+  function lang() {
+    for (const s of document.querySelectorAll('select')) {
+      const all = Array.from(s.options).map(o => o.text + ' ' + o.value).join(' ');
+      if (!/english/i.test(all)) continue;
+      const c = s.selectedOptions[0]; if (!c) return 'en';
+      const t = c.text + ' ' + c.value;
+      if (/hindi|हिं|(^|\s)hi(\s|$)/i.test(t)) return 'hi';
+      if (/marathi|मराठी|(^|\s)mr(\s|$)/i.test(t)) return 'mr';
+      return 'en';
+    }
+    return 'en';
+  }
+  const isCand = t => CODES.indexOf(t) >= 0 || /^D\d{1,2}$/.test(t) || !!STYLE[t];
+
+  function run() {
+    const L = lang(), names = L === 'mr' ? MR : HI;
+    const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    const list = [];
+    let n;
+    while ((n = w.nextNode())) {
+      const p = n.parentElement;
+      if (!p || /^(SCRIPT|STYLE|TEXTAREA|OPTION|SELECT)$/.test(p.tagName)) continue;
+      const rec = orig.get(n);
+      const src = (rec && n.data === rec.out) ? rec.src : n.data;
+      const t = src.trim();
+      if (isCand(t)) list.push({ n: n, src: src, t: t });
+    }
+    const seen = new Set(list.filter(x => CODES.indexOf(x.t) >= 0).map(x => x.t));
+    const chart = seen.size >= 9;
+    list.forEach(x => {
+      let out = x.src;
+      if (L !== 'en' && chart) {
+        let m = null;
+        const i = CODES.indexOf(x.t);
+        if (i >= 0) m = names[i];
+        else if (STYLE[x.t]) m = STYLE[x.t];
+        else { const d = x.t.match(/^D(\d{1,2})$/); if (d) m = 'डी' + d[1].split('').map(c => DIG[+c]).join(''); }
+        if (m) out = x.src.replace(x.t, m);
+      }
+      if (out !== x.n.data) x.n.data = out;
+      orig.set(x.n, { src: x.src, out: out });
+    });
+  }
+  const later = () => { clearTimeout(timer); timer = setTimeout(run, 150); };
+  run();
+  setInterval(run, 1200);
+  new MutationObserver(later).observe(document.body, { childList: true, subtree: true });
+  document.addEventListener('change', later, true);
+})();
+</script>
+<!--SGN-END-->
 </body>
 </html>
+
 
 
 
