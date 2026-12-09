@@ -5441,8 +5441,87 @@ canvas{pointer-events:none}
 })();
 </script>
 <!--CHV-END-->
+<!--RD-START-->
+<style>
+  html:not(.gx-light) body { text-shadow: 0 1px 2px rgba(4,6,22,.85), 0 0 8px rgba(4,6,22,.55); }
+  html:not(.gx-light) button, html:not(.gx-light) input, html:not(.gx-light) select,
+  html:not(.gx-light) textarea, html:not(.gx-light) option { text-shadow: none; }
+  html:not(.gx-light) .rd-mut { color: #d8dcf0 !important; }
+</style>
+<script>
+(() => {
+  const RE = /(\d{4})-(\d{2})-(\d{2})[ T]+(\d{1,2}):(\d{2})(?::(\d{2}))?(?!\s?[AaPp][Mm])/;
+  const ZONE = { hi: '\u090F\u0936\u093F\u092F\u093E/\u0915\u094B\u0932\u0915\u093E\u0924\u093E', mr: '\u0906\u0936\u093F\u092F\u093E/\u0915\u094B\u0932\u0915\u093E\u0924\u093E' };
+  const rec = new WeakMap();
+  let timer;
+
+  function lang() {
+    for (const s of document.querySelectorAll('select')) {
+      const all = Array.from(s.options).map(o => o.text + ' ' + o.value).join(' ');
+      if (!/english/i.test(all)) continue;
+      const c = s.selectedOptions[0]; if (!c) return 'en';
+      const t = c.text + ' ' + c.value;
+      if (/hindi|\u0939\u093F\u0902|(^|\s)hi(\s|$)/i.test(t)) return 'hi';
+      if (/marathi|\u092E\u0930\u093E\u0920\u0940|(^|\s)mr(\s|$)/i.test(t)) return 'mr';
+      return 'en';
+    }
+    return 'en';
+  }
+  function fmt(m, L) {
+    const H = +m[4], ap = H >= 12 ? 'PM' : 'AM', h = H % 12 || 12;
+    const t = h + ':' + m[5] + (m[6] ? ':' + m[6] : '') + ' ' + ap;
+    const loc = L === 'hi' ? 'hi-IN' : L === 'mr' ? 'mr-IN' : 'en-GB';
+    let ds;
+    try { ds = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])).toLocaleDateString(loc, { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }); }
+    catch (e) { ds = m[1] + '-' + m[2] + '-' + m[3]; }
+    return ds + ', ' + t;
+  }
+
+  function dates() {
+    const L = lang();
+    const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    let n;
+    while ((n = w.nextNode())) {
+      const p = n.parentElement;
+      if (!p || /^(SCRIPT|STYLE|TEXTAREA)$/.test(p.tagName)) continue;
+      const r = rec.get(n);
+      const src = (r && n.data === r.out) ? r.src : n.data;
+      const m = src.match(RE);
+      if (!m) continue;
+      let out = src.replace(RE, fmt(m, L));
+      if (ZONE[L]) out = out.replace('Asia/Kolkata', ZONE[L]);
+      if (out !== n.data) n.data = out;
+      rec.set(n, { src: src, out: out });
+    }
+  }
+
+  function muted() {
+    document.querySelectorAll('body *').forEach(el => {
+      if (el.dataset.rd || /^(SCRIPT|STYLE|SVG|CANVAS|BUTTON|INPUT|SELECT|TEXTAREA|OPTION)$/i.test(el.tagName)) return;
+      if (el.closest('#gx,#px-intro,.ck-chart,button')) return;
+      let has = false;
+      for (const c of el.childNodes) { if (c.nodeType === 3 && c.data.trim()) { has = true; break; } }
+      if (!has) return;
+      el.dataset.rd = '1';
+      const m = getComputedStyle(el).color.match(/[\d.]+/g);
+      if (!m) return;
+      const r = +m[0], g = +m[1], b = +m[2];
+      const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+      if (lum > 85 && lum < 208 && (Math.max(r, g, b) - Math.min(r, g, b)) < 75) el.classList.add('rd-mut');
+    });
+  }
+
+  const run = () => { dates(); muted(); };
+  const later = () => { clearTimeout(timer); timer = setTimeout(run, 400); };
+  run();
+  new MutationObserver(later).observe(document.body, { childList: true, subtree: true, characterData: true });
+  document.addEventListener('change', later, true);
+})();
+</script>
+<!--RD-END-->
 </body>
 </html>
+
 
 
 
