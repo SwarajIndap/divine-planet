@@ -1,4 +1,4 @@
-"""Astrologer contact, paid packages (Razorpay) and video-call rooms (Jitsi Meet).
+﻿"""Astrologer contact, paid packages (Razorpay) and video-call rooms (Jitsi Meet).
 
 Configuration comes from environment variables so secrets never sit in the code:
   ASTROLOGER_NAME, ASTROLOGER_PHONE (digits with country code), ASTROLOGER_EMAIL
@@ -25,7 +25,7 @@ _lock = threading.Lock()
 
 # Prices are fixed on the server; the browser only sends a package id.
 PACKAGES = {
-    "kundli_pdf": {"title": "Detailed Kundli & Dasha Report", "inr": 199},
+    "kundli_pdf": {"title": "Detailed Kundli & Dasha Report", "inr": 1},
     "match_report": {"title": "Ashtakoota Compatibility Report", "inr": 299},
     "video_30": {"title": "30-minute Video Consultation", "inr": 799},
 }
