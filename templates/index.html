@@ -5519,8 +5519,71 @@ canvas{pointer-events:none}
 })();
 </script>
 <!--RD-END-->
+<!--FT-START-->
+<style>
+  .ft-wrap { position: relative; z-index: 1; max-width: 880px; margin: 28px auto 100px !important; padding: 20px 22px !important;
+    border-radius: 18px; text-align: center !important; box-sizing: border-box;
+    background: rgba(9,11,34,.58) !important; border: 1px solid rgba(245,158,11,.24) !important;
+    backdrop-filter: blur(7px); -webkit-backdrop-filter: blur(7px);
+    box-shadow: 0 16px 44px -20px rgba(0,0,0,.8), inset 0 1px 0 rgba(255,255,255,.05); }
+  .ft-wrap > * { margin-left: auto !important; margin-right: auto !important; text-align: center !important; }
+  .ft-wrap > :not(.ft-links) { max-width: 740px; font-size: 13px; line-height: 1.75; color: #e4e8f8; text-shadow: 0 1px 2px rgba(4,6,22,.85); }
+  .ft-links { display: flex !important; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px; margin-bottom: 14px !important; }
+  .ft-links a { display: inline-block; padding: 7px 18px; border-radius: 999px; border: 1px solid rgba(245,158,11,.45);
+    background: rgba(245,158,11,.10); color: #fbbf24 !important; text-decoration: none !important; font-weight: 600; font-size: 13.5px;
+    transition: background .25s ease, color .25s ease, box-shadow .3s ease, transform .25s cubic-bezier(.2,.8,.2,1), border-color .25s ease; }
+  .ft-links a:hover { background: linear-gradient(135deg, #f7dc93 0%, #e2a83a 55%, #c98414 100%); color: #1a1206 !important;
+    border-color: rgba(255,214,120,.7); box-shadow: 0 8px 22px -6px rgba(245,170,40,.65); transform: translateY(-1px); }
+  html.gx-light .ft-wrap { background: rgba(255,255,255,.72) !important; border-color: rgba(217,119,6,.30) !important; }
+  html.gx-light .ft-wrap > :not(.ft-links) { color: #2a2a55; text-shadow: none; }
+  html.gx-light .ft-links a { color: #b45309 !important; }
+
+  .fb { bottom: calc(18px + env(safe-area-inset-bottom, 0px)) !important; top: auto !important; height: 50px !important;
+    padding: 0 24px !important; box-sizing: border-box !important; display: inline-flex !important; align-items: center !important;
+    justify-content: center !important; gap: 8px; font-size: 14px !important; line-height: 1 !important; letter-spacing: .14em;
+    text-transform: uppercase; font-weight: 700 !important; border-radius: 999px !important; white-space: nowrap; }
+  .fb-l { left: 18px !important; right: auto !important; }
+  .fb-r { right: 18px !important; left: auto !important; }
+</style>
+<script>
+(() => {
+  const SHOP = /^\s*\u2726?\s*(shop|\u0926\u0941\u0915\u093E\u0928)\s*$/i;
+  function footer() {
+    const links = Array.from(document.querySelectorAll('a[href*="privacy" i],a[href*="terms" i],a[href*="refund" i],a[href*="contact" i]'))
+      .filter(a => !a.closest('#sx-foot,#sx-box,#ua-pop,#sp-box,#ax-box'));
+    const cnt = new Map();
+    links.forEach(a => cnt.set(a.parentElement, (cnt.get(a.parentElement) || 0) + 1));
+    let row = null;
+    cnt.forEach((v, k) => { if (v >= 3 && !row) row = k; });
+    if (!row) return;
+    row.classList.add('ft-links');
+    Array.from(row.childNodes).forEach(n => {
+      if (n.nodeType === 3 && n.data.trim() && /^[\s\u00B7\u2022|.]*$/.test(n.data)) n.data = ' ';
+    });
+    const wrap = row.parentElement;
+    if (wrap && wrap !== document.body && wrap !== document.documentElement && wrap.textContent.length < 1000) wrap.classList.add('ft-wrap');
+  }
+  function buttons() {
+    const tools = document.getElementById('sx-fab');
+    if (tools) tools.classList.add('fb', 'fb-r');
+    document.querySelectorAll('button,a').forEach(el => {
+      if (el === tools || el.classList.contains('fb')) return;
+      if (getComputedStyle(el).position !== 'fixed' || !SHOP.test(el.textContent || '')) return;
+      el.classList.add('fb', 'fb-l');
+    });
+  }
+  const run = () => { footer(); buttons(); };
+  let t;
+  const later = () => { clearTimeout(t); t = setTimeout(run, 250); };
+  run();
+  setInterval(run, 1500);
+  new MutationObserver(later).observe(document.body, { childList: true, subtree: true });
+})();
+</script>
+<!--FT-END-->
 </body>
 </html>
+
 
 
 
