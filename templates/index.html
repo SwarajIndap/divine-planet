@@ -5733,6 +5733,77 @@ html[data-theme="light"] .dp-gold, body.light .dp-gold{
 })();
 </script>
 <!--TIMEFIX-END-->
+<!--PLACEFIX-START-->
+<script>
+/* Place search: every city, town, village and taluka (OpenStreetMap via Photon) */
+(function(){
+  var prev = window.fetch.bind(window);
+  var tpl = null;
+  prev("/api/places?q=Mumbai").then(function(r){ return r.json(); })
+    .then(function(d){ if(d && d.results && d.results[0]) tpl = d.results[0]; }).catch(function(){});
+
+  function timeout(ms){ var c=new AbortController(); setTimeout(function(){ c.abort(); }, ms); return c.signal; }
+
+  function tzFor(p, lat, lon){
+    if(p.countrycode === "IN") return Promise.resolve("Asia/Kolkata");
+    return prev("https://api.open-meteo.com/v1/forecast?latitude="+lat+"&longitude="+lon+"&current=temperature_2m&timezone=auto", {signal: timeout(3500)})
+      .then(function(r){ return r.json(); }).then(function(d){ return d.timezone || ""; }).catch(function(){ return ""; });
+  }
+
+  function mapOne(f, tz){
+    var p=f.properties||{}, c=f.geometry.coordinates, lon=c[0], lat=c[1];
+    var name=p.name||p.street||"", seen={}, parts=[];
+    [p.district, p.county, p.state, p.country].forEach(function(x){
+      if(x && x!==name && !seen[x]){ seen[x]=1; parts.push(x); }
+    });
+    var rest=parts.join(", ");
+    var o={ name:name, label:name, display:name+(rest?", "+rest:""), lat:lat, lon:lon, lng:lon, latitude:lat, longitude:lon,
+            tz:tz, timezone:tz, admin:rest, admin1:p.state||"", country:p.country||"", state:p.state||"" };
+    if(tpl){
+      Object.keys(tpl).forEach(function(k){
+        var v=tpl[k];
+        if(typeof v==="number"){
+          if(/lat/i.test(k)) o[k]=lat; else if(/lon|lng/i.test(k)) o[k]=lon; else o[k]=v;
+        } else if(typeof v==="string"){
+          if(/tz|zone/i.test(k)) o[k]=tz;
+          else if(/country/i.test(k)) o[k]=p.country||"";
+          else if(/state|admin1|region|province/i.test(k)) o[k]=p.state||"";
+          else if(/district|county|admin2/i.test(k)) o[k]=[p.district,p.county].filter(Boolean).join(", ");
+          else if(/name|city|title|label/i.test(k)) o[k]=name;
+          else if(/display|full|desc|sub|detail|text|rest|admin/i.test(k)) o[k]=rest;
+          else o[k]="";
+        }
+      });
+    }
+    return o;
+  }
+
+  window.fetch = function(u, o){
+    var url = typeof u==="string" ? u : ((u && u.url) || "");
+    if(/\/api\/places\?/.test(url)){
+      var q = "";
+      try{ q = new URL(url, location.href).searchParams.get("q") || ""; }catch(e){}
+      if(q.trim().length >= 2){
+        return prev("https://photon.komoot.io/api/?lang=en&limit=8&q="+encodeURIComponent(q), {signal: timeout(4500)})
+          .then(function(r){ return r.json(); })
+          .then(function(d){
+            var feats=(d.features||[]).filter(function(f){ return f.geometry && f.geometry.coordinates; });
+            if(!feats.length) return prev(u,o);
+            return Promise.all(feats.map(function(f){
+              var c=f.geometry.coordinates;
+              return tzFor(f.properties||{}, c[1], c[0]).then(function(tz){ return mapOne(f, tz); });
+            })).then(function(list){
+              return new Response(JSON.stringify({results:list}), {status:200, headers:{"Content-Type":"application/json"}});
+            });
+          })
+          .catch(function(){ return prev(u,o); });
+      }
+    }
+    return prev(u,o);
+  };
+})();
+</script>
+<!--PLACEFIX-END-->
 </body>
 </html>
 
