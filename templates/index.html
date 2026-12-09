@@ -5804,6 +5804,54 @@ html[data-theme="light"] .dp-gold, body.light .dp-gold{
 })();
 </script>
 <!--PLACEFIX-END-->
+<!--PLACESCROLL-START-->
+<style>
+.dp-scroll{
+  max-height:260px !important;
+  overflow-y:auto !important;
+  overscroll-behavior:contain;
+  scrollbar-width:thin;
+  scrollbar-color:#e0a93b rgba(255,255,255,.06);
+}
+.dp-scroll::-webkit-scrollbar{ width:8px; }
+.dp-scroll::-webkit-scrollbar-track{ background:rgba(255,255,255,.06); border-radius:8px; }
+.dp-scroll::-webkit-scrollbar-thumb{ background:linear-gradient(#ffd978,#e0a93b); border-radius:8px; }
+</style>
+<script>
+/* Place results: scroll bar when there are many */
+(function(){
+  var timer=null;
+  function findInput(){
+    var ins=document.querySelectorAll("input");
+    for(var i=0;i<ins.length;i++){ if(/city, town or village/i.test(ins[i].placeholder||"")) return ins[i]; }
+    return null;
+  }
+  function apply(){
+    var inp=findInput(); if(!inp) return;
+    var root=inp.parentElement;
+    for(var up=0; up<3 && root; up++){
+      var all=root.querySelectorAll("*");
+      for(var i=0;i<all.length;i++){
+        var el=all[i];
+        if(el===inp || el.contains(inp) || el.tagName==="SELECT" || el.tagName==="LABEL") continue;
+        var kids=el.children;
+        if(kids.length>=2){
+          var tag=kids[0].tagName, same=true;
+          for(var k=1;k<kids.length;k++){ if(kids[k].tagName!==tag){ same=false; break; } }
+          if(same && /^(DIV|LI|BUTTON|A|P)$/.test(tag) && !el.classList.contains("dp-scroll")) el.classList.add("dp-scroll");
+        }
+      }
+      root=root.parentElement;
+    }
+  }
+  function schedule(){ clearTimeout(timer); timer=setTimeout(apply,80); }
+  window.addEventListener("load",function(){
+    apply();
+    new MutationObserver(schedule).observe(document.body,{childList:true,subtree:true});
+  });
+})();
+</script>
+<!--PLACESCROLL-END-->
 </body>
 </html>
 
