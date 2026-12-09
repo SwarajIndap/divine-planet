@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="en">
 <head>
 <!--PERF-HEAD-START-->
@@ -5581,6 +5581,39 @@ canvas{pointer-events:none}
 })();
 </script>
 <!--FT-END-->
+<!--GOLDFIX-START-->
+<style>
+/* Premium gold for dark headings and logo */
+:root{
+  --gold-grad: linear-gradient(135deg,#fff1b8 0%,#f5d37a 35%,#e0a93b 70%,#f8e2a0 100%);
+  --gold-solid:#f0cd7c;
+}
+header h1, .brand, .logo, [class*="brand"], [class*="logo"],
+.card h2, .card h3, section h2, section h3, main h2, main h3, h1, h2, h3{
+  background: var(--gold-grad) !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+  color: var(--gold-solid) !important;
+  text-shadow: none !important;
+  filter: drop-shadow(0 1px 6px rgba(240,190,80,.28));
+}
+/* Keep buttons, tabs and form text normal */
+button, button *, select, input, textarea, label, option{
+  background-clip: border-box !important;
+  -webkit-background-clip: border-box !important;
+}
+/* Light theme: use a deeper gold so it stays readable */
+html[data-theme="light"] header h1, html[data-theme="light"] .brand, html[data-theme="light"] .logo,
+html[data-theme="light"] h1, html[data-theme="light"] h2, html[data-theme="light"] h3,
+body.light h1, body.light h2, body.light h3{
+  background: linear-gradient(135deg,#8a5a00,#b8860b,#7a4e00) !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  filter: none;
+}
+</style>
+<!--GOLDFIX-END-->
 </body>
 </html>
 
