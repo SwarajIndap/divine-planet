@@ -5392,8 +5392,58 @@ canvas{pointer-events:none}
 })();
 </script>
 <!--SGN-END-->
+<!--CHV-START-->
+<style>
+  svg.ck-chart {
+    background: linear-gradient(160deg, rgba(20,17,56,.92), rgba(6,8,28,.94)) !important;
+    border: 1px solid rgba(245,158,11,.34); border-radius: 14px;
+    box-shadow: 0 16px 44px -18px rgba(0,0,0,.85), inset 0 0 0 1px rgba(255,255,255,.04), 0 0 26px rgba(245,158,11,.07);
+  }
+  svg.ck-chart .ck-ln { stroke: rgba(240,205,140,.80) !important; stroke-width: 1.4px !important; }
+  svg.ck-chart text.ck-tx {
+    fill: #f4eedc !important; font-weight: 700;
+    paint-order: stroke; stroke: rgba(4,6,22,.92); stroke-width: 2.6px; stroke-linejoin: round;
+  }
+  svg.ck-chart text.ck-acc {
+    paint-order: stroke; stroke: rgba(4,6,22,.92); stroke-width: 2.6px; stroke-linejoin: round;
+  }
+</style>
+<script>
+(() => {
+  const SKIP = '#pk-box,#gx,#px-intro,#sx-box,#sp-box,#ax-box,#ua-pop,#sx-menu';
+  function orange(c) {
+    const m = (c || '').match(/[\d.]+/g);
+    return !!m && +m[0] > 200 && +m[1] > 90 && +m[1] < 190 && +m[2] < 90;
+  }
+  function run() {
+    document.querySelectorAll('svg').forEach(s => {
+      if (s.closest(SKIP) || s.getBoundingClientRect().width < 250) return;
+      const texts = s.querySelectorAll('text');
+      if (texts.length < 10 && !s.classList.contains('ck-chart')) return;
+      s.classList.add('ck-chart');
+      s.querySelectorAll('line,rect,path,polygon,polyline').forEach(el => {
+        if (el.classList.contains('ck-ln')) return;
+        const cs = getComputedStyle(el);
+        if (cs.stroke && cs.stroke !== 'none' && parseFloat(cs.strokeWidth) > 0 && (cs.fill === 'none' || el.tagName === 'line' || el.tagName === 'polyline'))
+          el.classList.add('ck-ln');
+      });
+      texts.forEach(t => {
+        if (t.classList.contains('ck-tx') || t.classList.contains('ck-acc')) return;
+        t.classList.add(orange(getComputedStyle(t).fill) ? 'ck-acc' : 'ck-tx');
+      });
+    });
+  }
+  let timer;
+  const later = () => { clearTimeout(timer); timer = setTimeout(run, 200); };
+  run();
+  setInterval(run, 1500);
+  new MutationObserver(later).observe(document.body, { childList: true, subtree: true });
+})();
+</script>
+<!--CHV-END-->
 </body>
 </html>
+
 
 
 
