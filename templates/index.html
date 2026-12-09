@@ -3834,7 +3834,7 @@ h3{font-size:clamp(23px,3vw,30px) !important}
     } catch(e){ console.warn("profile sync failed", e); }
   }
   function wrap(){
-    if (wrapped || typeof PStore === "undefined") return; wrapped = true;
+    if (wrapped) return; if (typeof PStore === "undefined") { wrapped = true; var oa = api; api = async function(path, body){ var res = await oa.apply(this, arguments); try { var p = String(path).split("?")[0]; if (user && !serverMode()) { if (p === "/api/profiles" && body && res && res.profile) cloudSet(res.profile); else if (p === "/api/profiles/delete" && body && body.id) cloudDel(body.id); } } catch(e){} return res; }; return; } wrapped = true;
     var s = PStore.save, r = PStore.remove;
     PStore.save = async function(p){ var rec = await s.call(PStore, p); if (user && rec && rec.id && !serverMode()) cloudSet(rec); return rec; };
     PStore.remove = async function(id){ var x = await r.call(PStore, id); if (user && !serverMode()) cloudDel(id); return x; };
@@ -4578,40 +4578,6 @@ html.dp-indic .dp-card{overflow:visible !important}
 })();
 </script>
 <!--CHARTTR-END-->
-<!--LOCALPROF-START-->
-<script>
-/* Saved profiles in this browser (the public server does not store profiles) */
-(function(){
-  if (typeof api !== "function" || typeof PStore !== "undefined") return;
-  if (typeof SERVER_PROFILES !== "undefined" && SERVER_PROFILES) return;
-  var KEY = "profiles";
-  function rd(){ try { var a = JSON.parse(localStorage.getItem(KEY) || "[]"); return Array.isArray(a) ? a : []; } catch(e){ return []; } }
-  function wr(a){ try { localStorage.setItem(KEY, JSON.stringify(a)); } catch(e){ throw new Error("Could not save in this browser. Check that private/incognito mode is off."); } }
-  function nid(){ return "p" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
-  var orig = api;
-  api = async function(path, body){
-    var p = String(path).split("?")[0];
-    if (p === "/api/profiles"){
-      if (!body) return {profiles: rd()};
-      var a = rd(), rec = Object.assign({}, body);
-      if (!rec.name) throw new Error("Enter a name to save this profile.");
-      if (!rec.id) rec.id = nid();
-      rec.saved_at = new Date().toISOString();
-      var i = a.findIndex(function(x){ return x.id === rec.id; });
-      if (i > -1) a[i] = rec; else a.unshift(rec);
-      wr(a);
-      return {ok: true, profile: rec, id: rec.id};
-    }
-    if (p === "/api/profiles/delete"){
-      wr(rd().filter(function(x){ return x.id !== (body && body.id); }));
-      return {ok: true};
-    }
-    return orig.apply(this, arguments);
-  };
-  if (typeof loadProfiles === "function") loadProfiles();
-})();
-</script>
-<!--LOCALPROF-END-->
 <!--GEO-START-->
 <script>
 /* Worldwide place search: any city, town or village, with latitude, longitude and time zone */
@@ -5034,64 +5000,6 @@ html.dp-indic .dp-card{overflow:visible !important}
 })();
 </script>
 <!--KEEP-END-->
-<!--KEEPSTATE-START-->
-<script>
-/* Keep everything the visitor entered when the language is switched (the page reloads once) */
-(function(){
-  var KS="dp_state", KF="dp_switch";
-  var sel=document.getElementById("lang");
-  if(sel) sel.addEventListener("change",function(){ try{ sessionStorage.setItem(KF,String(Date.now())); }catch(e){} });
-
-  window.addEventListener("beforeunload",function(){
-    try{
-      var f=+sessionStorage.getItem(KF)||0;
-      if(!f||Date.now()-f>15000) return;
-      var o={fields:{},t:0};
-      document.querySelectorAll("input[id],select[id],textarea[id]").forEach(function(el){
-        if(el.id==="lang"||el.type==="password"||el.type==="file") return;
-        o.fields[el.id]=(el.type==="checkbox"||el.type==="radio")?{c:el.checked}:{v:el.value};
-      });
-      var tb=document.querySelector("#tabs button.on"); if(tb) o.tab=tb.dataset.t;
-      var fk=document.querySelector("#fc-kind button.on"); if(fk) o.fk=fk.dataset.k;
-      try{ o.gen=(typeof FULL!=="undefined"&&!!FULL); }catch(e){ o.gen=false; }
-      var vs=document.getElementById("vsel"); if(vs) o.vsel=vs.value;
-      o.y=window.scrollY||0; o.t=Date.now();
-      sessionStorage.setItem(KS,JSON.stringify(o));
-    }catch(e){}
-  });
-
-  function restore(){
-    var raw=null; try{ raw=sessionStorage.getItem(KS); }catch(e){}
-    if(!raw) return;
-    var o; try{ o=JSON.parse(raw); }catch(e){ return; }
-    try{ sessionStorage.removeItem(KS); sessionStorage.removeItem(KF); }catch(e){}
-    if(!o||Date.now()-o.t>60000) return;
-    Object.keys(o.fields||{}).forEach(function(id){
-      var el=document.getElementById(id), d=o.fields[id]; if(!el) return;
-      if(id==="vsel") return;
-      if("c" in d){ el.checked=d.c; return; }
-      if(el.tagName==="SELECT"){
-        var ok=false; for(var i=0;i<el.options.length;i++){ if(el.options[i].value===d.v){ok=true;break;} }
-        if(!ok) return;
-      }
-      el.value=d.v;
-      if(el.tagName==="SELECT"&&/^s-/.test(id)) el.dispatchEvent(new Event("change",{bubbles:true}));
-      else el.dispatchEvent(new Event("input",{bubbles:true}));
-    });
-    if(o.fk){ var k=document.querySelector('#fc-kind button[data-k="'+o.fk+'"]'); if(k) k.click(); }
-    var go=document.getElementById("go");
-    function finish(){
-      if(o.tab){ var t=document.querySelector('#tabs button[data-t="'+o.tab+'"]'); if(t) t.click(); }
-      var vs=document.getElementById("vsel");
-      if(vs&&o.vsel){ for(var i=0;i<vs.options.length;i++){ if(vs.options[i].value===o.vsel){ vs.value=o.vsel; vs.dispatchEvent(new Event("change",{bubbles:true})); break; } } }
-      setTimeout(function(){ window.scrollTo(0,o.y||0); },200);
-    }
-    if(o.gen&&go){ go.click(); setTimeout(finish,2500); } else { finish(); }
-  }
-  window.addEventListener("load",function(){ setTimeout(restore,700); });
-})();
-</script>
-<!--KEEPSTATE-END-->
 <!--SAVEFIX-START-->
 <script>
 /* Saved profile dropdown: always fresh, no duplicates */
@@ -5160,6 +5068,129 @@ html.dp-indic .dp-card{overflow:visible !important}
 })();
 </script>
 <!--SAVEFIX-END-->
+<!--LOCALPROF-START-->
+<script>
+/* Saved profiles in this browser (the public server does not store profiles) */
+(function(){
+  if (typeof api !== "function" || typeof PStore !== "undefined") return;
+  if (typeof SERVER_PROFILES !== "undefined" && SERVER_PROFILES) return;
+  var KEY = "profiles";
+  function rd(){ try { var a = JSON.parse(localStorage.getItem(KEY) || "[]"); return Array.isArray(a) ? a : []; } catch(e){ return []; } }
+  function wr(a){ try { localStorage.setItem(KEY, JSON.stringify(a)); } catch(e){ throw new Error("Could not save in this browser. Check that private/incognito mode is off."); } }
+  function nid(){ return "p" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+  var orig = api;
+  api = async function(path, body){
+    var p = String(path).split("?")[0];
+    if (p === "/api/profiles"){
+      if (!body) return {profiles: rd()};
+      var a = rd(), rec = Object.assign({}, body);
+      if (!rec.name) throw new Error("Enter a name to save this profile.");
+      if (!rec.id) rec.id = nid();
+      rec.saved_at = new Date().toISOString();
+      var i = a.findIndex(function(x){ return x.id === rec.id; });
+      if (i > -1) a[i] = rec; else a.unshift(rec);
+      wr(a);
+      return {ok: true, profile: rec, id: rec.id};
+    }
+    if (p === "/api/profiles/delete"){
+      wr(rd().filter(function(x){ return x.id !== (body && body.id); }));
+      return {ok: true};
+    }
+    return orig.apply(this, arguments);
+  };
+  if (typeof loadProfiles === "function") loadProfiles();
+})();
+</script>
+<!--LOCALPROF-END-->
+<!--PROFSYNC-START-->
+<style>
+@media (max-width:900px){.dp-shop-btn{display:none !important}}
+</style>
+<script>
+/* Always show the saved profiles in the dropdown, also right after the page opens */
+(function(){
+  var KEY="profiles";
+  function stored(){ try{ var a=JSON.parse(localStorage.getItem(KEY)||"[]"); return Array.isArray(a)?a:[]; }catch(e){ return []; } }
+  function sel(){ return document.getElementById("profileSel")||document.querySelector("#b-profile,#saved,#profiles-select"); }
+  var busy=false;
+  async function sync(){
+    if(busy) return;
+    var s=sel(), n=stored().length;
+    if(!s||typeof loadProfiles!=="function") return;
+    var shown=Math.max(0,s.options.length-1);
+    if(shown===n) return;
+    busy=true;
+    try{ await loadProfiles(); }catch(e){}
+    busy=false;
+  }
+  [600,1800,3500,6000,10000].forEach(function(ms){ setTimeout(sync,ms); });
+  window.addEventListener("load",function(){ setTimeout(sync,300); });
+  window.addEventListener("focus",sync);
+  document.addEventListener("visibilitychange",function(){ if(!document.hidden) sync(); });
+  document.addEventListener("pointerdown",function(e){ if(e.target&&e.target.id===(sel()||{}).id) sync(); },true);
+  document.addEventListener("focusin",function(e){ if(e.target&&sel()&&e.target===sel()) sync(); },true);
+})();
+</script>
+<!--PROFSYNC-END-->
+<!--KEEPSTATE-START-->
+<script>
+/* Keep everything the visitor entered when the language is switched (the page reloads once) */
+(function(){
+  var KS="dp_state", KF="dp_switch";
+  function snapshot(){
+    try{
+      var o={fields:{},t:0};
+      document.querySelectorAll("input[id],select[id],textarea[id]").forEach(function(el){
+        if(el.id==="lang"||el.type==="password"||el.type==="file") return;
+        o.fields[el.id]=(el.type==="checkbox"||el.type==="radio")?{c:el.checked}:{v:el.value};
+      });
+      var tb=document.querySelector("#tabs button.on"); if(tb) o.tab=tb.dataset.t;
+      var fk=document.querySelector("#fc-kind button.on"); if(fk) o.fk=fk.dataset.k;
+      try{ o.gen=(typeof FULL!=="undefined"&&!!FULL); }catch(e){ o.gen=false; }
+      var vs=document.getElementById("vsel"); if(vs) o.vsel=vs.value;
+      o.y=window.scrollY||0; o.t=Date.now();
+      sessionStorage.setItem(KS,JSON.stringify(o));
+      sessionStorage.setItem(KF,String(o.t));
+    }catch(e){}
+  }
+  /* capture phase on the document: runs BEFORE the site's own language handler reloads the page */
+  document.addEventListener("change",function(e){ if(e.target&&e.target.id==="lang") snapshot(); },true);
+  window.addEventListener("pagehide",function(){
+    try{ var f=+sessionStorage.getItem(KF)||0; if(f&&Date.now()-f<15000) snapshot(); }catch(e){}
+  });
+
+  function restore(){
+    var raw=null; try{ raw=sessionStorage.getItem(KS); }catch(e){}
+    if(!raw) return;
+    var o; try{ o=JSON.parse(raw); }catch(e){ return; }
+    try{ sessionStorage.removeItem(KS); sessionStorage.removeItem(KF); }catch(e){}
+    if(!o||Date.now()-o.t>60000) return;
+    Object.keys(o.fields||{}).forEach(function(id){
+      var el=document.getElementById(id), d=o.fields[id]; if(!el) return;
+      if(id==="vsel") return;
+      if("c" in d){ el.checked=d.c; return; }
+      if(el.tagName==="SELECT"){
+        var ok=false; for(var i=0;i<el.options.length;i++){ if(el.options[i].value===d.v){ok=true;break;} }
+        if(!ok) return;
+      }
+      el.value=d.v;
+      if(el.tagName==="SELECT"&&/^s-/.test(id)) el.dispatchEvent(new Event("change",{bubbles:true}));
+      else el.dispatchEvent(new Event("input",{bubbles:true}));
+    });
+    if(o.fk){ var k=document.querySelector('#fc-kind button[data-k="'+o.fk+'"]'); if(k) k.click(); }
+    var go=document.getElementById("go");
+    function finish(){
+      if(o.tab){ var t=document.querySelector('#tabs button[data-t="'+o.tab+'"]'); if(t) t.click(); }
+      var vs=document.getElementById("vsel");
+      if(vs&&o.vsel){ for(var i=0;i<vs.options.length;i++){ if(vs.options[i].value===o.vsel){ vs.value=o.vsel; vs.dispatchEvent(new Event("change",{bubbles:true})); break; } } }
+      setTimeout(function(){ window.scrollTo(0,o.y||0); },200);
+    }
+    if(o.gen&&go){ go.click(); setTimeout(finish,2500); } else { finish(); }
+  }
+  window.addEventListener("load",function(){ setTimeout(restore,700); });
+})();
+</script>
+<!--KEEPSTATE-END-->
 <!--AUTOSAVE-START-->
 <style>
 .dp-toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);z-index:10000;
@@ -5227,36 +5258,6 @@ html.dp-indic .dp-card{overflow:visible !important}
 })();
 </script>
 <!--AUTOSAVE-END-->
-<!--PROFSYNC-START-->
-<style>
-@media (max-width:900px){.dp-shop-btn{display:none !important}}
-</style>
-<script>
-/* Always show the saved profiles in the dropdown, also right after the page opens */
-(function(){
-  var KEY="profiles";
-  function stored(){ try{ var a=JSON.parse(localStorage.getItem(KEY)||"[]"); return Array.isArray(a)?a:[]; }catch(e){ return []; } }
-  function sel(){ return document.getElementById("profileSel")||document.querySelector("#b-profile,#saved,#profiles-select"); }
-  var busy=false;
-  async function sync(){
-    if(busy) return;
-    var s=sel(), n=stored().length;
-    if(!s||typeof loadProfiles!=="function") return;
-    var shown=Math.max(0,s.options.length-1);
-    if(shown===n) return;
-    busy=true;
-    try{ await loadProfiles(); }catch(e){}
-    busy=false;
-  }
-  [600,1800,3500,6000,10000].forEach(function(ms){ setTimeout(sync,ms); });
-  window.addEventListener("load",function(){ setTimeout(sync,300); });
-  window.addEventListener("focus",sync);
-  document.addEventListener("visibilitychange",function(){ if(!document.hidden) sync(); });
-  document.addEventListener("pointerdown",function(e){ if(e.target&&e.target.id===(sel()||{}).id) sync(); },true);
-  document.addEventListener("focusin",function(e){ if(e.target&&sel()&&e.target===sel()) sync(); },true);
-})();
-</script>
-<!--PROFSYNC-END-->
 </body>
 </html>
 
