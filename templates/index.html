@@ -6075,33 +6075,6 @@ html[data-theme="light"] .dp-gold, body.light .dp-gold{
 })();
 </script>
 <!--TABPRINT-END-->
-<!--NOTEST-START-->
-<script>
-/* Remove the report packages and hide the empty "reports & sessions" card */
-(function(){
-  var runs=0;
-  function clean(){
-    var sels=document.querySelectorAll("select");
-    for(var i=0;i<sels.length;i++){
-      var s=sels[i], isRep=false;
-      for(var j=0;j<s.options.length;j++){ if(/report/i.test(s.options[j].text||"") && /\u20B9/.test(s.options[j].text||"")){ isRep=true; break; } }
-      if(!isRep) continue;
-      var card=s;
-      while(card.parentElement && card.parentElement!==document.body){
-        var par=card.parentElement;
-        var hasPay=false, bs=card.querySelectorAll("button");
-        for(var b=0;b<bs.length;b++){ if(/pay now/i.test(bs[b].textContent||"")){ hasPay=true; break; } }
-        if(hasPay && par.children.length>=2 && !par.contains(document.getElementById("go"))) break;
-        card=par;
-      }
-      card.style.setProperty("display","none","important");
-    }
-  }
-  var timer=setInterval(function(){ clean(); if(++runs>=15) clearInterval(timer); },1000);
-  window.addEventListener("load",clean);
-})();
-</script>
-<!--NOTEST-END-->
 <!--TICKETBOX-START-->
 <style>
 #dp-ticket{display:inline-flex;align-items:center;gap:10px;padding:6px 14px;border-radius:12px;border:1px solid rgba(233,196,106,.35);background:rgba(20,24,48,.85);color:#f4efe2;font-size:13px;line-height:1.25;text-align:left}
@@ -6222,6 +6195,36 @@ html body #c-vid-buy{background:linear-gradient(135deg,#fff0b0,#f0b73a)!importan
 })();
 </script>
 <!--D1ONLY-END-->
+<!--NOTEST-START-->
+<script>
+/* Hide the paid-reports card in every language (finds it by the Rs price dropdown, not by words) */
+(function(){
+  var OTHER='a[href^="tel:"],a[href*="wa.me"],a[href*="whatsapp"],a[href*="instagram"]';
+  function tick(){
+    var sels=document.querySelectorAll("select");
+    for(var i=0;i<sels.length;i++){
+      var s=sels[i];
+      if(s.closest("[data-dp-rep]")) continue;
+      var rs=false;
+      for(var j=0;j<s.options.length;j++){ if(s.options[j].text.indexOf("\u20B9")>-1){ rs=true; break; } }
+      if(!rs) continue;
+      var el=s;
+      while(el.parentElement && el.parentElement!==document.body){
+        var p=el.parentElement;
+        if(p.querySelector("#go,#tabs") || p.querySelector(OTHER)) break;
+        el=p;
+      }
+      if(el===s || el.querySelector("#go,#tabs")) el=s.parentElement;
+      el.setAttribute("data-dp-rep","1");
+      el.style.setProperty("display","none","important");
+    }
+  }
+  setInterval(tick,700);
+  window.addEventListener("load",tick);
+  document.addEventListener("click",function(){ setTimeout(tick,300); setTimeout(tick,1500); },true);
+})();
+</script>
+<!--NOTEST-END-->
 </body>
 </html>
 
