@@ -6225,6 +6225,29 @@ html body #c-vid-buy{background:linear-gradient(135deg,#fff0b0,#f0b73a)!importan
 })();
 </script>
 <!--NOTEST-END-->
+<!--MRFIX-START-->
+<script>
+/* Marathi wording fixes for the Matching tab */
+(function(){
+  var MAP={
+    "\u0916\u093E\u091C\u0917\u0940":"\u0935\u0927\u0942",
+    "\u0928\u093F\u0938\u093E":"\u091C\u0941\u0933\u0935\u093E"
+  };
+  function fix(){
+    var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,null), n, list=[];
+    while((n=w.nextNode())){
+      var p=n.parentElement;
+      if(!p || /^(SCRIPT|STYLE|TEXTAREA|INPUT)$/.test(p.tagName)) continue;
+      var t=n.nodeValue.trim();
+      if(MAP[t]) list.push([n,t]);
+    }
+    list.forEach(function(x){ x[0].nodeValue=x[0].nodeValue.replace(x[1],MAP[x[1]]); });
+  }
+  window.addEventListener("load",function(){ fix(); setTimeout(fix,800); setTimeout(fix,2500); });
+  document.addEventListener("click",function(){ setTimeout(fix,300); setTimeout(fix,1500); },true);
+})();
+</script>
+<!--MRFIX-END-->
 </body>
 </html>
 
