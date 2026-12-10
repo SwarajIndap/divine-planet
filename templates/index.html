@@ -5920,68 +5920,6 @@ html[data-theme="light"] .dp-gold, body.light .dp-gold{
 })();
 </script>
 <!--PLACESCROLL-END-->
-<!--D1ONLY-START-->
-<style>
-.dp-d1-wide{ max-width:620px !important; margin-left:auto !important; margin-right:auto !important; }
-</style>
-<script>
-/* Show only the D1 (Rashi) chart, no inner scrolling */
-(function(){
-  var timer=null;
-  function findRashi(){
-    var all=document.body.querySelectorAll("*");
-    for(var i=0;i<all.length;i++){
-      var el=all[i];
-      if(el.children.length===0 && /^\s*Rashi\s*\(D1\)/i.test(el.textContent||"")) return el;
-    }
-    return null;
-  }
-  function apply(){
-    var vs=document.getElementById("vsel"); if(!vs) return;
-    var rashi=findRashi(), anc=null, panel=null;
-    if(rashi){
-      anc=rashi;
-      while(anc && !anc.contains(vs)) anc=anc.parentElement;
-      if(anc && anc!==vs){
-        panel=vs;
-        while(panel && panel.parentElement!==anc) panel=panel.parentElement;
-      }
-    }
-    if(!panel){ panel=vs.parentElement; anc=panel&&panel.parentElement; }
-    if(panel && panel.style.display!=="none") panel.style.display="none";
-    if(anc){
-      anc.style.display="grid";
-      anc.style.gridTemplateColumns="1fr";
-      anc.style.overflow="visible";
-      anc.style.maxHeight="none";
-      anc.style.height="auto";
-      var kids=anc.children;
-      for(var k=0;k<kids.length;k++){ if(kids[k]!==panel) kids[k].classList.add("dp-d1-wide"); }
-      var desc=anc.querySelectorAll("*");
-      for(var d=0;d<desc.length;d++){
-        var cs=getComputedStyle(desc[d]);
-        if((cs.overflowY==="auto"||cs.overflowY==="scroll") && desc[d].tagName!=="SELECT" && desc[d].tagName!=="TEXTAREA"){
-          desc[d].style.overflowY="visible"; desc[d].style.maxHeight="none";
-        }
-      }
-      var up=anc.parentElement;
-      while(up && up!==document.body){
-        var c2=getComputedStyle(up);
-        if((c2.overflowY==="auto"||c2.overflowY==="scroll") && c2.maxHeight!=="none"){
-          up.style.overflowY="visible"; up.style.maxHeight="none";
-        }
-        up=up.parentElement;
-      }
-    }
-  }
-  function schedule(){ clearTimeout(timer); timer=setTimeout(apply,120); }
-  window.addEventListener("load",function(){
-    apply(); setTimeout(apply,800); setTimeout(apply,2000);
-    document.addEventListener("click",function(){ setTimeout(schedule,600); setTimeout(schedule,2500); },true);
-  });
-})();
-</script>
-<!--D1ONLY-END-->
 <!--NOSCROLL-START-->
 <script>
 /* Open the chart area fully: no clipping, no inner scrollbar */
@@ -6201,6 +6139,35 @@ html body #c-vid-buy{background:linear-gradient(135deg,#fff0b0,#f0b73a)!importan
 </script>
 <!--TICKETBOX-END-->
 <style>/* tk-lock */ html body #c-wa[data-tk="lock"]{opacity:.4!important;filter:grayscale(1)!important;pointer-events:none!important}</style>
+<!--D1ONLY-START-->
+<style>
+html body .dp-no-varga{display:none!important}
+html body .dp-d1-wrap{grid-template-columns:1fr!important}
+html body .dp-d1-wrap>*{max-width:620px!important;margin-left:auto!important;margin-right:auto!important}
+</style>
+<script>
+(function(){
+  function hide(){
+    var vs=document.getElementById("vsel");
+    if(!vs || vs.closest(".dp-no-varga")) return;
+    var el=vs.parentElement;
+    while(el && el!==document.body){
+      if(el.querySelector("#go,#tabs") || /Rashi\s*\(D1\)/i.test(el.textContent)) break;
+      var chart=el.querySelector("svg");
+      if(chart && (vs.compareDocumentPosition(chart) & 4)){
+        el.classList.add("dp-no-varga");
+        el.parentElement.classList.add("dp-d1-wrap");
+        return;
+      }
+      el=el.parentElement;
+    }
+    vs.classList.add("dp-no-varga");
+  }
+  setInterval(hide,1000);
+  window.addEventListener("load",hide);
+})();
+</script>
+<!--D1ONLY-END-->
 </body>
 </html>
 
