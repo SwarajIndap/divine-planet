@@ -6069,6 +6069,30 @@ html[data-theme="light"] .dp-gold, body.light .dp-gold{
 })();
 </script>
 <!--TABPRINT-END-->
+<!--NOTEST-START-->
+<script>
+/* Remove the Rs 1 test package from the report dropdown */
+(function(){
+  var runs=0;
+  function clean(){
+    var sels=document.querySelectorAll("select");
+    for(var i=0;i<sels.length;i++){
+      var s=sels[i];
+      for(var j=s.options.length-1;j>=0;j--){
+        var t=s.options[j].text||"";
+        if(/report/i.test(t) && /\(\s*\u20B9\s*1\s*\)/.test(t)){
+          var wasSel=s.selectedIndex===j;
+          s.remove(j);
+          if(wasSel && s.options.length){ s.selectedIndex=0; s.dispatchEvent(new Event("change",{bubbles:true})); }
+        }
+      }
+    }
+  }
+  var timer=setInterval(function(){ clean(); if(++runs>=15) clearInterval(timer); },1000);
+  window.addEventListener("load",clean);
+})();
+</script>
+<!--NOTEST-END-->
 </body>
 </html>
 
