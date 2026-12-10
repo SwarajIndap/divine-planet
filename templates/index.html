@@ -6139,35 +6139,6 @@ html body #c-vid-buy{background:linear-gradient(135deg,#fff0b0,#f0b73a)!importan
 </script>
 <!--TICKETBOX-END-->
 <style>/* tk-lock */ html body #c-wa[data-tk="lock"]{opacity:.4!important;filter:grayscale(1)!important;pointer-events:none!important}</style>
-<!--D1ONLY-START-->
-<style>
-html body .dp-no-varga{display:none!important}
-html body .dp-d1-wrap{grid-template-columns:1fr!important}
-html body .dp-d1-wrap>*{max-width:620px!important;margin-left:auto!important;margin-right:auto!important}
-</style>
-<script>
-(function(){
-  function hide(){
-    var vs=document.getElementById("vsel");
-    if(!vs || vs.closest(".dp-no-varga")) return;
-    var el=vs.parentElement;
-    while(el && el!==document.body){
-      if(el.querySelector("#go,#tabs") || /Rashi\s*\(D1\)/i.test(el.textContent)) break;
-      var chart=el.querySelector("svg");
-      if(chart && (vs.compareDocumentPosition(chart) & 4)){
-        el.classList.add("dp-no-varga");
-        el.parentElement.classList.add("dp-d1-wrap");
-        return;
-      }
-      el=el.parentElement;
-    }
-    vs.classList.add("dp-no-varga");
-  }
-  setInterval(hide,1000);
-  window.addEventListener("load",hide);
-})();
-</script>
-<!--D1ONLY-END-->
 <!--TABLANG-START-->
 <style>html body #tabs button[data-dp]{font-size:0!important}html body #tabs button[data-dp]>*{display:none!important}html body #tabs button[data-dp]::after{content:attr(data-dp);font-size:var(--dp-fs,15px)}</style>
 <script>
@@ -6214,6 +6185,43 @@ html body .dp-d1-wrap>*{max-width:620px!important;margin-left:auto!important;mar
 })();
 </script>
 <!--TABLANG-END-->
+<!--D1ONLY-START-->
+<script>
+/* Hide the D9 chart in every language; keep only D1. Light check, no page-wide scanning. */
+(function(){
+  function bigSvgs(el){
+    var a=el.querySelectorAll("svg"), n=0;
+    for(var i=0;i<a.length;i++){ if(a[i].getBoundingClientRect().width>150) n++; }
+    return n;
+  }
+  function tick(){
+    var vs=document.getElementById("vsel"); if(!vs) return;
+    var done=vs.closest("[data-dp-d9]");
+    if(done){
+      if(done.style.display!=="none") done.style.setProperty("display","none","important");
+      return;
+    }
+    var el=vs, best=null;
+    while(el.parentElement && el.parentElement!==document.body){
+      if(el.querySelector("#go,#tabs")) break;
+      var n=bigSvgs(el);
+      if(n===1) best=el;
+      else if(n>1) break;
+      el=el.parentElement;
+    }
+    if(best){
+      best.setAttribute("data-dp-d9","1");
+      best.style.setProperty("display","none","important");
+      var par=best.parentElement;
+      if(par){ par.style.setProperty("grid-template-columns","1fr","important"); }
+    }
+  }
+  setInterval(tick,700);
+  window.addEventListener("load",tick);
+  document.addEventListener("click",function(){ setTimeout(tick,200); setTimeout(tick,1200); },true);
+})();
+</script>
+<!--D1ONLY-END-->
 </body>
 </html>
 
