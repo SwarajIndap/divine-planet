@@ -6398,6 +6398,174 @@ html body #c-vid-buy{background:linear-gradient(135deg,#fff0b0,#f0b73a)!importan
 })();
 </script>
 <!--WELCOMEFIX-END-->
+<!--ASTROSTATUS-START-->
+<style>
+#dp-astro-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  background: rgba(15, 18, 40, 0.88);
+  border: 1px solid rgba(245, 200, 90, 0.45);
+  color: #f8e7b8;
+  margin: 8px auto;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.35);
+}
+#dp-astro-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  display: inline-block;
+  background: #ef4444;
+}
+#dp-astro-badge[data-state="online"] #dp-astro-dot {
+  background: #22c55e;
+  box-shadow: 0 0 8px #22c55e;
+}
+#dp-astro-badge[data-state="busy"] #dp-astro-dot {
+  background: #f59e0b;
+  box-shadow: 0 0 8px #f59e0b;
+}
+#dp-astro-badge[data-state="offline"] #dp-astro-dot {
+  background: #ef4444;
+}
+#dp-astro-admin {
+  position: fixed;
+  bottom: 14px;
+  right: 14px;
+  z-index: 99999;
+  background: #121530;
+  border: 1px solid #f5c85a;
+  border-radius: 12px;
+  padding: 10px 12px;
+  display: none;
+  gap: 6px;
+  align-items: center;
+  box-shadow: 0 6px 24px rgba(0,0,0,0.6);
+  font-family: sans-serif;
+  font-size: 12px;
+  color: #fff;
+}
+#dp-astro-admin button {
+  border: none;
+  border-radius: 6px;
+  padding: 6px 10px;
+  font-weight: 700;
+  cursor: pointer;
+}
+</style>
+<script>
+(function(){
+  var LABELS = {
+    en: {
+      online:  "Astrologer Santosh Indap: Online",
+      busy:    "Astrologer Santosh Indap: Busy with another customer",
+      offline: "Astrologer Santosh Indap: Offline"
+    },
+    hi: {
+      online:  "\u091C\u094D\u092F\u094B\u0924\u093F\u0937\u0940 \u0938\u0902\u0924\u094B\u0937 \u0907\u0902\u0921\u092A: \u0911\u0928\u0932\u093E\u0907\u0928",
+      busy:    "\u091C\u094D\u092F\u094B\u0924\u093F\u0937\u0940 \u0938\u0902\u0924\u094B\u0937 \u0907\u0902\u0921\u092A: \u0905\u0928\u094D\u092F \u0917\u094D\u0930\u093E\u0939\u0915 \u0915\u0947 \u0938\u093E\u0925 \u0935\u094D\u092F\u0938\u094D\u0924",
+      offline: "\u091C\u094D\u092F\u094B\u0924\u093F\u0937\u0940 \u0938\u0902\u0924\u094B\u0937 \u0907\u0902\u0921\u092A: \u0911\u092B\u0932\u093E\u0907\u0928"
+    },
+    mr: {
+      online:  "\u091C\u094D\u092F\u094B\u0924\u093F\u0937\u0940 \u0938\u0902\u0924\u094B\u0937 \u0907\u0902\u0921\u092A: \u0911\u0928\u0932\u093E\u0907\u0928",
+      busy:    "\u091C\u094D\u092F\u094B\u0924\u093F\u0937\u0940 \u0938\u0902\u0924\u094B\u0937 \u0907\u0902\u0921\u092A: \u0907\u0924\u0930 \u0917\u094D\u0930\u093E\u0939\u0915\u093E\u0938\u094B\u092C\u0924 \u0935\u094D\u092F\u0938\u094D\u0924",
+      offline: "\u091C\u094D\u092F\u094B\u0924\u093F\u0937\u0940 \u0938\u0902\u0924\u094B\u0937 \u0907\u0902\u0921\u092A: \u0911\u092B\u0932\u093E\u0907\u0928"
+    }
+  };
+  var currentState = "offline";
+
+  function getLang(){
+    var sel = document.getElementById("lang");
+    if(!sel) return "en";
+    var v = (sel.value || "").toLowerCase();
+    if(v === "mr" || v === "marathi") return "mr";
+    if(v === "hi" || v === "hindi") return "hi";
+    return "en";
+  }
+
+  function ensureBadge(){
+    var b = document.getElementById("dp-astro-badge");
+    if(!b){
+      b = document.createElement("div");
+      b.id = "dp-astro-badge";
+      b.innerHTML = '<span id="dp-astro-dot"></span><span id="dp-astro-text"></span>';
+      var anchor = document.querySelector("header") || document.body.firstElementChild;
+      var wrap = document.createElement("div");
+      wrap.style.textAlign = "center";
+      wrap.appendChild(b);
+      if(anchor && anchor.parentNode){
+        anchor.parentNode.insertBefore(wrap, anchor.nextSibling);
+      } else {
+        document.body.insertBefore(wrap, document.body.firstChild);
+      }
+    }
+    var lang = getLang();
+    b.setAttribute("data-state", currentState);
+    document.getElementById("dp-astro-text").textContent = (LABELS[lang] || LABELS.en)[currentState];
+  }
+
+  function fetchStatus(){
+    fetch("/api/astro-status", {cache: "no-store"})
+      .then(function(r){ return r.json(); })
+      .then(function(d){
+        if(d && d.status){
+          currentState = d.status;
+          ensureBadge();
+        }
+      })
+      .catch(function(){});
+  }
+
+  function setupAdmin(){
+    if(window.location.search.indexOf("admin=1") === -1) return;
+    var bar = document.createElement("div");
+    bar.id = "dp-astro-admin";
+    bar.style.display = "flex";
+    bar.innerHTML = '<span>Santosh Status:</span>' +
+      '<button style="background:#22c55e;color:#052e16" data-s="online">Online</button>' +
+      '<button style="background:#f59e0b;color:#271700" data-s="busy">Busy</button>' +
+      '<button style="background:#ef4444;color:#fff" data-s="offline">Offline</button>';
+    document.body.appendChild(bar);
+    bar.addEventListener("click", function(e){
+      var st = e.target && e.target.getAttribute("data-s");
+      if(!st) return;
+      var pin = localStorage.getItem("dp_astro_pin") || prompt("Enter Santosh Admin PIN:");
+      if(!pin) return;
+      fetch("/api/astro-status", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({pin: pin, status: st})
+      })
+      .then(function(r){ return r.json(); })
+      .then(function(d){
+        if(d && d.ok){
+          localStorage.setItem("dp_astro_pin", pin);
+          currentState = d.status;
+          ensureBadge();
+        } else {
+          localStorage.removeItem("dp_astro_pin");
+          alert("Wrong PIN");
+        }
+      });
+    });
+  }
+
+  window.addEventListener("load", function(){
+    ensureBadge();
+    fetchStatus();
+    setupAdmin();
+    setInterval(fetchStatus, 10000);
+  });
+  document.addEventListener("change", function(e){
+    if(e.target && e.target.id === "lang") setTimeout(ensureBadge, 100);
+  }, true);
+})();
+</script>
+<!--ASTROSTATUS-END-->
 </body>
 </html>
 

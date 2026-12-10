@@ -1,4 +1,4 @@
-﻿"""Divine Planet - local web app and JSON API."""
+"""Divine Planet - local web app and JSON API."""
 from __future__ import annotations
 import os
 import traceback
@@ -194,6 +194,38 @@ try:
 except Exception as _e_hor:
     print('horoscope_api failed to load:', _e_hor)
 
+# --- ASTRO STATUS START ---
+import os as _os, json as _json
+from flask import request as _req, jsonify as _jsonify
+
+_STATUS_FILE = _os.path.join(_os.path.dirname(__file__), "data", "astro_status.json")
+_ADMIN_PIN = _os.environ.get("ASTRO_ADMIN_PIN", "1234")
+
+def _read_astro_status():
+    try:
+        if _os.path.exists(_STATUS_FILE):
+            with open(_STATUS_FILE, "r", encoding="utf-8") as _f:
+                return _json.load(_f).get("status", "offline")
+    except Exception:
+        pass
+    return "offline"
+
+@app.route("/api/astro-status", methods=["GET", "POST"])
+def api_astro_status():
+    if _req.method == "POST":
+        data = _req.get_json(silent=True) or {}
+        pin = str(data.get("pin", "")).strip()
+        status = str(data.get("status", "")).strip().lower()
+        if pin != _ADMIN_PIN:
+            return _jsonify({"ok": False, "error": "Invalid PIN"}), 403
+        if status not in ("online", "busy", "offline"):
+            return _jsonify({"ok": False, "error": "Invalid status"}), 400
+        _os.makedirs(_os.path.dirname(_STATUS_FILE), exist_ok=True)
+        with open(_STATUS_FILE, "w", encoding="utf-8") as _f:
+            _json.dump({"status": status}, _f)
+        return _jsonify({"ok": True, "status": status})
+    return _jsonify({"ok": True, "status": _read_astro_status()})
+# --- ASTRO STATUS END ---
 if __name__ == "__main__":
     app.run(host=os.environ.get("HOST", "0.0.0.0" if PUBLIC else "127.0.0.1"), port=int(os.environ.get("PORT", 5000)))
 
