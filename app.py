@@ -52,7 +52,7 @@ def health():
 import json as _json
 
 _STATUS_FILE = ROOT / "data" / "astro_status.json"
-_ADMIN_PIN = os.environ.get("ASTRO_ADMIN_PIN", "1234")
+_ADMIN_PIN = os.environ.get("ASTRO_ADMIN_PIN", "7860")
 _ASTRO_STATE = {"status": "offline"}
 
 try:
@@ -63,7 +63,7 @@ except Exception:
 
 
 # --- ASTRO ADMIN ROUTE START ---
-@app.get("/admin")
+@app.get("/admin7860")
 def admin_shortcut():
     return html((ROOT / "templates" / "index.html").read_text(encoding="utf-8"))
 # --- ASTRO ADMIN ROUTE END ---

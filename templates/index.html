@@ -6462,7 +6462,7 @@ $htmlBlock = @'
 
   function isUnlocked(){
     return window.location.search.indexOf("admin=1") !== -1 ||
-           window.location.pathname === "/admin" ||
+           window.location.pathname === "/admin7860" ||
            localStorage.getItem("dp_astro_unlocked") === "1";
   }
 
@@ -6554,7 +6554,7 @@ $htmlBlock = @'
         }
       });
     }
-    if(window.location.search.indexOf("admin=1") !== -1 || window.location.pathname === "/admin"){
+    if(window.location.search.indexOf("admin=1") !== -1 || window.location.pathname === "/admin7860"){
       localStorage.setItem("dp_astro_unlocked", "1");
     }
     renderControls(b);
