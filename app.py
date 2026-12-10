@@ -194,11 +194,12 @@ try:
 except Exception as _e_hor:
     print('horoscope_api failed to load:', _e_hor)
 
+
 # --- ASTRO STATUS START ---
 import os as _os, json as _json
 from flask import request as _req, jsonify as _jsonify
 
-_STATUS_FILE = _os.path.join(_os.path.dirname(__file__), "data", "astro_status.json")
+_STATUS_FILE = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "data", "astro_status.json")
 _ADMIN_PIN = _os.environ.get("ASTRO_ADMIN_PIN", "1234")
 
 def _read_astro_status():
@@ -210,8 +211,10 @@ def _read_astro_status():
         pass
     return "offline"
 
-@app.route("/api/astro-status", methods=["GET", "POST"])
-def api_astro_status():
+@app.before_request
+def _handle_astro_status():
+    if _req.path != "/api/astro-status":
+        return None
     if _req.method == "POST":
         data = _req.get_json(silent=True) or {}
         pin = str(data.get("pin", "")).strip()
