@@ -507,7 +507,7 @@ async function translatePageContent() {
     const text = node.nodeValue.trim();
     if (!text || text === ORIGINAL_BRAND || text.length < 2) continue;
     if (node.parentElement?.closest("script,style,svg,code,textarea")) continue;
-    if (node.parentElement?.closest("#lang, header h1, select, #dp-astro-badge")) continue; if (/^(Divine Planet|HH|MM|AM|PM|SHOWROOM)$/i.test(text)) continue;
+    if (node.parentElement?.closest("#lang, header h1, select, #dp-astro-badge")) continue; if (/^(Divine Planet|HH|MM|AM|PM)$/i.test(text)) continue;
     nodes.push({node, text});
   }
 
@@ -579,7 +579,7 @@ const I18N = {
 const EN = {}; document.querySelectorAll("[data-i]").forEach(el => EN[el.dataset.i] = el.textContent);
 const EXTRA_I18N = {
 hi: {
-"Birth details":"जन्म विवरण", "SHOWROOM": "शोरूम", "TOOLS": "साधन","SHOWROOM":"शोरूम","TOOLS":"साधन",
+"Birth details":"जन्म विवरण", "SHOWROOM": "शोरूम", "Showroom": "शोरूम", "Saved profile": "सहेजी गई प्रोफ़ाइल", "Namaste! Welcome to Divine Planet.": "नमस्ते! Divine Planet में आपका स्वागत है।", "SHOWROOM": "शोरूम", "TOOLS": "साधन","SHOWROOM":"शोरूम","TOOLS":"साधन",
 "Saved profile":"सहेजी गई प्रोफ़ाइल",
 "Date of birth":"जन्म तिथि",
 "Time of birth":"जन्म समय",
@@ -650,7 +650,7 @@ hi: {
 "None of the checked yogas are formed.":"जांचे गए योगों में से कोई योग नहीं बना है।"
 },
 mr: {
-"Birth details":"जन्म तपशील", "SHOWROOM": "शोरूम", "TOOLS": "साधने","SHOWROOM":"शोरूम","TOOLS":"साधने",
+"Birth details":"जन्म तपशील", "SHOWROOM": "शोरूम", "Showroom": "शोरूम", "Saved profile": "जतन केलेली प्रोफाइल", "Namaste! Welcome to Divine Planet.": "नमस्कार! Divine Planet मध्ये आपले स्वागत आहे.", "SHOWROOM": "शोरूम", "TOOLS": "साधने","SHOWROOM":"शोरूम","TOOLS":"साधने",
 "Saved profile":"जतन केलेले प्रोफाइल",
 "Date of birth":"जन्म तारीख",
 "Time of birth":"जन्म वेळ",
