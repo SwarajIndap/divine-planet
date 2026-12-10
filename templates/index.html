@@ -6425,7 +6425,6 @@ $htmlBlock = @'
   color: #f8e7b8;
   box-shadow: 0 2px 10px rgba(0,0,0,0.4);
   user-select: none;
-  cursor: pointer;
 }
 #dp-astro-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; background: #ef4444; flex-shrink: 0; }
 #dp-astro-badge[data-state="online"] #dp-astro-dot { background: #22c55e; box-shadow: 0 0 8px #22c55e; }
@@ -6451,19 +6450,16 @@ $htmlBlock = @'
 </style>
 <script>
 (function(){
+  // Clear any old saved unlock flag so normal homepage NEVER shows admin buttons
+  try { localStorage.removeItem("dp_astro_unlocked"); } catch(e){}
+
   var LABELS = {
     en: { online: "Astrologer Santosh Indap: Online", busy: "Astrologer Santosh Indap: Busy with another customer", offline: "Astrologer Santosh Indap: Offline" },
     hi: { online: "\u091C\u094D\u092F\u094B\u0924\u093F\u0937\u0940 \u0938\u0902\u0924\u094B\u0937 \u0907\u0902\u0921\u092A: \u0911\u0928\u0932\u093E\u0907\u0928", busy: "\u091C\u094D\u092F\u094B\u0924\u093F\u0937\u0940 \u0938\u0902\u0924\u094B\u0937 \u0907\u0902\u0921\u092A: \u0905\u0928\u094D\u092F \u0917\u094D\u0930\u093E\u0939\u0915 \u0915\u0947 \u0938\u093E\u0925 \u0935\u094D\u092F\u0938\u094D\u0924", offline: "\u091C\u094D\u092F\u094B\u0924\u093F\u0937\u0940 \u0938\u0902\u0924\u094B\u0937 \u0907\u0902\u0921\u092A: \u0911\u092B\u0932\u093E\u0907\u0928" },
     mr: { online: "\u091C\u094D\u092F\u094B\u0924\u093F\u0937\u0940 \u0938\u0902\u0924\u094B\u0937 \u0907\u0902\u0921\u092A: \u0911\u0928\u0932\u093E\u0907\u0928", busy: "\u091C\u094D\u092F\u094B\u0924\u093F\u0937\u0940 \u0938\u0902\u0924\u094B\u0937 \u0907\u0902\u0921\u092A: \u0907\u0924\u0930 \u0917\u094D\u0930\u093E\u0939\u0915\u093E\u0938\u094B\u092C\u0924 \u0935\u094D\u092F\u0938\u094D\u0924", offline: "\u091C\u094D\u092F\u094B\u0924\u093F\u0937\u0940 \u0938\u0902\u0924\u094B\u0937 \u0907\u0902\u0921\u092A: \u0911\u092B\u0932\u093E\u0907\u0928" }
   };
   var currentState = "offline";
-  var tapCount = 0;
-  var tapTimer = null;
-
-  function isUnlocked(){
-    return window.location.pathname === "/admin7860" ||
-           localStorage.getItem("dp_astro_unlocked") === "1";
-  }
+  var isAdminPage = (window.location.pathname.replace(/\/+$/, "") === "/admin7860");
 
   function getLang(){
     var sel = document.getElementById("lang");
@@ -6483,7 +6479,6 @@ $htmlBlock = @'
     }).then(function(r){ return r.json(); }).then(function(d){
       if(d && d.ok){
         localStorage.setItem("dp_astro_pin", pin);
-        localStorage.setItem("dp_astro_unlocked", "1");
         currentState = d.status;
         ensureBadge();
       } else if(!silent){
@@ -6494,14 +6489,13 @@ $htmlBlock = @'
   }
 
   function goOfflineBeacon(){
-    if(!isUnlocked()) return;
+    if(!isAdminPage) return;
     if(currentState !== "online" && currentState !== "busy") return;
     var pin = localStorage.getItem("dp_astro_pin");
     if(!pin) return;
     var payload = JSON.stringify({pin: pin, status: "offline"});
     if(navigator.sendBeacon){
-      var blob = new Blob([payload], {type: "application/json"});
-      navigator.sendBeacon("/api/astro-status", blob);
+      navigator.sendBeacon("/api/astro-status", new Blob([payload], {type: "application/json"}));
     } else {
       fetch("/api/astro-status", {
         method: "POST",
@@ -6512,24 +6506,6 @@ $htmlBlock = @'
     }
   }
 
-  function renderControls(b){
-    var existing = document.getElementById("dp-astro-controls");
-    if(!isUnlocked()){
-      if(existing) existing.remove();
-      return;
-    }
-    if(!existing){
-      var span = document.createElement("span");
-      span.id = "dp-astro-controls";
-      span.innerHTML =
-        '<button style="background:#22c55e;color:#052e16" data-s="online">Online</button>' +
-        '<button style="background:#f59e0b;color:#271700" data-s="busy">Busy</button>' +
-        '<button style="background:#ef4444;color:#fff" data-s="offline">Offline</button>' +
-        '<button style="background:rgba(255,255,255,0.15);color:#f8e7b8" data-lock="1" title="Hide controls">\u2715</button>';
-      b.appendChild(span);
-    }
-  }
-
   function ensureBadge(){
     var b = document.getElementById("dp-astro-badge");
     if(!b){
@@ -6537,7 +6513,12 @@ $htmlBlock = @'
       wrap.id = "dp-astro-wrap";
       b = document.createElement("div");
       b.id = "dp-astro-badge";
-      b.innerHTML = '<span id="dp-astro-dot"></span><span id="dp-astro-text"></span>';
+      b.innerHTML = '<span id="dp-astro-dot"></span><span id="dp-astro-text"></span>' +
+        (isAdminPage ? '<span id="dp-astro-controls">' +
+          '<button style="background:#22c55e;color:#052e16" data-s="online">Online</button>' +
+          '<button style="background:#f59e0b;color:#271700" data-s="busy">Busy</button>' +
+          '<button style="background:#ef4444;color:#fff" data-s="offline">Offline</button>' +
+        '</span>' : '');
       wrap.appendChild(b);
 
       var anchor = document.querySelector("header") || document.body.firstElementChild;
@@ -6547,41 +6528,16 @@ $htmlBlock = @'
         document.body.insertBefore(wrap, document.body.firstChild);
       }
 
-      b.addEventListener("click", function(e){
-        if(e.target && e.target.getAttribute("data-lock")){
-          goOfflineBeacon();
-          localStorage.removeItem("dp_astro_unlocked");
-          localStorage.removeItem("dp_astro_pin");
-          renderControls(b);
-          return;
-        }
-        var st = e.target && e.target.getAttribute("data-s");
-        if(st){
+      if(isAdminPage){
+        b.addEventListener("click", function(e){
+          var st = e.target && e.target.getAttribute("data-s");
+          if(!st) return;
           var pin = localStorage.getItem("dp_astro_pin") || prompt("Enter Santosh Admin PIN:");
           if(!pin) return;
           sendStatus(st, pin, false);
-          return;
-        }
-        if(!isUnlocked()){
-          tapCount++;
-          clearTimeout(tapTimer);
-          tapTimer = setTimeout(function(){ tapCount = 0; }, 2000);
-          if(tapCount >= 5){
-            tapCount = 0;
-            var pin = prompt("Enter Santosh Admin PIN:");
-            if(pin){
-              localStorage.setItem("dp_astro_pin", pin);
-              localStorage.setItem("dp_astro_unlocked", "1");
-              renderControls(b);
-            }
-          }
-        }
-      });
+        });
+      }
     }
-    if(window.location.pathname === "/admin7860"){
-      localStorage.setItem("dp_astro_unlocked", "1");
-    }
-    renderControls(b);
     var lang = getLang();
     b.setAttribute("data-state", currentState);
     document.getElementById("dp-astro-text").textContent = (LABELS[lang] || LABELS.en)[currentState];
@@ -6595,7 +6551,7 @@ $htmlBlock = @'
   }
 
   function heartbeat(){
-    if(!isUnlocked()) return;
+    if(!isAdminPage) return;
     if(currentState !== "online" && currentState !== "busy") return;
     var pin = localStorage.getItem("dp_astro_pin");
     if(!pin) return;
