@@ -27,7 +27,7 @@ _lock = threading.Lock()
 PACKAGES = {
     "kundli_pdf": {"title": "Detailed Kundli & Dasha Report", "inr": 1},
     "match_report": {"title": "Ashtakoota Compatibility Report", "inr": 299},
-    "video_30": {"title": "30-minute Video Consultation", "inr": 799},
+    "video_ticket": {"title": "Video Call Ticket (one call)", "inr": 1500},
 }
 
 
@@ -46,6 +46,8 @@ def _conn():
     c = sqlite3.connect(DB)
     c.execute("CREATE TABLE IF NOT EXISTS payments (order_id TEXT PRIMARY KEY, package_id TEXT, amount_paise INTEGER,"
               " customer TEXT, status TEXT, payment_id TEXT, created TEXT, paid TEXT)")
+    c.execute("CREATE TABLE IF NOT EXISTS tickets (order_id TEXT PRIMARY KEY, token_hash TEXT UNIQUE, state TEXT,"
+              " room TEXT, issued TEXT, started TEXT, ended TEXT)")
     return c
 
 
@@ -91,12 +93,88 @@ def verify_payment(body: dict) -> dict:
         row = c.execute("SELECT package_id, amount_paise FROM payments WHERE order_id=?", (oid,)).fetchone()
     if not n:
         raise ValueError("Unknown order.")
-    return {"verified": True, "order_id": oid, "payment_id": pid,
-            "package": PACKAGES[row[0]]["title"], "amount_inr": row[1] / 100}
+    out = {"verified": True, "order_id": oid, "payment_id": pid,
+           "package": PACKAGES[row[0]]["title"], "amount_inr": row[1] / 100}
+    if row[0] == "video_ticket":
+        out["ticket"] = _issue_ticket(oid)
+    return out
+
+
+# HQ-TICKET-V1: one paid ticket = one video call. The ticket is used up when the call ends.
+TICKET_MAX_MIN = 90  # a call that is never ended closes itself after this many minutes
+
+
+def _now():
+    return datetime.now(timezone.utc)
+
+
+def _hash(tok: str) -> str:
+    return hashlib.sha256(("dp-ticket:" + str(tok)).encode()).hexdigest()
+
+
+def _issue_ticket(oid: str):
+    """Create the ticket for a paid order once. The secret token is returned only this one time."""
+    tok = secrets.token_urlsafe(24)
+    with _lock, _conn() as c:
+        if c.execute("SELECT 1 FROM tickets WHERE order_id=?", (oid,)).fetchone():
+            return None
+        c.execute("INSERT INTO tickets VALUES (?,?,?,?,?,?,?)",
+                  (oid, _hash(tok), "unused", None, _now().isoformat(), None, None))
+    return tok
+
+
+def _load(c, token):
+    row = c.execute("SELECT order_id, state, room, started FROM tickets WHERE token_hash=?",
+                    (_hash(token or ""),)).fetchone()
+    if not row:
+        raise ValueError("A video call ticket is required (1 ticket = 1 call = Rs 1500). Please buy a ticket first.")
+    oid, state, room, started = row
+    if state == "active" and started:
+        age = (_now() - datetime.fromisoformat(started)).total_seconds() / 60.0
+        if age > TICKET_MAX_MIN:
+            c.execute("UPDATE tickets SET state='used', ended=? WHERE order_id=?", (_now().isoformat(), oid))
+            state = "used"
+    return oid, state, room, started
+
+
+def _remaining(started):
+    if not started:
+        return TICKET_MAX_MIN
+    left = TICKET_MAX_MIN - (_now() - datetime.fromisoformat(started)).total_seconds() / 60.0
+    return max(0, int(left))
+
+
+_USED = "This ticket has already been used. Please buy a new ticket to make another video call."
 
 
 def video_room(body: dict) -> dict:
-    """A fresh, hard-to-guess Jitsi Meet room. Share the link with the astrologer to start the call."""
-    room = "DivinePlanet-" + secrets.token_urlsafe(9).replace("_", "").replace("-", "")
-    return {"room_name": room, "join_url": f"https://meet.jit.si/{room}",
+    """Start (or rejoin) the call that this ticket paid for. A used ticket never opens a room."""
+    with _lock, _conn() as c:
+        oid, state, room, started = _load(c, (body or {}).get("ticket"))
+        if state == "used":
+            raise ValueError(_USED)
+        if state == "unused":
+            room = "DivinePlanet-" + secrets.token_urlsafe(9).replace("_", "").replace("-", "")
+            started = _now().isoformat()
+            c.execute("UPDATE tickets SET state='active', room=?, started=? WHERE order_id=?", (room, started, oid))
+    return {"state": "active", "room_name": room, "join_url": f"https://meet.jit.si/{room}",
+            "minutes_left": _remaining(started),
             "note": "Send this link to the astrologer on WhatsApp so they can join the same room."}
+
+
+def video_end(body: dict) -> dict:
+    """End the call: the ticket is used up for good."""
+    with _lock, _conn() as c:
+        oid, state, room, started = _load(c, (body or {}).get("ticket"))
+        c.execute("UPDATE tickets SET state='used', ended=? WHERE order_id=? AND state!='used'",
+                  (_now().isoformat(), oid))
+    return {"state": "used"}
+
+
+def video_status(body: dict) -> dict:
+    with _lock, _conn() as c:
+        oid, state, room, started = _load(c, (body or {}).get("ticket"))
+    out = {"state": state}
+    if state == "active":
+        out.update(room_name=room, join_url=f"https://meet.jit.si/{room}", minutes_left=_remaining(started))
+    return out

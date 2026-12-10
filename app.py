@@ -124,6 +124,16 @@ def video_session():
     return _api(lambda: consult.video_room(request.get_json()))
 
 
+@app.post("/api/video/end")
+def video_end_api():
+    return _api(lambda: consult.video_end(request.get_json()))
+
+
+@app.post("/api/video/status")
+def video_status_api():
+    return _api(lambda: consult.video_status(request.get_json()))
+
+
 @app.get("/privacy")
 def privacy_page():
     return html(pages.privacy())
