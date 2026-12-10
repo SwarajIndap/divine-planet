@@ -4535,7 +4535,6 @@ body{top:0 !important;position:static !important}
 #google_translate_element{position:absolute;left:-9999px;top:0;height:0;overflow:hidden}
 .goog-text-highlight{background:none !important;box-shadow:none !important}
 </style>
-<div id="google_translate_element"></div>
 <script>
 (function(){
   var lang='en';
@@ -6887,6 +6886,28 @@ $htmlBlock = @'
 })();
 </script>
 <!--DP-BANNER-STYLE-END-->
+<!--DP-KILL-GOOGTRANS-START-->
+<style>
+.goog-te-banner-frame, .goog-te-balloon-frame, #goog-gt-tt, .goog-tooltip,
+iframe.skiptranslate, .VIpgJd-ZVi9od-ORHb-OEVmcd, .VIpgJd-ZVi9od-aZ2wEe-wOHMyf,
+#google_translate_element {
+  display: none !important;
+  visibility: hidden !important;
+}
+body { top: 0 !important; }
+</style>
+<script>
+(function(){
+  // Clear any leftover Google Translate cookies so the floating G/文 icon never appears
+  var host = window.location.hostname;
+  var domains = ["", "; domain=" + host, "; domain=." + host.replace(/^www\./, "")];
+  for (var i = 0; i < domains.length; i++) {
+    document.cookie = "googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/" + domains[i];
+  }
+  window.googleTranslateElementInit = function(){};
+})();
+</script>
+<!--DP-KILL-GOOGTRANS-END-->
 </body>
 </html>
 
