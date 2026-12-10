@@ -6571,6 +6571,50 @@ $htmlBlock = @'
 })();
 </script>
 <!--ASTROSTATUS-END-->
+<!--SHOWROOM-I18N-START-->
+<script>
+(function(){
+  var LABELS = {
+    en: "\u2726 SHOWROOM",
+    hi: "\u2726 \u0936\u094B\u0930\u0942\u092E",
+    mr: "\u2726 \u0936\u094B\u0930\u0942\u092E"
+  };
+
+  function getLang(){
+    var sel = document.getElementById("lang");
+    if(!sel) return "en";
+    var v = (sel.value || "").toLowerCase();
+    if(v === "mr" || v === "marathi") return "mr";
+    if(v === "hi" || v === "hindi") return "hi";
+    return "en";
+  }
+
+  function updateShowroom(){
+    var lang = getLang();
+    var target = LABELS[lang] || LABELS.en;
+    var els = document.querySelectorAll("a, button");
+    for(var i = 0; i < els.length; i++){
+      var el = els[i];
+      var txt = (el.textContent || "").trim();
+      if(el.getAttribute("data-dp-showroom") === "1" || /SHOWROOM|\u0936\u094B\u0930\u0942\u092E/i.test(txt)){
+        if(txt.length <= 25){
+          el.setAttribute("data-dp-showroom", "1");
+          el.textContent = target;
+        }
+      }
+    }
+  }
+
+  window.addEventListener("load", function(){
+    updateShowroom();
+    setTimeout(updateShowroom, 300);
+  });
+  document.addEventListener("change", function(e){
+    if(e.target && e.target.id === "lang") setTimeout(updateShowroom, 80);
+  }, true);
+})();
+</script>
+<!--SHOWROOM-I18N-END-->
 </body>
 </html>
 
