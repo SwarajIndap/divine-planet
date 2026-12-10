@@ -5319,41 +5319,6 @@ canvas{pointer-events:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important}}
 </style>
 <!--PERF-CSS-END-->
-<!--LANGFIX-START-->
-<script>
-/* Make sure the translator uses exactly the language chosen in the dropdown (Hindi and Marathi must not mix) */
-(function(){
-  var want="en"; try{ want=localStorage.getItem("lang")||"en"; }catch(e){}
-  if(want!=="hi"&&want!=="mr") want="en";
-
-  /* 1. remove every old translator cookie, then keep a single correct one */
-  var host=location.hostname, parts=host.split("."), doms=[""];
-  for(var i=0;i<parts.length-1;i++){ var d=parts.slice(i).join("."); doms.push(d); doms.push("."+d); }
-  var paths=["/"], segs=location.pathname.split("/").filter(Boolean), acc="";
-  segs.forEach(function(s){ acc+="/"+s; paths.push(acc); });
-  var past="Thu, 01 Jan 1970 00:00:00 GMT";
-  doms.forEach(function(d){ paths.forEach(function(p){
-    document.cookie="googtrans=;expires="+past+";path="+p+(d?";domain="+d:"");
-  }); });
-  if(want!=="en") document.cookie="googtrans=/en/"+want+";path=/";
-
-  /* 2. a stale #googtrans(...) in the address would override the cookie */
-  try{ if(/googtrans/i.test(location.hash)) history.replaceState(null,"",location.pathname+location.search+(want!=="en"?"#googtrans(en|"+want+")":"")); }catch(e){}
-
-  /* 3. once the translator is ready, force it to the chosen language */
-  if(want==="en") return;
-  var tries=0, timer=setInterval(function(){
-    tries++;
-    var c=document.querySelector("select.goog-te-combo");
-    if(c){
-      if(c.value!==want){ c.value=want; c.dispatchEvent(new Event("change")); }
-      if(tries>6) clearInterval(timer);
-    }
-    if(tries>60) clearInterval(timer);
-  },500);
-})();
-</script>
-<!--LANGFIX-END-->
 <!--SGN-START-->
 <script>
 (() => {
@@ -6886,11 +6851,10 @@ $htmlBlock = @'
 })();
 </script>
 <!--DP-BANNER-STYLE-END-->
-<!--DP-KILL-GOOGTRANS-START-->
+<!--DP-CLEAN-I18N-START-->
 <style>
 .goog-te-banner-frame, .goog-te-balloon-frame, #goog-gt-tt, .goog-tooltip,
-iframe.skiptranslate, .VIpgJd-ZVi9od-ORHb-OEVmcd, .VIpgJd-ZVi9od-aZ2wEe-wOHMyf,
-#google_translate_element {
+iframe.skiptranslate, #google_translate_element {
   display: none !important;
   visibility: hidden !important;
 }
@@ -6898,16 +6862,231 @@ body { top: 0 !important; }
 </style>
 <script>
 (function(){
-  // Clear any leftover Google Translate cookies so the floating G/文 icon never appears
+  // Clear any old googtrans cookies
   var host = window.location.hostname;
-  var domains = ["", "; domain=" + host, "; domain=." + host.replace(/^www\./, "")];
-  for (var i = 0; i < domains.length; i++) {
-    document.cookie = "googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/" + domains[i];
+  ["", "; domain=" + host, "; domain=." + host.replace(/^www\./, "")].forEach(function(d){
+    document.cookie = "googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/" + d;
+  });
+
+  // Curated natural Hindi & Marathi UI dictionary (never touches Divine Planet or HH/MM/AM/PM)
+  var DICT = {
+    hi: {
+      "Namaste! Welcome to Divine Planet.": "नमस्ते! Divine Planet में आपका स्वागत है।",
+      "Free Kundli, Panchang and daily horoscope for everyone. Reports and consultations are available too.": "सभी के लिए निःशुल्क कुंडली, पंचांग और दैनिक राशिफल। विस्तृत रिपोर्ट और परामर्श भी उपलब्ध हैं।",
+      "SECURE PAYMENTS BY RAZORPAY · YOUR BIRTH DATA STAYS PRIVATE · HELPING PEOPLE IN INDIA AND WORLDWIDE": "RAZORPAY द्वारा सुरक्षित भुगतान · आपका जन्म विवरण गोपनीय रहता है · भारत और विश्व भर में सेवा",
+      "Sign out": "साइन आउट",
+      "Sign in": "साइन इन",
+      "No active ticket": "कोई सक्रिय टिकट नहीं",
+      "₹1500 per session": "₹1500 प्रति सत्र",
+      "Print this tab": "यह टैब प्रिंट करें",
+      "Birth details": "जन्म विवरण",
+      "Saved profile": "सहेजी गई प्रोफ़ाइल",
+      "Name": "नाम",
+      "Date": "जन्म तिथि",
+      "Date of birth": "जन्म तिथि",
+      "Time of birth": "जन्म समय",
+      "Place": "जन्म स्थान",
+      "Place of birth": "जन्म स्थान",
+      "Latitude": "अक्षांश",
+      "Longitude": "देशांतर",
+      "Timezone": "समय क्षेत्र",
+      "Settings": "सेटिंग्स",
+      "Chart style": "चार्ट शैली",
+      "North Indian": "उत्तर भारतीय",
+      "South Indian": "दक्षिण भारतीय",
+      "East Indian": "पूर्व भारतीय",
+      "Generate Kundli": "कुंडली बनाएं",
+      "Save profile": "प्रोफ़ाइल सहेजें",
+      "Save": "सहेजें",
+      "Kundli": "कुंडली",
+      "Predictions": "फलादेश",
+      "Forecast": "राशिफल",
+      "Dasha": "दशा",
+      "Transits": "गोचर",
+      "Panchang": "पंचांग",
+      "Matching": "गुण मिलान",
+      "Profiles": "प्रोफ़ाइल",
+      "Ask about this chart": "इस कुंडली के बारे में पूछें",
+      "Ask about this c": "इस कुंडली के बारे में पूछें",
+      "Enter birth details and press Generate Kundli.": "जन्म विवरण भरें और 'कुंडली बनाएं' दबाएँ।",
+      "SHOWROOM": "शोरूम",
+      "Showroom": "शोरूम",
+      "TOOLS": "साधन",
+      "Tools": "साधन"
+    },
+    mr: {
+      "Namaste! Welcome to Divine Planet.": "नमस्कार! Divine Planet मध्ये आपले स्वागत आहे.",
+      "Free Kundli, Panchang and daily horoscope for everyone. Reports and consultations are available too.": "सर्वांसाठी मोफत कुंडली, पंचांग आणि दैनिक राशिभविष्य. सविस्तर अहवाल आणि सल्लामसलत देखील उपलब्ध आहे.",
+      "SECURE PAYMENTS BY RAZORPAY · YOUR BIRTH DATA STAYS PRIVATE · HELPING PEOPLE IN INDIA AND WORLDWIDE": "RAZORPAY द्वारे सुरक्षित पेमेंट · तुमची जन्म माहिती गोपनीय राहते · भारत आणि जगभरातील लोकांसाठी सेवा",
+      "Sign out": "साइन आउट",
+      "Sign in": "साइन इन",
+      "No active ticket": "कोणतेही सक्रिय तिकीट नाही",
+      "₹1500 per session": "₹1500 प्रति सत्र",
+      "Print this tab": "हा टॅब प्रिंट करा",
+      "Birth details": "जन्म तपशील",
+      "Saved profile": "जतन केलेली प्रोफाइल",
+      "Name": "नाव",
+      "Date": "जन्म तारीख",
+      "Date of birth": "जन्म तारीख",
+      "Time of birth": "जन्म वेळ",
+      "Place": "जन्म ठिकाण",
+      "Place of birth": "जन्म ठिकाण",
+      "Latitude": "अक्षांश",
+      "Longitude": "रेखांश",
+      "Timezone": "वेळ क्षेत्र",
+      "Settings": "सेटिंग्ज",
+      "Chart style": "चार्ट शैली",
+      "North Indian": "उत्तर भारतीय",
+      "South Indian": "दक्षिण भारतीय",
+      "East Indian": "पूर्व भारतीय",
+      "Generate Kundli": "कुंडली तयार करा",
+      "Save profile": "प्रोफाइल जतन करा",
+      "Save": "जतन करा",
+      "Kundli": "कुंडली",
+      "Predictions": "भविष्य",
+      "Forecast": "राशीभविष्य",
+      "Dasha": "दशा",
+      "Transits": "गोचर",
+      "Panchang": "पंचांग",
+      "Matching": "गुण मिलन",
+      "Profiles": "प्रोफाइल",
+      "Ask about this chart": "या कुंडलीबद्दल विचारा",
+      "Ask about this c": "या कुंडलीबद्दल विचारा",
+      "Enter birth details and press Generate Kundli.": "जन्म तपशील भरा आणि 'कुंडली तयार करा' दाबा.",
+      "SHOWROOM": "शोरूम",
+      "Showroom": "शोरूम",
+      "TOOLS": "साधने",
+      "Tools": "साधने"
+    }
+  };
+
+  var origTextMap = new WeakMap();
+  var origPlaceholderMap = new WeakMap();
+  var cacheKeyPrefix = "dp_tr_v1_";
+  var busy = false;
+
+  function getLang(){
+    var sel = document.getElementById("lang");
+    if(!sel) return "en";
+    var v = (sel.value || "").toLowerCase();
+    if(v === "mr" || v === "marathi") return "mr";
+    if(v === "hi" || v === "hindi") return "hi";
+    return "en";
   }
-  window.googleTranslateElementInit = function(){};
+
+  function isProtected(text, el){
+    if(!text || text.length < 2) return true;
+    if(/^[0-9\s.,:/\-+()%₹•·✦★☆✓✕×]+$/.test(text)) return true;
+    if(/^(Divine Planet|HH|MM|AM|PM|IST|UTC)$/i.test(text)) return true;
+    if(el && el.closest("#lang, header h1, #dp-astro-badge, #dp-gmaps-drop, script, style, code, pre, textarea")) return true;
+    return false;
+  }
+
+  function translateText(text, lang){
+    if(lang === "en") return Promise.resolve(text);
+    var dict = DICT[lang] || {};
+    if(Object.prototype.hasOwnProperty.call(dict, text)) return Promise.resolve(dict[text]);
+
+    var ck = cacheKeyPrefix + lang + "_" + text;
+    try {
+      var cached = localStorage.getItem(ck);
+      if(cached) return Promise.resolve(cached);
+    } catch(e){}
+
+    var url = "https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=" +
+              encodeURIComponent(lang) + "&dt=t&q=" + encodeURIComponent(text);
+    return fetch(url)
+      .then(function(r){ return r.json(); })
+      .then(function(data){
+        var out = "";
+        if(Array.isArray(data) && Array.isArray(data[0])){
+          for(var i = 0; i < data[0].length; i++){
+            if(data[0][i] && data[0][i][0]) out += data[0][i][0];
+          }
+        }
+        out = (out || text).replace(/दिव्य ग्रह/g, "Divine Planet");
+        try { localStorage.setItem(ck, out); } catch(e){}
+        return out;
+      })
+      .catch(function(){ return text; });
+  }
+
+  function runTranslation(){
+    var lang = getLang();
+    var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
+    var node;
+    var tasks = [];
+
+    while((node = walker.nextNode())){
+      var el = node.parentElement;
+      if(!el) continue;
+      if(!origTextMap.has(node)){
+        origTextMap.set(node, node.nodeValue);
+      }
+      var rawOrig = origTextMap.get(node);
+      var trimmed = (rawOrig || "").trim();
+      if(isProtected(trimmed, el)) continue;
+
+      if(lang === "en"){
+        if(node.nodeValue !== rawOrig) node.nodeValue = rawOrig;
+      } else {
+        tasks.push({node: node, rawOrig: rawOrig, trimmed: trimmed});
+      }
+    }
+
+    // Also translate input placeholders cleanly
+    var inputs = document.querySelectorAll("input[placeholder], textarea[placeholder]");
+    for(var i = 0; i < inputs.length; i++){
+      var inp = inputs[i];
+      if(!origPlaceholderMap.has(inp)) origPlaceholderMap.set(inp, inp.getAttribute("placeholder") || "");
+      var origPh = origPlaceholderMap.get(inp);
+      if(!origPh) continue;
+      if(lang === "en"){
+        inp.setAttribute("placeholder", origPh);
+      } else {
+        (function(inputEl, ph){
+          translateText(ph, lang).then(function(tr){
+            if(getLang() === lang) inputEl.setAttribute("placeholder", tr);
+          });
+        })(inp, origPh);
+      }
+    }
+
+    if(lang === "en" || busy) return;
+    busy = true;
+    Promise.all(tasks.map(function(t){
+      return translateText(t.trimmed, lang).then(function(tr){
+        if(getLang() === lang && t.node.isConnected){
+          t.node.nodeValue = t.rawOrig.replace(t.trimmed, tr);
+        }
+      });
+    })).finally(function(){ busy = false; });
+  }
+
+  var debTimer = null;
+  function scheduleRun(delay){
+    clearTimeout(debTimer);
+    debTimer = setTimeout(runTranslation, delay || 120);
+  }
+
+  window.addEventListener("load", function(){
+    scheduleRun(150);
+    scheduleRun(900);
+  });
+
+  document.addEventListener("change", function(e){
+    if(e.target && e.target.id === "lang"){
+      scheduleRun(60);
+      scheduleRun(600);
+    }
+  }, true);
+
+  new MutationObserver(function(){
+    if(getLang() !== "en") scheduleRun(250);
+  }).observe(document.body, {childList: true, subtree: true});
 })();
 </script>
-<!--DP-KILL-GOOGTRANS-END-->
+<!--DP-CLEAN-I18N-END-->
 </body>
 </html>
 
