@@ -5914,6 +5914,37 @@ html[data-theme="light"] .dp-gold, body.light .dp-gold{
 })();
 </script>
 <!--D1ONLY-END-->
+<!--NOSCROLL-START-->
+<script>
+/* Remove inner scroll panels so the whole page scrolls as one */
+(function(){
+  var timer=null;
+  var KEEP=/^(SELECT|TEXTAREA|HTML|BODY|OPTION|INPUT)$/;
+  function apply(){
+    var all=document.body.querySelectorAll("*");
+    for(var i=0;i<all.length;i++){
+      var el=all[i];
+      if(KEEP.test(el.tagName)) continue;
+      if(el.classList.contains("dp-scroll")) continue;
+      if(el.closest("#tabs")) continue;
+      var cs=getComputedStyle(el);
+      if(cs.position==="fixed") continue;
+      var scrollsY=(cs.overflowY==="auto"||cs.overflowY==="scroll");
+      if(scrollsY && el.scrollHeight>el.clientHeight+4){
+        el.style.setProperty("overflow-y","visible","important");
+        el.style.setProperty("max-height","none","important");
+        el.style.setProperty("height","auto","important");
+      }
+    }
+  }
+  function schedule(){ clearTimeout(timer); timer=setTimeout(apply,150); }
+  window.addEventListener("load",function(){
+    apply(); setTimeout(apply,800); setTimeout(apply,2000); setTimeout(apply,4000);
+    new MutationObserver(schedule).observe(document.body,{childList:true,subtree:true});
+  });
+})();
+</script>
+<!--NOSCROLL-END-->
 </body>
 </html>
 
