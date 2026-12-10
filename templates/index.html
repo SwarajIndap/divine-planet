@@ -6306,35 +6306,36 @@ html body #c-vid-buy{background:linear-gradient(135deg,#fff0b0,#f0b73a)!importan
 <!--SHOPFIX-END-->
 <!--WELCOMEFIX-START-->
 <script>
-/* Fix Hindi and Marathi welcome banner grammar and spacing */
+/* Fix Hindi & Marathi welcome banner even when split across multiple HTML tags */
 (function(){
-  function getLang(){
+  var HI_TEXT = "\u0928\u092E\u0938\u094D\u0924\u0947! Divine Planet \u092E\u0947\u0902 \u0906\u092A\u0915\u093E \u0938\u094D\u0935\u093E\u0917\u0924 \u0939\u0948\u0964";
+  var MR_TEXT = "\u0928\u092E\u0938\u094D\u0915\u093E\u0930! Divine Planet \u092E\u0927\u094D\u092F\u0947 \u0906\u092A\u0932\u0947 \u0938\u094D\u0935\u093E\u0917\u0924 \u0906\u0939\u0947.";
+
+  function isMarathi(){
     var sel = document.getElementById("lang");
-    return sel ? (sel.value || "").toLowerCase() : "";
+    if(sel && /^(mr|marathi)$/i.test(sel.value || "")) return true;
+    var bodyTxt = document.body ? document.body.textContent : "";
+    return /\u0915\u0941\u0902\u0921\u0932\u0940|\u0935\u0930|\u0935\u0927\u0942|\u0906\u0939\u0947/.test(bodyTxt);
   }
+
   function fixWelcome(){
-    var lang = getLang();
-    var w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null), n;
-    while((n = w.nextNode())){
-      var p = n.parentElement;
-      if(!p || /^(SCRIPT|STYLE|TEXTAREA|INPUT)$/.test(p.tagName)) continue;
-      var t = n.nodeValue;
-      // Match broken Hindi/Marathi welcome string: नमस्ते! आपका स्वागत हैDivine Planet.
-      if(/\u0906\u092A\u0915\u093E\s*\u0938\u094D\u0935\u093E\u0917\u0924\s*\u0939\u0948\s*Divine\s*Planet\.?/i.test(t)){
-        if(lang === "mr" || lang === "marathi"){
-          n.nodeValue = "\u0928\u092E\u0938\u094D\u0915\u093E\u0930! Divine Planet \u092E\u0927\u094D\u092F\u0947 \u0906\u092A\u0932\u0947 \u0938\u094D\u0935\u093E\u0917\u0924 \u0906\u0939\u0947.";
-        } else {
-          n.nodeValue = "\u0928\u092E\u0938\u094D\u0924\u0947! Divine Planet \u092E\u0947\u0902 \u0906\u092A\u0915\u093E \u0938\u094D\u0935\u093E\u0917\u0924 \u0939\u0948\u0964";
+    var els = document.querySelectorAll("h1, h2, h3, p, div, span");
+    for(var i = 0; i < els.length; i++){
+      var el = els[i];
+      if(el.querySelector("input, select, button, table, svg")) continue;
+      var txt = (el.textContent || "").trim();
+      if(txt.length > 80) continue;
+      if(/(\u0906\u092A\u0915\u093E\s*\u0938\u094D\u0935\u093E\u0917\u0924|\u0906\u092A\u0932\u0947\s*\u0938\u094D\u0935\u093E\u0917\u0924).*Divine\s*Planet/i.test(txt)){
+        var target = isMarathi() ? MR_TEXT : HI_TEXT;
+        if(el.textContent !== target){
+          el.textContent = target;
         }
-      }
-      // Also catch if Marathi already has "आपले स्वागत आहे" in wrong word order
-      if(/\u0906\u092A\u0932\u0947\s*\u0938\u094D\u0935\u093E\u0917\u0924\s*\u0906\u0939\u0947\s*Divine\s*Planet\.?/i.test(t)){
-        n.nodeValue = "\u0928\u092E\u0938\u094D\u0915\u093E\u0930! Divine Planet \u092E\u0927\u094D\u092F\u0947 \u0906\u092A\u0932\u0947 \u0938\u094D\u0935\u093E\u0917\u0924 \u0906\u0939\u0947.";
       }
     }
   }
+
   fixWelcome();
-  setInterval(fixWelcome, 400);
+  setInterval(fixWelcome, 300);
   window.addEventListener("load", fixWelcome);
   document.addEventListener("change", function(e){
     if(e.target && e.target.id === "lang") setTimeout(fixWelcome, 150);
