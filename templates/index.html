@@ -6343,6 +6343,51 @@ html body #c-vid-buy{background:linear-gradient(135deg,#fff0b0,#f0b73a)!importan
 })();
 </script>
 <!--WELCOMEFIX-END-->
+<!--TITLEFONT-START-->
+<script>
+/* Keep the "Divine Planet" header font identical in English, Hindi, and Marathi */
+(function(){
+  var lockedFont = "";
+
+  function findTitle(){
+    var els = document.querySelectorAll("h1, h2, a, span, div");
+    for(var i = 0; i < els.length; i++){
+      var el = els[i];
+      if(el.children.length > 0) continue;
+      if(/^\s*Divine\s+Planet\s*$/i.test(el.textContent || "")){
+        return el;
+      }
+    }
+    return null;
+  }
+
+  function lockTitleFont(){
+    var el = findTitle();
+    if(!el) return;
+    var sel = document.getElementById("lang");
+    var lang = sel ? (sel.value || "").toLowerCase() : "en";
+
+    // Capture the English font family when in English, or use the page's primary display serif
+    if(!lockedFont && (!lang || lang === "en" || lang === "english")){
+      var cs = window.getComputedStyle(el);
+      if(cs && cs.fontFamily) lockedFont = cs.fontFamily;
+    }
+
+    var targetFont = lockedFont || "'Cinzel', 'Playfair Display', 'Cormorant Garamond', Georgia, serif";
+    el.style.setProperty("font-family", targetFont, "important");
+    el.style.setProperty("letter-spacing", "0.02em", "important");
+    el.style.setProperty("font-weight", "600", "important");
+  }
+
+  lockTitleFont();
+  setInterval(lockTitleFont, 400);
+  window.addEventListener("load", lockTitleFont);
+  document.addEventListener("change", function(e){
+    if(e.target && e.target.id === "lang") setTimeout(lockTitleFont, 150);
+  }, true);
+})();
+</script>
+<!--TITLEFONT-END-->
 </body>
 </html>
 
