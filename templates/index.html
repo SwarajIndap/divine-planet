@@ -507,7 +507,7 @@ async function translatePageContent() {
     const text = node.nodeValue.trim();
     if (!text || text === ORIGINAL_BRAND || text.length < 2) continue;
     if (node.parentElement?.closest("script,style,svg,code,textarea")) continue;
-    if (node.parentElement?.closest("#lang")) continue;
+    if (node.parentElement?.closest("#lang, header h1, select, #dp-astro-badge")) continue; if (/^(Divine Planet|HH|MM|AM|PM|SHOWROOM)$/i.test(text)) continue;
     nodes.push({node, text});
   }
 
@@ -579,7 +579,7 @@ const I18N = {
 const EN = {}; document.querySelectorAll("[data-i]").forEach(el => EN[el.dataset.i] = el.textContent);
 const EXTRA_I18N = {
 hi: {
-"Birth details":"जन्म विवरण",
+"Birth details":"जन्म विवरण","SHOWROOM":"शोरूम","TOOLS":"साधन",
 "Saved profile":"सहेजी गई प्रोफ़ाइल",
 "Date of birth":"जन्म तिथि",
 "Time of birth":"जन्म समय",
@@ -650,7 +650,7 @@ hi: {
 "None of the checked yogas are formed.":"जांचे गए योगों में से कोई योग नहीं बना है।"
 },
 mr: {
-"Birth details":"जन्म तपशील",
+"Birth details":"जन्म तपशील","SHOWROOM":"शोरूम","TOOLS":"साधने",
 "Saved profile":"जतन केलेले प्रोफाइल",
 "Date of birth":"जन्म तारीख",
 "Time of birth":"जन्म वेळ",
@@ -745,7 +745,7 @@ function translateStatic(lang) {
     });
   });
 }
-function setLang(l){ document.documentElement.lang = l; const d = {};
+function setLang(l){ document.documentElement.lang = l; const d = I18N[l] || {};
   document.querySelectorAll("[data-i]").forEach(el => el.textContent = d[el.dataset.i] || EN[el.dataset.i]); translateStatic(l); store.set("lang", l); }
 $("#lang").onchange = e => setLang(e.target.value);
 
@@ -6571,51 +6571,6 @@ $htmlBlock = @'
 })();
 </script>
 <!--ASTROSTATUS-END-->
-<!--SHOWROOM-I18N-START-->
-<script>
-(function(){
-  var WORDS = {
-    en: "SHOWROOM",
-    hi: "\u0936\u094B\u0930\u0942\u092E",
-    mr: "\u0936\u094B\u0930\u0942\u092E"
-  };
-
-  function getLang(){
-    var sel = document.getElementById("lang");
-    if(!sel) return "en";
-    var v = (sel.value || "").toLowerCase();
-    if(v === "mr" || v === "marathi") return "mr";
-    if(v === "hi" || v === "hindi") return "hi";
-    return "en";
-  }
-
-  function updateShowroom(){
-    var word = WORDS[getLang()] || WORDS.en;
-    var buttons = document.querySelectorAll("a, button");
-    for(var i = 0; i < buttons.length; i++){
-      var btn = buttons[i];
-      if(/SHOWROOM|\u0936\u094B\u0930\u0942\u092E/i.test(btn.textContent || "") && (btn.textContent || "").length <= 30){
-        var walker = document.createTreeWalker(btn, NodeFilter.SHOW_TEXT, null, false);
-        var node;
-        while((node = walker.nextNode())){
-          if(/SHOWROOM|\u0936\u094B\u0930\u0942\u092E/i.test(node.nodeValue)){
-            node.nodeValue = node.nodeValue.replace(/SHOWROOM|\u0936\u094B\u0930\u0942\u092E/i, word);
-          }
-        }
-      }
-    }
-  }
-
-  window.addEventListener("load", function(){
-    updateShowroom();
-    setTimeout(updateShowroom, 300);
-  });
-  document.addEventListener("change", function(e){
-    if(e.target && e.target.id === "lang") setTimeout(updateShowroom, 80);
-  }, true);
-})();
-</script>
-<!--SHOWROOM-I18N-END-->
 </body>
 </html>
 
