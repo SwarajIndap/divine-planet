@@ -7086,7 +7086,11 @@ header h1 {
             if(data[0][i] && data[0][i][0]) out += data[0][i][0];
           }
         }
-        out = (out || text).replace(/दिव्य ग्रह/g, "Divine Planet");
+                out = (out || text)
+          .replace(/दिव्य ग्रह/g, "Divine Planet")
+          .replace(/शेर्षी प्रबंधन/g, "सहेजी गई प्रोफ़ाइल")
+          .replace(/लटके हुए ताले/g, "कुंडली बनाएं")
+          .replace(/^हाल$/g, "अक्षांश");
         try { localStorage.setItem(ck, out); } catch(e){}
         return out;
       })
@@ -7146,6 +7150,20 @@ header h1 {
               }
             });
           })(inp, origPh);
+        }
+      }
+
+      // Explicitly translate ✦ SHOWROOM and ✦ Tools buttons regardless of inner span/casing
+      var actionBtns = document.querySelectorAll("button, a");
+      for(var a = 0; a < actionBtns.length; a++){
+        var ab = actionBtns[a];
+        var rawTxt = (ab.textContent || "").trim();
+        if(/showroom/i.test(rawTxt) && rawTxt.length < 20){
+          var wantSr = lang === "en" ? "✦ SHOWROOM" : "✦ शोरूम";
+          if(rawTxt !== wantSr) ab.textContent = wantSr;
+        } else if(/\btools\b|साधन|साधने/i.test(rawTxt) && rawTxt.length < 20){
+          var wantTl = lang === "mr" ? "✦ साधने" : (lang === "hi" ? "✦ साधन" : "✦ Tools");
+          if(rawTxt !== wantTl) ab.textContent = wantTl;
         }
       }
 
