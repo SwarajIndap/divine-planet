@@ -50,27 +50,29 @@ def health():
 
 # --- ASTRO STATUS START ---
 import json as _json
+import time as _time
 
 _STATUS_FILE = ROOT / "data" / "astro_status.json"
 _ADMIN_PIN = os.environ.get("ASTRO_ADMIN_PIN", "7860")
-_ASTRO_STATE = {"status": "offline"}
+_ASTRO_STATE = {"status": "offline", "updated_at": 0.0}
+_AUTO_OFFLINE_SEC = 60
 
-try:
-    if _STATUS_FILE.exists():
-        _ASTRO_STATE["status"] = _json.loads(_STATUS_FILE.read_text(encoding="utf-8")).get("status", "offline")
-except Exception:
-    pass
+def _current_astro_status():
+    st = _ASTRO_STATE["status"]
+    if st in ("online", "busy") and (_time.time() - _ASTRO_STATE["updated_at"]) > _AUTO_OFFLINE_SEC:
+        _ASTRO_STATE["status"] = "offline"
+        return "offline"
+    return st
 
 
-# --- ASTRO ADMIN ROUTE START ---
 @app.get("/admin7860")
 def admin_shortcut():
     return html((ROOT / "templates" / "index.html").read_text(encoding="utf-8"))
-# --- ASTRO ADMIN ROUTE END ---
+
 
 @app.get("/api/astro-status")
 def astro_status_get():
-    return jsonify({"ok": True, "status": _ASTRO_STATE["status"]})
+    return jsonify({"ok": True, "status": _current_astro_status()})
 
 
 @app.post("/api/astro-status")
@@ -80,9 +82,14 @@ def astro_status_post():
     st = str(body.get("status", "")).strip().lower()
     if pin != _ADMIN_PIN:
         return jsonify({"ok": False, "error": "Wrong PIN"}, 403)
+    if st == "ping":
+        if _ASTRO_STATE["status"] in ("online", "busy"):
+            _ASTRO_STATE["updated_at"] = _time.time()
+        return jsonify({"ok": True, "status": _current_astro_status()})
     if st not in ("online", "busy", "offline"):
         return jsonify({"ok": False, "error": "Invalid status"}, 400)
     _ASTRO_STATE["status"] = st
+    _ASTRO_STATE["updated_at"] = _time.time() if st in ("online", "busy") else 0.0
     try:
         _STATUS_FILE.parent.mkdir(parents=True, exist_ok=True)
         _STATUS_FILE.write_text(_json.dumps({"status": st}), encoding="utf-8")

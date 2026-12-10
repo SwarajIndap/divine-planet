@@ -6461,8 +6461,7 @@ $htmlBlock = @'
   var tapTimer = null;
 
   function isUnlocked(){
-    return window.location.search.indexOf("admin=1") !== -1 ||
-           window.location.pathname === "/admin7860" ||
+    return window.location.pathname === "/admin7860" ||
            localStorage.getItem("dp_astro_unlocked") === "1";
   }
 
@@ -6473,6 +6472,44 @@ $htmlBlock = @'
     if(v === "mr" || v === "marathi") return "mr";
     if(v === "hi" || v === "hindi") return "hi";
     return "en";
+  }
+
+  function sendStatus(st, pin, silent){
+    return fetch("/api/astro-status", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({pin: pin, status: st}),
+      keepalive: true
+    }).then(function(r){ return r.json(); }).then(function(d){
+      if(d && d.ok){
+        localStorage.setItem("dp_astro_pin", pin);
+        localStorage.setItem("dp_astro_unlocked", "1");
+        currentState = d.status;
+        ensureBadge();
+      } else if(!silent){
+        localStorage.removeItem("dp_astro_pin");
+        alert("Wrong PIN");
+      }
+    }).catch(function(){});
+  }
+
+  function goOfflineBeacon(){
+    if(!isUnlocked()) return;
+    if(currentState !== "online" && currentState !== "busy") return;
+    var pin = localStorage.getItem("dp_astro_pin");
+    if(!pin) return;
+    var payload = JSON.stringify({pin: pin, status: "offline"});
+    if(navigator.sendBeacon){
+      var blob = new Blob([payload], {type: "application/json"});
+      navigator.sendBeacon("/api/astro-status", blob);
+    } else {
+      fetch("/api/astro-status", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: payload,
+        keepalive: true
+      }).catch(function(){});
+    }
   }
 
   function renderControls(b){
@@ -6512,7 +6549,9 @@ $htmlBlock = @'
 
       b.addEventListener("click", function(e){
         if(e.target && e.target.getAttribute("data-lock")){
+          goOfflineBeacon();
           localStorage.removeItem("dp_astro_unlocked");
+          localStorage.removeItem("dp_astro_pin");
           renderControls(b);
           return;
         }
@@ -6520,24 +6559,9 @@ $htmlBlock = @'
         if(st){
           var pin = localStorage.getItem("dp_astro_pin") || prompt("Enter Santosh Admin PIN:");
           if(!pin) return;
-          fetch("/api/astro-status", {
-            method: "POST",
-            headers: {"Content-Type": "application/json"},
-            body: JSON.stringify({pin: pin, status: st})
-          }).then(function(r){ return r.json(); }).then(function(d){
-            if(d && d.ok){
-              localStorage.setItem("dp_astro_pin", pin);
-              localStorage.setItem("dp_astro_unlocked", "1");
-              currentState = d.status;
-              ensureBadge();
-            } else {
-              localStorage.removeItem("dp_astro_pin");
-              alert("Wrong PIN");
-            }
-          });
+          sendStatus(st, pin, false);
           return;
         }
-        // 5 quick taps on the pill unlocks admin buttons on this device
         if(!isUnlocked()){
           tapCount++;
           clearTimeout(tapTimer);
@@ -6554,7 +6578,7 @@ $htmlBlock = @'
         }
       });
     }
-    if(window.location.search.indexOf("admin=1") !== -1 || window.location.pathname === "/admin7860"){
+    if(window.location.pathname === "/admin7860"){
       localStorage.setItem("dp_astro_unlocked", "1");
     }
     renderControls(b);
@@ -6570,7 +6594,23 @@ $htmlBlock = @'
       .catch(function(){});
   }
 
-  window.addEventListener("load", function(){ ensureBadge(); fetchStatus(); setInterval(fetchStatus, 10000); });
+  function heartbeat(){
+    if(!isUnlocked()) return;
+    if(currentState !== "online" && currentState !== "busy") return;
+    var pin = localStorage.getItem("dp_astro_pin");
+    if(!pin) return;
+    sendStatus("ping", pin, true);
+  }
+
+  window.addEventListener("pagehide", goOfflineBeacon);
+  window.addEventListener("beforeunload", goOfflineBeacon);
+
+  window.addEventListener("load", function(){
+    ensureBadge();
+    fetchStatus();
+    setInterval(fetchStatus, 10000);
+    setInterval(heartbeat, 20000);
+  });
   document.addEventListener("change", function(e){ if(e.target && e.target.id === "lang") setTimeout(ensureBadge, 100); }, true);
 })();
 </script>
