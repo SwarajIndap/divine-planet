@@ -449,7 +449,7 @@ html{scroll-behavior:auto} #galaxy,#galaxy canvas{will-change:transform;transfor
       <div class="notice" id="c-pay-out" style="display:none"></div></div>
     <div class="card"><div class="tag">Video call</div><h2 style="margin-top:4px">Live video consultation</h2>
       <p class="muted tk-lead">A private, one-to-one session with our astrologer. Your &#8377;1500 ticket covers one complete consultation, by video or by phone. When the session ends, simply book a new ticket whenever you wish to speak again.</p>
-      <div class="btnrow"><button class="primary" id="c-vid-buy">Buy ticket &#8377;1500</button><button class="primary tk-off" id="c-vid">Start video call</button><button class="tk-off" id="c-vid-end">End consultation</button><a class="btn" id="c-wa" target="_blank" rel="noopener noreferrer">WhatsApp chat</a></div>
+      <div class="btnrow"><button class="primary" id="c-vid-buy">Buy ticket &#8377;1500</button><button class="primary tk-off" id="c-vid">Start video call</button><button class="tk-off" id="c-vid-end">End consultation</button><a class="btn" id="c-wa" data-tk="lock" aria-disabled="true" tabindex="-1" title="Buy a ticket to unlock" target="_blank" rel="noopener noreferrer">WhatsApp chat</a></div>
       <div class="notice" id="c-vid-out" style="display:none"></div></div>
     <div class="card"><div class="tag">Phone</div><h2 style="margin-top:4px">Call directly</h2>
       <p class="muted" id="c-locknote">Phone and WhatsApp calls open once you hold a consultation ticket.</p>
@@ -1040,7 +1040,7 @@ const TK = {get(){ try { return localStorage.getItem("dp_vticket") || ""; } catc
 function tkUI(mode){
   const sw = (id, on) => $(id).classList.toggle("tk-off", !on);
   sw("#c-vid-buy", mode === "none"); sw("#c-vid", mode === "ready"); sw("#c-vid-end", mode === "active");
-  sw("#c-callbox", mode !== "none"); sw("#c-locknote", mode === "none"); sw("#c-vid-end", mode !== "none");
+  sw("#c-callbox", mode !== "none"); sw("#c-locknote", mode === "none"); sw("#c-vid-end", mode !== "none"); { const w = $("#c-wa"), off = mode === "none"; off ? w.setAttribute("data-tk","lock") : w.removeAttribute("data-tk"); w.setAttribute("aria-disabled", off); w.tabIndex = off ? -1 : 0; w.title = off ? "Buy a ticket to unlock" : ""; }
 }
 function tkRoom(r){
   const out = $("#c-vid-out"); out.style.display = "block";
@@ -6189,6 +6189,7 @@ html body #c-vid-buy{background:linear-gradient(135deg,#fff0b0,#f0b73a)!importan
 })();
 </script>
 <!--TICKETBOX-END-->
+<style>/* tk-lock */ html body #c-wa[data-tk="lock"]{opacity:.4!important;filter:grayscale(1)!important;pointer-events:none!important}</style>
 </body>
 </html>
 
