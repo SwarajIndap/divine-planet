@@ -6269,6 +6269,27 @@ html body #c-vid-buy{background:linear-gradient(135deg,#fff0b0,#f0b73a)!importan
 })();
 </script>
 <!--SAVEFIX-END-->
+<!--SHOPFIX-START-->
+<script>
+/* Change SHOP button text to SHOWROOM */
+(function(){
+  function fix(){
+    var w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null), n, list = [];
+    while((n = w.nextNode())){
+      var p = n.parentElement;
+      if(!p || /^(SCRIPT|STYLE|TEXTAREA|INPUT)$/.test(p.tagName)) continue;
+      if(/\bSHOP\b/.test(n.nodeValue)) list.push(n);
+    }
+    list.forEach(function(node){
+      node.nodeValue = node.nodeValue.replace(/\bSHOP\b/g, "SHOWROOM");
+    });
+  }
+  fix();
+  window.addEventListener("load", function(){ fix(); setTimeout(fix, 500); setTimeout(fix, 1500); });
+  document.addEventListener("click", function(){ setTimeout(fix, 250); setTimeout(fix, 1000); }, true);
+})();
+</script>
+<!--SHOPFIX-END-->
 </body>
 </html>
 
