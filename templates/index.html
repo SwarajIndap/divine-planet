@@ -5916,25 +5916,44 @@ html[data-theme="light"] .dp-gold, body.light .dp-gold{
 <!--D1ONLY-END-->
 <!--NOSCROLL-START-->
 <script>
-/* Remove inner scroll panels so the whole page scrolls as one */
+/* Open the chart area fully: no clipping, no inner scrollbar */
 (function(){
   var timer=null;
-  var KEEP=/^(SELECT|TEXTAREA|HTML|BODY|OPTION|INPUT)$/;
-  function apply(){
+  function findRashi(){
     var all=document.body.querySelectorAll("*");
     for(var i=0;i<all.length;i++){
       var el=all[i];
-      if(KEEP.test(el.tagName)) continue;
-      if(el.classList.contains("dp-scroll")) continue;
-      if(el.closest("#tabs")) continue;
-      var cs=getComputedStyle(el);
-      if(cs.position==="fixed") continue;
-      var scrollsY=(cs.overflowY==="auto"||cs.overflowY==="scroll");
-      if(scrollsY && el.scrollHeight>el.clientHeight+4){
-        el.style.setProperty("overflow-y","visible","important");
-        el.style.setProperty("max-height","none","important");
-        el.style.setProperty("height","auto","important");
-      }
+      if(el.children.length===0 && /^\s*Rashi\s*\(D1\)/i.test(el.textContent||"")) return el;
+    }
+    return null;
+  }
+  function open(el){
+    el.style.setProperty("overflow","visible","important");
+    el.style.setProperty("overflow-y","visible","important");
+    el.style.setProperty("max-height","none","important");
+    el.style.setProperty("height","auto","important");
+  }
+  function apply(){
+    var r=findRashi(); if(!r) return;
+    var up=r.parentElement;
+    while(up && up!==document.body && up!==document.documentElement){
+      var cs=getComputedStyle(up);
+      if(cs.position!=="fixed") open(up);
+      up=up.parentElement;
+    }
+    var svgs=r.parentElement ? r.parentElement.querySelectorAll("svg") : [];
+    for(var i=0;i<svgs.length;i++){
+      var s=svgs[i];
+      if(s.closest("button")) continue;
+      s.style.setProperty("overflow","visible","important");
+      s.style.setProperty("height","auto","important");
+      s.style.setProperty("max-height","none","important");
+      var p=s.parentElement; if(p) open(p);
+    }
+    var sib=r.parentElement ? r.parentElement.querySelectorAll("*") : [];
+    for(var k=0;k<sib.length;k++){
+      var c=getComputedStyle(sib[k]);
+      if((c.overflowY==="auto"||c.overflowY==="scroll"||c.overflowY==="hidden") && sib[k].tagName!=="SELECT" && !sib[k].closest("button")) open(sib[k]);
     }
   }
   function schedule(){ clearTimeout(timer); timer=setTimeout(apply,150); }
