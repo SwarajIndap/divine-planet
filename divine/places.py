@@ -8,7 +8,6 @@ from typing import Any
 
 _CACHE: dict[str, list[dict[str, Any]]] = {}
 
-# Keep existing local cities as instant offline/fallback data
 try:
     import importlib.util as _ilu
     from pathlib import Path as _Path
@@ -27,7 +26,7 @@ except Exception:
     _LOCAL_SEARCH = None
 
 
-def _guess_tz(lon: float, country_code: str = "") -> str:
+def _resolve_tz(lat: float, lon: float, country_code: str = "") -> str:
     cc = (country_code or "").upper()
     if cc == "IN":
         return "Asia/Kolkata"
@@ -39,22 +38,6 @@ def _guess_tz(lon: float, country_code: str = "") -> str:
         return "Asia/Dubai"
     if cc == "GB":
         return "Europe/London"
-    # Approximate timezone offset from longitude when timezonefinder isn't installed
-    try:
-        from timezonefinder import TimezoneFinder  # type: ignore
-        return TimezoneFinder().timezone_at(lng=lon, lat=0) or "UTC"
-    except Exception:
-        offset = round(lon / 15.0)
-        if offset == 0:
-            return "UTC"
-        sign = "-" if offset > 0 else "+"
-        return f"Etc/GMT{sign}{abs(offset)}"
-
-
-def _resolve_tz(lat: float, lon: float, country_code: str = "") -> str:
-    cc = (country_code or "").upper()
-    if cc == "IN":
-        return "Asia/Kolkata"
     try:
         from timezonefinder import TimezoneFinder  # type: ignore
         tz = TimezoneFinder().timezone_at(lng=lon, lat=lat)
@@ -62,7 +45,11 @@ def _resolve_tz(lat: float, lon: float, country_code: str = "") -> str:
             return tz
     except Exception:
         pass
-    return _guess_tz(lon, cc)
+    offset = round(lon / 15.0)
+    if offset == 0:
+        return "UTC"
+    sign = "-" if offset > 0 else "+"
+    return f"Etc/GMT{sign}{abs(offset)}"
 
 
 def _format_photon(feat: dict[str, Any]) -> dict[str, Any] | None:
@@ -73,7 +60,14 @@ def _format_photon(feat: dict[str, Any]) -> dict[str, Any] | None:
         return None
     lon, lat = float(coords[0]), float(coords[1])
 
-    name = props.get("name") or props.get("city") or props.get("town") or props.get("village") or ""
+    name = (
+        props.get("name")
+        or props.get("city")
+        or props.get("town")
+        or props.get("village")
+        or props.get("suburb")
+        or ""
+    )
     if not name:
         return None
 
@@ -84,11 +78,14 @@ def _format_photon(feat: dict[str, Any]) -> dict[str, Any] | None:
             parts.append(val)
 
     label = ", ".join(parts)
+    sub = ", ".join(parts[1:]) if len(parts) > 1 else ""
     cc = props.get("countrycode", "")
     tz = _resolve_tz(lat, lon, cc)
     return {
         "name": label,
         "label": label,
+        "title": name,
+        "subtitle": sub,
         "city": name,
         "state": props.get("state", ""),
         "country": props.get("country", ""),
@@ -120,9 +117,17 @@ def _search_photon(q: str, limit: int = 10) -> list[dict[str, Any]]:
 def _search_nominatim(q: str, limit: int = 8) -> list[dict[str, Any]]:
     url = (
         "https://nominatim.openstreetmap.org/search?"
-        + urllib.parse.urlencode({"q": q, "format": "jsonv2", "addressdetails": 1, "limit": limit, "accept-language": "en"})
+        + urllib.parse.urlencode({
+            "q": q,
+            "format": "jsonv2",
+            "addressdetails": 1,
+            "limit": limit,
+            "accept-language": "en",
+        })
     )
-    req = urllib.request.Request(url, headers={"User-Agent": "DivinePlanetAstro/1.0 (contact@divineplanet.in)"})
+    req = urllib.request.Request(
+        url, headers={"User-Agent": "DivinePlanetAstro/1.0 (contact@divineplanet.in)"}
+    )
     with urllib.request.urlopen(req, timeout=4) as resp:
         rows = json.loads(resp.read().decode("utf-8"))
     results: list[dict[str, Any]] = []
@@ -132,7 +137,19 @@ def _search_nominatim(q: str, limit: int = 8) -> list[dict[str, Any]]:
         lon = float(r["lon"])
         addr = r.get("address") or {}
         cc = addr.get("country_code", "")
-        label = r.get("display_name", "")
+        primary = (
+            addr.get("city")
+            or addr.get("town")
+            or addr.get("village")
+            or addr.get("suburb")
+            or r.get("name", "")
+        )
+        parts = [p for p in [primary, addr.get("state_district"), addr.get("state"), addr.get("country")] if p]
+        dedup_parts: list[str] = []
+        for p in parts:
+            if p not in dedup_parts:
+                dedup_parts.append(p)
+        label = ", ".join(dedup_parts) if dedup_parts else r.get("display_name", "")
         if not label or label in seen:
             continue
         seen.add(label)
@@ -140,7 +157,9 @@ def _search_nominatim(q: str, limit: int = 8) -> list[dict[str, Any]]:
         results.append({
             "name": label,
             "label": label,
-            "city": addr.get("city") or addr.get("town") or addr.get("village") or r.get("name", ""),
+            "title": dedup_parts[0] if dedup_parts else label,
+            "subtitle": ", ".join(dedup_parts[1:]) if len(dedup_parts) > 1 else "",
+            "city": primary,
             "state": addr.get("state", ""),
             "country": addr.get("country", ""),
             "lat": round(lat, 5),

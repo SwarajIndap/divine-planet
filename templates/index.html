@@ -506,8 +506,8 @@ async function translatePageContent() {
   while ((node = walker.nextNode())) {
     const text = node.nodeValue.trim();
     if (!text || text === ORIGINAL_BRAND || text.length < 2) continue;
-    if (node.parentElement?.closest("script,style,svg,code,textarea")) continue;
-    if (node.parentElement?.closest("#lang, header h1, select, #dp-astro-badge")) continue; if (/^(Divine Planet|HH|MM|AM|PM)$/i.test(text)) continue;
+    if (node.parentElement?.closest("#lang, header h1, select, #dp-astro-badge, #dp-gmaps-drop")) continue; if (/^(Divine Planet|HH|MM|AM|PM)$/i.test(text)) continue;
+    if (node.parentElement?.closest("#lang, header h1, select, #dp-astro-badge, #dp-gmaps-drop")) continue; if (/^(Divine Planet|HH|MM|AM|PM)$/i.test(text)) continue; if (/^(Divine Planet|HH|MM|AM|PM)$/i.test(text)) continue;
     nodes.push({node, text});
   }
 
@@ -579,7 +579,7 @@ const I18N = {
 const EN = {}; document.querySelectorAll("[data-i]").forEach(el => EN[el.dataset.i] = el.textContent);
 const EXTRA_I18N = {
 hi: {
-"Birth details":"जन्म विवरण", "SHOWROOM": "शोरूम", "Showroom": "शोरूम", "Saved profile": "सहेजी गई प्रोफ़ाइल", "Namaste! Welcome to Divine Planet.": "नमस्ते! Divine Planet में आपका स्वागत है।", "SHOWROOM": "शोरूम", "Showroom": "शोरूम", "Saved profile": "सहेजी गई प्रोफ़ाइल", "Namaste! Welcome to Divine Planet.": "नमस्ते! Divine Planet में आपका स्वागत है।", "SHOWROOM": "शोरूम", "TOOLS": "साधन","SHOWROOM":"शोरूम","TOOLS":"साधन",
+"Birth details":"जन्म विवरण", "Saved profile": "सहेजी गई प्रोफ़ाइल", "Namaste! Welcome to Divine Planet.": "नमस्ते! Divine Planet में आपका स्वागत है।", "SHOWROOM": "शोरूम", "Showroom": "शोरूम", "SHOWROOM": "शोरूम", "Showroom": "शोरूम", "Saved profile": "सहेजी गई प्रोफ़ाइल", "Namaste! Welcome to Divine Planet.": "नमस्ते! Divine Planet में आपका स्वागत है।", "SHOWROOM": "शोरूम", "Showroom": "शोरूम", "Saved profile": "सहेजी गई प्रोफ़ाइल", "Namaste! Welcome to Divine Planet.": "नमस्ते! Divine Planet में आपका स्वागत है।", "SHOWROOM": "शोरूम", "TOOLS": "साधन","SHOWROOM":"शोरूम","TOOLS":"साधन",
 "Saved profile":"सहेजी गई प्रोफ़ाइल",
 "Date of birth":"जन्म तिथि",
 "Time of birth":"जन्म समय",
@@ -650,7 +650,7 @@ hi: {
 "None of the checked yogas are formed.":"जांचे गए योगों में से कोई योग नहीं बना है।"
 },
 mr: {
-"Birth details":"जन्म तपशील", "SHOWROOM": "शोरूम", "Showroom": "शोरूम", "Saved profile": "जतन केलेली प्रोफाइल", "Namaste! Welcome to Divine Planet.": "नमस्कार! Divine Planet मध्ये आपले स्वागत आहे.", "SHOWROOM": "शोरूम", "Showroom": "शोरूम", "Saved profile": "जतन केलेली प्रोफाइल", "Namaste! Welcome to Divine Planet.": "नमस्कार! Divine Planet मध्ये आपले स्वागत आहे.", "SHOWROOM": "शोरूम", "TOOLS": "साधने","SHOWROOM":"शोरूम","TOOLS":"साधने",
+"Birth details":"जन्म तपशील", "Saved profile": "जतन केलेली प्रोफाइल", "Namaste! Welcome to Divine Planet.": "नमस्कार! Divine Planet मध्ये आपले स्वागत आहे.", "SHOWROOM": "शोरूम", "Showroom": "शोरूम", "SHOWROOM": "शोरूम", "Showroom": "शोरूम", "Saved profile": "जतन केलेली प्रोफाइल", "Namaste! Welcome to Divine Planet.": "नमस्कार! Divine Planet मध्ये आपले स्वागत आहे.", "SHOWROOM": "शोरूम", "Showroom": "शोरूम", "Saved profile": "जतन केलेली प्रोफाइल", "Namaste! Welcome to Divine Planet.": "नमस्कार! Divine Planet मध्ये आपले स्वागत आहे.", "SHOWROOM": "शोरूम", "TOOLS": "साधने","SHOWROOM":"शोरूम","TOOLS":"साधने",
 "Saved profile":"जतन केलेले प्रोफाइल",
 "Date of birth":"जन्म तारीख",
 "Time of birth":"जन्म वेळ",
@@ -6571,6 +6571,232 @@ $htmlBlock = @'
 })();
 </script>
 <!--ASTROSTATUS-END-->
+<!--DP-MASTER-FIX-START-->
+<style>
+#dp-gmaps-drop {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% + 4px);
+  background: #0d1326;
+  border: 1px solid rgba(245, 183, 46, 0.45);
+  border-radius: 10px;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.65);
+  z-index: 9999;
+  max-height: 260px;
+  overflow-y: auto;
+  display: none;
+}
+.dp-gmaps-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 9px 12px;
+  cursor: pointer;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  text-align: left;
+}
+.dp-gmaps-item:last-child { border-bottom: none; }
+.dp-gmaps-item:hover, .dp-gmaps-item.active {
+  background: rgba(245, 183, 46, 0.16);
+}
+.dp-gmaps-pin {
+  color: #f5b72e;
+  font-size: 14px;
+  line-height: 1.3;
+  flex-shrink: 0;
+}
+.dp-gmaps-main {
+  color: #f8fafc;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+.dp-gmaps-sub {
+  color: #94a3b8;
+  font-size: 11.5px;
+  margin-top: 2px;
+  line-height: 1.2;
+}
+</style>
+<script>
+(function(){
+  // 1. Clean leaf-node translation fix for SHOWROOM & mistranslated phrases
+  var FIX_MAP = {
+    hi: {
+      "SHOWROOM": "\u0936\u094B\u0930\u0942\u092E",
+      "Showroom": "\u0936\u094B\u0930\u0942\u092E",
+      "\u0938\u0930\u094D\u091F\u093F\u092B\u093F\u0915\u0947\u091F \u092A\u094D\u0930\u094B\u092B\u093C\u093E\u0907\u0932": "\u0938\u0939\u0947\u091C\u0940 \u0917\u0908 \u092A\u094D\u0930\u094B\u092B\u093C\u093E\u0907\u0932",
+      "Saved profile": "\u0938\u0939\u0947\u091C\u0940 \u0917\u0908 \u092A\u094D\u0930\u094B\u092B\u093C\u093E\u0907\u0932",
+      "\u0928\u092E\u0938\u094D\u0924\u0947! \u0926\u093F\u0935\u094D\u092F \u0917\u094D\u0930\u0939 \u092E\u0947\u0902 \u0906\u092A\u0915\u093E \u0938\u094D\u0935\u093E\u0917\u0924 \u0939\u0948\u0964": "\u0928\u092E\u0938\u094D\u0924\u0947! Divine Planet \u092E\u0947\u0902 \u0906\u092A\u0915\u093E \u0938\u094D\u0935\u093E\u0917\u0924 \u0939\u0948\u0964",
+      "\u090F\u091A\u090F\u091A": "HH",
+      "\u090F\u092E\u090F\u092E": "MM",
+      "\u090F\u090F\u092E": "AM",
+      "\u092A\u0940\u090F\u092E": "PM"
+    },
+    mr: {
+      "SHOWROOM": "\u0936\u094B\u0930\u0942\u092E",
+      "Showroom": "\u0936\u094B\u0930\u0942\u092E",
+      "Saved profile": "\u091C\u0924\u0928 \u0915\u0947\u0932\u0947\u0932\u0940 \u092A\u094D\u0930\u094B\u092B\u093E\u0907\u0932",
+      "\u0928\u092E\u0938\u094D\u0915\u093E\u0930! \u0926\u093F\u0935\u094D\u092F \u0917\u094D\u0930\u0939 \u092E\u0927\u094D\u092F\u0947 \u0906\u092A\u0932\u0947 \u0938\u094D\u0935\u093E\u0917\u0924 \u0906\u0939\u0947.": "\u0928\u092E\u0938\u094D\u0915\u093E\u0930! Divine Planet \u092E\u0927\u094D\u092F\u0947 \u0906\u092A\u0932\u0947 \u0938\u094D\u0935\u093E\u0917\u0924 \u0906\u0939\u0947.",
+      "\u090F\u091A\u090F\u091A": "HH",
+      "\u090F\u092E\u090F\u092E": "MM",
+      "\u090F\u090F\u092E": "AM",
+      "\u092A\u0940\u090F\u092E": "PM"
+    },
+    en: {
+      "\u0936\u094B\u0930\u0942\u092E": "SHOWROOM"
+    }
+  };
+
+  function getLang(){
+    var sel = document.getElementById("lang");
+    if(!sel) return "en";
+    var v = (sel.value || "").toLowerCase();
+    if(v === "mr" || v === "marathi") return "mr";
+    if(v === "hi" || v === "hindi") return "hi";
+    return "en";
+  }
+
+  function applyTextFixes(){
+    var map = FIX_MAP[getLang()];
+    if(!map) return;
+    var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
+    var node;
+    while((node = walker.nextNode())){
+      if(!node.parentElement) continue;
+      if(node.parentElement.closest("script,style,textarea,input,#dp-gmaps-drop")) continue;
+      var trimmed = (node.nodeValue || "").trim();
+      if(trimmed && Object.prototype.hasOwnProperty.call(map, trimmed)){
+        var nextVal = node.nodeValue.replace(trimmed, map[trimmed]);
+        if(node.nodeValue !== nextVal) node.nodeValue = nextVal;
+      }
+    }
+  }
+
+  // 2. Google Maps-style Place Autocomplete for Birth Place input
+  function initGoogleStylePlaceSearch(){
+    var placeInput = document.getElementById("place") ||
+                     document.querySelector('input[placeholder*="town" i], input[placeholder*="city" i], input[placeholder*="place" i]');
+    if(!placeInput || placeInput.dataset.dpGmapsInit === "1") return;
+    placeInput.dataset.dpGmapsInit = "1";
+    placeInput.setAttribute("autocomplete", "off");
+
+    var parent = placeInput.parentElement;
+    if(parent && getComputedStyle(parent).position === "static"){
+      parent.style.position = "relative";
+    }
+
+    var drop = document.createElement("div");
+    drop.id = "dp-gmaps-drop";
+    parent.appendChild(drop);
+
+    var timer = null;
+    var items = [];
+    var activeIdx = -1;
+
+    function closeDrop(){
+      drop.style.display = "none";
+      activeIdx = -1;
+    }
+
+    function selectPlace(item){
+      placeInput.value = item.name || item.label || "";
+      var latEl = document.getElementById("lat") || document.querySelector('input[name="latitude"], input[id*="lat" i]');
+      var lonEl = document.getElementById("lon") || document.querySelector('input[name="longitude"], input[id*="lon" i]');
+      var tzEl  = document.getElementById("tz")  || document.querySelector('input[name="timezone"], select[name="timezone"], input[id*="tz" i]');
+      if(latEl && item.lat != null){ latEl.value = item.lat; latEl.dispatchEvent(new Event("change", {bubbles:true})); }
+      if(lonEl && item.lon != null){ lonEl.value = item.lon; lonEl.dispatchEvent(new Event("change", {bubbles:true})); }
+      if(tzEl && (item.tz || item.timezone)){ tzEl.value = item.tz || item.timezone; tzEl.dispatchEvent(new Event("change", {bubbles:true})); }
+      placeInput.dispatchEvent(new Event("change", {bubbles:true}));
+      closeDrop();
+    }
+
+    function renderDrop(list){
+      items = list || [];
+      activeIdx = -1;
+      if(!items.length){ closeDrop(); return; }
+      drop.innerHTML = "";
+      items.forEach(function(item, idx){
+        var row = document.createElement("div");
+        row.className = "dp-gmaps-item";
+        var fullName = item.name || item.label || "";
+        var title = item.title || fullName.split(",")[0];
+        var sub = item.subtitle || fullName.split(",").slice(1).join(",").trim();
+        row.innerHTML =
+          '<span class="dp-gmaps-pin">\uD83D\uDCCD</span>' +
+          '<div><div class="dp-gmaps-main"></div>' +
+          (sub ? '<div class="dp-gmaps-sub"></div>' : '') +
+          '</div>';
+        row.querySelector(".dp-gmaps-main").textContent = title;
+        if(sub) row.querySelector(".dp-gmaps-sub").textContent = sub;
+        row.addEventListener("mousedown", function(e){
+          e.preventDefault();
+          selectPlace(item);
+        });
+        drop.appendChild(row);
+      });
+      drop.style.display = "block";
+    }
+
+    placeInput.addEventListener("input", function(){
+      var q = (placeInput.value || "").trim();
+      clearTimeout(timer);
+      if(q.length < 2){ closeDrop(); return; }
+      timer = setTimeout(function(){
+        fetch("/api/places?q=" + encodeURIComponent(q))
+          .then(function(r){ return r.json(); })
+          .then(function(d){
+            var list = Array.isArray(d) ? d : (d.places || d.results || []);
+            renderDrop(list);
+          })
+          .catch(function(){});
+      }, 220);
+    });
+
+    placeInput.addEventListener("keydown", function(e){
+      if(drop.style.display !== "block" || !items.length) return;
+      var rows = drop.querySelectorAll(".dp-gmaps-item");
+      if(e.key === "ArrowDown"){
+        e.preventDefault();
+        activeIdx = (activeIdx + 1) % rows.length;
+      } else if(e.key === "ArrowUp"){
+        e.preventDefault();
+        activeIdx = (activeIdx - 1 + rows.length) % rows.length;
+      } else if(e.key === "Enter" && activeIdx >= 0){
+        e.preventDefault();
+        selectPlace(items[activeIdx]);
+        return;
+      } else if(e.key === "Escape"){
+        closeDrop();
+        return;
+      } else {
+        return;
+      }
+      rows.forEach(function(r, i){ r.classList.toggle("active", i === activeIdx); });
+    });
+
+    document.addEventListener("click", function(e){
+      if(e.target !== placeInput && !drop.contains(e.target)) closeDrop();
+    });
+  }
+
+  window.addEventListener("load", function(){
+    initGoogleStylePlaceSearch();
+    applyTextFixes();
+    setTimeout(applyTextFixes, 500);
+    setTimeout(applyTextFixes, 1400);
+  });
+  document.addEventListener("change", function(e){
+    if(e.target && e.target.id === "lang"){
+      setTimeout(applyTextFixes, 120);
+      setTimeout(applyTextFixes, 650);
+      setTimeout(applyTextFixes, 1500);
+    }
+  }, true);
+})();
+</script>
+<!--DP-MASTER-FIX-END-->
 </body>
 </html>
 
