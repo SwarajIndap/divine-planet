@@ -7178,7 +7178,7 @@ header h1 {
           }
         } else {
           // Single text node button: keep exactly one ✦ prefix
-          var fullWant = "\u2726 " + label;
+          var fullWant = isShowroom ? ("\u2726 " + label) : label;
           if(ab.textContent.trim() !== fullWant) ab.textContent = fullWant;
         }
       }
