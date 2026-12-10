@@ -3414,7 +3414,7 @@ loadProfiles();
 </style>
 <script>
 (function(){
-  var names=['reports & sessions','video call','phone','shop'];
+  var names=['reports & sessions','video call','phone','SHOWROOM'];
   function leafFor(t){
     var a=document.body.querySelectorAll('*');
     for(var i=0;i<a.length;i++){var e=a[i];
@@ -4060,11 +4060,11 @@ h3{font-size:clamp(23px,3vw,30px) !important}
     let n;
     while ((n = w.nextNode())) {
       const p = n.parentElement;
-      if (p && !/^(SCRIPT|STYLE)$/.test(p.tagName) && RE.test(n.data)) n.data = n.data.replace(RE, 'Shop');
+      if (p && !/^(SCRIPT|STYLE)$/.test(p.tagName) && RE.test(n.data)) n.data = n.data.replace(RE, 'SHOWROOM');
     }
     document.querySelectorAll('[aria-label],[title]').forEach(el => ['aria-label', 'title'].forEach(a => {
       const v = el.getAttribute(a);
-      if (v && RE.test(v)) el.setAttribute(a, v.replace(RE, 'Shop'));
+      if (v && RE.test(v)) el.setAttribute(a, v.replace(RE, 'SHOWROOM'));
     }));
   }
   fix();
@@ -6271,24 +6271,38 @@ html body #c-vid-buy{background:linear-gradient(135deg,#fff0b0,#f0b73a)!importan
 <!--SAVEFIX-END-->
 <!--SHOPFIX-START-->
 <script>
-/* Change SHOP button text to SHOWROOM */
 (function(){
-  function fix(){
-    var w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null), n, list = [];
+  function fixAll(){
+    // Replace text nodes
+    var w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null), n;
     while((n = w.nextNode())){
       var p = n.parentElement;
       if(!p || /^(SCRIPT|STYLE|TEXTAREA|INPUT)$/.test(p.tagName)) continue;
-      if(/\bSHOP\b/.test(n.nodeValue)) list.push(n);
+      if(/shop/i.test(n.nodeValue)){
+        n.nodeValue = n.nodeValue.replace(/shop/gi, "SHOWROOM");
+      }
     }
-    list.forEach(function(node){
-      node.nodeValue = node.nodeValue.replace(/\bSHOP\b/g, "SHOWROOM");
-    });
+    // Check elements whose entire visible label is SHOP (including pseudo-elements or aria-labels)
+    var btns = document.querySelectorAll("a, button, div, span");
+    for(var i = 0; i < btns.length; i++){
+      var el = btns[i];
+      if(el.children.length === 0 && /^\s*[✦★*]?\s*shop\s*$/i.test(el.textContent)){
+        el.textContent = el.textContent.replace(/shop/i, "SHOWROOM");
+      }
+      var after = window.getComputedStyle(el, "::after").content;
+      if(after && /shop/i.test(after)){
+        el.setAttribute("data-dp-showroom", "1");
+      }
+    }
   }
-  fix();
-  window.addEventListener("load", function(){ fix(); setTimeout(fix, 500); setTimeout(fix, 1500); });
-  document.addEventListener("click", function(){ setTimeout(fix, 250); setTimeout(fix, 1000); }, true);
+  fixAll();
+  setInterval(fixAll, 300);
+  window.addEventListener("load", fixAll);
 })();
 </script>
+<style>
+[data-dp-showroom="1"]::after { content: "✦ SHOWROOM" !important; }
+</style>
 <!--SHOPFIX-END-->
 </body>
 </html>

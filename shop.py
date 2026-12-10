@@ -1,7 +1,7 @@
 import os, json, hmac, hashlib, requests
 from flask import Blueprint, render_template, session, redirect, url_for, request, jsonify
 
-shop = Blueprint("shop", __name__, url_prefix="/shop")
+shop = Blueprint("SHOWROOM", __name__, url_prefix="/shop")
 BASE = os.path.dirname(os.path.abspath(__file__))
 
 def load_products():
