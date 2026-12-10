@@ -1,26 +1,6 @@
 """Divine Planet - local web app and JSON API."""
 from __future__ import annotations
 
-# --- ASTRO STATUS START ---
-import os as _os, json as _json
-_STATUS_FILE = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "data", "astro_status.json")
-_ADMIN_PIN = _os.environ.get("ASTRO_ADMIN_PIN", "1234")
-
-def _read_astro_status():
-    try:
-        if _os.path.exists(_STATUS_FILE):
-            with open(_STATUS_FILE, "r", encoding="utf-8") as _f:
-                return _json.load(_f).get("status", "offline")
-    except Exception:
-        pass
-    return "offline"
-
-def _write_astro_status(st):
-    _os.makedirs(_os.path.dirname(_STATUS_FILE), exist_ok=True)
-    with open(_STATUS_FILE, "w", encoding="utf-8") as _f:
-        _json.dump({"status": st}, _f)
-# --- ASTRO STATUS END ---
-
 import os
 import traceback
 from pathlib import Path
@@ -66,6 +46,44 @@ def health():
                     "ayanamsas": {k: v[1] for k, v in engine.AYANAMSAS.items()},
                     "house_systems": engine.HOUSE_SYSTEMS, "profiles_on_server": not PUBLIC, "ai_enabled": bool(os.environ.get("ANTHROPIC_API_KEY"))})
 
+
+
+# --- ASTRO STATUS START ---
+import json as _json
+
+_STATUS_FILE = ROOT / "data" / "astro_status.json"
+_ADMIN_PIN = os.environ.get("ASTRO_ADMIN_PIN", "1234")
+_ASTRO_STATE = {"status": "offline"}
+
+try:
+    if _STATUS_FILE.exists():
+        _ASTRO_STATE["status"] = _json.loads(_STATUS_FILE.read_text(encoding="utf-8")).get("status", "offline")
+except Exception:
+    pass
+
+
+@app.get("/api/astro-status")
+def astro_status_get():
+    return jsonify({"ok": True, "status": _ASTRO_STATE["status"]})
+
+
+@app.post("/api/astro-status")
+def astro_status_post():
+    body = request.get_json() or {}
+    pin = str(body.get("pin", "")).strip()
+    st = str(body.get("status", "")).strip().lower()
+    if pin != _ADMIN_PIN:
+        return jsonify({"ok": False, "error": "Wrong PIN"}, 403)
+    if st not in ("online", "busy", "offline"):
+        return jsonify({"ok": False, "error": "Invalid status"}, 400)
+    _ASTRO_STATE["status"] = st
+    try:
+        _STATUS_FILE.parent.mkdir(parents=True, exist_ok=True)
+        _STATUS_FILE.write_text(_json.dumps({"status": st}), encoding="utf-8")
+    except Exception:
+        pass
+    return jsonify({"ok": True, "status": st})
+# --- ASTRO STATUS END ---
 
 @app.get("/api/places")
 def places_api():
