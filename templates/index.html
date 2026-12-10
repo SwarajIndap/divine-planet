@@ -6977,7 +6977,7 @@ header h1 {
       "Enter birth details and press Generate Kundli.": "जन्म विवरण भरें और 'कुंडली बनाएं' दबाएँ।",
       "Ashtakoot (Guna Milan)": "अष्टकूट (गुण मिलन)",
       "Pick saved profiles for both people. Save each person from Birth first.": "दोनों व्यक्तियों के लिए सहेजी गई प्रोफ़ाइल चुनें। पहले जन्म विवरण से दोनों की प्रोफ़ाइल सहेजें।",
-      "Match": "मिलान करें",
+      "Match": "+ मिलान करें", "+ Match": "+ मिलान करें",
       "SHOWROOM": "शोरूम",
       "Showroom": "शोरूम",
       "✦ SHOWROOM": "✦ शोरूम",
@@ -7028,7 +7028,7 @@ header h1 {
       "Enter birth details and press Generate Kundli.": "जन्म तपशील भरा आणि 'कुंडली तयार करा' दाबा.",
       "Ashtakoot (Guna Milan)": "अष्टकूट (गुण मिलन)",
       "Pick saved profiles for both people. Save each person from Birth first.": "दोन्ही व्यक्तींसाठी जतन केलेली प्रोफाइल निवडा. प्रथम जन्म विभागातून दोघांची माहिती जतन करा.",
-      "Match": "जुळवा",
+      "Match": "+ जुळवा", "+ Match": "+ जुळवा", "जुवा": "+ जुळवा",
       "SHOWROOM": "शोरूम",
       "Showroom": "शोरूम",
       "✦ SHOWROOM": "✦ शोरूम",
@@ -7100,6 +7100,11 @@ header h1 {
       var lang = getLang();
 
       // 1. Keep header brand strictly "Divine Planet" in English
+            var mGo = document.getElementById("m-go");
+      if(mGo){
+        var targetLabel = lang === "mr" ? "+ जुळवा" : (lang === "hi" ? "+ मिलान करें" : "+ Match");
+        if(mGo.textContent.trim() !== targetLabel) mGo.textContent = targetLabel;
+      }
       var h1 = document.querySelector("header h1");
       if(h1 && h1.textContent.trim() !== "Divine Planet"){
         h1.textContent = "Divine Planet";
