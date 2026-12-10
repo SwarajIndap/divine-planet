@@ -101,7 +101,7 @@ def verify_payment(body: dict) -> dict:
 
 
 # HQ-TICKET-V1: one paid ticket = one video call. The ticket is used up when the call ends.
-TICKET_MAX_MIN = 90  # a call that is never ended closes itself after this many minutes
+TICKET_MAX_MIN = 30  # a call that is never ended closes itself after this many minutes
 
 
 def _now():

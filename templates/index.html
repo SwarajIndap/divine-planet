@@ -1095,6 +1095,17 @@ $("#c-vid-end").onclick = async () => {
   try { const r = await api("/api/consultations/video-session", {ticket: TK.get()}); tkUI("active"); tkRoom(r); } catch(e){}
 }));
 tkRefresh();
+/* tk-auto: check every 30 seconds during a call and lock when time is over */
+setInterval(async () => {
+  if ($("#c-vid-end").classList.contains("tk-off") || !$("#c-vid").classList.contains("tk-off")) return;
+  try {
+    const s = await api("/api/video/status", {ticket: TK.get()});
+    if (s.state !== "used") return;
+    TK.set(""); tkUI("none");
+    const out = $("#c-vid-out"); out.style.display = "block";
+    out.textContent = "Your session time is over. Buy a new ticket to speak again.";
+  } catch(e){}
+}, 30000);
 
 /* ---------------- galaxy HQ-GALAXY-V3: pre-rendered layers, 60 fps ---------------- */
 (function(){
