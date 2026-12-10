@@ -6168,6 +6168,45 @@ html body .dp-d1-wrap>*{max-width:620px!important;margin-left:auto!important;mar
 })();
 </script>
 <!--D1ONLY-END-->
+<!--TABLANG-START-->
+<script>
+(function(){
+  var L=[
+    ["Kundli","\u0915\u0941\u0902\u0921\u0932\u0940","\u0915\u0941\u0902\u0921\u0932\u0940"],
+    ["Predictions","\u092d\u0935\u093f\u0937\u094d\u092f\u092b\u0932","\u092d\u0935\u093f\u0937\u094d\u092f"],
+    ["Horoscope","\u0930\u093e\u0936\u093f\u092b\u0932","\u0930\u093e\u0936\u093f\u092d\u0935\u093f\u0937\u094d\u092f"],
+    ["Dasha","\u0926\u0936\u093e","\u0926\u0936\u093e"],
+    ["Transits","\u0917\u094b\u091a\u0930","\u0917\u094b\u091a\u0930","Gochar","Transit"],
+    ["Panchang","\u092a\u0902\u091a\u093e\u0902\u0917","\u092a\u0902\u091a\u093e\u0902\u0917"],
+    ["Matching","\u0917\u0941\u0923 \u092e\u093f\u0932\u093e\u0928","\u0917\u0941\u0923 \u092e\u093f\u0932\u0928"],
+    ["Profile","\u092a\u094d\u0930\u094b\u092b\u093c\u093e\u0907\u0932","\u092a\u094d\u0930\u094b\u092b\u093e\u0907\u0932"],
+    ["Ask about this chart","\u0907\u0938 \u0915\u0941\u0902\u0921\u0932\u0940 \u0915\u0947 \u092c\u093e\u0930\u0947 \u092e\u0947\u0902 \u092a\u0942\u091b\u0947\u0902","\u092f\u093e \u0915\u0941\u0902\u0921\u0932\u0940\u092c\u0926\u094d\u0926\u0932 \u0935\u093f\u091a\u093e\u0930\u093e"]
+  ];
+  function lang(){
+    var s=document.querySelectorAll("select");
+    for(var i=0;i<s.length;i++){
+      var all=Array.prototype.map.call(s[i].options,function(o){return o.text.trim();});
+      if(all.indexOf("English")<0) continue;
+      var x=all[s[i].selectedIndex]||"";
+      if(/^(\u0939\u093f|Hindi)/.test(x)) return 1;
+      if(/^(\u092e\u0930\u093e|Marathi)/.test(x)) return 2;
+      return 0;
+    }
+    return 0;
+  }
+  function paint(){
+    var n=lang();
+    document.querySelectorAll("#tabs button").forEach(function(b){
+      var now=b.textContent.trim();
+      var row=L.find(function(r){return r.indexOf(now)>=0;});
+      if(row && now!==row[n]) b.textContent=row[n];
+    });
+  }
+  window.addEventListener("load",paint);
+  setInterval(paint,700);
+})();
+</script>
+<!--TABLANG-END-->
 </body>
 </html>
 
