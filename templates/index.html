@@ -6977,7 +6977,7 @@ body { top: 0 !important; }
   function isProtected(text, el){
     if(!text || text.length < 2) return true;
     if(/^[0-9\s.,:/\-+()%₹•·✦★☆✓✕×]+$/.test(text)) return true;
-    if(/^(Divine Planet|HH|MM|AM|PM|IST|UTC)$/i.test(text)) return true;
+    if(/^(Divine Planet|HH|MM|AM|PM|IST|UTC)$/i.test(text) || /@/.test(text)) return true; if(el && el.parentElement && /@/.test(el.parentElement.textContent || "")) return true;
     if(el && el.closest("#lang, #dp-astro-badge, #dp-gmaps-drop, script, style, code, pre, textarea")) return true;
     return false;
   }
