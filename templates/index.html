@@ -7087,6 +7087,44 @@ body { top: 0 !important; }
 })();
 </script>
 <!--DP-CLEAN-I18N-END-->
+<!--DP-LOGO-LOCK-START-->
+<style>
+header h1 {
+  font-family: Georgia, "Times New Roman", serif !important;
+  font-size: clamp(24px, 2.6vw, 32px) !important;
+  font-weight: 500 !important;
+  letter-spacing: 0.01em !important;
+  line-height: 1.2 !important;
+  color: #f3cf7a !important;
+  text-shadow: 0 2px 12px rgba(243, 207, 122, 0.22) !important;
+  margin: 0 !important;
+  white-space: nowrap !important;
+}
+</style>
+<script>
+(function(){
+  function lockLogo(){
+    var h1 = document.querySelector("header h1");
+    if(h1 && h1.textContent.trim() !== "Divine Planet"){
+      h1.textContent = "Divine Planet";
+    }
+  }
+  lockLogo();
+  window.addEventListener("load", lockLogo);
+  document.addEventListener("change", function(e){
+    if(e.target && e.target.id === "lang"){
+      lockLogo();
+      setTimeout(lockLogo, 80);
+      setTimeout(lockLogo, 400);
+    }
+  }, true);
+  var h1El = document.querySelector("header h1");
+  if(h1El){
+    new MutationObserver(lockLogo).observe(h1El, {childList: true, characterData: true, subtree: true});
+  }
+})();
+</script>
+<!--DP-LOGO-LOCK-END-->
 </body>
 </html>
 
