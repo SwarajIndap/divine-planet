@@ -6503,7 +6503,17 @@ $htmlBlock = @'
       }
     }
     var lang = getLang();
-    var mGo = document.getElementById("m-go");
+        try { localStorage.removeItem("dp_tr_v1_mr_Match"); } catch(e){}
+    if(getLang() === "mr"){
+      var btns = document.querySelectorAll("button");
+      for(var b = 0; b < btns.length; b++){
+        var bt = (btns[b].textContent || "").trim();
+        if(bt === "जुवा" || (bt === "Match" && !btns[b].closest("nav, .tabs, [role='tablist']"))){
+          btns[b].textContent = "जुळवा";
+        }
+      }
+    }
+      var mGo = document.getElementById("m-go");
     if(mGo && getLang() === "mr" && mGo.textContent.trim() !== "जुळवा"){
       mGo.textContent = "जुळवा";
     }
@@ -7021,7 +7031,17 @@ body { top: 0 !important; }
 
   function runTranslation(){
     var lang = getLang();
-    var mGo = document.getElementById("m-go");
+        try { localStorage.removeItem("dp_tr_v1_mr_Match"); } catch(e){}
+    if(getLang() === "mr"){
+      var btns = document.querySelectorAll("button");
+      for(var b = 0; b < btns.length; b++){
+        var bt = (btns[b].textContent || "").trim();
+        if(bt === "जुवा" || (bt === "Match" && !btns[b].closest("nav, .tabs, [role='tablist']"))){
+          btns[b].textContent = "जुळवा";
+        }
+      }
+    }
+      var mGo = document.getElementById("m-go");
     if(mGo && getLang() === "mr" && mGo.textContent.trim() !== "जुळवा"){
       mGo.textContent = "जुळवा";
     }
@@ -7089,6 +7109,16 @@ body { top: 0 !important; }
       if(h1 && h1.textContent.trim() !== "Divine Planet"){
         h1.textContent = "Divine Planet";
       }
+          try { localStorage.removeItem("dp_tr_v1_mr_Match"); } catch(e){}
+    if(getLang() === "mr"){
+      var btns = document.querySelectorAll("button");
+      for(var b = 0; b < btns.length; b++){
+        var bt = (btns[b].textContent || "").trim();
+        if(bt === "जुवा" || (bt === "Match" && !btns[b].closest("nav, .tabs, [role='tablist']"))){
+          btns[b].textContent = "जुळवा";
+        }
+      }
+    }
       var mGo = document.getElementById("m-go");
       if(mGo && getLang() === "mr" && mGo.textContent.trim() !== "जुळवा"){
         mGo.textContent = "जुळवा";
