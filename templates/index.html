@@ -7159,10 +7159,10 @@ header h1 {
         var ab = actionBtns[a];
         var rawTxt = (ab.textContent || "").trim();
         if(/showroom/i.test(rawTxt) && rawTxt.length < 20){
-          var wantSr = lang === "en" ? "✦ SHOWROOM" : "✦ शोरूम";
+          var wantSr = lang === "en" ? "SHOWROOM" : "शोरूम";
           if(rawTxt !== wantSr) ab.textContent = wantSr;
         } else if(/\btools\b|साधन|साधने/i.test(rawTxt) && rawTxt.length < 20){
-          var wantTl = lang === "mr" ? "✦ साधने" : (lang === "hi" ? "✦ साधन" : "✦ Tools");
+          var wantTl = lang === "mr" ? "साधने" : (lang === "hi" ? "साधन" : "Tools");
           if(rawTxt !== wantTl) ab.textContent = wantTl;
         }
       }
