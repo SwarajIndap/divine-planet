@@ -6574,10 +6574,10 @@ $htmlBlock = @'
 <!--SHOWROOM-I18N-START-->
 <script>
 (function(){
-  var LABELS = {
-    en: "\u2726 SHOWROOM",
-    hi: "\u2726 \u0936\u094B\u0930\u0942\u092E",
-    mr: "\u2726 \u0936\u094B\u0930\u0942\u092E"
+  var WORDS = {
+    en: "SHOWROOM",
+    hi: "\u0936\u094B\u0930\u0942\u092E",
+    mr: "\u0936\u094B\u0930\u0942\u092E"
   };
 
   function getLang(){
@@ -6590,16 +6590,17 @@ $htmlBlock = @'
   }
 
   function updateShowroom(){
-    var lang = getLang();
-    var target = LABELS[lang] || LABELS.en;
-    var els = document.querySelectorAll("a, button");
-    for(var i = 0; i < els.length; i++){
-      var el = els[i];
-      var txt = (el.textContent || "").trim();
-      if(el.getAttribute("data-dp-showroom") === "1" || /SHOWROOM|\u0936\u094B\u0930\u0942\u092E/i.test(txt)){
-        if(txt.length <= 25){
-          el.setAttribute("data-dp-showroom", "1");
-          el.textContent = target;
+    var word = WORDS[getLang()] || WORDS.en;
+    var buttons = document.querySelectorAll("a, button");
+    for(var i = 0; i < buttons.length; i++){
+      var btn = buttons[i];
+      if(/SHOWROOM|\u0936\u094B\u0930\u0942\u092E/i.test(btn.textContent || "") && (btn.textContent || "").length <= 30){
+        var walker = document.createTreeWalker(btn, NodeFilter.SHOW_TEXT, null, false);
+        var node;
+        while((node = walker.nextNode())){
+          if(/SHOWROOM|\u0936\u094B\u0930\u0942\u092E/i.test(node.nodeValue)){
+            node.nodeValue = node.nodeValue.replace(/SHOWROOM|\u0936\u094B\u0930\u0942\u092E/i, word);
+          }
         }
       }
     }
