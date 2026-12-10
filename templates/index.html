@@ -6859,6 +6859,7 @@ $htmlBlock = @'
 </script>
 <!--DP-BANNER-STYLE-END-->
 <!--DP-CLEAN-I18N-START-->
+<style>header h1{font-family:Georgia,"Times New Roman",serif!important;font-size:clamp(24px,2.6vw,32px)!important;font-weight:500!important;letter-spacing:.01em!important;line-height:1.2!important;color:#f3cf7a!important;text-shadow:0 2px 12px rgba(243,207,122,.22)!important;margin:0!important;white-space:nowrap!important}</style>
 <style>
 .goog-te-banner-frame, .goog-te-balloon-frame, #goog-gt-tt, .goog-tooltip,
 iframe.skiptranslate, #google_translate_element {
@@ -7071,74 +7072,68 @@ body { top: 0 !important; }
     Promise.all(tasks.map(function(t){
       return translateText(t.trimmed, lang).then(function(tr){
         if(getLang() === lang && t.node.isConnected){
-          t.node.nodeValue = t.rawOrig.replace(t.trimmed, tr);
+          var nextV = t.rawOrig.replace(t.trimmed, tr); if(t.node.nodeValue !== nextV) t.node.nodeValue = nextV;
         }
       });
     })).finally(function(){ busy = false; });
   }
 
+  var isApplying = false;
   var debTimer = null;
+
+  function applySafe(){
+    if(isApplying) return;
+    isApplying = true;
+    try {
+      var h1 = document.querySelector("header h1");
+      if(h1 && h1.textContent.trim() !== "Divine Planet"){
+        h1.textContent = "Divine Planet";
+      }
+      var mGo = document.getElementById("m-go");
+      if(mGo && getLang() === "mr" && mGo.textContent.trim() !== "जुळवा"){
+        mGo.textContent = "जुळवा";
+      }
+      runTranslation();
+    } finally {
+      setTimeout(function(){ isApplying = false; }, 50);
+    }
+  }
+
   function scheduleRun(delay){
+    if(isApplying) return;
     clearTimeout(debTimer);
-    debTimer = setTimeout(runTranslation, delay || 120);
+    debTimer = setTimeout(applySafe, delay || 180);
   }
 
   window.addEventListener("load", function(){
     scheduleRun(150);
-    scheduleRun(900);
+    scheduleRun(850);
   });
 
   document.addEventListener("change", function(e){
     if(e.target && e.target.id === "lang"){
-      scheduleRun(60);
-      scheduleRun(600);
+      scheduleRun(50);
+      scheduleRun(500);
     }
   }, true);
 
-  new MutationObserver(function(){
-    if(getLang() !== "en") scheduleRun(250);
+  // Only react when genuinely NEW elements are added to the page (e.g., Kundli results or Showroom modal)
+  new MutationObserver(function(mutations){
+    if(isApplying) return;
+    var hasNewElements = false;
+    for(var i = 0; i < mutations.length; i++){
+      if(mutations[i].addedNodes && mutations[i].addedNodes.length > 0){
+        hasNewElements = true;
+        break;
+      }
+    }
+    if(hasNewElements){
+      scheduleRun(200);
+    }
   }).observe(document.body, {childList: true, subtree: true});
 })();
 </script>
 <!--DP-CLEAN-I18N-END-->
-<!--DP-LOGO-LOCK-START-->
-<style>
-header h1 {
-  font-family: Georgia, "Times New Roman", serif !important;
-  font-size: clamp(24px, 2.6vw, 32px) !important;
-  font-weight: 500 !important;
-  letter-spacing: 0.01em !important;
-  line-height: 1.2 !important;
-  color: #f3cf7a !important;
-  text-shadow: 0 2px 12px rgba(243, 207, 122, 0.22) !important;
-  margin: 0 !important;
-  white-space: nowrap !important;
-}
-</style>
-<script>
-(function(){
-  function lockLogo(){
-    var h1 = document.querySelector("header h1");
-    if(h1 && h1.textContent.trim() !== "Divine Planet"){
-      h1.textContent = "Divine Planet";
-    }
-  }
-  lockLogo();
-  window.addEventListener("load", lockLogo);
-  document.addEventListener("change", function(e){
-    if(e.target && e.target.id === "lang"){
-      lockLogo();
-      setTimeout(lockLogo, 80);
-      setTimeout(lockLogo, 400);
-    }
-  }, true);
-  var h1El = document.querySelector("header h1");
-  if(h1El){
-    new MutationObserver(lockLogo).observe(h1El, {childList: true, characterData: true, subtree: true});
-  }
-})();
-</script>
-<!--DP-LOGO-LOCK-END-->
 </body>
 </html>
 
