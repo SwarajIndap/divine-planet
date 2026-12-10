@@ -7153,17 +7153,33 @@ header h1 {
         }
       }
 
-      // Explicitly translate ✦ SHOWROOM and ✦ Tools buttons regardless of inner span/casing
+      // Update only the text node inside SHOWROOM and Tools buttons so the original single ✦ star stays intact
       var actionBtns = document.querySelectorAll("button, a");
       for(var a = 0; a < actionBtns.length; a++){
         var ab = actionBtns[a];
         var rawTxt = (ab.textContent || "").trim();
-        if(/showroom/i.test(rawTxt) && rawTxt.length < 20){
-          var wantSr = lang === "en" ? "SHOWROOM" : "शोरूम";
-          if(rawTxt !== wantSr) ab.textContent = wantSr;
-        } else if(/\btools\b|साधन|साधने/i.test(rawTxt) && rawTxt.length < 20){
-          var wantTl = lang === "mr" ? "साधने" : (lang === "hi" ? "साधन" : "Tools");
-          if(rawTxt !== wantTl) ab.textContent = wantTl;
+        if(rawTxt.length >= 25) continue;
+
+        var isShowroom = /showroom|शोरूम/i.test(rawTxt);
+        var isTools = /\btools\b|साधन|साधने/i.test(rawTxt);
+        if(!isShowroom && !isTools) continue;
+
+        var label = isShowroom
+          ? (lang === "en" ? "SHOWROOM" : "शोरूम")
+          : (lang === "mr" ? "साधने" : (lang === "hi" ? "साधन" : "Tools"));
+
+        // If the button already has a child element (like a ✦ span), only replace the text node
+        if(ab.children.length > 0){
+          for(var c = 0; c < ab.childNodes.length; c++){
+            if(ab.childNodes[c].nodeType === 3 && ab.childNodes[c].nodeValue.trim()){
+              var nextT = " " + label;
+              if(ab.childNodes[c].nodeValue !== nextT) ab.childNodes[c].nodeValue = nextT;
+            }
+          }
+        } else {
+          // Single text node button: keep exactly one ✦ prefix
+          var fullWant = "\u2726 " + label;
+          if(ab.textContent.trim() !== fullWant) ab.textContent = fullWant;
         }
       }
 
