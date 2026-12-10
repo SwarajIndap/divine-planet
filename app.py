@@ -1,5 +1,26 @@
-﻿"""Divine Planet - local web app and JSON API."""
+"""Divine Planet - local web app and JSON API."""
 from __future__ import annotations
+
+# --- ASTRO STATUS START ---
+import os as _os, json as _json
+_STATUS_FILE = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "data", "astro_status.json")
+_ADMIN_PIN = _os.environ.get("ASTRO_ADMIN_PIN", "1234")
+
+def _read_astro_status():
+    try:
+        if _os.path.exists(_STATUS_FILE):
+            with open(_STATUS_FILE, "r", encoding="utf-8") as _f:
+                return _json.load(_f).get("status", "offline")
+    except Exception:
+        pass
+    return "offline"
+
+def _write_astro_status(st):
+    _os.makedirs(_os.path.dirname(_STATUS_FILE), exist_ok=True)
+    with open(_STATUS_FILE, "w", encoding="utf-8") as _f:
+        _json.dump({"status": st}, _f)
+# --- ASTRO STATUS END ---
+
 import os
 import traceback
 from pathlib import Path
