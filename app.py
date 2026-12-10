@@ -62,6 +62,12 @@ except Exception:
     pass
 
 
+# --- ASTRO ADMIN ROUTE START ---
+@app.get("/admin")
+def admin_shortcut():
+    return html((ROOT / "templates" / "index.html").read_text(encoding="utf-8"))
+# --- ASTRO ADMIN ROUTE END ---
+
 @app.get("/api/astro-status")
 def astro_status_get():
     return jsonify({"ok": True, "status": _ASTRO_STATE["status"]})
