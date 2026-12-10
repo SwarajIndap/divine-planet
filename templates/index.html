@@ -6169,6 +6169,7 @@ html body .dp-d1-wrap>*{max-width:620px!important;margin-left:auto!important;mar
 </script>
 <!--D1ONLY-END-->
 <!--TABLANG-START-->
+<style>html body #tabs button[data-dp]{font-size:0!important}html body #tabs button[data-dp]>*{display:none!important}html body #tabs button[data-dp]::after{content:attr(data-dp);font-size:var(--dp-fs,15px)}</style>
 <script>
 (function(){
   var L=[
@@ -6196,14 +6197,20 @@ html body .dp-d1-wrap>*{max-width:620px!important;margin-left:auto!important;mar
   }
   function paint(){
     var n=lang();
-    document.querySelectorAll("#tabs button").forEach(function(b){
-      var now=b.textContent.trim();
+    document.querySelectorAll("#tabs button").forEach(function(btn){
+      var now=btn.textContent.trim();
       var row=L.find(function(r){return r.indexOf(now)>=0;});
-      if(row && now!==row[n]) b.textContent=row[n];
+      if(!row) return;
+      if(!btn.hasAttribute("data-dp")) btn.style.setProperty("--dp-fs",getComputedStyle(btn).fontSize);
+      if(btn.getAttribute("data-dp")!==row[n]){ btn.setAttribute("data-dp",row[n]); btn.setAttribute("aria-label",row[n]); }
     });
   }
-  window.addEventListener("load",paint);
-  setInterval(paint,700);
+  window.addEventListener("load",function(){
+    paint();
+    var tabs=document.getElementById("tabs");
+    if(tabs) new MutationObserver(paint).observe(tabs,{childList:true,characterData:true,subtree:true});
+    document.addEventListener("change",function(){ paint(); setTimeout(paint,300); },true);
+  });
 })();
 </script>
 <!--TABLANG-END-->
