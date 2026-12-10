@@ -44,3 +44,5 @@ service-account*.json
 *.backup*
 
 *.backup*
+
+*.backup*

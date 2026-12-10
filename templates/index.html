@@ -5623,7 +5623,7 @@ html[data-theme="light"] .dp-gold, body.light .dp-gold{
   function schedule(){ clearTimeout(timer); timer=setTimeout(apply,120); }
   window.addEventListener("load",function(){
     apply(); setTimeout(apply,800); setTimeout(apply,2000);
-    new MutationObserver(schedule).observe(document.body,{childList:true,subtree:true,characterData:true});
+    document.addEventListener("click",function(){ setTimeout(schedule,600); setTimeout(schedule,2500); },true);
   });
 })();
 </script>
@@ -5675,7 +5675,7 @@ html[data-theme="light"] .dp-gold, body.light .dp-gold{
   function schedule(){ clearTimeout(timer); timer=setTimeout(apply,150); }
   window.addEventListener("load",function(){
     apply(); setTimeout(apply,800); setTimeout(apply,2000);
-    new MutationObserver(schedule).observe(document.body,{childList:true,subtree:true});
+    document.addEventListener("click",function(){ setTimeout(schedule,600); setTimeout(schedule,2500); },true);
   });
 })();
 </script>
@@ -5728,7 +5728,7 @@ html[data-theme="light"] .dp-gold, body.light .dp-gold{
   function schedule(){ clearTimeout(timer); timer=setTimeout(apply,150); }
   window.addEventListener("load",function(){
     apply(); setTimeout(apply,600); setTimeout(apply,1800);
-    new MutationObserver(schedule).observe(document.body,{childList:true,subtree:true});
+    document.addEventListener("click",function(){ setTimeout(schedule,600); setTimeout(schedule,2500); },true);
   });
 })();
 </script>
@@ -5847,7 +5847,7 @@ html[data-theme="light"] .dp-gold, body.light .dp-gold{
   function schedule(){ clearTimeout(timer); timer=setTimeout(apply,80); }
   window.addEventListener("load",function(){
     apply();
-    new MutationObserver(schedule).observe(document.body,{childList:true,subtree:true});
+    document.addEventListener("click",function(){ setTimeout(schedule,600); setTimeout(schedule,2500); },true);
   });
 })();
 </script>
@@ -5909,7 +5909,7 @@ html[data-theme="light"] .dp-gold, body.light .dp-gold{
   function schedule(){ clearTimeout(timer); timer=setTimeout(apply,120); }
   window.addEventListener("load",function(){
     apply(); setTimeout(apply,800); setTimeout(apply,2000);
-    new MutationObserver(schedule).observe(document.body,{childList:true,subtree:true});
+    document.addEventListener("click",function(){ setTimeout(schedule,600); setTimeout(schedule,2500); },true);
   });
 })();
 </script>
@@ -5959,7 +5959,7 @@ html[data-theme="light"] .dp-gold, body.light .dp-gold{
   function schedule(){ clearTimeout(timer); timer=setTimeout(apply,150); }
   window.addEventListener("load",function(){
     apply(); setTimeout(apply,800); setTimeout(apply,2000); setTimeout(apply,4000);
-    new MutationObserver(schedule).observe(document.body,{childList:true,subtree:true});
+    document.addEventListener("click",function(){ setTimeout(schedule,600); setTimeout(schedule,2500); },true);
   });
 })();
 </script>
@@ -6063,8 +6063,8 @@ html[data-theme="light"] .dp-gold, body.light .dp-gold{
   window.addEventListener("load",function(){
     build(); setTimeout(build,800); setTimeout(build,2000); fixTabs();
     var t=document.getElementById("tabs");
-    if(t) new MutationObserver(fixTabs).observe(t,{attributes:true,subtree:true,childList:true,attributeFilter:["class"]});
-    setInterval(fixTabs,1500);
+    
+    document.addEventListener("click",function(){ setTimeout(fixTabs,300); },true);
   });
 })();
 </script>
