@@ -506,8 +506,8 @@ async function translatePageContent() {
   while ((node = walker.nextNode())) {
     const text = node.nodeValue.trim();
     if (!text || text === ORIGINAL_BRAND || text.length < 2) continue;
-    if (node.parentElement?.closest("#lang, header h1, select, #dp-astro-badge, #dp-gmaps-drop")) continue; if (/^(Divine Planet|HH|MM|AM|PM)$/i.test(text)) continue;
-    if (node.parentElement?.closest("#lang, header h1, select, #dp-astro-badge, #dp-gmaps-drop")) continue; if (/^(Divine Planet|HH|MM|AM|PM)$/i.test(text)) continue; if (/^(Divine Planet|HH|MM|AM|PM)$/i.test(text)) continue;
+    if (node.parentElement?.closest("#lang, select, #dp-astro-badge, #dp-gmaps-drop")) continue; if (/^(Divine Planet|HH|MM|AM|PM)$/i.test(text)) continue;
+    if (node.parentElement?.closest("#lang, select, #dp-astro-badge, #dp-gmaps-drop")) continue; if (/^(Divine Planet|HH|MM|AM|PM)$/i.test(text)) continue; if (/^(Divine Planet|HH|MM|AM|PM)$/i.test(text)) continue;
     nodes.push({node, text});
   }
 
@@ -6978,7 +6978,7 @@ body { top: 0 !important; }
     if(!text || text.length < 2) return true;
     if(/^[0-9\s.,:/\-+()%₹•·✦★☆✓✕×]+$/.test(text)) return true;
     if(/^(Divine Planet|HH|MM|AM|PM|IST|UTC)$/i.test(text)) return true;
-    if(el && el.closest("#lang, header h1, #dp-astro-badge, #dp-gmaps-drop, script, style, code, pre, textarea")) return true;
+    if(el && el.closest("#lang, #dp-astro-badge, #dp-gmaps-drop, script, style, code, pre, textarea")) return true;
     return false;
   }
 
@@ -7087,6 +7087,72 @@ body { top: 0 !important; }
 })();
 </script>
 <!--DP-CLEAN-I18N-END-->
+<!--DP-BRAND-LOGO-START-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Devanagari:wght@600;700&display=swap" rel="stylesheet">
+<style>
+header h1.dp-brand-title {
+  font-family: "Cinzel", "Playfair Display", Georgia, "Times New Roman", "Noto Serif Devanagari", serif !important;
+  font-size: clamp(24px, 2.6vw, 32px) !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.02em !important;
+  line-height: 1.2 !important;
+  color: #f3cf7a !important;
+  text-shadow: 0 2px 12px rgba(243, 207, 122, 0.25) !important;
+  margin: 0 !important;
+  white-space: nowrap !important;
+}
+html[lang="hi"] header h1.dp-brand-title,
+html[lang="mr"] header h1.dp-brand-title {
+  font-size: clamp(23px, 2.5vw, 31px) !important;
+  letter-spacing: 0.01em !important;
+  line-height: 1.25 !important;
+}
+</style>
+<script>
+(function(){
+  var BRAND_NAMES = {
+    en: "Divine Planet",
+    hi: "\u0921\u093F\u0935\u093E\u0907\u0928 \u092A\u094D\u0932\u0948\u0928\u0947\u091F",
+    mr: "\u0921\u093F\u0935\u093E\u0907\u0928 \u092A\u094D\u0932\u0945\u0928\u0947\u091F"
+  };
+
+  function getLang(){
+    var sel = document.getElementById("lang");
+    if(!sel) return "en";
+    var v = (sel.value || "").toLowerCase();
+    if(v === "mr" || v === "marathi") return "mr";
+    if(v === "hi" || v === "hindi") return "hi";
+    return "en";
+  }
+
+  function updateBrandLogo(){
+    var h1 = document.querySelector("header h1");
+    if(!h1) return;
+    h1.classList.add("dp-brand-title");
+    var lang = getLang();
+    var target = BRAND_NAMES[lang] || BRAND_NAMES.en;
+    if(h1.textContent.trim() !== target){
+      h1.textContent = target;
+    }
+  }
+
+  window.addEventListener("load", function(){
+    updateBrandLogo();
+    setTimeout(updateBrandLogo, 200);
+    setTimeout(updateBrandLogo, 800);
+  });
+
+  document.addEventListener("change", function(e){
+    if(e.target && e.target.id === "lang"){
+      setTimeout(updateBrandLogo, 50);
+      setTimeout(updateBrandLogo, 400);
+    }
+  }, true);
+})();
+</script>
+<!--DP-BRAND-LOGO-END-->
 </body>
 </html>
 
