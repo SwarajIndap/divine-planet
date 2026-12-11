@@ -7773,6 +7773,51 @@ body > *, .wrap, .layout, .grid, main, main > *, main .panel, main .panel.on,
 })();
 </script>
 <!--SVG-NOFLICKER-END-->
+
+<!--INDAP-FIX-START-->
+<script>
+(function(){
+  ["hi", "mr"].forEach(function(lg){
+    try {
+      ["dp_tr_v2_", "dp_tr_"].forEach(function(p){
+        localStorage.setItem(p + lg + "_Indap", "इंदप");
+        localStorage.setItem(p + lg + "_indap", "इंदप");
+        localStorage.setItem(p + lg + "_Swaraj Indap", "स्वराज इंदप");
+        localStorage.setItem(p + lg + "_swaraj indap", "स्वराज इंदप");
+        localStorage.setItem(p + lg + "_Santosh Indap", "संतोष इंदप");
+      });
+    } catch(e){}
+  });
+
+  function fixIndap(root){
+    var walker = document.createTreeWalker(root || document.body, NodeFilter.SHOW_TEXT, null, false);
+    var n;
+    while ((n = walker.nextNode())) {
+      if (n.nodeValue && n.nodeValue.indexOf("इंडैप") !== -1) {
+        n.nodeValue = n.nodeValue.replace(/इंडैप/g, "इंदप");
+      }
+    }
+  }
+
+  fixIndap(document.body);
+  new MutationObserver(function(muts){
+    muts.forEach(function(m){
+      if (m.type === "characterData" && m.target.nodeValue && m.target.nodeValue.indexOf("इंडैप") !== -1) {
+        m.target.nodeValue = m.target.nodeValue.replace(/इंडैप/g, "इंदप");
+      } else if (m.addedNodes) {
+        m.addedNodes.forEach(function(node){
+          if (node.nodeType === 3 && node.nodeValue && node.nodeValue.indexOf("इंडैप") !== -1) {
+            node.nodeValue = node.nodeValue.replace(/इंडैप/g, "इंदप");
+          } else if (node.nodeType === 1) {
+            fixIndap(node);
+          }
+        });
+      }
+    });
+  }).observe(document.documentElement, { childList: true, subtree: true, characterData: true });
+})();
+</script>
+<!--INDAP-FIX-END-->
 </body>
 </html>
 
