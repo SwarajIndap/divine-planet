@@ -7165,13 +7165,13 @@ header h1 {
 
 
 
+
 <!--CLEAN-TABS-START-->
 <style>
-/* Strict single-panel visibility */
 main .panel { display: none !important; }
 main .panel.on { display: block !important; }
 
-/* In Kundli tab: show ONLY the first chart-box (D1 Rashi) and hide the divisional chart-box */
+/* Kundli tab shows ONLY D1 Rashi */
 #p-kundli .charts {
   display: grid !important;
   grid-template-columns: 1fr !important;
@@ -7181,7 +7181,7 @@ main .panel.on { display: block !important; }
   display: none !important;
 }
 
-/* Luxury celestial pill styling */
+/* Luxury pill styling */
 #tabs {
   display: flex !important;
   align-items: center !important;
@@ -7213,7 +7213,7 @@ main .panel.on { display: block !important; }
 html body #tabs button[data-dp] { position: relative !important; overflow: hidden !important; }
 html body #tabs button[data-dp]::after { font-size: 14px !important; font-weight: inherit !important; }
 
-/* Grid for ALL Divisional Charts inside Divisional Charts tab */
+/* Grid for ALL Divisional Charts */
 .varga-all-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
@@ -7252,21 +7252,21 @@ html body #tabs button[data-dp]::after { font-size: 14px !important; font-weight
     if (I18N.mr) I18N.mr.t_vargas = "वर्ग कुंडली (D1–D24)";
   }
 
-  var ALL_VARGAS = [
-    ["D1", "D1 Rashi — body and overall life"],
-    ["D2", "D2 Hora — wealth"],
-    ["D3", "D3 Drekkana — siblings and courage"],
-    ["D4", "D4 Chaturthamsa — property and fortune"],
-    ["D7", "D7 Saptamsa — children"],
-    ["D9", "D9 Navamsa — marriage and inner strength"],
-    ["D10", "D10 Dasamsa — career"],
-    ["D12", "D12 Dwadasamsa — parents"],
-    ["D16", "D16 Shodasamsa — vehicles and comforts"],
-    ["D20", "D20 Vimsamsa — spiritual practice"],
-    ["D24", "D24 Chaturvimsamsa — learning"]
-  ];
+  var capturedVargaBody = null;
+  var lastRenderedSig = "";
 
-  var lastVargaSig = "";
+  // Intercept the app's own /api/varga or /api/chart call so we clone its exact JSON structure
+  var origFetch = window.fetch;
+  window.fetch = function(input, init){
+    var url = typeof input === "string" ? input : ((input && input.url) || "");
+    if (/\/api\/varga(\?|$)/.test(url) && init && init.body && !init._dpClone) {
+      try {
+        capturedVargaBody = JSON.parse(init.body);
+        setTimeout(function(){ renderAllVargas(true); }, 100);
+      } catch(e){}
+    }
+    return origFetch.apply(this, arguments);
+  };
 
   function fixSvgLabels(root){
     var lang = (document.getElementById("lang") || {}).value || "en";
@@ -7288,105 +7288,73 @@ html body #tabs button[data-dp]::after { font-size: 14px !important; font-weight
     });
   }
 
-  function getBirthPayload(){
-    var d = (document.getElementById("b-date") || {}).value || "";
-    var t = (document.getElementById("b-time") || {}).value || "";
-    var lat = parseFloat((document.getElementById("b-lat") || {}).value || "");
-    var lon = parseFloat((document.getElementById("b-lon") || {}).value || "");
-    var tz = (document.getElementById("b-tz") || {}).value || "Asia/Kolkata";
-    var ay = (document.getElementById("s-ay") || {}).value || "lahiri";
-    var node = (document.getElementById("s-node") || {}).value || "mean";
-    var hs = (document.getElementById("s-hs") || {}).value || "W";
-    if (!d || !t || isNaN(lat) || isNaN(lon)) return null;
-    return {
-      local_datetime: d + "T" + t,
-      date: d,
-      time: t,
-      latitude: lat,
-      longitude: lon,
-      timezone: tz,
-      ayanamsa: ay,
-      node: node,
-      house_system: hs
-    };
-  }
-
-  async function renderAllVargas(){
+  async function renderAllVargas(force){
     var slot = document.getElementById("vargas-slot");
-    if (!slot) return;
-
     var vsel = document.getElementById("vsel");
-    var list = (vsel && vsel.options && vsel.options.length)
-      ? Array.from(vsel.options).map(function(o){ return [o.value, o.textContent.trim()]; })
-      : ALL_VARGAS;
+    if (!slot || !vsel || !vsel.options || !vsel.options.length) return;
+    if (!capturedVargaBody) return;
 
-    var style = (document.getElementById("s-style") || {}).value || "north";
-    var b = getBirthPayload();
-    if (!b) return;
+    var list = Array.from(vsel.options).map(function(o){
+      return { code: o.value, label: o.textContent.trim() };
+    });
 
-    var sig = JSON.stringify({ b: b, style: style });
-    if (sig === lastVargaSig && slot.querySelector(".varga-all-grid")) {
+    var style = (document.getElementById("s-style") || {}).value || capturedVargaBody.style || "north";
+    var sig = JSON.stringify({ base: capturedVargaBody, style: style });
+    if (!force && sig === lastRenderedSig && slot.querySelector(".varga-all-grid")) {
       fixSvgLabels(slot);
       return;
     }
-    lastVargaSig = sig;
+    lastRenderedSig = sig;
 
     slot.innerHTML = '<div class="varga-all-grid" id="varga-all-grid"></div>';
     var grid = document.getElementById("varga-all-grid");
 
     for (var i = 0; i < list.length; i++) {
-      var code = list[i][0];
-      var label = list[i][1];
+      var item = list[i];
       var card = document.createElement("div");
       card.className = "varga-card";
-      card.innerHTML = '<h4>' + label + '</h4><div class="v-svg"><p class="muted">Calculating ' + code + '...</p></div><div class="v-sum"></div>';
+      card.innerHTML = '<h4>' + item.label + '</h4><div class="v-svg"><p class="muted">Loading ' + item.code + '...</p></div><div class="v-sum"></div>';
       grid.appendChild(card);
 
+      var payload = JSON.parse(JSON.stringify(capturedVargaBody));
+      payload.varga = item.code;
+      payload.style = style;
+
       try {
-        var r = await fetch("/api/varga", {
+        var r = await origFetch("/api/varga", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(Object.assign({}, b, { varga: code, style: style }))
+          body: JSON.stringify(payload),
+          _dpClone: true
         });
         var res = await r.json();
         if (!r.ok) throw new Error(res.error || ("HTTP " + r.status));
-        var svgHtml = res.svg || (res.chart && res.chart.svg) || "";
-        card.querySelector(".v-svg").innerHTML = svgHtml;
-        if (res.summary || res.text) {
-          card.querySelector(".v-sum").textContent = res.summary || res.text;
+        card.querySelector(".v-svg").innerHTML = res.svg || (res.chart && res.chart.svg) || "";
+        if (res.summary || res.text || res.purpose) {
+          card.querySelector(".v-sum").textContent = res.summary || res.text || res.purpose;
         }
         fixSvgLabels(card);
       } catch (err) {
-        card.querySelector(".v-svg").innerHTML = '<p class="muted">' + (err.message || "Could not load " + code) + '</p>';
+        card.querySelector(".v-svg").innerHTML = '<p class="muted">' + (err.message || "Error") + '</p>';
       }
     }
   }
 
-  // Click handler for all tabs
   document.addEventListener("click", function(e){
     var btn = e.target && e.target.closest("#tabs button[data-t]");
     if (!btn) return;
     var t = btn.getAttribute("data-t");
     showOnlyTab(t);
-    if (t === "vargas") renderAllVargas();
+    if (t === "vargas") renderAllVargas(false);
   }, true);
 
-  // When Generate Kundli is clicked, show Kundli (D1 only) and pre-build all Divisional Charts
   document.addEventListener("click", function(e){
     if (e.target && e.target.closest("#go")) {
-      lastVargaSig = "";
-      setTimeout(function(){ showOnlyTab("kundli"); renderAllVargas(); }, 600);
-      setTimeout(function(){ renderAllVargas(); }, 1800);
+      setTimeout(function(){ showOnlyTab("kundli"); }, 400);
     }
   }, true);
 
-  setInterval(function(){
-    fixSvgLabels(document.body);
-    var p = document.getElementById("p-vargas");
-    if (p && p.classList.contains("on") && !p.querySelector(".varga-all-grid")) {
-      renderAllVargas();
-    }
-  }, 900);
+  setInterval(function(){ fixSvgLabels(document.body); }, 1000);
 })();
 </script>
 <!--CLEAN-TABS-END-->
