@@ -7168,10 +7168,24 @@ header h1 {
 
 
 
+
 <!--CLEAN-TABS-START-->
 <style>
+/* Strict single-panel visibility */
 main .panel { display: none !important; }
 main .panel.on { display: block !important; }
+
+/* Remove cramped inner scrollbar on #p-vargas so full charts breathe naturally */
+#p-vargas,
+#p-vargas.panel.card {
+  max-height: none !important;
+  height: auto !important;
+  overflow: visible !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 6px 0 28px !important;
+}
 
 /* Kundli tab shows ONLY D1 Rashi */
 #p-kundli .charts {
@@ -7183,7 +7197,7 @@ main .panel.on { display: block !important; }
   display: none !important;
 }
 
-/* Luxury pill styling */
+/* Luxury pill navigation bar */
 #tabs {
   display: flex !important;
   align-items: center !important;
@@ -7215,25 +7229,97 @@ main .panel.on { display: block !important; }
 html body #tabs button[data-dp] { position: relative !important; overflow: hidden !important; }
 html body #tabs button[data-dp]::after { font-size: 14px !important; font-weight: inherit !important; }
 
-/* Grid for ALL Divisional Charts */
+/* Premium Gallery Grid for Divisional Charts (D2 - D24) */
+.varga-gallery-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin: 4px 2px 16px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(245, 194, 91, 0.18);
+}
+.varga-gallery-header h3 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  color: #f7cf78;
+  letter-spacing: 0.03em;
+}
+.varga-gallery-header span {
+  font-size: 12.5px;
+  color: rgba(235, 228, 212, 0.65);
+}
+
 .varga-all-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  gap: 18px;
-  margin-top: 6px;
+  grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+  gap: 22px;
 }
+
 .varga-card {
-  background: rgba(10, 14, 34, 0.76);
-  border: 1px solid rgba(245, 194, 91, 0.30);
-  border-radius: 14px;
-  padding: 14px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  position: relative;
+  background: linear-gradient(165deg, rgba(16, 21, 50, 0.86) 0%, rgba(8, 11, 28, 0.94) 100%);
+  border: 1px solid rgba(245, 194, 91, 0.28);
+  border-radius: 18px;
+  padding: 18px 18px 16px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 240, 200, 0.10),
+    0 12px 30px rgba(0, 0, 0, 0.48);
+  backdrop-filter: blur(10px);
+  transition: transform 0.24s ease, border-color 0.24s ease, box-shadow 0.24s ease;
 }
-.varga-card h4 {
-  margin: 0 0 10px;
-  color: #f5c25b;
+.varga-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(245, 194, 91, 0.62);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 244, 214, 0.18),
+    0 16px 36px rgba(0, 0, 0, 0.58),
+    0 0 22px rgba(229, 178, 76, 0.14);
+}
+
+.varga-card-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(245, 194, 91, 0.14);
+}
+.varga-badge {
+  flex-shrink: 0;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: #1c1102;
+  background: linear-gradient(135deg, #fce8a6 0%, #e5b24c 60%, #c98a1e 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+.varga-title-wrap {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.varga-name {
   font-size: 15.5px;
   font-weight: 600;
+  color: #f8e3b0;
+  line-height: 1.25;
+}
+.varga-domain {
+  font-size: 12px;
+  color: rgba(235, 228, 212, 0.68);
+  line-height: 1.3;
+  margin-top: 2px;
+}
+
+.varga-card .v-svg {
+  border-radius: 12px;
+  overflow: hidden;
+  background: rgba(7, 10, 26, 0.65);
+  border: 1px solid rgba(245, 194, 91, 0.16);
+  padding: 4px;
 }
 .varga-card svg {
   width: 100%;
@@ -7241,27 +7327,36 @@ html body #tabs button[data-dp]::after { font-size: 14px !important; font-weight
   display: block;
 }
 .varga-card .v-sum {
-  margin-top: 8px;
+  margin-top: 12px;
+  padding-top: 9px;
+  border-top: 1px solid rgba(245, 194, 91, 0.10);
   font-size: 12.5px;
-  color: rgba(235, 230, 218, 0.8);
-  line-height: 1.45;
+  color: rgba(235, 230, 218, 0.78);
+  line-height: 1.5;
 }
 </style>
 <script>
 (function(){
   if (typeof I18N !== "undefined") {
-    if (I18N.hi) I18N.hi.t_vargas = "वर्ग कुंडली (D1–D24)";
-    if (I18N.mr) I18N.mr.t_vargas = "वर्ग कुंडली (D1–D24)";
+    if (I18N.hi) I18N.hi.t_vargas = "वर्ग कुंडली (D2–D24)";
+    if (I18N.mr) I18N.mr.t_vargas = "वर्ग कुंडली (D2–D24)";
   }
 
   var collecting = false;
 
   function fixSvgLabels(root){
     var lang = (document.getElementById("lang") || {}).value || "en";
-    if (lang !== "hi" && lang !== "mr") return;
     root.querySelectorAll("svg text, svg tspan").forEach(function(el){
       var t = (el.textContent || "").trim();
-      if (t === "Asc" || t === "एन.एन.ई") el.textContent = "लग्न";
+      // Fix overlapped retrograde 'R' glyph if separated cleanly
+      if (t === "R") {
+        el.setAttribute("dx", "3");
+        el.setAttribute("font-size", "9");
+        el.setAttribute("fill", "#f5c25b");
+      }
+      if ((lang === "hi" || lang === "mr") && (t === "Asc" || t === "एन.एन.ई")) {
+        el.textContent = "लग्न";
+      }
     });
   }
 
@@ -7280,6 +7375,18 @@ html body #tabs button[data-dp]::after { font-size: 14px !important; font-weight
     return new Promise(function(resolve){ setTimeout(resolve, ms); });
   }
 
+  function splitTitle(raw){
+    var parts = raw.split(/\s*[—–-]\s*/);
+    var head = (parts[0] || raw).trim();
+    var sub = parts.slice(1).join(" — ").trim();
+    var m = head.match(/^(D\d+)\s*(.*)$/i);
+    return {
+      code: m ? m[1].toUpperCase() : "",
+      name: m && m[2] ? m[2].trim() : head,
+      domain: sub
+    };
+  }
+
   async function collectAllFromVsel(){
     var slot = document.getElementById("vargas-slot");
     var vsel = document.getElementById("vsel");
@@ -7287,7 +7394,7 @@ html body #tabs button[data-dp]::after { font-size: 14px !important; font-weight
     if (!slot) return;
 
     if (!vsel || !vbox || !vsel.options || !vsel.options.length) {
-      slot.innerHTML = '<p class="empty">Press <b>Generate Kundli</b> first, then open this tab to view all Divisional Charts (D1–D24).</p>';
+      slot.innerHTML = '<p class="empty">Press <b>Generate Kundli</b> first, then open this tab to view all Divisional Charts (D2–D24).</p>';
       return;
     }
 
@@ -7295,26 +7402,43 @@ html body #tabs button[data-dp]::after { font-size: 14px !important; font-weight
     collecting = true;
 
     try {
-      var opts = Array.from(vsel.options).map(function(o){
-        return { value: o.value, label: o.textContent.trim() };
-      });
+      // Skip D1 since D1 Rashi is already showcased in the main Kundli tab
+      var opts = Array.from(vsel.options)
+        .map(function(o){ return { value: o.value, label: o.textContent.trim() }; })
+        .filter(function(o){ return o.value.toUpperCase() !== "D1"; });
+
       var origVal = vsel.value;
 
-      slot.innerHTML = '<div class="varga-all-grid" id="varga-all-grid"></div>';
+      slot.innerHTML =
+        '<div class="varga-gallery-header">' +
+          '<h3>Shodashvarga · Divisional Charts</h3>' +
+          '<span>D1 Rashi is in Kundli · Showing D2 – D24</span>' +
+        '</div>' +
+        '<div class="varga-all-grid" id="varga-all-grid"></div>';
+
       var grid = document.getElementById("varga-all-grid");
 
       for (var i = 0; i < opts.length; i++) {
         var item = opts[i];
+        var meta = splitTitle(item.label);
         var card = document.createElement("div");
         card.className = "varga-card";
-        card.innerHTML = '<h4>' + item.label + '</h4><div class="v-svg"><p class="muted">Loading ' + item.value + '...</p></div><div class="v-sum"></div>';
+        card.innerHTML =
+          '<div class="varga-card-head">' +
+            '<span class="varga-badge">' + (meta.code || item.value) + '</span>' +
+            '<div class="varga-title-wrap">' +
+              '<span class="varga-name">' + meta.name + '</span>' +
+              (meta.domain ? '<span class="varga-domain">' + meta.domain + '</span>' : '') +
+            '</div>' +
+          '</div>' +
+          '<div class="v-svg"><p class="muted" style="padding:24px;text-align:center;">Calculating ' + item.value + '...</p></div>' +
+          '<div class="v-sum"></div>';
         grid.appendChild(card);
 
         var prevSvg = vbox.innerHTML;
         vsel.value = item.value;
         vsel.dispatchEvent(new Event("change", { bubbles: true }));
 
-        // Wait up to 3.5s for #vbox SVG to update for this divisional chart
         for (var t = 0; t < 35; t++) {
           await wait(100);
           var hasSvg = vbox.querySelector("svg");
@@ -7332,11 +7456,10 @@ html body #tabs button[data-dp]::after { font-size: 14px !important; font-weight
           }
           fixSvgLabels(card);
         } else {
-          card.querySelector(".v-svg").innerHTML = '<p class="muted">Unavailable</p>';
+          card.querySelector(".v-svg").innerHTML = '<p class="muted" style="padding:16px;text-align:center;">Unavailable</p>';
         }
       }
 
-      // Restore original selection silently
       vsel.value = origVal;
       vsel.dispatchEvent(new Event("change", { bubbles: true }));
     } finally {
