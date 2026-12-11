@@ -7483,7 +7483,7 @@ html body #tabs button[data-dp]::after { font-size: 14px !important; font-weight
     }
   }, true);
 
-  setInterval(function(){ fixSvgLabels(document.body); }, 1000);
+  /* handled by SVG-NOFLICKER */
 })();
 </script>
 <!--CLEAN-TABS-END-->
@@ -7716,6 +7716,90 @@ body > *, .wrap, .layout, .grid, main, main > *, main .panel, main .panel.on,
 })();
 </script>
 <!--VARGA-I18N-END-->
+
+<!--SVG-NOFLICKER-START-->
+<script>
+(function(){
+  var SVG_MAP = {
+    hi: {
+      "Asc": "लग्न", "एन.एन.ई": "लग्न", "आरोही": "लग्न",
+      "Su": "सू", "Mo": "चं", "Ma": "मं", "मान": "मं",
+      "Me": "बु", "Ju": "गु", "Ve": "शु", "Sa": "श",
+      "Ra": "रा", "Ke": "के"
+    },
+    mr: {
+      "Asc": "लग्न", "एन.एन.ई": "लग्न", "आरोही": "लग्न",
+      "Su": "सू", "Mo": "चं", "Ma": "मं", "मान": "मं",
+      "Me": "बु", "Ju": "गु", "Ve": "शु", "Sa": "श",
+      "Ra": "रा", "Ke": "के"
+    }
+  };
+
+  var busy = false;
+
+  function lockAndFixSvgs(){
+    if (busy) return;
+    busy = true;
+    try {
+      var langEl = document.getElementById("lang");
+      var lang = langEl ? langEl.value : "en";
+      var map = SVG_MAP[lang];
+
+      document.querySelectorAll("svg").forEach(function(svg){
+        if (!svg.classList.contains("notranslate")) {
+          svg.classList.add("notranslate");
+          svg.setAttribute("translate", "no");
+        }
+        // Remove <title> hover popup inside SVG so it doesn't block planets
+        svg.querySelectorAll("title").forEach(function(t){ t.remove(); });
+
+        svg.querySelectorAll("text, tspan").forEach(function(el){
+          if (!el.classList.contains("notranslate")) {
+            el.classList.add("notranslate");
+            el.setAttribute("translate", "no");
+          }
+          var raw = (el.textContent || "").trim();
+          if (!raw) return;
+
+          if (raw === "R") {
+            el.setAttribute("dx", "3");
+            el.setAttribute("font-size", "9");
+            el.setAttribute("fill", "#f5c25b");
+          }
+
+          if (map) {
+            // Exact token match (e.g., "Asc", "एन.एन.ई")
+            if (map[raw] && el.textContent !== map[raw]) {
+              el.textContent = map[raw];
+              return;
+            }
+            // Prefix match with degree/retrograde (e.g., "मानR 26°" -> "मंR 26°", "Ma 26°" -> "मं 26°")
+            var updated = raw.replace(/^(एन\.एन\.ई|आरोही|मान|Asc|Su|Mo|Ma|Me|Ju|Ve|Sa|Ra|Ke)(?=\s|R|\d|°|$)/, function(m){
+              return map[m] || m;
+            });
+            if (updated !== raw && el.textContent !== updated) {
+              el.textContent = updated;
+            }
+          }
+        });
+      });
+    } finally {
+      busy = false;
+    }
+  }
+
+  lockAndFixSvgs();
+  new MutationObserver(lockAndFixSvgs).observe(document.documentElement, {
+    childList: true,
+    subtree: true,
+    characterData: true
+  });
+  document.addEventListener("change", function(e){
+    if (e.target && e.target.id === "lang") lockAndFixSvgs();
+  });
+})();
+</script>
+<!--SVG-NOFLICKER-END-->
 </body>
 </html>
 
