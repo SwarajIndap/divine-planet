@@ -7975,6 +7975,42 @@ body > *, .wrap, .layout, .grid, main, main > *, main .panel, main .panel.on,
 })();
 </script>
 <!--REMOVE-DIAGRAM-END-->
+
+<!--SINGLE-PLACE-AC-START-->
+<style>
+/* Clean unified luxury styling for the single Place dropdown */
+#place-dd, .place-dd, .ac-list {
+  background: rgba(11, 15, 36, 0.96) !important;
+  border: 1px solid rgba(245, 194, 91, 0.42) !important;
+  border-radius: 12px !important;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55) !important;
+  backdrop-filter: blur(10px) !important;
+  z-index: 9999 !important;
+}
+</style>
+<script>
+(function(){
+  function hideDuplicatePinDropdown(){
+    document.querySelectorAll("div, ul").forEach(function(el){
+      if (el.children.length === 0) return;
+      // Detect the secondary local dropdown whose items start with the 📍 emoji
+      var firstTxt = (el.firstElementChild && el.firstElementChild.textContent || "").trim();
+      if (firstTxt.indexOf("📍") === 0 && !el.closest("#tabs") && !el.closest("main")) {
+        el.style.display = "none";
+      }
+    });
+  }
+
+  hideDuplicatePinDropdown();
+  new MutationObserver(hideDuplicatePinDropdown).observe(document.body, {
+    childList: true,
+    subtree: true,
+    attributes: true,
+    attributeFilter: ["style", "class"]
+  });
+})();
+</script>
+<!--SINGLE-PLACE-AC-END-->
 </body>
 </html>
 
