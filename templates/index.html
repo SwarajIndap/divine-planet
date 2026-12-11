@@ -7889,6 +7889,52 @@ body > *, .wrap, .layout, .grid, main, main > *, main .panel, main .panel.on,
 })();
 </script>
 <!--META-I18N-END-->
+
+<!--NO-PROFILE-TR-START-->
+<script>
+(function(){
+  var origWalker = Document.prototype.createTreeWalker;
+  Document.prototype.createTreeWalker = function(root, whatToShow, filter, expand){
+    var wrappedFilter = {
+      acceptNode: function(node){
+        var el = node.nodeType === 1 ? node : node.parentElement;
+        if (el && el.closest && (
+          el.closest("#prof-sel") ||
+          el.closest("#p-profiles") ||
+          el.closest("#prof-list") ||
+          el.closest("[data-no-tr]") ||
+          el.closest(".notranslate")
+        )) {
+          return NodeFilter.FILTER_REJECT;
+        }
+        var txt = (node.nodeValue || "").trim();
+        if (txt && /\s*·\s*\d{4}-\d{2}-\d{2}/.test(txt)) {
+          return NodeFilter.FILTER_REJECT;
+        }
+        if (typeof filter === "function") return filter(node);
+        if (filter && typeof filter.acceptNode === "function") return filter.acceptNode(node);
+        return NodeFilter.FILTER_ACCEPT;
+      }
+    };
+    return origWalker.call(this, root, whatToShow, wrappedFilter, expand);
+  };
+
+  function markProfileNodes(){
+    document.querySelectorAll("#prof-sel, #p-profiles, #prof-list, select[id*='prof']").forEach(function(el){
+      el.classList.add("notranslate");
+      el.setAttribute("translate", "no");
+      el.setAttribute("data-no-tr", "1");
+    });
+  }
+
+  markProfileNodes();
+  new MutationObserver(markProfileNodes).observe(document.documentElement, {
+    childList: true,
+    subtree: true
+  });
+})();
+</script>
+<!--NO-PROFILE-TR-END-->
 </body>
 </html>
 
