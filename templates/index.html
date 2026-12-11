@@ -424,7 +424,7 @@ html{scroll-behavior:auto} #galaxy,#galaxy canvas{will-change:transform;transfor
 <main>
   <nav class="tabs" id="tabs">
     <button data-t="kundli" class="on" data-i="t_kundli">Kundli</button>
-    <button data-t="vargas" data-i="t_vargas">Divisional (D9)</button>
+    <button data-t="vargas" data-i="t_vargas">Divisional Charts</button>
     <button data-t="predict" data-i="t_predict">Predictions</button>
     <button data-t="forecast" data-i="t_forecast">Forecast</button>
     <button data-t="dasha" data-i="t_dasha">Dasha</button>
@@ -7162,13 +7162,14 @@ header h1 {
 <!--DP-CLEAN-I18N-END-->
 
 
+
 <!--CLEAN-TABS-START-->
 <style>
 /* Strict single-panel visibility: only the active .panel.on is shown */
 main .panel { display: none !important; }
 main .panel.on { display: block !important; }
 
-/* Clean luxury pill styling without overlapping pseudo-text */
+/* Luxury celestial pill styling */
 #tabs {
   display: flex !important;
   align-items: center !important;
@@ -7197,18 +7198,58 @@ main .panel.on { display: block !important; }
   border: 1px solid rgba(255, 236, 179, 0.9) !important;
   box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.65), 0 4px 16px rgba(229, 178, 76, 0.45) !important;
 }
-/* Prevent TABLANG data-dp pseudo-element from leaking behind adjacent buttons */
 html body #tabs button[data-dp] { position: relative !important; overflow: hidden !important; }
 html body #tabs button[data-dp]::after { font-size: 14px !important; font-weight: inherit !important; }
 
-#p-vargas .chart-box { max-width: 560px; margin: 0 auto; }
-#p-vargas .chart-box select#vsel { width: 100%; margin-bottom: 12px; }
+/* Grid for ALL Divisional Charts (D1, D2, D3, D4, D7, D9, D10, D12, D16, D20, D24...) */
+.varga-all-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+  gap: 18px;
+  margin-top: 8px;
+}
+.varga-card {
+  background: rgba(10, 14, 34, 0.72);
+  border: 1px solid rgba(245, 194, 91, 0.28);
+  border-radius: 14px;
+  padding: 14px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+.varga-card h4 {
+  margin: 0 0 10px;
+  color: #f5c25b;
+  font-size: 15.5px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+.varga-card svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.varga-card .v-sum {
+  margin-top: 8px;
+  font-size: 12.5px;
+  color: rgba(235, 230, 218, 0.78);
+  line-height: 1.45;
+}
 </style>
 <script>
 (function(){
   if (typeof I18N !== "undefined") {
-    if (I18N.hi) I18N.hi.t_vargas = "नवमांश (D9)";
-    if (I18N.mr) I18N.mr.t_vargas = "नवमांश (D9)";
+    if (I18N.hi) I18N.hi.t_vargas = "वर्ग कुंडली (D1–D24)";
+    if (I18N.mr) I18N.mr.t_vargas = "वर्ग कुंडली (D1–D24)";
+  }
+
+  var lastVargaKey = "";
+
+  function fixSvgLabels(root){
+    var lang = (document.getElementById("lang") || {}).value || "en";
+    if (lang !== "hi" && lang !== "mr") return;
+    root.querySelectorAll("svg text, svg tspan").forEach(function(el){
+      var t = (el.textContent || "").trim();
+      if (t === "Asc" || t === "एन.एन.ई" || t === "लग्न") el.textContent = "लग्न";
+    });
   }
 
   function showOnlyTab(tabName){
@@ -7222,35 +7263,79 @@ html body #tabs button[data-dp]::after { font-size: 14px !important; font-weight
     });
   }
 
-  function moveVargaBox(){
+  async function renderAllVargas(){
     var vsel = document.getElementById("vsel");
     var slot = document.getElementById("vargas-slot");
     if (!vsel || !slot) return;
-    var box = vsel.closest(".chart-box") || vsel.parentElement;
-    if (box && !slot.contains(box)) {
-      slot.innerHTML = "";
-      slot.appendChild(box);
+
+    // Hide the original single-chart box from the Kundli tab
+    var origBox = vsel.closest(".chart-box");
+    if (origBox && !slot.contains(origBox)) {
+      origBox.style.display = "none";
+    }
+
+    var opts = Array.from(vsel.options).map(function(o){
+      return { code: o.value, label: o.textContent.trim() };
+    });
+    if (!opts.length) return;
+
+    var style = (document.getElementById("s-style") || {}).value || "north";
+    var b = (typeof birth === "function") ? birth() : null;
+    if (!b || !b.date) return;
+
+    var key = JSON.stringify({ b: b, style: style, codes: opts.map(function(x){ return x.code; }) });
+    if (key === lastVargaKey && slot.querySelector(".varga-all-grid")) {
+      fixSvgLabels(slot);
+      return;
+    }
+    lastVargaKey = key;
+
+    slot.innerHTML = '<div class="varga-all-grid" id="varga-all-grid"></div>';
+    var grid = document.getElementById("varga-all-grid");
+
+    for (var i = 0; i < opts.length; i++) {
+      var item = opts[i];
+      var card = document.createElement("div");
+      card.className = "varga-card";
+      card.innerHTML = '<h4>' + item.label + '</h4><div class="v-svg"><p class="muted">Loading...</p></div><div class="v-sum"></div>';
+      grid.appendChild(card);
+
+      try {
+        var res = await api("/api/varga", Object.assign({}, b, { varga: item.code, style: style }));
+        var svgHtml = res.svg || (res.chart && res.chart.svg) || "";
+        card.querySelector(".v-svg").innerHTML = svgHtml;
+        if (res.summary || res.text) {
+          card.querySelector(".v-sum").textContent = res.summary || res.text;
+        }
+        fixSvgLabels(card);
+      } catch (err) {
+        card.querySelector(".v-svg").innerHTML = '<p class="muted">' + (err.message || "Error") + '</p>';
+      }
     }
   }
 
-  // Enforce strict single-tab switching whenever any tab button is clicked
   document.addEventListener("click", function(e){
     var btn = e.target && e.target.closest("#tabs button[data-t]");
     if (!btn) return;
     var t = btn.getAttribute("data-t");
     showOnlyTab(t);
-    if (t === "vargas") moveVargaBox();
+    if (t === "vargas") renderAllVargas();
   }, true);
 
-  // When Generate Kundli is clicked, activate only Kundli and move D9 box to its own tab
   document.addEventListener("click", function(e){
     if (e.target && e.target.closest("#go")) {
-      setTimeout(function(){ showOnlyTab("kundli"); moveVargaBox(); }, 500);
-      setTimeout(function(){ moveVargaBox(); }, 1500);
+      lastVargaKey = "";
+      setTimeout(function(){ showOnlyTab("kundli"); renderAllVargas(); }, 700);
+      setTimeout(function(){ renderAllVargas(); }, 2000);
     }
   }, true);
 
-  setInterval(moveVargaBox, 800);
+  setInterval(function(){
+    fixSvgLabels(document.body);
+    if (document.getElementById("vsel") && !document.querySelector("#vargas-slot .varga-all-grid")) {
+      renderAllVargas();
+    }
+  }, 1200);
 })();
 </script>
 <!--CLEAN-TABS-END-->
