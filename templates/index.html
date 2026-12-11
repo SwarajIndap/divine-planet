@@ -7166,6 +7166,7 @@ header h1 {
 
 
 
+
 <!--CLEAN-TABS-START-->
 <style>
 main .panel { display: none !important; }
@@ -7252,21 +7253,79 @@ html body #tabs button[data-dp]::after { font-size: 14px !important; font-weight
     if (I18N.mr) I18N.mr.t_vargas = "वर्ग कुंडली (D1–D24)";
   }
 
-  var capturedVargaBody = null;
+  var DEFAULT_VARGAS = [
+    { code: "D1",  label: "D1 Rashi — body and overall life" },
+    { code: "D2",  label: "D2 Hora — wealth" },
+    { code: "D3",  label: "D3 Drekkana — siblings and courage" },
+    { code: "D4",  label: "D4 Chaturthamsa — property and fortune" },
+    { code: "D7",  label: "D7 Saptamsa — children" },
+    { code: "D9",  label: "D9 Navamsa — marriage and inner strength" },
+    { code: "D10", label: "D10 Dasamsa — career" },
+    { code: "D12", label: "D12 Dwadasamsa — parents" },
+    { code: "D16", label: "D16 Shodasamsa — vehicles and comforts" },
+    { code: "D20", label: "D20 Vimsamsa — spiritual practice" },
+    { code: "D24", label: "D24 Chaturvimsamsa — learning" }
+  ];
+
+  var capturedChartReq = null;
+  var capturedVargaReq = null;
   var lastRenderedSig = "";
 
-  // Intercept the app's own /api/varga or /api/chart call so we clone its exact JSON structure
+  // Capture any /api/chart or /api/varga JSON payload sent by the page
   var origFetch = window.fetch;
   window.fetch = function(input, init){
     var url = typeof input === "string" ? input : ((input && input.url) || "");
-    if (/\/api\/varga(\?|$)/.test(url) && init && init.body && !init._dpClone) {
+    if (init && init.body && typeof init.body === "string" && !init._dpClone) {
       try {
-        capturedVargaBody = JSON.parse(init.body);
-        setTimeout(function(){ renderAllVargas(true); }, 100);
+        if (/\/api\/varga(\?|$)/.test(url)) capturedVargaReq = JSON.parse(init.body);
+        if (/\/api\/chart(\?|$)/.test(url)) capturedChartReq = JSON.parse(init.body);
       } catch(e){}
     }
     return origFetch.apply(this, arguments);
   };
+
+  function readTime24(){
+    var raw = (document.getElementById("b-time") || {}).value || "";
+    if (/^\d{1,2}:\d{2}/.test(raw)) return raw;
+    // Fallback: read the visible Hour / Minute / AM-PM selects near #b-time
+    var wrap = document.getElementById("b-time") && document.getElementById("b-time").parentElement;
+    if (!wrap) return "";
+    var sels = wrap.querySelectorAll("select");
+    if (sels.length >= 2) {
+      var h = parseInt(sels[0].value, 10);
+      var m = String(sels[1].value || "00").padStart(2, "0");
+      var ap = sels[2] ? String(sels[2].value || "").toUpperCase() : "";
+      if (!isNaN(h)) {
+        if (ap === "PM" && h < 12) h += 12;
+        if (ap === "AM" && h === 12) h = 0;
+        return String(h).padStart(2, "0") + ":" + m;
+      }
+    }
+    return "";
+  }
+
+  function buildBirthObj(){
+    if (capturedChartReq) return JSON.parse(JSON.stringify(capturedChartReq));
+    var d = (document.getElementById("b-date") || {}).value || "";
+    var t = readTime24();
+    var lat = parseFloat((document.getElementById("b-lat") || {}).value || "");
+    var lon = parseFloat((document.getElementById("b-lon") || {}).value || "");
+    var tz = (document.getElementById("b-tz") || {}).value || "Asia/Kolkata";
+    var ay = (document.getElementById("s-ay") || {}).value || "lahiri";
+    var node = (document.getElementById("s-node") || {}).value || "mean";
+    var hs = (document.getElementById("s-hs") || {}).value || "W";
+    if (!d || !t || isNaN(lat) || isNaN(lon)) return null;
+    return {
+      name: (document.getElementById("b-name") || {}).value || "",
+      local_datetime: d + "T" + t,
+      latitude: lat,
+      longitude: lon,
+      timezone: tz,
+      ayanamsa: ay,
+      node: node,
+      house_system: hs
+    };
+  }
 
   function fixSvgLabels(root){
     var lang = (document.getElementById("lang") || {}).value || "en";
@@ -7290,16 +7349,21 @@ html body #tabs button[data-dp]::after { font-size: 14px !important; font-weight
 
   async function renderAllVargas(force){
     var slot = document.getElementById("vargas-slot");
+    if (!slot) return;
+
+    var b = buildBirthObj();
+    if (!b && !capturedVargaReq) {
+      slot.innerHTML = '<p class="empty">Fill in Date, Time, and Place on the left, then click Generate Kundli or open this tab again.</p>';
+      return;
+    }
+
     var vsel = document.getElementById("vsel");
-    if (!slot || !vsel || !vsel.options || !vsel.options.length) return;
-    if (!capturedVargaBody) return;
+    var list = (vsel && vsel.options && vsel.options.length)
+      ? Array.from(vsel.options).map(function(o){ return { code: o.value, label: o.textContent.trim() }; })
+      : DEFAULT_VARGAS;
 
-    var list = Array.from(vsel.options).map(function(o){
-      return { code: o.value, label: o.textContent.trim() };
-    });
-
-    var style = (document.getElementById("s-style") || {}).value || capturedVargaBody.style || "north";
-    var sig = JSON.stringify({ base: capturedVargaBody, style: style });
+    var style = (document.getElementById("s-style") || {}).value || "north";
+    var sig = JSON.stringify({ b: b, v: capturedVargaReq, style: style });
     if (!force && sig === lastRenderedSig && slot.querySelector(".varga-all-grid")) {
       fixSvgLabels(slot);
       return;
@@ -7316,9 +7380,16 @@ html body #tabs button[data-dp]::after { font-size: 14px !important; font-weight
       card.innerHTML = '<h4>' + item.label + '</h4><div class="v-svg"><p class="muted">Loading ' + item.code + '...</p></div><div class="v-sum"></div>';
       grid.appendChild(card);
 
-      var payload = JSON.parse(JSON.stringify(capturedVargaBody));
-      payload.varga = item.code;
-      payload.style = style;
+      var payload;
+      if (capturedVargaReq) {
+        payload = JSON.parse(JSON.stringify(capturedVargaReq));
+        if ("varga" in payload) payload.varga = item.code;
+        if ("code" in payload) payload.code = item.code;
+        payload.style = style;
+      } else {
+        // Send both nested birth and flat fields so /api/varga accepts whichever schema it expects
+        payload = Object.assign({}, b, { birth: b, varga: item.code, code: item.code, style: style });
+      }
 
       try {
         var r = await origFetch("/api/varga", {
@@ -7329,7 +7400,9 @@ html body #tabs button[data-dp]::after { font-size: 14px !important; font-weight
         });
         var res = await r.json();
         if (!r.ok) throw new Error(res.error || ("HTTP " + r.status));
-        card.querySelector(".v-svg").innerHTML = res.svg || (res.chart && res.chart.svg) || "";
+        var svg = res.svg || (res.chart && res.chart.svg) || "";
+        if (!svg) throw new Error("No SVG returned for " + item.code);
+        card.querySelector(".v-svg").innerHTML = svg;
         if (res.summary || res.text || res.purpose) {
           card.querySelector(".v-sum").textContent = res.summary || res.text || res.purpose;
         }
@@ -7345,12 +7418,13 @@ html body #tabs button[data-dp]::after { font-size: 14px !important; font-weight
     if (!btn) return;
     var t = btn.getAttribute("data-t");
     showOnlyTab(t);
-    if (t === "vargas") renderAllVargas(false);
+    if (t === "vargas") renderAllVargas(true);
   }, true);
 
   document.addEventListener("click", function(e){
     if (e.target && e.target.closest("#go")) {
-      setTimeout(function(){ showOnlyTab("kundli"); }, 400);
+      lastRenderedSig = "";
+      setTimeout(function(){ showOnlyTab("kundli"); renderAllVargas(true); }, 700);
     }
   }, true);
 
