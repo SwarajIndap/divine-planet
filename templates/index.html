@@ -437,6 +437,7 @@ html{scroll-behavior:auto} #galaxy,#galaxy canvas{will-change:transform;transfor
 
   <section class="panel on card" id="p-kundli"><div class="empty" data-i="empty">Enter birth details and press Generate Kundli.</div></section>
   <section class="panel card" id="p-predict"><div class="empty" data-i="empty">Enter birth details and press Generate Kundli.</div></section>
+  <section class="panel card" id="p-vargas"><div id="vargas-slot"><p class="empty" data-i="empty">Enter birth details and press Generate Kundli.</p></div></section>
   <section class="panel card" id="p-forecast">
     <div class="seg" id="fc-kind"><button data-k="daily" class="on">Daily</button><button data-k="weekly">Weekly</button><button data-k="monthly">Monthly</button><button data-k="yearly">Yearly</button></div>
     <div class="row2" style="max-width:420px"><div class="field"><label data-i="from">From date</label><input id="fc-date" type="date"></div><div class="field" style="align-self:end"><button class="primary" id="fc-go" data-i="show">Show forecast</button></div></div>
@@ -7163,11 +7164,22 @@ header h1 {
 
 
 
+
 <!--CLEAN-TABS-START-->
 <style>
-/* Strict single-panel visibility: only the active .panel.on is shown */
+/* Strict single-panel visibility */
 main .panel { display: none !important; }
 main .panel.on { display: block !important; }
+
+/* In Kundli tab: show ONLY the first chart-box (D1 Rashi) and hide the divisional chart-box */
+#p-kundli .charts {
+  display: grid !important;
+  grid-template-columns: 1fr !important;
+  max-width: 540px !important;
+}
+#p-kundli .charts > .chart-box:nth-child(n+2) {
+  display: none !important;
+}
 
 /* Luxury celestial pill styling */
 #tabs {
@@ -7201,16 +7213,16 @@ main .panel.on { display: block !important; }
 html body #tabs button[data-dp] { position: relative !important; overflow: hidden !important; }
 html body #tabs button[data-dp]::after { font-size: 14px !important; font-weight: inherit !important; }
 
-/* Grid for ALL Divisional Charts (D1, D2, D3, D4, D7, D9, D10, D12, D16, D20, D24...) */
+/* Grid for ALL Divisional Charts inside Divisional Charts tab */
 .varga-all-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
   gap: 18px;
-  margin-top: 8px;
+  margin-top: 6px;
 }
 .varga-card {
-  background: rgba(10, 14, 34, 0.72);
-  border: 1px solid rgba(245, 194, 91, 0.28);
+  background: rgba(10, 14, 34, 0.76);
+  border: 1px solid rgba(245, 194, 91, 0.30);
   border-radius: 14px;
   padding: 14px;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
@@ -7220,7 +7232,6 @@ html body #tabs button[data-dp]::after { font-size: 14px !important; font-weight
   color: #f5c25b;
   font-size: 15.5px;
   font-weight: 600;
-  letter-spacing: 0.02em;
 }
 .varga-card svg {
   width: 100%;
@@ -7230,7 +7241,7 @@ html body #tabs button[data-dp]::after { font-size: 14px !important; font-weight
 .varga-card .v-sum {
   margin-top: 8px;
   font-size: 12.5px;
-  color: rgba(235, 230, 218, 0.78);
+  color: rgba(235, 230, 218, 0.8);
   line-height: 1.45;
 }
 </style>
@@ -7241,14 +7252,28 @@ html body #tabs button[data-dp]::after { font-size: 14px !important; font-weight
     if (I18N.mr) I18N.mr.t_vargas = "वर्ग कुंडली (D1–D24)";
   }
 
-  var lastVargaKey = "";
+  var ALL_VARGAS = [
+    ["D1", "D1 Rashi — body and overall life"],
+    ["D2", "D2 Hora — wealth"],
+    ["D3", "D3 Drekkana — siblings and courage"],
+    ["D4", "D4 Chaturthamsa — property and fortune"],
+    ["D7", "D7 Saptamsa — children"],
+    ["D9", "D9 Navamsa — marriage and inner strength"],
+    ["D10", "D10 Dasamsa — career"],
+    ["D12", "D12 Dwadasamsa — parents"],
+    ["D16", "D16 Shodasamsa — vehicles and comforts"],
+    ["D20", "D20 Vimsamsa — spiritual practice"],
+    ["D24", "D24 Chaturvimsamsa — learning"]
+  ];
+
+  var lastVargaSig = "";
 
   function fixSvgLabels(root){
     var lang = (document.getElementById("lang") || {}).value || "en";
     if (lang !== "hi" && lang !== "mr") return;
     root.querySelectorAll("svg text, svg tspan").forEach(function(el){
       var t = (el.textContent || "").trim();
-      if (t === "Asc" || t === "एन.एन.ई" || t === "लग्न") el.textContent = "लग्न";
+      if (t === "Asc" || t === "एन.एन.ई") el.textContent = "लग्न";
     });
   }
 
@@ -7264,44 +7289,38 @@ html body #tabs button[data-dp]::after { font-size: 14px !important; font-weight
   }
 
   async function renderAllVargas(){
-    var vsel = document.getElementById("vsel");
     var slot = document.getElementById("vargas-slot");
-    if (!vsel || !slot) return;
+    if (!slot) return;
 
-    // Hide the original single-chart box from the Kundli tab
-    var origBox = vsel.closest(".chart-box");
-    if (origBox && !slot.contains(origBox)) {
-      origBox.style.display = "none";
-    }
-
-    var opts = Array.from(vsel.options).map(function(o){
-      return { code: o.value, label: o.textContent.trim() };
-    });
-    if (!opts.length) return;
+    var vsel = document.getElementById("vsel");
+    var list = (vsel && vsel.options && vsel.options.length)
+      ? Array.from(vsel.options).map(function(o){ return [o.value, o.textContent.trim()]; })
+      : ALL_VARGAS;
 
     var style = (document.getElementById("s-style") || {}).value || "north";
     var b = (typeof birth === "function") ? birth() : null;
     if (!b || !b.date) return;
 
-    var key = JSON.stringify({ b: b, style: style, codes: opts.map(function(x){ return x.code; }) });
-    if (key === lastVargaKey && slot.querySelector(".varga-all-grid")) {
+    var sig = JSON.stringify({ b: b, style: style });
+    if (sig === lastVargaSig && slot.querySelector(".varga-all-grid")) {
       fixSvgLabels(slot);
       return;
     }
-    lastVargaKey = key;
+    lastVargaSig = sig;
 
     slot.innerHTML = '<div class="varga-all-grid" id="varga-all-grid"></div>';
     var grid = document.getElementById("varga-all-grid");
 
-    for (var i = 0; i < opts.length; i++) {
-      var item = opts[i];
+    for (var i = 0; i < list.length; i++) {
+      var code = list[i][0];
+      var label = list[i][1];
       var card = document.createElement("div");
       card.className = "varga-card";
-      card.innerHTML = '<h4>' + item.label + '</h4><div class="v-svg"><p class="muted">Loading...</p></div><div class="v-sum"></div>';
+      card.innerHTML = '<h4>' + label + '</h4><div class="v-svg"><p class="muted">Calculating ' + code + '...</p></div><div class="v-sum"></div>';
       grid.appendChild(card);
 
       try {
-        var res = await api("/api/varga", Object.assign({}, b, { varga: item.code, style: style }));
+        var res = await api("/api/varga", Object.assign({}, b, { varga: code, style: style }));
         var svgHtml = res.svg || (res.chart && res.chart.svg) || "";
         card.querySelector(".v-svg").innerHTML = svgHtml;
         if (res.summary || res.text) {
@@ -7309,11 +7328,12 @@ html body #tabs button[data-dp]::after { font-size: 14px !important; font-weight
         }
         fixSvgLabels(card);
       } catch (err) {
-        card.querySelector(".v-svg").innerHTML = '<p class="muted">' + (err.message || "Error") + '</p>';
+        card.querySelector(".v-svg").innerHTML = '<p class="muted">' + (err.message || "Could not load " + code) + '</p>';
       }
     }
   }
 
+  // Click handler for all tabs
   document.addEventListener("click", function(e){
     var btn = e.target && e.target.closest("#tabs button[data-t]");
     if (!btn) return;
@@ -7322,20 +7342,22 @@ html body #tabs button[data-dp]::after { font-size: 14px !important; font-weight
     if (t === "vargas") renderAllVargas();
   }, true);
 
+  // When Generate Kundli is clicked, show Kundli (D1 only) and pre-build all Divisional Charts
   document.addEventListener("click", function(e){
     if (e.target && e.target.closest("#go")) {
-      lastVargaKey = "";
-      setTimeout(function(){ showOnlyTab("kundli"); renderAllVargas(); }, 700);
-      setTimeout(function(){ renderAllVargas(); }, 2000);
+      lastVargaSig = "";
+      setTimeout(function(){ showOnlyTab("kundli"); renderAllVargas(); }, 600);
+      setTimeout(function(){ renderAllVargas(); }, 1800);
     }
   }, true);
 
   setInterval(function(){
     fixSvgLabels(document.body);
-    if (document.getElementById("vsel") && !document.querySelector("#vargas-slot .varga-all-grid")) {
+    var p = document.getElementById("p-vargas");
+    if (p && p.classList.contains("on") && !p.querySelector(".varga-all-grid")) {
       renderAllVargas();
     }
-  }, 1200);
+  }, 900);
 })();
 </script>
 <!--CLEAN-TABS-END-->
