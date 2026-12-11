@@ -494,7 +494,7 @@ let translationBusy = false;
 let translationTimer = null;
 const translatedCache = new Map();
 
-async function translatePageContent() {
+async function translatePageContent() { return;
   const lang = document.querySelector("#lang")?.value || "en";
   if (lang === "en" || translationBusy) return;
 
@@ -5321,41 +5321,6 @@ canvas{pointer-events:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important}}
 </style>
 <!--PERF-CSS-END-->
-<!--LANGFIX-START-->
-<script>
-/* Make sure the translator uses exactly the language chosen in the dropdown (Hindi and Marathi must not mix) */
-(function(){
-  var want="en"; try{ want=localStorage.getItem("lang")||"en"; }catch(e){}
-  if(want!=="hi"&&want!=="mr") want="en";
-
-  /* 1. remove every old translator cookie, then keep a single correct one */
-  var host=location.hostname, parts=host.split("."), doms=[""];
-  for(var i=0;i<parts.length-1;i++){ var d=parts.slice(i).join("."); doms.push(d); doms.push("."+d); }
-  var paths=["/"], segs=location.pathname.split("/").filter(Boolean), acc="";
-  segs.forEach(function(s){ acc+="/"+s; paths.push(acc); });
-  var past="Thu, 01 Jan 1970 00:00:00 GMT";
-  doms.forEach(function(d){ paths.forEach(function(p){
-    document.cookie="googtrans=;expires="+past+";path="+p+(d?";domain="+d:"");
-  }); });
-  if(want!=="en") document.cookie="googtrans=/en/"+want+";path=/";
-
-  /* 2. a stale #googtrans(...) in the address would override the cookie */
-  try{ if(/googtrans/i.test(location.hash)) history.replaceState(null,"",location.pathname+location.search+(want!=="en"?"#googtrans(en|"+want+")":"")); }catch(e){}
-
-  /* 3. once the translator is ready, force it to the chosen language */
-  if(want==="en") return;
-  var tries=0, timer=setInterval(function(){
-    tries++;
-    var c=document.querySelector("select.goog-te-combo");
-    if(c){
-      if(c.value!==want){ c.value=want; c.dispatchEvent(new Event("change")); }
-      if(tries>6) clearInterval(timer);
-    }
-    if(tries>60) clearInterval(timer);
-  },500);
-})();
-</script>
-<!--LANGFIX-END-->
 <!--SGN-START-->
 <script>
 (() => {
@@ -6116,43 +6081,6 @@ html body #c-vid-buy{background:linear-gradient(135deg,#fff0b0,#f0b73a)!importan
 })();
 </script>
 <!--TABLANG-END-->
-<!--D1ONLY-START-->
-<script>
-/* Hide the D9 chart in every language; keep only D1. Light check, no page-wide scanning. */
-(function(){
-  function bigSvgs(el){
-    var a=el.querySelectorAll("svg"), n=0;
-    for(var i=0;i<a.length;i++){ if(a[i].getBoundingClientRect().width>150) n++; }
-    return n;
-  }
-  function tick(){
-    var vs=document.getElementById("vsel"); if(!vs) return;
-    var done=vs.closest("[data-dp-d9]");
-    if(done){
-      if(done.style.display!=="none") done.style.setProperty("display","none","important");
-      return;
-    }
-    var el=vs, best=null;
-    while(el.parentElement && el.parentElement!==document.body){
-      if(el.querySelector("#go,#tabs")) break;
-      var n=bigSvgs(el);
-      if(n===1) best=el;
-      else if(n>1) break;
-      el=el.parentElement;
-    }
-    if(best){
-      best.setAttribute("data-dp-d9","1");
-      best.style.setProperty("display","none","important");
-      var par=best.parentElement;
-      if(par){ par.style.setProperty("grid-template-columns","1fr","important"); }
-    }
-  }
-  setInterval(tick,700);
-  window.addEventListener("load",tick);
-  document.addEventListener("click",function(){ setTimeout(tick,200); setTimeout(tick,1200); },true);
-})();
-</script>
-<!--D1ONLY-END-->
 <!--NOTEST-START-->
 <script>
 /* Hide the paid-reports card in every language (finds it by the Rs price dropdown, not by words) */
@@ -7230,6 +7158,42 @@ header h1 {
 })();
 </script>
 <!--DP-CLEAN-I18N-END-->
+
+<!--KUNDLI-FIX-START-->
+<style>
+#p-kundli.on { display: block !important; visibility: visible !important; opacity: 1 !important; }
+#p-kundli .charts, #p-kundli .scroll, #p-kundli table { display: block !important; visibility: visible !important; }
+#p-kundli table { display: table !important; width: 100%; }
+</style>
+<script>
+(function(){
+  function ensureKundliVisible(){
+    var p = document.getElementById("p-kundli");
+    if (!p) return;
+    if (window.FULL || p.querySelector(".charts, table, svg")) {
+      document.querySelectorAll(".panel").forEach(function(el){ el.classList.remove("on"); });
+      p.classList.add("on");
+      p.style.display = "block";
+    }
+  }
+  document.addEventListener("click", function(e){
+    var btn = e.target && e.target.closest("#go");
+    if (!btn) return;
+    var err = document.getElementById("b-err");
+    if (err) err.textContent = "";
+    setTimeout(ensureKundliVisible, 600);
+    setTimeout(ensureKundliVisible, 1800);
+    setTimeout(ensureKundliVisible, 3500);
+  }, true);
+  window.addEventListener("unhandledrejection", function(e){
+    var err = document.getElementById("b-err");
+    if (err && !err.textContent && e.reason) {
+      err.textContent = "Error: " + (e.reason.message || e.reason);
+    }
+  });
+})();
+</script>
+<!--KUNDLI-FIX-END-->
 </body>
 </html>
 
