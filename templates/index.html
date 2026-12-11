@@ -7546,6 +7546,101 @@ body > *, .wrap, .layout, .grid, main, main > *, main .panel, main .panel.on,
 })();
 </script>
 <!--SINGLE-SCROLL-END-->
+
+<!--VARGA-I18N-START-->
+<script>
+(function(){
+  var VARGA_DICT = {
+    en: {
+      title: "Shodashvarga · Divisional Charts",
+      sub: "D1 Rashi is in Kundli · Showing D2 – D24.",
+      D2:  ["Hora", "Wealth & family assets"],
+      D3:  ["Drekkana", "Siblings, courage & initiative"],
+      D4:  ["Chaturthamsa", "Property, home & fortune"],
+      D7:  ["Saptamsa", "Children & creative progeny"],
+      D9:  ["Navamsa", "Marriage, dharma & inner strength"],
+      D10: ["Dasamsa", "Career, profession & status"],
+      D12: ["Dwadasamsa", "Parents & ancestral lineage"],
+      D16: ["Shodasamsa", "Vehicles, comforts & happiness"],
+      D20: ["Vimsamsa", "Spiritual practice & devotion"],
+      D24: ["Chaturvimsamsa", "Education, learning & wisdom"]
+    },
+    hi: {
+      title: "षोडशवर्ग · वर्ग कुंडली",
+      sub: "D1 लग्न कुंडली मुख्य टैब में है · यहाँ D2 – D24 प्रदर्शित हैं।",
+      D2:  ["होरा कुंडली", "धन, संपदा और आर्थिक स्थिति"],
+      D3:  ["द्रेष्काण कुंडली", "भाई-बहन, साहस और पराक्रम"],
+      D4:  ["चतुर्थांश कुंडली", "संपत्ति, वाहन, सुख और भाग्य"],
+      D7:  ["सप्तांश कुंडली", "संतान सुख और रचनात्मकता"],
+      D9:  ["नवमांश कुंडली", "विवाह, जीवनसाथी और आंतरिक बल"],
+      D10: ["दशमांश कुंडली", "करियर, व्यवसाय और पद-प्रतिष्ठा"],
+      D12: ["द्वादशांश कुंडली", "माता-पिता और वंश परंपरा"],
+      D16: ["षोडशांश कुंडली", "वाहन, भौतिक सुख और सुविधाएँ"],
+      D20: ["विंशांश कुंडली", "आध्यात्मिक साधना, भक्ति और उपासना"],
+      D24: ["चतुर्विंशांश कुंडली", "शिक्षा, विद्या और ज्ञान"]
+    },
+    mr: {
+      title: "षोडशवर्ग · वर्ग कुंडली",
+      sub: "D1 राशी कुंडली मुख्य टॅबमध्ये आहे · येथे D2 – D24 दर्शविले आहेत.",
+      D2:  ["होरा कुंडली", "संपत्ती, धन आणि आर्थिक स्थैर्य"],
+      D3:  ["द्रेष्काण कुंडली", "भावंडे, धैर्य आणि पराक्रम"],
+      D4:  ["चतुर्थांश कुंडली", "मालमत्ता, वास्तू आणि भाग्य"],
+      D7:  ["सप्तांश कुंडली", "संतती सुख आणि सृजनशीलता"],
+      D9:  ["नवमांश कुंडली", "विवाह, जोडीदार आणि आंतरिक सामर्थ्य"],
+      D10: ["दशमांश कुंडली", "करिअर, व्यवसाय आणि मानसन्मान"],
+      D12: ["द्वादशांश कुंडली", "माता-पिता आणि कुळपरंपरा"],
+      D16: ["षोडशांश कुंडली", "वाहन, भौतिक सुख आणि सोयी"],
+      D20: ["विंशांश कुंडली", "आध्यात्मिक साधना आणि भक्ती"],
+      D24: ["चतुर्विंशांश कुंडली", "शिक्षण, विद्या आणि ज्ञान"]
+    }
+  };
+
+  function translateVargaGallery(){
+    var langEl = document.getElementById("lang");
+    var lang = (langEl && VARGA_DICT[langEl.value]) ? langEl.value : "en";
+    var d = VARGA_DICT[lang];
+
+    var hdr = document.querySelector("#vargas-slot .varga-gallery-header");
+    if (hdr) {
+      var h3 = hdr.querySelector("h3");
+      var sp = hdr.querySelector("span");
+      if (h3 && h3.textContent !== d.title) h3.textContent = d.title;
+      if (sp && sp.textContent !== d.sub) sp.textContent = d.sub;
+    }
+
+    document.querySelectorAll("#vargas-slot .varga-card").forEach(function(card){
+      var badge = card.querySelector(".varga-badge");
+      if (!badge) return;
+      var code = badge.textContent.trim().toUpperCase();
+      var entry = d[code];
+      if (!entry) return;
+      var nameEl = card.querySelector(".varga-name");
+      var domEl = card.querySelector(".varga-domain");
+      if (nameEl && nameEl.textContent !== entry[0]) nameEl.textContent = entry[0];
+      if (domEl && domEl.textContent !== entry[1]) domEl.textContent = entry[1];
+    });
+  }
+
+  document.addEventListener("change", function(e){
+    if (e.target && e.target.id === "lang") {
+      translateVargaGallery();
+      setTimeout(translateVargaGallery, 250);
+      setTimeout(translateVargaGallery, 900);
+    }
+  });
+
+  document.addEventListener("click", function(e){
+    if (e.target && e.target.closest('#tabs button[data-t="vargas"]')) {
+      setTimeout(translateVargaGallery, 150);
+      setTimeout(translateVargaGallery, 800);
+      setTimeout(translateVargaGallery, 2000);
+    }
+  });
+
+  setInterval(translateVargaGallery, 600);
+})();
+</script>
+<!--VARGA-I18N-END-->
 </body>
 </html>
 
