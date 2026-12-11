@@ -7936,46 +7936,6 @@ body > *, .wrap, .layout, .grid, main, main > *, main .panel, main .panel.on,
 </script>
 <!--NO-PROFILE-TR-END-->
 
-<!--REMOVE-DIAGRAM-START-->
-<style>
-#wheel, #wheel-box, #planet-diagram, .wheel-wrap, .diagram-wrap, .wheel-grid, .wheel-card {
-  display: none !important;
-}
-</style>
-<script>
-(function(){
-  function hidePlanetDiagram(){
-    var wheel = document.getElementById("wheel") || document.getElementById("wheel-box") || document.getElementById("planet-diagram");
-    if (wheel) {
-      var container = wheel.closest(".card, section, .wheel-wrap, .diagram-wrap, .wheel-grid") || wheel.parentElement;
-      if (container && container.id !== "p-kundli") {
-        container.style.display = "none";
-      } else {
-        wheel.style.display = "none";
-      }
-    }
-
-    // Also locate by heading text ("Planet diagram" / "ग्रह आरेख" / "Key: short forms explained")
-    document.querySelectorAll("#p-kundli h2, #p-kundli h3, #p-kundli h4, #p-kundli summary, #p-kundli div").forEach(function(el){
-      var txt = (el.textContent || "").trim();
-      if (/^(Planet diagram|ग्रह आरेख|ग्रह चक्र)$/i.test(txt)) {
-        var box = el.closest(".card, .wheel-wrap, .diagram-wrap, .wheel-grid") || el.parentElement;
-        if (box && box.id !== "p-kundli") box.style.display = "none";
-      }
-      if (/Key:\s*short forms explained|संक्षिप्त रूपों की व्याख्या/i.test(txt)) {
-        var keyBox = el.closest("details, .card, .wheel-wrap, .diagram-wrap, .wheel-grid") || el.parentElement;
-        if (keyBox && keyBox.id !== "p-kundli") keyBox.style.display = "none";
-      }
-    });
-  }
-
-  hidePlanetDiagram();
-  document.addEventListener("DOMContentLoaded", hidePlanetDiagram);
-  new MutationObserver(hidePlanetDiagram).observe(document.body, { childList: true, subtree: true });
-})();
-</script>
-<!--REMOVE-DIAGRAM-END-->
-
 <!--SINGLE-PLACE-AC-START-->
 <style>
 /* Clean unified luxury styling for the single Place dropdown */
@@ -8011,6 +7971,70 @@ body > *, .wrap, .layout, .grid, main, main > *, main .panel, main .panel.on,
 })();
 </script>
 <!--SINGLE-PLACE-AC-END-->
+
+<!--REMOVE-DIAGRAM-START-->
+<style>
+#wheel, #wheel-box, #k-wheel, #planet-diagram, .wheel-wrap, .diagram-wrap, .wheel-grid, .wheel-card {
+  display: none !important;
+}
+</style>
+<script>
+(function(){
+  function nukePlanetDiagram(){
+    var panel = document.getElementById("p-kundli");
+    if (!panel) return;
+
+    // 1. Find any element inside #p-kundli containing "Planet diagram" or "Tap a planet to see its details"
+    var all = panel.querySelectorAll("*");
+    for (var i = 0; i < all.length; i++) {
+      var el = all[i];
+      if (el.children.length > 0) continue;
+      var txt = (el.textContent || "").trim();
+      if (
+        txt === "Planet diagram" ||
+        txt === "ग्रह आरेख" ||
+        txt === "ग्रह चक्र" ||
+        txt.indexOf("Tap a planet to see its details") !== -1 ||
+        txt.indexOf("Rising sign (Lagna)") !== -1
+      ) {
+        // Walk up to the direct child card/section inside #p-kundli (without hiding #p-kundli itself)
+        var target = el;
+        while (target && target.parentElement && target.parentElement !== panel) {
+          if (target.classList.contains("card") || target.tagName === "SECTION" || target.parentElement === panel) {
+            break;
+          }
+          target = target.parentElement;
+        }
+        if (target && target !== panel && !target.querySelector(".charts") && !target.querySelector("table")) {
+          target.remove();
+        }
+      }
+    }
+
+    // 2. Also remove any circular SVG wheel (whose viewBox/content has "Lagna" + "Mrigashira" / zodiac wheel)
+    panel.querySelectorAll("svg").forEach(function(svg){
+      var sTxt = svg.textContent || "";
+      if (sTxt.indexOf("Lagna") !== -1 && sTxt.indexOf("Asc") !== -1) {
+        var card = svg.closest(".card, section") || svg.parentElement;
+        while (card && card.parentElement && card.parentElement !== panel && !card.querySelector(".charts") && !card.querySelector("table")) {
+          card = card.parentElement;
+        }
+        if (card && card !== panel && !card.querySelector(".charts") && !card.querySelector("table")) {
+          card.remove();
+        } else {
+          svg.remove();
+        }
+      }
+    });
+  }
+
+  nukePlanetDiagram();
+  document.addEventListener("DOMContentLoaded", nukePlanetDiagram);
+  new MutationObserver(nukePlanetDiagram).observe(document.body, { childList: true, subtree: true });
+  setInterval(nukePlanetDiagram, 500);
+})();
+</script>
+<!--REMOVE-DIAGRAM-END-->
 </body>
 </html>
 
