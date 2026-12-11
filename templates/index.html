@@ -278,6 +278,33 @@ html{scroll-behavior:auto} #galaxy,#galaxy canvas{will-change:transform;transfor
 
 </style>
 
+
+<!--SINGLE-SCROLL-START-->
+<style>
+/* Only ONE outer browser scrollbar; zero trapped inner scrollbars */
+html, body {
+  height: auto !important;
+  min-height: 100vh !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+}
+
+.wrap, .layout, .grid, main, main > div, main .panel, main .panel.on, #p-vargas, #vargas-slot, .varga-all-grid, .varga-card {
+  height: auto !important;
+  max-height: none !important;
+  overflow: visible !important;
+}
+
+/* Keep the left Birth Details sidebar sticky while the right content scrolls cleanly with the single page scrollbar */
+@media (min-width: 900px) {
+  aside, .sidebar, .left, form.card {
+    position: sticky !important;
+    top: 16px !important;
+    align-self: start !important;
+  }
+}
+</style>
+<!--SINGLE-SCROLL-END-->
 </head>
 <body>
 <!--PREMI-START-->
