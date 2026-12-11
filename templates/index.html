@@ -7547,6 +7547,7 @@ body > *, .wrap, .layout, .grid, main, main > *, main .panel, main .panel.on,
 </script>
 <!--SINGLE-SCROLL-END-->
 
+
 <!--VARGA-I18N-START-->
 <script>
 (function(){
@@ -7595,6 +7596,67 @@ body > *, .wrap, .layout, .grid, main, main > *, main .panel, main .panel.on,
     }
   };
 
+  var TERMS = {
+    hi: {
+      "Ascendant": "लग्न",
+      "Sun": "सूर्य",
+      "Moon": "चंद्र",
+      "Mars": "मंगल",
+      "Mercury": "बुध",
+      "Jupiter": "बृहस्पति",
+      "Venus": "शुक्र",
+      "Saturn": "शनि",
+      "Rahu": "राहु",
+      "Ketu": "केतु",
+      "Aries": "मेष",
+      "Taurus": "वृषभ",
+      "Gemini": "मिथुन",
+      "Cancer": "कर्क",
+      "Leo": "सिंह",
+      "Virgo": "कन्या",
+      "Libra": "तुला",
+      "Scorpio": "वृश्चिक",
+      "Sagittarius": "धनु",
+      "Capricorn": "मकर",
+      "Aquarius": "कुंभ",
+      "Pisces": "मीन"
+    },
+    mr: {
+      "Ascendant": "लग्न",
+      "Sun": "सूर्य",
+      "Moon": "चंद्र",
+      "Mars": "मंगळ",
+      "Mercury": "बुध",
+      "Jupiter": "गुरु",
+      "Venus": "शुक्र",
+      "Saturn": "शनि",
+      "Rahu": "राहू",
+      "Ketu": "केतू",
+      "Aries": "मेष",
+      "Taurus": "वृषभ",
+      "Gemini": "मिथुन",
+      "Cancer": "कर्क",
+      "Leo": "सिंह",
+      "Virgo": "कन्या",
+      "Libra": "तूळ",
+      "Scorpio": "वृश्चिक",
+      "Sagittarius": "धनु",
+      "Capricorn": "मकर",
+      "Aquarius": "कुंभ",
+      "Pisces": "मीन"
+    }
+  };
+
+  function translateCaptionText(txt, lang){
+    var map = TERMS[lang];
+    if (!map) return txt;
+    var out = txt.replace(/आरोही/g, "लग्न");
+    Object.keys(map).forEach(function(k){
+      out = out.replace(new RegExp("\\b" + k + "\\b", "g"), map[k]);
+    });
+    return out;
+  }
+
   function translateVargaGallery(){
     var langEl = document.getElementById("lang");
     var lang = (langEl && VARGA_DICT[langEl.value]) ? langEl.value : "en";
@@ -7610,14 +7672,27 @@ body > *, .wrap, .layout, .grid, main, main > *, main .panel, main .panel.on,
 
     document.querySelectorAll("#vargas-slot .varga-card").forEach(function(card){
       var badge = card.querySelector(".varga-badge");
-      if (!badge) return;
-      var code = badge.textContent.trim().toUpperCase();
-      var entry = d[code];
-      if (!entry) return;
-      var nameEl = card.querySelector(".varga-name");
-      var domEl = card.querySelector(".varga-domain");
-      if (nameEl && nameEl.textContent !== entry[0]) nameEl.textContent = entry[0];
-      if (domEl && domEl.textContent !== entry[1]) domEl.textContent = entry[1];
+      if (badge) {
+        var code = badge.textContent.trim().toUpperCase();
+        var entry = d[code];
+        if (entry) {
+          var nameEl = card.querySelector(".varga-name");
+          var domEl = card.querySelector(".varga-domain");
+          if (nameEl && nameEl.textContent !== entry[0]) nameEl.textContent = entry[0];
+          if (domEl && domEl.textContent !== entry[1]) domEl.textContent = entry[1];
+        }
+      }
+
+      // Translate the bottom planet-sign summary line inside .v-svg / .v-sum
+      if (lang === "hi" || lang === "mr") {
+        card.querySelectorAll(".v-svg div, .v-svg p, .v-svg span, .v-sum").forEach(function(el){
+          if (el.children.length > 0) return;
+          var raw = el.textContent || "";
+          if (!raw.trim()) return;
+          var tr = translateCaptionText(raw, lang);
+          if (tr !== raw) el.textContent = tr;
+        });
+      }
     });
   }
 
