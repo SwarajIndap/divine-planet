@@ -494,7 +494,7 @@ let translationBusy = false;
 let translationTimer = null;
 const translatedCache = new Map();
 
-async function translatePageContent() {
+async function translatePageContent() { return;
   const lang = document.querySelector("#lang")?.value || "en";
   if (lang === "en" || translationBusy) return;
 
@@ -5321,41 +5321,6 @@ canvas{pointer-events:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important}}
 </style>
 <!--PERF-CSS-END-->
-<!--LANGFIX-START-->
-<script>
-/* Make sure the translator uses exactly the language chosen in the dropdown (Hindi and Marathi must not mix) */
-(function(){
-  var want="en"; try{ want=localStorage.getItem("lang")||"en"; }catch(e){}
-  if(want!=="hi"&&want!=="mr") want="en";
-
-  /* 1. remove every old translator cookie, then keep a single correct one */
-  var host=location.hostname, parts=host.split("."), doms=[""];
-  for(var i=0;i<parts.length-1;i++){ var d=parts.slice(i).join("."); doms.push(d); doms.push("."+d); }
-  var paths=["/"], segs=location.pathname.split("/").filter(Boolean), acc="";
-  segs.forEach(function(s){ acc+="/"+s; paths.push(acc); });
-  var past="Thu, 01 Jan 1970 00:00:00 GMT";
-  doms.forEach(function(d){ paths.forEach(function(p){
-    document.cookie="googtrans=;expires="+past+";path="+p+(d?";domain="+d:"");
-  }); });
-  if(want!=="en") document.cookie="googtrans=/en/"+want+";path=/";
-
-  /* 2. a stale #googtrans(...) in the address would override the cookie */
-  try{ if(/googtrans/i.test(location.hash)) history.replaceState(null,"",location.pathname+location.search+(want!=="en"?"#googtrans(en|"+want+")":"")); }catch(e){}
-
-  /* 3. once the translator is ready, force it to the chosen language */
-  if(want==="en") return;
-  var tries=0, timer=setInterval(function(){
-    tries++;
-    var c=document.querySelector("select.goog-te-combo");
-    if(c){
-      if(c.value!==want){ c.value=want; c.dispatchEvent(new Event("change")); }
-      if(tries>6) clearInterval(timer);
-    }
-    if(tries>60) clearInterval(timer);
-  },500);
-})();
-</script>
-<!--LANGFIX-END-->
 <!--SGN-START-->
 <script>
 (() => {
