@@ -7288,6 +7288,29 @@ html body #tabs button[data-dp]::after { font-size: 14px !important; font-weight
     });
   }
 
+  function getBirthPayload(){
+    var d = (document.getElementById("b-date") || {}).value || "";
+    var t = (document.getElementById("b-time") || {}).value || "";
+    var lat = parseFloat((document.getElementById("b-lat") || {}).value || "");
+    var lon = parseFloat((document.getElementById("b-lon") || {}).value || "");
+    var tz = (document.getElementById("b-tz") || {}).value || "Asia/Kolkata";
+    var ay = (document.getElementById("s-ay") || {}).value || "lahiri";
+    var node = (document.getElementById("s-node") || {}).value || "mean";
+    var hs = (document.getElementById("s-hs") || {}).value || "W";
+    if (!d || !t || isNaN(lat) || isNaN(lon)) return null;
+    return {
+      local_datetime: d + "T" + t,
+      date: d,
+      time: t,
+      latitude: lat,
+      longitude: lon,
+      timezone: tz,
+      ayanamsa: ay,
+      node: node,
+      house_system: hs
+    };
+  }
+
   async function renderAllVargas(){
     var slot = document.getElementById("vargas-slot");
     if (!slot) return;
@@ -7298,8 +7321,8 @@ html body #tabs button[data-dp]::after { font-size: 14px !important; font-weight
       : ALL_VARGAS;
 
     var style = (document.getElementById("s-style") || {}).value || "north";
-    var b = (typeof birth === "function") ? birth() : null;
-    if (!b || !b.date) return;
+    var b = getBirthPayload();
+    if (!b) return;
 
     var sig = JSON.stringify({ b: b, style: style });
     if (sig === lastVargaSig && slot.querySelector(".varga-all-grid")) {
@@ -7320,7 +7343,13 @@ html body #tabs button[data-dp]::after { font-size: 14px !important; font-weight
       grid.appendChild(card);
 
       try {
-        var res = await api("/api/varga", Object.assign({}, b, { varga: code, style: style }));
+        var r = await fetch("/api/varga", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(Object.assign({}, b, { varga: code, style: style }))
+        });
+        var res = await r.json();
+        if (!r.ok) throw new Error(res.error || ("HTTP " + r.status));
         var svgHtml = res.svg || (res.chart && res.chart.svg) || "";
         card.querySelector(".v-svg").innerHTML = svgHtml;
         if (res.summary || res.text) {
