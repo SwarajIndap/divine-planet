@@ -1,6 +1,33 @@
 <!doctype html>
 <html lang="en">
 <head>
+<!--NOCACHE-START-->
+<meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<script>
+(function(){
+  try{
+    var changed=false, tasks=[];
+    if("serviceWorker" in navigator){
+      tasks.push(navigator.serviceWorker.getRegistrations().then(function(rs){
+        rs.forEach(function(r){ r.unregister(); changed=true; });
+      }));
+    }
+    if(window.caches){
+      tasks.push(caches.keys().then(function(ks){
+        ks.forEach(function(k){ caches.delete(k); changed=true; });
+      }));
+    }
+    Promise.all(tasks).then(function(){
+      if(changed && !sessionStorage.getItem("dp_nc")){
+        sessionStorage.setItem("dp_nc","1"); location.reload();
+      }
+    });
+  }catch(e){}
+})();
+</script>
+<!--NOCACHE-END-->
 <!--PERF-HEAD-START-->
 <script>
 /* Smoothness: cap background animation at ~30fps and limit canvas pixel density (runs before the animations start) */
@@ -250,31 +277,6 @@ html{scroll-behavior:auto} #galaxy,#galaxy canvas{will-change:transform;transfor
 }
 
 </style>
-<!--SMOOTH-START-->
-<style>
-html{ background:#0a0a1f; }
-body{ transition:opacity .25s ease; }
-html.dp-boot body{ opacity:0; animation:dpshow .25s ease .6s forwards; }
-html.dp-boot.dp-long body{ animation-delay:1.3s; }
-html.dp-leaving body{ opacity:0; transition:opacity .12s ease; }
-@keyframes dpshow{ to{ opacity:1; } }
-</style>
-<script>
-/* Quick fade: short dark moment, then show */
-(function(){
-  var h=document.documentElement, long=false;
-  try{ long=!!sessionStorage.getItem("dp_state"); }catch(e){}
-  h.classList.add("dp-boot");
-  if(long) h.classList.add("dp-long");
-  function ready(){ h.classList.remove("dp-boot"); h.classList.remove("dp-long"); }
-  window.addEventListener("load",function(){ setTimeout(ready, long ? 1100 : 450); });
-  setTimeout(ready, long ? 1800 : 1000);
-  document.addEventListener("change",function(e){
-    if(e.target && e.target.id==="lang") h.classList.add("dp-leaving");
-  },true);
-})();
-</script>
-<!--SMOOTH-END-->
 </head>
 <body>
 <!--PREMI-START-->
