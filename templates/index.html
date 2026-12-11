@@ -277,6 +277,66 @@ html{scroll-behavior:auto} #galaxy,#galaxy canvas{will-change:transform;transfor
 }
 
 </style>
+
+<!--PREMIUM-PILLS-START-->
+<style>
+/* Luxury celestial tab bar & metallic champagne-gold active pills */
+#tabs {
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  padding: 6px 4px 10px !important;
+  border-bottom: 1px solid rgba(245, 194, 91, 0.16) !important;
+}
+
+#tabs button {
+  position: relative !important;
+  padding: 9px 20px !important;
+  border-radius: 999px !important;
+  font-family: "Noto Sans Devanagari", Georgia, serif !important;
+  font-size: 14.5px !important;
+  font-weight: 500 !important;
+  letter-spacing: 0.03em !important;
+  line-height: 1.35 !important;
+  color: rgba(243, 236, 220, 0.84) !important;
+  background: linear-gradient(180deg, rgba(18, 22, 48, 0.78) 0%, rgba(10, 13, 32, 0.88) 100%) !important;
+  border: 1px solid rgba(245, 194, 91, 0.24) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 240, 200, 0.08), 0 4px 12px rgba(0, 0, 0, 0.35) !important;
+  transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease, color 0.22s ease !important;
+}
+
+#tabs button:hover:not(.on) {
+  color: #fff6dc !important;
+  border-color: rgba(245, 194, 91, 0.55) !important;
+  background: linear-gradient(180deg, rgba(32, 36, 72, 0.88) 0%, rgba(14, 18, 42, 0.94) 100%) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 245, 215, 0.16), 0 6px 18px rgba(217, 155, 38, 0.18) !important;
+  transform: translateY(-1px) !important;
+}
+
+/* Active pill: refined brushed champagne-gold with dark bronze engraving */
+#tabs button.on,
+button.primary,
+a.btn.primary {
+  color: #1c1102 !important;
+  font-weight: 700 !important;
+  text-shadow: 0 1px 0 rgba(255, 248, 225, 0.45) !important;
+  background: linear-gradient(135deg, #fce8a6 0%, #e5b24c 48%, #c98a1e 100%) !important;
+  border: 1px solid rgba(255, 236, 179, 0.85) !important;
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.65),
+    inset 0 -2px 4px rgba(120, 68, 4, 0.35),
+    0 6px 20px -4px rgba(229, 178, 76, 0.55),
+    0 0 14px rgba(245, 194, 91, 0.25) !important;
+}
+
+/* Fix TABLANG ::after font sizing so Hindi/Marathi text matches the luxury pill scale */
+html body #tabs button[data-dp]::after {
+  font-size: 14.5px !important;
+  font-weight: inherit !important;
+  letter-spacing: 0.02em !important;
+}
+</style>
+<!--PREMIUM-PILLS-END-->
 </head>
 <body>
 <!--PREMI-START-->
