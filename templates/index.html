@@ -7818,6 +7818,77 @@ body > *, .wrap, .layout, .grid, main, main > *, main .panel, main .panel.on,
 })();
 </script>
 <!--INDAP-FIX-END-->
+
+<!--META-I18N-START-->
+<script>
+(function(){
+  var META_REPLACEMENTS = {
+    hi: [
+      [/Moshier analytical ephemeris \(built into Swiss Ephemeris\)/gi, "मोशियर विश्लेषणात्मक पंचांग (स्विस पंचांग में निर्मित)"],
+      [/Swiss Ephemeris/gi, "स्विस पंचांग"],
+      [/Lahiri\s*\/\s*Chitrapaksha/gi, "लाहिड़ी / चित्रापक्ष अयनांश"],
+      [/Raman/gi, "रमन अयनांश"],
+      [/Krishnamurti|KP/g, "कृष्णमूर्ति (KP) अयनांश"],
+      [/Fagan-Bradley/gi, "फैगन-ब्रैडली अयनांश"],
+      [/Kalva Railway Station/gi, "कलवा रेलवे स्टेशन"],
+      [/Railway Station/gi, "रेलवे स्टेशन"],
+      [/Asia\/Kolkata/gi, "एशिया/कोलकाता"],
+      [/\bAM\b/g, "पूर्वाह्न"],
+      [/\bPM\b/g, "अपराह्न"]
+    ],
+    mr: [
+      [/Moshier analytical ephemeris \(built into Swiss Ephemeris\)/gi, "मोशियर विश्लेषणात्मक पंचांग (स्विस पंचांगात समाविष्ट)"],
+      [/Swiss Ephemeris/gi, "स्विस पंचांग"],
+      [/Lahiri\s*\/\s*Chitrapaksha/gi, "लाहिरी / चित्रापक्ष अयनांश"],
+      [/Raman/gi, "रमन अयनांश"],
+      [/Krishnamurti|KP/g, "कृष्णमूर्ती (KP) अयनांश"],
+      [/Fagan-Bradley/gi, "फॅगन-ब्रॅडली अयनांश"],
+      [/Kalva Railway Station/gi, "कळवा रेल्वे स्थानक"],
+      [/Railway Station/gi, "रेल्वे स्थानक"],
+      [/Asia\/Kolkata/gi, "आशिया/कोलकाता"],
+      [/\bAM\b/g, "सकाळी"],
+      [/\bPM\b/g, "दुपारी/सायंकाळी"]
+    ]
+  };
+
+  function translateMetaNodes(root){
+    var langEl = document.getElementById("lang");
+    var lang = langEl ? langEl.value : "en";
+    var rules = META_REPLACEMENTS[lang];
+    if (!rules) return;
+
+    var walker = document.createTreeWalker(root || document.body, NodeFilter.SHOW_TEXT, null, false);
+    var n;
+    while ((n = walker.nextNode())) {
+      var val = n.nodeValue;
+      if (!val || (!/Ephemeris|Chitrapaksha|Lahiri|Station|Kolkata|\bAM\b|\bPM\b/i.test(val))) continue;
+      var updated = val;
+      for (var i = 0; i < rules.length; i++) {
+        updated = updated.replace(rules[i][0], rules[i][1]);
+      }
+      if (updated !== val) n.nodeValue = updated;
+    }
+  }
+
+  document.addEventListener("change", function(e){
+    if (e.target && e.target.id === "lang") {
+      setTimeout(function(){ translateMetaNodes(document.body); }, 100);
+      setTimeout(function(){ translateMetaNodes(document.body); }, 600);
+    }
+  });
+  document.addEventListener("click", function(e){
+    if (e.target && e.target.closest("#go, #tabs button")) {
+      setTimeout(function(){ translateMetaNodes(document.body); }, 400);
+      setTimeout(function(){ translateMetaNodes(document.body); }, 1200);
+    }
+  });
+  new MutationObserver(function(){ translateMetaNodes(document.body); }).observe(document.body, {
+    childList: true,
+    subtree: true
+  });
+})();
+</script>
+<!--META-I18N-END-->
 </body>
 </html>
 
