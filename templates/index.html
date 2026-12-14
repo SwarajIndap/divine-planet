@@ -8104,18 +8104,19 @@ body > *, .wrap, .layout, .grid, main, main > *, main .panel, main .panel.on,
 </script>
 <!--REMOVE-YOGAS-DOSHAS-END-->
 
+
 <!--PLANETS-SADESATI-FIX-START-->
 <script>
 (function(){
-  function syncBirthFieldsFromChart(){
+  function syncBirthFields(){
     var dEl   = document.getElementById("b-date");
     var tEl   = document.getElementById("b-time");
     var latEl = document.getElementById("b-lat");
     var lonEl = document.getElementById("b-lon");
     var tzEl  = document.getElementById("b-tz");
 
-    // 1. Sync #b-time from visible Hour / Minute / AM-PM selects if #b-time is blank
-    if (tEl && !tEl.value) {
+    // 1. Sync hidden #b-time from the Hour / Minute / AM-PM selects
+    if (tEl) {
       var wrap = tEl.parentElement;
       var sels = wrap ? wrap.querySelectorAll("select") : [];
       if (sels.length >= 2) {
@@ -8125,29 +8126,13 @@ body > *, .wrap, .layout, .grid, main, main > *, main .panel, main .panel.on,
         if (!isNaN(h)) {
           if (ap === "PM" && h < 12) h += 12;
           if (ap === "AM" && h === 12) h = 0;
-          tEl.value = String(h).padStart(2, "0") + ":" + m;
+          var nextT = String(h).padStart(2, "0") + ":" + m;
+          if (tEl.value !== nextT) tEl.value = nextT;
         }
       }
     }
 
-    // 2. Sync from window.FULL if a Kundli is already generated
-    var f = window.FULL || {};
-    var b = f.birth || f.input || (f.chart && (f.chart.birth || f.chart.input)) || f;
-    var dt = b.local_datetime || b.datetime || "";
-    if (dt && typeof dt === "string") {
-      var mDt = dt.match(/(\d{4}-\d{2}-\d{2})[T\s](\d{2}:\d{2})/);
-      if (mDt) {
-        if (dEl && !dEl.value) dEl.value = mDt[1];
-        if (tEl && !tEl.value) tEl.value = mDt[2];
-      }
-    }
-    if (dEl && !dEl.value && b.date) dEl.value = b.date;
-    if (tEl && !tEl.value && b.time) tEl.value = String(b.time).slice(0, 5);
-    if (latEl && !latEl.value && (b.latitude != null || b.lat != null)) latEl.value = String(b.latitude != null ? b.latitude : b.lat);
-    if (lonEl && !lonEl.value && (b.longitude != null || b.lon != null)) lonEl.value = String(b.longitude != null ? b.longitude : b.lon);
-    if (tzEl && !tzEl.value && (b.timezone || b.tz)) tzEl.value = b.timezone || b.tz;
-
-    // 3. Fallback: parse date, time, and (lat, lon) directly from the rendered Kundli header text
+    // 2. Sync from active Kundli header (e.g. "2005-10-22 09:50:00 Asia/Kolkata ... (19.1952, 72.9963)")
     var kundliTxt = (document.getElementById("p-kundli") || {}).textContent || "";
     if (kundliTxt) {
       var mMeta = kundliTxt.match(/(\d{4}-\d{2}-\d{2})\s+(\d{2}:\d{2})(?::\d{2})?\s+([A-Za-z_]+\/[A-Za-z_]+).*?\((-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\)/);
@@ -8159,25 +8144,29 @@ body > *, .wrap, .layout, .grid, main, main > *, main .panel, main .panel.on,
         if (lonEl && !lonEl.value) lonEl.value = mMeta[5];
       }
     }
+
+    // 3. Fallback: sync from global FULL object if available
+    try {
+      if (typeof FULL !== "undefined" && FULL) {
+        var b = FULL.birth || FULL.input || (FULL.chart && (FULL.chart.birth || FULL.chart.input)) || FULL;
+        var dt = b.local_datetime || b.datetime || "";
+        var mDt = typeof dt === "string" ? dt.match(/(\d{4}-\d{2}-\d{2})[T\s](\d{2}:\d{2})/) : null;
+        if (mDt) {
+          if (dEl && !dEl.value) dEl.value = mDt[1];
+          if (tEl && !tEl.value) tEl.value = mDt[2];
+        }
+        if (latEl && !latEl.value && (b.latitude != null || b.lat != null)) latEl.value = String(b.latitude != null ? b.latitude : b.lat);
+        if (lonEl && !lonEl.value && (b.longitude != null || b.lon != null)) lonEl.value = String(b.longitude != null ? b.longitude : b.lon);
+        if (tzEl && !tzEl.value && (b.timezone || b.tz)) tzEl.value = b.timezone || b.tz;
+      }
+    } catch (e) {}
   }
 
-  // Run in capture phase BEFORE the Planets & Sade Sati click handler checks the inputs
-  document.addEventListener("click", function(e){
-    var target = e.target && e.target.closest("button, a, [role='button'], div, span");
-    if (!target) return;
-    var txt = (target.textContent || "").trim();
-    if (/Planets\s*&\s*Sade\s*Sati|Daily\s*Horoscope|ग्रह\s*(?:और|आणि)\s*साढ़ेसाती|ग्रह\s*आणि\s*साडेसाती/i.test(txt)) {
-      syncBirthFieldsFromChart();
-    }
-  }, true);
-
-  // Also sync whenever Generate Kundli or a saved profile is clicked
-  document.addEventListener("click", function(e){
-    if (e.target && e.target.closest("#go, #pr-out button")) {
-      setTimeout(syncBirthFieldsFromChart, 500);
-      setTimeout(syncBirthFieldsFromChart, 1500);
-    }
-  }, true);
+  // window-level capture runs BEFORE any document-level listener
+  window.addEventListener("pointerdown", syncBirthFields, true);
+  window.addEventListener("click", syncBirthFields, true);
+  window.addEventListener("change", syncBirthFields, true);
+  setInterval(syncBirthFields, 500);
 })();
 </script>
 <!--PLANETS-SADESATI-FIX-END-->
