@@ -279,6 +279,54 @@ html{scroll-behavior:auto} #galaxy,#galaxy canvas{will-change:transform;transfor
 </style>
 
 
+
+<!--SMOOTH-RELOAD-START-->
+<style id="dp-smooth-veil-css">
+html.dp-booting {
+  background: #030610 !important;
+}
+html.dp-booting body {
+  opacity: 0 !important;
+  visibility: hidden !important;
+}
+html.dp-ready body {
+  opacity: 1 !important;
+  visibility: visible !important;
+  transition: opacity 0.24s cubic-bezier(0.22, 0.8, 0.24, 1) !important;
+}
+</style>
+<script>
+(function(){
+  var root = document.documentElement;
+  root.classList.add("dp-booting");
+  var revealed = false;
+
+  function revealPage(){
+    if (revealed) return;
+    revealed = true;
+    root.classList.remove("dp-booting");
+    root.classList.add("dp-ready");
+  }
+
+  function scheduleReveal(){
+    requestAnimationFrame(function(){
+      requestAnimationFrame(function(){
+        setTimeout(revealPage, 90);
+      });
+    });
+  }
+
+  if (document.readyState === "complete" || document.readyState === "interactive") {
+    scheduleReveal();
+  } else {
+    document.addEventListener("DOMContentLoaded", scheduleReveal, { once: true });
+  }
+
+  // Hard 450ms failsafe so the page always reveals smoothly even on slow connections
+  setTimeout(revealPage, 450);
+})();
+</script>
+<!--SMOOTH-RELOAD-END-->
 </head>
 <body>
 <!--PREMI-START-->
