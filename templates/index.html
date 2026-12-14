@@ -280,8 +280,9 @@ html{scroll-behavior:auto} #galaxy,#galaxy canvas{will-change:transform;transfor
 
 
 
-<!--SMOOTH-RELOAD-START-->
-<style id="dp-smooth-veil-css">
+
+<!--SMOOTH-TRANSLATE-START-->
+<style id="dp-smooth-translate-css">
 html.dp-booting {
   background: #030610 !important;
 }
@@ -292,8 +293,41 @@ html.dp-booting body {
 html.dp-ready body {
   opacity: 1 !important;
   visibility: visible !important;
-  transition: opacity 0.24s cubic-bezier(0.22, 0.8, 0.24, 1) !important;
+  transition: opacity 0.28s cubic-bezier(0.22, 0.8, 0.24, 1) !important;
 }
+#dp-lang-curtain {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 2147483640 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 14px !important;
+  background: radial-gradient(circle at 50% 45%, rgba(28, 34, 74, 0.96), rgba(3, 6, 16, 0.99)) !important;
+  color: #f7cf78 !important;
+  font-family: "Noto Sans Devanagari", Georgia, serif !important;
+  font-size: 16px !important;
+  letter-spacing: 0.04em !important;
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+  transition: opacity 0.2s ease, visibility 0.2s ease !important;
+}
+#dp-lang-curtain.on {
+  opacity: 1 !important;
+  visibility: visible !important;
+  pointer-events: auto !important;
+}
+.dp-lang-ring {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 2.5px solid rgba(245, 194, 91, 0.22);
+  border-top-color: #f7cf78;
+  animation: dpLangSpin 0.75s linear infinite;
+}
+@keyframes dpLangSpin { to { transform: rotate(360deg); } }
 </style>
 <script>
 (function(){
@@ -301,32 +335,105 @@ html.dp-ready body {
   root.classList.add("dp-booting");
   var revealed = false;
 
+  var navCtx = null;
+  try {
+    var raw = sessionStorage.getItem("dp_lang_nav");
+    if (raw) {
+      var parsed = JSON.parse(raw);
+      if (parsed && (Date.now() - parsed.ts < 15000)) navCtx = parsed;
+      sessionStorage.removeItem("dp_lang_nav");
+    }
+  } catch(e){}
+
+  function showCurtain(langCode){
+    var c = document.getElementById("dp-lang-curtain");
+    if (!c && document.body) {
+      c = document.createElement("div");
+      c.id = "dp-lang-curtain";
+      c.className = "notranslate";
+      c.setAttribute("translate", "no");
+      var msg = langCode === "hi" ? "भाषा बदल रही है..." : (langCode === "mr" ? "भाषा बदलत आहे..." : "Updating language...");
+      c.innerHTML = '<div class="dp-lang-ring"></div><div>' + msg + '</div>';
+      document.body.appendChild(c);
+    }
+    if (c) c.classList.add("on");
+  }
+
+  function restoreTabAndScroll(){
+    if (!navCtx) return;
+    if (navCtx.tab && navCtx.tab !== "kundli") {
+      var btn = document.querySelector('#tabs button[data-t="' + navCtx.tab + '"]');
+      if (btn && !btn.classList.contains("on")) btn.click();
+    }
+    if (typeof navCtx.scrollY === "number" && navCtx.scrollY > 0) {
+      window.scrollTo(0, navCtx.scrollY);
+    }
+  }
+
   function revealPage(){
     if (revealed) return;
     revealed = true;
-    root.classList.remove("dp-booting");
-    root.classList.add("dp-ready");
-  }
-
-  function scheduleReveal(){
+    restoreTabAndScroll();
     requestAnimationFrame(function(){
-      requestAnimationFrame(function(){
-        setTimeout(revealPage, 90);
-      });
+      restoreTabAndScroll();
+      root.classList.remove("dp-booting");
+      root.classList.add("dp-ready");
+      var c = document.getElementById("dp-lang-curtain");
+      if (c) c.classList.remove("on");
     });
   }
 
-  if (document.readyState === "complete" || document.readyState === "interactive") {
-    scheduleReveal();
-  } else {
-    document.addEventListener("DOMContentLoaded", scheduleReveal, { once: true });
+  // Capture active tab + scroll position the instant the user picks a language
+  document.addEventListener("change", function(e){
+    if (e.target && e.target.id === "lang") {
+      var activeBtn = document.querySelector("#tabs button.on");
+      var tab = activeBtn ? activeBtn.getAttribute("data-t") : "kundli";
+      try {
+        sessionStorage.setItem("dp_lang_nav", JSON.stringify({
+          tab: tab,
+          scrollY: window.scrollY || window.pageYOffset || 0,
+          ts: Date.now()
+        }));
+      } catch(err){}
+      showCurtain(e.target.value);
+    }
+  }, true);
+
+  function waitForTranslationAndReveal(){
+    var want = "en";
+    try { want = localStorage.getItem("lang") || "en"; } catch(e){}
+
+    // English needs no translation pass—settle layout & scroll and reveal quickly
+    if (want !== "hi" && want !== "mr") {
+      setTimeout(revealPage, 160);
+      return;
+    }
+
+    // For Hindi / Marathi, wait until translated class or Devanagari text appears (max 1100ms)
+    var start = Date.now();
+    var poll = setInterval(function(){
+      restoreTabAndScroll();
+      var translated = root.classList.contains("translated-ltr") ||
+                       root.classList.contains("translated-rtl") ||
+                       /[\u0900-\u097F]{4,}/.test((document.querySelector("main") || {}).textContent || "");
+      if (translated || (Date.now() - start) >= 1100) {
+        clearInterval(poll);
+        setTimeout(revealPage, 140);
+      }
+    }, 60);
   }
 
-  // Hard 450ms failsafe so the page always reveals smoothly even on slow connections
-  setTimeout(revealPage, 450);
+  if (document.readyState === "complete" || document.readyState === "interactive") {
+    waitForTranslationAndReveal();
+  } else {
+    document.addEventListener("DOMContentLoaded", waitForTranslationAndReveal, { once: true });
+  }
+
+  // Hard 1500ms failsafe so page always reveals smoothly
+  setTimeout(revealPage, 1500);
 })();
 </script>
-<!--SMOOTH-RELOAD-END-->
+<!--SMOOTH-TRANSLATE-END-->
 </head>
 <body>
 <!--PREMI-START-->
