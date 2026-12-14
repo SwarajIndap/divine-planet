@@ -6384,7 +6384,7 @@ $htmlBlock = @'
   try { localStorage.removeItem("dp_astro_unlocked"); } catch(e){}
 
   var LABELS = {
-    en: { online: "Astrologer Santosh Indap: Online", busy: "Astrologer Santosh Indap: Busy with another customer", offline: "Astrologer Santosh Indap: Offline" },
+    en: { online: "Astrologer: Online", busy: "Astrologer: Busy with another customer", offline: "Astrologer: Offline" },
     hi: { online: "\u091C\u094D\u092F\u094B\u0924\u093F\u0937\u0940 \u0938\u0902\u0924\u094B\u0937 \u0907\u0902\u0921\u092A: \u0911\u0928\u0932\u093E\u0907\u0928", busy: "\u091C\u094D\u092F\u094B\u0924\u093F\u0937\u0940 \u0938\u0902\u0924\u094B\u0937 \u0907\u0902\u0921\u092A: \u0905\u0928\u094D\u092F \u0917\u094D\u0930\u093E\u0939\u0915 \u0915\u0947 \u0938\u093E\u0925 \u0935\u094D\u092F\u0938\u094D\u0924", offline: "\u091C\u094D\u092F\u094B\u0924\u093F\u0937\u0940 \u0938\u0902\u0924\u094B\u0937 \u0907\u0902\u0921\u092A: \u0911\u092B\u0932\u093E\u0907\u0928" },
     mr: { online: "\u091C\u094D\u092F\u094B\u0924\u093F\u0937\u0940 \u0938\u0902\u0924\u094B\u0937 \u0907\u0902\u0921\u092A: \u0911\u0928\u0932\u093E\u0907\u0928", busy: "\u091C\u094D\u092F\u094B\u0924\u093F\u0937\u0940 \u0938\u0902\u0924\u094B\u0937 \u0907\u0902\u0921\u092A: \u0907\u0924\u0930 \u0917\u094D\u0930\u093E\u0939\u0915\u093E\u0938\u094B\u092C\u0924 \u0935\u094D\u092F\u0938\u094D\u0924", offline: "\u091C\u094D\u092F\u094B\u0924\u093F\u0937\u0940 \u0938\u0902\u0924\u094B\u0937 \u0907\u0902\u0921\u092A: \u0911\u092B\u0932\u093E\u0907\u0928" }
   };
@@ -8035,6 +8035,30 @@ body > *, .wrap, .layout, .grid, main, main > *, main .panel, main .panel.on,
 })();
 </script>
 <!--REMOVE-DIAGRAM-END-->
+
+<!--ASTRO-BADGE-NAME-FIX-START-->
+<script>
+(function(){
+  function stripAstroName(){
+    var el = document.getElementById("dp-astro-text");
+    if (!el) return;
+    var txt = el.textContent || "";
+    var cleaned = txt
+      .replace(/Astrologer\s+Santosh\s+Indap\s*:/gi, "Astrologer:")
+      .replace(/ज्योतिषी\s+संतोष\s+(?:इंदप|इंडैप)\s*:/g, "ज्योतिषी:");
+    if (cleaned !== txt) el.textContent = cleaned;
+  }
+
+  stripAstroName();
+  document.addEventListener("DOMContentLoaded", stripAstroName);
+  new MutationObserver(stripAstroName).observe(document.documentElement, {
+    childList: true,
+    subtree: true,
+    characterData: true
+  });
+})();
+</script>
+<!--ASTRO-BADGE-NAME-FIX-END-->
 </body>
 </html>
 
