@@ -8060,27 +8060,42 @@ body > *, .wrap, .layout, .grid, main, main > *, main .panel, main .panel.on,
 </script>
 <!--ASTRO-BADGE-NAME-FIX-END-->
 
+
 <!--REMOVE-YOGAS-DOSHAS-START-->
 <script>
 (function(){
-  var YOGA_RE = /^(Yogas\s*&\s*Doshas|Yogas\s+and\s+Doshas|योग\s*(?:और|एवं|व)\s*दोष|योग\s*आणि\s*दोष)$/i;
+  var YOGA_RE = /^(?:Yogas\s*(?:&|and)\s*Doshas|योग\s*(?:और|एवं|व)\s*दोष|योग\s*आणि\s*दोष)$/i;
 
-  function removeYogasAndDoshas(){
-    document.querySelectorAll("button, a, [role='button'], .pill, .chip, .card, li").forEach(function(el){
-      var txt = (el.textContent || "").trim();
-      if (!txt || !YOGA_RE.test(txt)) return;
+  function removeYogasPill(){
+    var all = document.body ? document.body.querySelectorAll("*") : [];
+    for (var i = 0; i < all.length; i++) {
+      var el = all[i];
+      if (!el.isConnected) continue;
+      if (/^(SCRIPT|STYLE|HEAD|HTML|BODY|MAIN|SECTION)$/.test(el.tagName)) continue;
 
-      // Remove only the pill/button element itself (never a large parent container)
-      var target = el.closest("button, a, [role='button'], li") || el;
-      if (target && target.parentElement && target.querySelectorAll("button, a").length <= 1) {
-        target.remove();
+      var txt = (el.textContent || "").replace(/\s+/g, " ").trim();
+      if (!txt || !YOGA_RE.test(txt)) continue;
+
+      // Walk up only while the ancestor still contains ONLY "Yogas & Doshas" (never eats sibling pills)
+      var pill = el;
+      while (
+        pill.parentElement &&
+        pill.parentElement !== document.body &&
+        (pill.parentElement.textContent || "").replace(/\s+/g, " ").trim() === txt &&
+        pill.parentElement.children.length === 1
+      ) {
+        pill = pill.parentElement;
       }
-    });
+
+      pill.style.setProperty("display", "none", "important");
+      pill.remove();
+    }
   }
 
-  removeYogasAndDoshas();
-  document.addEventListener("DOMContentLoaded", removeYogasAndDoshas);
-  new MutationObserver(removeYogasAndDoshas).observe(document.documentElement, {
+  removeYogasPill();
+  document.addEventListener("DOMContentLoaded", removeYogasPill);
+  window.addEventListener("load", removeYogasPill);
+  new MutationObserver(removeYogasPill).observe(document.documentElement, {
     childList: true,
     subtree: true,
     characterData: true
