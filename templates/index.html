@@ -8059,6 +8059,35 @@ body > *, .wrap, .layout, .grid, main, main > *, main .panel, main .panel.on,
 })();
 </script>
 <!--ASTRO-BADGE-NAME-FIX-END-->
+
+<!--REMOVE-YOGAS-DOSHAS-START-->
+<script>
+(function(){
+  var YOGA_RE = /^(Yogas\s*&\s*Doshas|Yogas\s+and\s+Doshas|योग\s*(?:और|एवं|व)\s*दोष|योग\s*आणि\s*दोष)$/i;
+
+  function removeYogasAndDoshas(){
+    document.querySelectorAll("button, a, [role='button'], .pill, .chip, .card, li").forEach(function(el){
+      var txt = (el.textContent || "").trim();
+      if (!txt || !YOGA_RE.test(txt)) return;
+
+      // Remove only the pill/button element itself (never a large parent container)
+      var target = el.closest("button, a, [role='button'], li") || el;
+      if (target && target.parentElement && target.querySelectorAll("button, a").length <= 1) {
+        target.remove();
+      }
+    });
+  }
+
+  removeYogasAndDoshas();
+  document.addEventListener("DOMContentLoaded", removeYogasAndDoshas);
+  new MutationObserver(removeYogasAndDoshas).observe(document.documentElement, {
+    childList: true,
+    subtree: true,
+    characterData: true
+  });
+})();
+</script>
+<!--REMOVE-YOGAS-DOSHAS-END-->
 </body>
 </html>
 
