@@ -8107,92 +8107,219 @@ body > *, .wrap, .layout, .grid, main, main > *, main .panel, main .panel.on,
 </script>
 <!--REMOVE-PLANETS-PILL-END-->
 
+
 <!--YOGAS-SADESATI-TABS-START-->
 <style>
-#p-yogas, #p-sadesati {
+/* Eliminate ALL inner scrollbars so cards breathe naturally on the page */
+#p-yogas, #p-yogas.panel.card,
+#p-sadesati, #p-sadesati.panel.card,
+#yogas-slot, #sadesati-slot,
+.yd-section, .yd-grid, .yd-card, .ss-hero {
   max-height: none !important;
   height: auto !important;
   overflow: visible !important;
 }
-.ys-header {
+#p-yogas.panel.card, #p-sadesati.panel.card {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 6px 0 32px !important;
+}
+
+/* Luxury Section Header */
+.yd-section {
+  margin-bottom: 30px;
+}
+.yd-header {
   display: flex;
-  align-items: baseline;
+  flex-wrap: wrap;
+  align-items: center;
   justify-content: space-between;
-  margin-bottom: 16px;
-  padding-bottom: 10px;
+  gap: 8px;
+  margin: 4px 2px 18px;
+  padding-bottom: 12px;
   border-bottom: 1px solid rgba(245, 194, 91, 0.22);
 }
-.ys-header h3 {
+.yd-header-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.yd-header h3 {
   margin: 0;
-  font-size: 18px;
+  font-size: 19px;
+  font-weight: 600;
   color: #f7cf78;
+  letter-spacing: 0.03em;
 }
-.ys-header span {
-  font-size: 12.5px;
-  color: rgba(235, 228, 212, 0.68);
-}
-.ys-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
-  gap: 14px;
-}
-.ys-card {
-  background: linear-gradient(165deg, rgba(16, 21, 50, 0.86) 0%, rgba(8, 11, 28, 0.94) 100%);
-  border: 1px solid rgba(245, 194, 91, 0.28);
-  border-radius: 14px;
-  padding: 14px 16px;
-  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35);
-}
-.ys-card.dosha {
-  border-color: rgba(244, 114, 94, 0.42);
-}
-.ys-badge {
-  display: inline-block;
-  padding: 2px 9px;
+.yd-count-pill {
+  padding: 2px 10px;
   border-radius: 999px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
-  margin-bottom: 6px;
   color: #1c1102;
   background: linear-gradient(135deg, #fce8a6 0%, #e5b24c 100%);
 }
-.ys-card.dosha .ys-badge {
+.yd-header.dosha-hdr {
+  border-bottom-color: rgba(244, 114, 94, 0.30);
+}
+.yd-header.dosha-hdr h3 {
+  color: #ffa596;
+}
+.yd-header.dosha-hdr .yd-count-pill {
   color: #fff;
   background: linear-gradient(135deg, #e05344 0%, #b83227 100%);
 }
-.ys-card h4 {
-  margin: 2px 0 6px;
-  font-size: 15.5px;
+.yd-header.dosha-hdr.all-clear .yd-count-pill {
+  color: #072416;
+  background: linear-gradient(135deg, #9ef0c4 0%, #52c48a 100%);
+}
+.yd-sub {
+  font-size: 12.5px;
+  color: rgba(235, 228, 212, 0.68);
+}
+
+/* Gallery Grid */
+.yd-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
+  gap: 20px;
+}
+
+/* Celestial Glass & Gold Card */
+.yd-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: linear-gradient(165deg, rgba(16, 21, 50, 0.88) 0%, rgba(8, 11, 28, 0.96) 100%);
+  border: 1px solid rgba(245, 194, 91, 0.30);
+  border-radius: 18px;
+  padding: 18px 20px 16px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 240, 200, 0.12),
+    0 12px 30px rgba(0, 0, 0, 0.48);
+  backdrop-filter: blur(10px);
+  transition: transform 0.24s ease, border-color 0.24s ease, box-shadow 0.24s ease;
+}
+.yd-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(245, 194, 91, 0.65);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 244, 214, 0.20),
+    0 16px 36px rgba(0, 0, 0, 0.58),
+    0 0 22px rgba(229, 178, 76, 0.15);
+}
+
+/* Dosha Card Accents */
+.yd-card.dosha {
+  border-color: rgba(244, 114, 94, 0.45);
+  background: linear-gradient(165deg, rgba(40, 16, 28, 0.86) 0%, rgba(11, 10, 26, 0.96) 100%);
+}
+.yd-card.dosha:hover {
+  border-color: rgba(255, 138, 120, 0.75);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 210, 200, 0.16),
+    0 16px 36px rgba(0, 0, 0, 0.58),
+    0 0 22px rgba(224, 83, 68, 0.16);
+}
+.yd-card.dosha.clear {
+  border-color: rgba(110, 214, 160, 0.38);
+  background: linear-gradient(165deg, rgba(13, 35, 34, 0.84) 0%, rgba(8, 12, 28, 0.96) 100%);
+}
+
+/* Card Top Row */
+.yd-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(245, 194, 91, 0.14);
+}
+.yd-card.dosha .yd-card-top {
+  border-bottom-color: rgba(244, 114, 94, 0.18);
+}
+.yd-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 11px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #1c1102;
+  background: linear-gradient(135deg, #fce8a6 0%, #e5b24c 60%, #c98a1e 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+.yd-card.dosha .yd-badge {
+  color: #fff;
+  background: linear-gradient(135deg, #e05344 0%, #b83227 100%);
+}
+.yd-card.dosha.clear .yd-badge {
+  color: #072416;
+  background: linear-gradient(135deg, #9ef0c4 0%, #52c48a 100%);
+}
+.yd-source {
+  font-size: 11px;
+  color: rgba(235, 228, 212, 0.56);
+  font-style: italic;
+}
+
+.yd-card h4 {
+  margin: 0 0 8px;
+  font-size: 16.5px;
+  font-weight: 600;
   color: #f8e3b0;
+  line-height: 1.3;
 }
-.ys-card p {
+.yd-card.dosha h4 {
+  color: #ffd3cc;
+}
+.yd-card.dosha.clear h4 {
+  color: #c8f7de;
+}
+.yd-desc {
   margin: 0;
-  font-size: 13px;
-  line-height: 1.5;
-  color: rgba(238, 232, 220, 0.84);
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: rgba(240, 234, 222, 0.88);
 }
-.ys-basis {
-  margin-top: 8px !important;
-  font-size: 11.5px !important;
-  color: rgba(245, 194, 91, 0.78) !important;
+.yd-basis {
+  margin-top: 12px;
+  padding-top: 9px;
+  border-top: 1px solid rgba(245, 194, 91, 0.12);
+  font-size: 12.2px;
+  line-height: 1.45;
+  color: #f5c25b;
 }
+.yd-card.dosha .yd-basis {
+  border-top-color: rgba(244, 114, 94, 0.16);
+  color: #ffb4a8;
+}
+
+/* Sade Sati Hero Card */
 .ss-hero {
-  background: linear-gradient(165deg, rgba(18, 24, 56, 0.9) 0%, rgba(9, 12, 30, 0.96) 100%);
-  border: 1px solid rgba(245, 194, 91, 0.35);
-  border-radius: 16px;
-  padding: 18px;
-  margin-bottom: 16px;
+  background: linear-gradient(165deg, rgba(16, 21, 50, 0.90) 0%, rgba(8, 11, 28, 0.96) 100%);
+  border: 1px solid rgba(245, 194, 91, 0.34);
+  border-radius: 18px;
+  padding: 20px 22px;
+  margin-bottom: 18px;
+  box-shadow: inset 0 1px 0 rgba(255, 240, 200, 0.12), 0 12px 30px rgba(0, 0, 0, 0.48);
 }
 .ss-hero h4 {
   margin: 0 0 8px;
-  font-size: 16.5px;
+  font-size: 17px;
   color: #f7cf78;
 }
 .ss-hero p {
   margin: 0;
-  font-size: 13.5px;
-  line-height: 1.55;
-  color: rgba(242, 236, 224, 0.88);
+  font-size: 13.8px;
+  line-height: 1.6;
+  color: rgba(242, 236, 224, 0.90);
 }
 </style>
 <script>
@@ -8281,6 +8408,75 @@ body > *, .wrap, .layout, .grid, main, main > *, main .panel, main .panel.on,
     });
   }
 
+  function extractYogasAndDoshas(f){
+    var ch = f.chart || f;
+    var an = f.analysis || ch.analysis || f.readings || {};
+    var rawYogas = an.yogas || f.yogas || ch.yogas || [];
+    var rawDoshas = an.doshas || f.doshas || ch.doshas || [];
+
+    var yogaList = [];
+    var doshaList = [];
+
+    if (Array.isArray(rawYogas)) {
+      rawYogas.forEach(function(item){
+        if (!item) return;
+        var nm = item.name || item.title || "Yoga";
+        var kind = String(item.type || item.category || item.kind || "").toLowerCase();
+        var isDosha = kind === "dosha" || /dosha|manglik|kuja|kaal\s*sarp|pitra|kemadruma|grahan|shrapit|guru\s*chandal/i.test(nm);
+        var entry = {
+          name: nm,
+          desc: item.description || item.effect || item.text || item.summary || "",
+          basis: item.basis || item.planets || item.rule || item.cancellation || "",
+          source: item.source || "BPHS"
+        };
+        if (isDosha) doshaList.push(entry);
+        else yogaList.push(entry);
+      });
+    }
+
+    if (Array.isArray(rawDoshas)) {
+      rawDoshas.forEach(function(d){
+        if (!d) return;
+        if (d.present === false || d.active === false) return;
+        doshaList.push({
+          name: d.name || d.title || "Dosha",
+          desc: d.description || d.effect || d.text || d.summary || "",
+          basis: d.basis || d.cancellation || d.parihara || d.remedy || "",
+          source: d.source || "Classical"
+        });
+      });
+    } else if (rawDoshas && typeof rawDoshas === "object") {
+      Object.keys(rawDoshas).forEach(function(k){
+        var d = rawDoshas[k];
+        if (!d || d.present === false || d.active === false) return;
+        doshaList.push({
+          name: d.name || k,
+          desc: typeof d === "string" ? d : (d.description || d.effect || d.text || d.summary || ""),
+          basis: d.basis || d.cancellation || d.parihara || "",
+          source: d.source || "Classical"
+        });
+      });
+    }
+
+    // Check standalone dosha fields on analysis/chart (Manglik, Kaal Sarp, Kemadruma, Pitra, etc.)
+    ["manglik", "mangal_dosha", "kaal_sarp", "kaalsarp", "pitra_dosha", "kemadruma"].forEach(function(key){
+      var val = an[key] || f[key] || ch[key];
+      if (!val) return;
+      if (typeof val === "object" && (val.present === false || val.is_manglik === false || val.active === false)) return;
+      var label = val.name || key.replace(/_/g, " ").replace(/\b\w/g, function(c){ return c.toUpperCase(); });
+      if (!doshaList.some(function(x){ return x.name.toLowerCase() === label.toLowerCase(); })) {
+        doshaList.push({
+          name: label,
+          desc: typeof val === "string" ? val : (val.description || val.summary || val.reason || val.text || "Active planetary combination in chart."),
+          basis: val.cancellation || val.basis || val.remedy || "",
+          source: val.source || "Classical"
+        });
+      }
+    });
+
+    return { yogas: yogaList, doshas: doshaList };
+  }
+
   async function renderYogasTab(){
     var slot = document.getElementById("yogas-slot");
     if (!slot) return;
@@ -8293,51 +8489,68 @@ body > *, .wrap, .layout, .grid, main, main > *, main .panel, main .panel.on,
     }
 
     var ch = f.chart || f;
-    var an = f.analysis || ch.analysis || f.readings || {};
-    var yogas = an.yogas || f.yogas || ch.yogas || [];
-    var doshas = an.doshas || f.doshas || ch.doshas || [];
+    var parsed = extractYogasAndDoshas(f);
+    var ascSign = (ch.ascendant && ch.ascendant.sign) || ch.ascendant_sign || "";
+    var moonSign = ch.moon_sign_name || ch.moon_sign || "";
+    var metaParts = [];
+    if (ascSign) metaParts.push("Ascendant: " + ascSign);
+    if (moonSign) metaParts.push("Moon: " + moonSign);
+    var chartMeta = esc(metaParts.join(" · "));
 
-    var items = [];
-    if (Array.isArray(yogas)) {
-      yogas.forEach(function(y){
-        items.push({
-          kind: "Yoga",
-          isDosha: false,
-          name: y.name || y.title || "Yoga",
-          desc: y.description || y.effect || y.text || y.summary || "",
-          basis: y.basis || y.planets || y.rule || ""
-        });
-      });
-    }
-    if (Array.isArray(doshas)) {
-      doshas.forEach(function(d){
-        if (d && d.present === false) return;
-        items.push({
-          kind: "Dosha",
-          isDosha: true,
-          name: d.name || d.title || "Dosha",
-          desc: d.description || d.effect || d.text || d.summary || "",
-          basis: d.basis || d.cancellation || d.parihara || ""
-        });
-      });
-    }
+    // 1. YOGAS GALLERY SECTION
+    var yogasHtml = '<div class="yd-section">' +
+      '<div class="yd-header">' +
+        '<div class="yd-header-left"><h3>Classical Yogas</h3><span class="yd-count-pill">' + parsed.yogas.length + '</span></div>' +
+        '<span class="yd-sub">' + chartMeta + '</span>' +
+      '</div>';
 
-    var html = '<div class="ys-header"><h3>Classical Yogas &amp; Doshas</h3><span>' +
-               esc(ch.ascendant_sign || "") + (ch.moon_sign_name ? ' · Moon: ' + esc(ch.moon_sign_name) : '') + '</span></div>';
-
-    if (!items.length) {
-      html += '<p class="empty">No special planetary Yogas or Doshas flagged for this chart.</p>';
+    if (!parsed.yogas.length) {
+      yogasHtml += '<div class="yd-grid"><div class="yd-card"><div><div class="yd-card-top"><span class="yd-badge">Yoga</span></div><h4>No Classical Yogas Flagged</h4><p class="yd-desc">None of the checked classical planetary combinations are formed in this chart.</p></div></div></div>';
     } else {
-      html += '<div class="ys-grid">' + items.map(function(it){
-        return '<div class="ys-card' + (it.isDosha ? ' dosha' : '') + '">' +
-          '<span class="ys-badge">' + esc(it.kind) + '</span>' +
-          '<h4>' + esc(it.name) + '</h4>' +
-          '<p>' + esc(it.desc) + '</p>' +
-          (it.basis ? '<p class="ys-basis">' + esc(Array.isArray(it.basis) ? it.basis.join(", ") : it.basis) + '</p>' : '') +
+      yogasHtml += '<div class="yd-grid">' + parsed.yogas.map(function(it){
+        return '<div class="yd-card">' +
+          '<div>' +
+            '<div class="yd-card-top"><span class="yd-badge">✦ Yoga</span><span class="yd-source">' + esc(it.source) + '</span></div>' +
+            '<h4>' + esc(it.name) + '</h4>' +
+            '<p class="yd-desc">' + esc(it.desc) + '</p>' +
+          '</div>' +
+          (it.basis ? '<div class="yd-basis">' + esc(Array.isArray(it.basis) ? it.basis.join(", ") : it.basis) + '</div>' : '') +
         '</div>';
       }).join("") + '</div>';
     }
-    slot.innerHTML = html;
+    yogasHtml += '</div>';
+
+    // 2. DOSHAS GALLERY SECTION (Always visible right below Yogas)
+    var hasDoshas = parsed.doshas.length > 0;
+    var doshasHtml = '<div class="yd-section">' +
+      '<div class="yd-header dosha-hdr' + (hasDoshas ? '' : ' all-clear') + '">' +
+        '<div class="yd-header-left"><h3>Doshas &amp; Planetary Afflictions</h3><span class="yd-count-pill">' + (hasDoshas ? parsed.doshas.length : 'Clear') + '</span></div>' +
+        '<span class="yd-sub">Manglik · Kaal Sarp · Kemadruma · Debilitation Checks</span>' +
+      '</div>';
+
+    if (!hasDoshas) {
+      doshasHtml += '<div class="yd-grid"><div class="yd-card dosha clear">' +
+        '<div>' +
+          '<div class="yd-card-top"><span class="yd-badge">✓ Clear</span><span class="yd-source">Classical Check</span></div>' +
+          '<h4>No Major Doshas Active</h4>' +
+          '<p class="yd-desc">Checked Manglik (Kuja Dosha), Kaal Sarp, Kemadruma, and major affliction rules—none are active or all are cancelled in this chart.</p>' +
+        '</div>' +
+      '</div></div>';
+    } else {
+      doshasHtml += '<div class="yd-grid">' + parsed.doshas.map(function(it){
+        return '<div class="yd-card dosha">' +
+          '<div>' +
+            '<div class="yd-card-top"><span class="yd-badge">⚠ Dosha</span><span class="yd-source">' + esc(it.source) + '</span></div>' +
+            '<h4>' + esc(it.name) + '</h4>' +
+            '<p class="yd-desc">' + esc(it.desc) + '</p>' +
+          '</div>' +
+          (it.basis ? '<div class="yd-basis">' + esc(Array.isArray(it.basis) ? it.basis.join(", ") : it.basis) + '</div>' : '') +
+        '</div>';
+      }).join("") + '</div>';
+    }
+    doshasHtml += '</div>';
+
+    slot.innerHTML = yogasHtml + doshasHtml;
   }
 
   async function renderSadeSatiTab(){
@@ -8378,7 +8591,11 @@ body > *, .wrap, .layout, .grid, main, main > *, main .panel, main .panel.on,
     }
     var saturnNatal = (planets || []).find(function(p){ return /^Saturn$/i.test(p.name || p.planet || ""); });
 
-    var html = '<div class="ys-header"><h3>Sade Sati &amp; Saturn Transit</h3><span>Natal Moon: ' + esc(moonSign) + '</span></div>';
+    var html = '<div class="yd-header">' +
+      '<div class="yd-header-left"><h3>Sade Sati &amp; Saturn Transit</h3></div>' +
+      '<span class="yd-sub">Natal Moon: ' + esc(moonSign) + '</span>' +
+    '</div>';
+
     html += '<div class="ss-hero">' +
       '<h4>Current Sade Sati Status</h4>' +
       '<p><b>' + esc(ssSummary) + '</b></p>' +
@@ -8389,12 +8606,12 @@ body > *, .wrap, .layout, .grid, main, main > *, main .panel, main .panel.on,
 
     if (Array.isArray(tr.phases || ss.phases)) {
       var phases = tr.phases || ss.phases;
-      html += '<div class="ys-grid">' + phases.map(function(ph){
-        return '<div class="ys-card">' +
-          '<span class="ys-badge">' + esc(ph.phase || ph.stage || "Phase") + '</span>' +
+      html += '<div class="yd-grid">' + phases.map(function(ph){
+        return '<div class="yd-card"><div>' +
+          '<div class="yd-card-top"><span class="yd-badge">' + esc(ph.phase || ph.stage || "Phase") + '</span></div>' +
           '<h4>' + esc(ph.sign || ph.title || "") + '</h4>' +
-          '<p>' + esc(ph.dates || ph.period || ph.description || "") + '</p>' +
-        '</div>';
+          '<p class="yd-desc">' + esc(ph.dates || ph.period || ph.description || "") + '</p>' +
+        '</div></div>';
       }).join("") + '</div>';
     }
 
