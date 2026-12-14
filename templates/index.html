@@ -9576,6 +9576,47 @@ html body #dp-left-drawer .dp-drawer-close svg {
 })();
 </script>
 <!--DAILY-HOROSCOPE-TAB-END-->
+
+<!--REMOVE-VLINE-START-->
+<style>
+#px-intro, #px-intro .l, #px-load {
+  display: none !important;
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+header, header .brand, header .brand * {
+  border-left: none !important;
+  border-right: none !important;
+}
+header::before, header::after,
+header .brand::before, header .brand::after,
+header .brand h1::before, header .brand h1::after {
+  display: none !important;
+  content: none !important;
+}
+</style>
+<script>
+(function(){
+  function removeIntroLine(){
+    var intro = document.getElementById("px-intro");
+    if (intro) intro.remove();
+    // Remove any stray 1px-wide vertical line element sitting in the top 120px header area
+    document.querySelectorAll("div, span, hr").forEach(function(el){
+      if (el.children.length > 0 || (el.textContent || "").trim()) return;
+      if (el.closest(".dp-burger-lines, svg, select, button")) return;
+      var r = el.getBoundingClientRect();
+      if (r.top < 120 && r.width > 0 && r.width <= 3 && r.height >= 20) {
+        el.remove();
+      }
+    });
+  }
+  removeIntroLine();
+  document.addEventListener("DOMContentLoaded", removeIntroLine);
+  window.addEventListener("load", removeIntroLine);
+})();
+</script>
+<!--REMOVE-VLINE-END-->
 </body>
 </html>
 
