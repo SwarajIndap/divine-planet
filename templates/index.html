@@ -8644,6 +8644,281 @@ body > *, .wrap, .layout, .grid, main, main > *, main .panel, main .panel.on,
 })();
 </script>
 <!--YOGAS-SADESATI-TABS-END-->
+
+<!--LEFT-DRAWER-MENU-START-->
+<style>
+.dp-burger-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  margin-right: 10px;
+  border-radius: 12px;
+  cursor: pointer;
+  flex-shrink: 0;
+  color: #f7cf78;
+  background: linear-gradient(180deg, rgba(20, 25, 56, 0.88) 0%, rgba(10, 13, 32, 0.94) 100%);
+  border: 1px solid rgba(245, 194, 91, 0.34);
+  box-shadow: inset 0 1px 0 rgba(255, 240, 200, 0.12), 0 4px 12px rgba(0, 0, 0, 0.4);
+  transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+.dp-burger-btn:hover {
+  border-color: rgba(245, 194, 91, 0.72);
+  box-shadow: 0 0 16px rgba(245, 194, 91, 0.24);
+  transform: translateY(-1px);
+}
+.dp-burger-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 4.5px;
+  width: 18px;
+}
+.dp-burger-lines span {
+  display: block;
+  height: 2px;
+  width: 100%;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #fce8a6, #e5b24c);
+}
+
+/* Backdrop & Slide-out Left Drawer */
+#dp-drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 99990;
+  background: rgba(2, 4, 14, 0.68);
+  backdrop-filter: blur(4px);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.25s ease, visibility 0.25s ease;
+}
+#dp-drawer-backdrop.open {
+  opacity: 1;
+  visibility: visible;
+}
+#dp-left-drawer {
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: min(300px, 84vw);
+  z-index: 99991;
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(175deg, rgba(14, 18, 44, 0.97) 0%, rgba(6, 9, 24, 0.99) 100%);
+  border-right: 1px solid rgba(245, 194, 91, 0.32);
+  box-shadow: 16px 0 44px rgba(0, 0, 0, 0.7);
+  transform: translateX(-104%);
+  transition: transform 0.28s cubic-bezier(0.22, 0.8, 0.24, 1);
+  padding: 18px 14px 22px;
+  overflow-y: auto;
+}
+#dp-left-drawer.open {
+  transform: translateX(0);
+}
+.dp-drawer-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 2px 6px 14px;
+  margin-bottom: 10px;
+  border-bottom: 1px solid rgba(245, 194, 91, 0.2);
+}
+.dp-drawer-title {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 18px;
+  font-weight: 700;
+  color: #f7cf78;
+  letter-spacing: 0.03em;
+}
+.dp-drawer-close {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid rgba(245, 194, 91, 0.3);
+  background: rgba(255, 255, 255, 0.05);
+  color: #f8e3b0;
+  font-size: 18px;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+.dp-drawer-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.dp-drawer-item {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  text-align: left;
+  padding: 10px 14px;
+  border-radius: 12px;
+  font-size: 14.5px;
+  font-weight: 500;
+  color: rgba(243, 236, 220, 0.9);
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+.dp-drawer-item:hover {
+  background: rgba(245, 194, 91, 0.10);
+  border-color: rgba(245, 194, 91, 0.32);
+  color: #fff6dc;
+}
+.dp-drawer-item.active {
+  color: #1c1102;
+  font-weight: 700;
+  background: linear-gradient(135deg, #fce8a6 0%, #e5b24c 55%, #c98a1e 100%);
+  border-color: rgba(255, 236, 179, 0.85);
+}
+.dp-drawer-ico {
+  width: 20px;
+  text-align: center;
+  font-size: 15px;
+  opacity: 0.9;
+}
+.dp-drawer-sep {
+  height: 1px;
+  margin: 8px 6px;
+  background: rgba(245, 194, 91, 0.16);
+}
+</style>
+<script>
+(function(){
+  var LABELS = {
+    en: { home: "Home", kundli: "Kundli", vargas: "Divisional Charts", yogas: "Yogas & Doshas", sadesati: "Sade Sati", predict: "Predictions", forecast: "Forecast", dasha: "Dasha", transits: "Transits", panchang: "Panchang", match: "Matching", profiles: "Profiles", ask: "Ask about this chart", horoscope: "Daily Horoscope", faq: "FAQ" },
+    hi: { home: "होम (Home)", kundli: "कुंडली", vargas: "वर्ग कुंडली", yogas: "योग और दोष", sadesati: "साढ़ेसाती", predict: "फलादेश", forecast: "राशिफल", dasha: "दशा", transits: "गोचर", panchang: "पंचांग", match: "गुण मिलान", profiles: "प्रोफ़ाइल", ask: "इस कुंडली के बारे में पूछें", horoscope: "दैनिक राशिफल", faq: "सामान्य प्रश्न (FAQ)" },
+    mr: { home: "होम (Home)", kundli: "कुंडली", vargas: "वर्ग कुंडली", yogas: "योग आणि दोष", sadesati: "साडेसाती", predict: "फलादेश", forecast: "राशीभविष्य", dasha: "दशा", transits: "गोचर", panchang: "पंचांग", match: "गुण मिलान", profiles: "प्रोफाईल", ask: "या कुंडलीबद्दल विचारा", horoscope: "दैनिक राशीभविष्य", faq: "नेहमीचे प्रश्न (FAQ)" }
+  };
+
+  function getLang(){
+    var v = ((document.getElementById("lang") || {}).value || "en").toLowerCase();
+    return LABELS[v] ? v : "en";
+  }
+
+  function closeDrawer(){
+    var bd = document.getElementById("dp-drawer-backdrop");
+    var dr = document.getElementById("dp-left-drawer");
+    if (bd) bd.classList.remove("open");
+    if (dr) dr.classList.remove("open");
+  }
+
+  function openDrawer(){
+    buildDrawerItems();
+    var bd = document.getElementById("dp-drawer-backdrop");
+    var dr = document.getElementById("dp-left-drawer");
+    if (bd) bd.classList.add("open");
+    if (dr) dr.classList.add("open");
+  }
+
+  function goHome(){
+    var kBtn = document.querySelector('#tabs button[data-t="kundli"]');
+    if (kBtn) kBtn.click();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    closeDrawer();
+  }
+
+  function buildDrawerItems(){
+    var list = document.getElementById("dp-drawer-list");
+    if (!list) return;
+    var L = LABELS[getLang()];
+    var activeTab = (document.querySelector("#tabs button.on") || {}).getAttribute ? document.querySelector("#tabs button.on").getAttribute("data-t") : "kundli";
+
+    var items = [
+      { type: "home", ico: "⌂", text: L.home, active: false },
+      { type: "sep" },
+      { type: "tab", tab: "kundli", ico: "✦", text: L.kundli },
+      { type: "tab", tab: "vargas", ico: "❖", text: L.vargas },
+      { type: "tab", tab: "yogas", ico: "✧", text: L.yogas },
+      { type: "tab", tab: "sadesati", ico: "♄", text: L.sadesati },
+      { type: "tab", tab: "predict", ico: "◈", text: L.predict },
+      { type: "tab", tab: "forecast", ico: "☀", text: L.forecast },
+      { type: "tab", tab: "dasha", ico: "⏳", text: L.dasha },
+      { type: "tab", tab: "transits", ico: "🪐", text: L.transits },
+      { type: "tab", tab: "panchang", ico: "📅", text: L.panchang },
+      { type: "tab", tab: "match", ico: "💞", text: L.match },
+      { type: "tab", tab: "profiles", ico: "👤", text: L.profiles },
+      { type: "tab", tab: "ask", ico: "💬", text: L.ask }
+    ];
+
+    list.innerHTML = "";
+    items.forEach(function(it){
+      if (it.type === "sep") {
+        var sep = document.createElement("div");
+        sep.className = "dp-drawer-sep";
+        list.appendChild(sep);
+        return;
+      }
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "dp-drawer-item" + (it.type === "tab" && it.tab === activeTab ? " active" : "");
+      btn.innerHTML = '<span class="dp-drawer-ico">' + it.ico + '</span><span>' + it.text + '</span>';
+      btn.addEventListener("click", function(){
+        if (it.type === "home") {
+          goHome();
+          return;
+        }
+        var targetTab = document.querySelector('#tabs button[data-t="' + it.tab + '"]');
+        if (targetTab) {
+          targetTab.click();
+          targetTab.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
+        }
+        closeDrawer();
+      });
+      list.appendChild(btn);
+    });
+  }
+
+  function mountLeftMenu(){
+    var brand = document.querySelector("header .brand");
+    if (brand && !document.getElementById("dp-burger-btn")) {
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.id = "dp-burger-btn";
+      btn.className = "dp-burger-btn";
+      btn.setAttribute("aria-label", "Open navigation menu");
+      btn.innerHTML = '<span class="dp-burger-lines"><span></span><span></span><span></span></span>';
+      btn.addEventListener("click", openDrawer);
+      brand.insertBefore(btn, brand.firstChild);
+    }
+
+    if (!document.getElementById("dp-drawer-backdrop")) {
+      var bd = document.createElement("div");
+      bd.id = "dp-drawer-backdrop";
+      bd.addEventListener("click", closeDrawer);
+      document.body.appendChild(bd);
+    }
+
+    if (!document.getElementById("dp-left-drawer")) {
+      var dr = document.createElement("aside");
+      dr.id = "dp-left-drawer";
+      dr.setAttribute("aria-label", "Site Navigation");
+      dr.innerHTML =
+        '<div class="dp-drawer-top">' +
+          '<span class="dp-drawer-title">Divine Planet</span>' +
+          '<button type="button" class="dp-drawer-close" aria-label="Close menu">×</button>' +
+        '</div>' +
+        '<nav class="dp-drawer-nav" id="dp-drawer-list"></nav>';
+      dr.querySelector(".dp-drawer-close").addEventListener("click", closeDrawer);
+      document.body.appendChild(dr);
+      buildDrawerItems();
+    }
+  }
+
+  document.addEventListener("keydown", function(e){
+    if (e.key === "Escape") closeDrawer();
+  });
+  document.addEventListener("DOMContentLoaded", mountLeftMenu);
+  window.addEventListener("load", mountLeftMenu);
+  setInterval(mountLeftMenu, 1000);
+})();
+</script>
+<!--LEFT-DRAWER-MENU-END-->
 </body>
 </html>
 
