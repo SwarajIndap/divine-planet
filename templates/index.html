@@ -476,6 +476,7 @@ html.dp-ready body {
     <button data-t="vargas" data-i="t_vargas">Divisional Charts</button>
     <button data-t="yogas" data-i="t_yogas">Yogas &amp; Doshas</button>
     <button data-t="sadesati" data-i="t_sadesati">Sade Sati</button>
+    <button data-t="horoscope" data-i="t_horoscope">Daily Horoscope</button>
     <button data-t="predict" data-i="t_predict">Predictions</button>
     <button data-t="forecast" data-i="t_forecast">Forecast</button>
     <button data-t="dasha" data-i="t_dasha">Dasha</button>
@@ -491,6 +492,7 @@ html.dp-ready body {
   <section class="panel card" id="p-vargas"><div id="vargas-slot"><p class="empty" data-i="empty">Enter birth details and press Generate Kundli.</p></div></section>
   <section class="panel card" id="p-yogas"><div id="yogas-slot"><p class="empty">Enter birth details and press Generate Kundli.</p></div></section>
   <section class="panel card" id="p-sadesati"><div id="sadesati-slot"><p class="empty">Enter birth details and press Generate Kundli.</p></div></section>
+  <section class="panel card" id="p-horoscope"><div id="horoscope-slot"><p class="empty">Loading Daily Horoscope...</p></div></section>
   <section class="panel card" id="p-forecast">
     <div class="seg" id="fc-kind"><button data-k="daily" class="on">Daily</button><button data-k="weekly">Weekly</button><button data-k="monthly">Monthly</button><button data-k="yearly">Yearly</button></div>
     <div class="row2" style="max-width:420px"><div class="field"><label data-i="from">From date</label><input id="fc-date" type="date"></div><div class="field" style="align-self:end"><button class="primary" id="fc-go" data-i="show">Show forecast</button></div></div>
@@ -9081,6 +9083,392 @@ html body #dp-left-drawer .dp-drawer-close svg {
 })();
 </script>
 <!--REMOVE-TOOLS-YOGAS-END-->
+
+<!--DAILY-HOROSCOPE-TAB-START-->
+<style>
+#p-horoscope, #p-horoscope.panel.card, #horoscope-slot {
+  max-height: none !important;
+  height: auto !important;
+  overflow: visible !important;
+}
+#p-horoscope.panel.card {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 6px 0 32px !important;
+}
+
+.dh-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 4px 2px 18px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(245, 194, 91, 0.24);
+}
+.dh-header h3 {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 600;
+  color: #f7cf78;
+}
+.dh-meta {
+  font-size: 13px;
+  color: rgba(238, 232, 220, 0.78);
+}
+
+/* Dedicated Kundli Highlight Card */
+.dh-kundli-card {
+  background: linear-gradient(165deg, rgba(20, 26, 62, 0.92) 0%, rgba(9, 12, 30, 0.97) 100%);
+  border: 1px solid rgba(245, 194, 91, 0.45);
+  border-radius: 18px;
+  padding: 20px 22px;
+  margin-bottom: 22px;
+  box-shadow: inset 0 1px 0 rgba(255, 240, 200, 0.16), 0 14px 34px rgba(0, 0, 0, 0.5);
+}
+.dh-k-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(245, 194, 91, 0.16);
+}
+.dh-k-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #1c1102;
+  background: linear-gradient(135deg, #fce8a6 0%, #e5b24c 60%, #c98a1e 100%);
+}
+.dh-tone-pill {
+  padding: 3px 11px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+}
+.dh-tone-fav { background: rgba(82, 196, 138, 0.2); color: #9ef0c4; border: 1px solid rgba(110, 214, 160, 0.4); }
+.dh-tone-mix { background: rgba(245, 194, 91, 0.2); color: #fce8a6; border: 1px solid rgba(245, 194, 91, 0.4); }
+.dh-tone-cha { background: rgba(224, 83, 68, 0.22); color: #ffb4a8; border: 1px solid rgba(244, 114, 94, 0.45); }
+
+.dh-kundli-card h4 {
+  margin: 0 0 8px;
+  font-size: 17.5px;
+  color: #fff3d1;
+}
+.dh-kundli-card p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.62;
+  color: rgba(242, 236, 224, 0.92);
+}
+.dh-k-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 14px;
+}
+.dh-k-pill {
+  padding: 6px 12px;
+  border-radius: 10px;
+  font-size: 12.5px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(245, 194, 91, 0.2);
+  color: #f5d996;
+}
+
+/* 12 Rashi Selector Grid */
+.dh-rashi-title {
+  margin: 6px 2px 12px;
+  font-size: 14.5px;
+  font-weight: 600;
+  color: #f5c25b;
+}
+.dh-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(135px, 1fr));
+  gap: 10px;
+  margin-bottom: 18px;
+}
+.dh-sign-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 12px 10px !important;
+  border-radius: 14px !important;
+  background: rgba(13, 18, 42, 0.88) !important;
+  border: 1px solid rgba(245, 194, 91, 0.24) !important;
+  color: rgba(243, 236, 220, 0.9) !important;
+  cursor: pointer;
+  transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+.dh-sign-btn:hover {
+  border-color: rgba(245, 194, 91, 0.65) !important;
+  transform: translateY(-2px);
+}
+.dh-sign-btn.active {
+  color: #1c1102 !important;
+  font-weight: 700 !important;
+  background: linear-gradient(135deg, #fce8a6 0%, #e5b24c 55%, #c98a1e 100%) !important;
+  border-color: rgba(255, 236, 179, 0.92) !important;
+  box-shadow: 0 6px 18px rgba(229, 178, 76, 0.4) !important;
+}
+.dh-sym {
+  font-size: 20px;
+  line-height: 1.1;
+}
+.dh-sname {
+  font-size: 13px;
+}
+.dh-you-tag {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: rgba(245, 194, 91, 0.22);
+  color: #fce8a6;
+}
+.dh-sign-btn.active .dh-you-tag {
+  background: rgba(28, 17, 2, 0.18);
+  color: #1c1102;
+}
+</style>
+<script>
+(function(){
+  if (typeof I18N !== "undefined") {
+    if (I18N.hi) I18N.hi.t_horoscope = "दैनिक राशिफल";
+    if (I18N.mr) I18N.mr.t_horoscope = "दैनिक राशीभविष्य";
+  }
+
+  var SIGNS_EN = ["Aries","Taurus","Gemini","Cancer","Leo","Virgo","Libra","Scorpio","Sagittarius","Capricorn","Aquarius","Pisces"];
+  var SIGNS_HI = ["मेष","वृषभ","मिथुन","कर्क","सिंह","कन्या","तुला","वृश्चिक","धनु","मकर","कुंभ","मीन"];
+  var SIGNS_MR = ["मेष","वृषभ","मिथुन","कर्क","सिंह","कन्या","तूळ","वृश्चिक","धनू","मकर","कुंभ","मीन"];
+  var SYM = ["♈","♉","♊","♋","♌","♍","♎","♏","♐","♑","♒","♓"];
+  var NAKS = ["Ashwini","Bharani","Krittika","Rohini","Mrigashira","Ardra","Punarvasu","Pushya","Ashlesha","Magha","Purva Phalguni","Uttara Phalguni","Hasta","Chitra","Swati","Vishakha","Anuradha","Jyeshtha","Mula","Purva Ashadha","Uttara Ashadha","Shravana","Dhanishta","Shatabhisha","Purva Bhadrapada","Uttara Bhadrapada","Revati"];
+  var COLOURS = ["White", "Red", "Green", "Yellow", "Pink or white", "Blue or black", "Orange or gold"];
+
+  var READINGS = {
+    1:  ["Favourable", "The Moon transits your 1st house (Janma Rashi). Energy, clarity, and confidence are high—an ideal day to take initiative and focus on personal priorities."],
+    2:  ["Mixed", "The Moon moves through your 2nd house of wealth, family, and speech. Mind financial decisions and keep conversations calm and measured."],
+    3:  ["Favourable", "The Moon activates your 3rd house of courage and communication. Short trips, important calls, and focused effort bring visible progress."],
+    4:  ["Mixed", "The Moon transits your 4th house of home and emotional peace. Prioritise rest, domestic harmony, and grounding routines over rushing."],
+    5:  ["Favourable", "The Moon illuminates your 5th house of intellect, creativity, and merit. Great day for planning, learning, and heartfelt expression."],
+    6:  ["Favourable", "The Moon strengthens your 6th house of discipline and victory over obstacles. Steady work, health routines, and pending tasks clear smoothly."],
+    7:  ["Favourable", "The Moon transits your 7th house of partnerships and agreements. Collaborations, client meetings, and personal relationships flow harmoniously."],
+    8:  ["Challenging", "The Moon passes through your 8th house (Chandrashtama). Avoid impulsive risks, sign agreements carefully, and keep your schedule light."],
+    9:  ["Mixed", "The Moon enters your 9th house of dharma, mentors, and fortune. Seek wise counsel and stay adaptable if travel or plans shift."],
+    10: ["Favourable", "The Moon highlights your 10th house of career and public standing. Recognition, leadership duties, and professional momentum favour you."],
+    11: ["Favourable", "The Moon transits your 11th house of gains and networks. Support from friends, elders, and long-term goals aligns well today."],
+    12: ["Challenging", "The Moon moves through your 12th house of expenses and retreat. Conserve energy, avoid unnecessary spending, and favour quiet reflection."]
+  };
+
+  var selectedSignIdx = null;
+  var cachedDaily = null;
+
+  function esc(s){
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function getLang(){
+    var v = ((document.getElementById("lang") || {}).value || "en").toLowerCase();
+    return (v === "hi" || v === "mr") ? v : "en";
+  }
+
+  function signLabel(idx){
+    var l = getLang();
+    if (l === "hi") return SIGNS_HI[idx] + " (" + SIGNS_EN[idx] + ")";
+    if (l === "mr") return SIGNS_MR[idx] + " (" + SIGNS_EN[idx] + ")";
+    return SIGNS_EN[idx];
+  }
+
+  function getActiveFull(){
+    try { if (typeof FULL !== "undefined" && FULL) return FULL; } catch(e){}
+    if (window.FULL) return window.FULL;
+    return null;
+  }
+
+  function detectKundliSignIdx(){
+    var f = getActiveFull();
+    if (!f) return null;
+    var ch = f.chart || f;
+    var raw = ch.moon_sign_name || ch.moon_sign || (ch.moon && ch.moon.sign) || "";
+    if (!raw && Array.isArray(ch.planets)) {
+      var m = ch.planets.find(function(p){ return /^Moon$/i.test(p.name || p.planet || ""); });
+      if (m) raw = m.sign_name || m.sign || "";
+    }
+    var clean = String(raw).split("(")[0].trim().toLowerCase();
+    for (var i = 0; i < SIGNS_EN.length; i++) {
+      if (SIGNS_EN[i].toLowerCase() === clean) return i;
+    }
+    return null;
+  }
+
+  function computeLocalDaily(){
+    var now = new Date();
+    var d = (now.getTime() / 86400000) - 10957.5;
+    var S = function(x){ return Math.sin(x * Math.PI / 180); };
+    var L = (218.316 + 13.176396 * d) % 360;
+    var M = (134.963 + 13.064993 * d) % 360;
+    var Ms = (357.529 + 0.98560028 * d) % 360;
+    var D = (297.850 + 12.190749 * d) % 360;
+    var F = (93.272 + 13.229350 * d) % 360;
+    var lon = L + 6.289 * S(M) + 1.274 * S(2 * D - M) + 0.658 * S(2 * D) + 0.214 * S(2 * M) - 0.186 * S(Ms) - 0.114 * S(2 * F);
+    lon = (((lon - (23.8531 + 0.013969 * (d / 365.25))) % 360) + 360) % 360;
+    var ms = Math.floor(lon / 30) % 12;
+    var nk = Math.floor(lon / (360 / 27)) % 27;
+    return {
+      date: now.toLocaleDateString(undefined, { weekday: "long", year: "numeric", month: "long", day: "numeric" }),
+      moon_idx: ms,
+      moon_sign: SIGNS_EN[ms],
+      nakshatra: NAKS[nk],
+      colour: COLOURS[now.getDay()]
+    };
+  }
+
+  function showOnlyTab(tabName){
+    document.querySelectorAll("#tabs button").forEach(function(b){
+      b.classList.toggle("on", b.getAttribute("data-t") === tabName);
+    });
+    document.querySelectorAll("main .panel").forEach(function(p){
+      var match = (p.id === "p-" + tabName);
+      p.classList.toggle("on", match);
+      p.style.display = "";
+    });
+  }
+
+  function renderHoroscopeTab(){
+    var slot = document.getElementById("horoscope-slot");
+    if (!slot) return;
+
+    if (!cachedDaily) cachedDaily = computeLocalDaily();
+    var d = cachedDaily;
+
+    var f = getActiveFull();
+    var ch = f ? (f.chart || f) : null;
+    var kundliMoonIdx = detectKundliSignIdx();
+    var activeIdx = (selectedSignIdx !== null) ? selectedSignIdx : (kundliMoonIdx !== null ? kundliMoonIdx : d.moon_idx);
+
+    var houseFromMoon = ((d.moon_idx - activeIdx + 12) % 12) + 1;
+    var rd = READINGS[houseFromMoon] || READINGS[1];
+    var toneClass = rd[0] === "Favourable" ? "dh-tone-fav" : (rd[0] === "Challenging" ? "dh-tone-cha" : "dh-tone-mix");
+
+    var whoName = "";
+    if (f) {
+      whoName = (f.birth && f.birth.name) || (document.getElementById("b-name") || {}).value || "Your Kundli";
+    }
+    var isDedicated = (kundliMoonIdx !== null && activeIdx === kundliMoonIdx);
+    var ascSign = ch ? ((ch.ascendant && ch.ascendant.sign) || ch.ascendant_sign || "") : "";
+
+    var html = '<div class="dh-header">' +
+      '<h3>Daily Horoscope · Chandra Gochar</h3>' +
+      '<span class="dh-meta">' + esc(d.date) + ' · Transit Moon in <b>' + esc(signLabel(d.moon_idx)) + '</b> (' + esc(d.nakshatra) + ')</span>' +
+    '</div>';
+
+    html += '<div class="dh-kundli-card">' +
+      '<div class="dh-k-top">' +
+        '<span class="dh-k-badge">' + (isDedicated ? '✦ Dedicated Kundli Reading · ' + esc(whoName) : '✦ Selected Rashi · ' + esc(signLabel(activeIdx))) + '</span>' +
+        '<span class="dh-tone-pill ' + toneClass + '">' + esc(rd[0]) + ' Day · ' + houseFromMoon + (houseFromMoon === 1 ? 'st' : houseFromMoon === 2 ? 'nd' : houseFromMoon === 3 ? 'rd' : 'th') + ' House Transit</span>' +
+      '</div>' +
+      '<h4>' + esc(signLabel(activeIdx)) + ' — Today\'s Guidance</h4>' +
+      '<p>' + esc(rd[1]) + '</p>' +
+      '<div class="dh-k-pills">' +
+        '<div class="dh-k-pill"><b>Transit Moon:</b> ' + esc(signLabel(d.moon_idx)) + ' (' + esc(d.nakshatra) + ')</div>' +
+        '<div class="dh-k-pill"><b>Lucky Colour:</b> ' + esc(d.colour) + '</div>' +
+        (isDedicated && ascSign ? '<div class="dh-k-pill"><b>Natal Lagna:</b> ' + esc(ascSign) + '</div>' : '') +
+        (kundliMoonIdx === null ? '<div class="dh-k-pill">Tip: Generate a Kundli on the left to auto-lock your personal Janma Rashi</div>' : '') +
+      '</div>' +
+    '</div>';
+
+    html += '<div class="dh-rashi-title">All 12 Moon Signs (Janma Rashi)</div><div class="dh-grid">';
+    for (var i = 0; i < 12; i++) {
+      var isSel = (i === activeIdx);
+      var isMine = (kundliMoonIdx !== null && i === kundliMoonIdx);
+      html += '<button type="button" class="dh-sign-btn' + (isSel ? ' active' : '') + '" data-ridx="' + i + '">' +
+        '<span class="dh-sym">' + SYM[i] + '</span>' +
+        '<span class="dh-sname">' + esc(getLang() === "hi" ? SIGNS_HI[i] : (getLang() === "mr" ? SIGNS_MR[i] : SIGNS_EN[i])) + '</span>' +
+        (isMine ? '<span class="dh-you-tag">Your Kundli</span>' : '') +
+      '</button>';
+    }
+    html += '</div>';
+
+    slot.innerHTML = html;
+  }
+
+  // Handle clicking the Daily Horoscope tab
+  document.addEventListener("click", function(e){
+    var btn = e.target && e.target.closest('#tabs button[data-t="horoscope"]');
+    if (btn) {
+      showOnlyTab("horoscope");
+      renderHoroscopeTab();
+      return;
+    }
+
+    var rBtn = e.target && e.target.closest(".dh-sign-btn[data-ridx]");
+    if (rBtn) {
+      selectedSignIdx = parseInt(rBtn.getAttribute("data-ridx"), 10);
+      renderHoroscopeTab();
+    }
+  }, true);
+
+  // When a new Kundli is generated, reset manual sign override so it locks onto the generated Kundli's Moon sign
+  document.addEventListener("click", function(e){
+    if (e.target && e.target.closest("#go")) {
+      selectedSignIdx = null;
+      setTimeout(renderHoroscopeTab, 900);
+    }
+  }, true);
+
+  document.addEventListener("change", function(e){
+    if (e.target && e.target.id === "lang") {
+      setTimeout(renderHoroscopeTab, 120);
+    }
+  });
+
+  // Also add "Daily Horoscope" link inside the Left Drawer Menu if present
+  setInterval(function(){
+    var list = document.getElementById("dp-drawer-list");
+    if (list && !list.querySelector('[data-dp-dh="1"]')) {
+      var lang = getLang();
+      var label = lang === "hi" ? "दैनिक राशिफल" : (lang === "mr" ? "दैनिक राशीभविष्य" : "Daily Horoscope");
+      var item = document.createElement("button");
+      item.type = "button";
+      item.className = "dp-drawer-item";
+      item.setAttribute("data-dp-dh", "1");
+      item.innerHTML = '<span class="dp-drawer-ico">☾</span><span>' + label + '</span>';
+      item.addEventListener("click", function(){
+        var tabBtn = document.querySelector('#tabs button[data-t="horoscope"]');
+        if (tabBtn) tabBtn.click();
+        var bd = document.getElementById("dp-drawer-backdrop");
+        var dr = document.getElementById("dp-left-drawer");
+        if (bd) bd.classList.remove("open");
+        if (dr) dr.classList.remove("open");
+      });
+      var sadeBtn = Array.from(list.children).find(function(el){ return /Sade Sati|साढ़ेसाती|साडेसाती/.test(el.textContent || ""); });
+      if (sadeBtn && sadeBtn.nextSibling) list.insertBefore(item, sadeBtn.nextSibling);
+      else list.appendChild(item);
+    }
+  }, 800);
+
+  document.addEventListener("DOMContentLoaded", renderHoroscopeTab);
+})();
+</script>
+<!--DAILY-HOROSCOPE-TAB-END-->
 </body>
 </html>
 
