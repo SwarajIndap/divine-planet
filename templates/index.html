@@ -9033,6 +9033,54 @@ html body #dp-left-drawer .dp-drawer-close svg {
 })();
 </script>
 <!--LEFT-DRAWER-MENU-END-->
+
+<!--REMOVE-TOOLS-YOGAS-START-->
+<script>
+(function(){
+  var YOGA_RE = /^(?:Yogas\s*(?:&|and)\s*Doshas|योग\s*(?:और|एवं|व)\s*दोष|योग\s*आणि\s*दोष)$/i;
+
+  function removeYogasFromTools(){
+    var all = document.body ? document.body.querySelectorAll("*") : [];
+    for (var i = 0; i < all.length; i++) {
+      var el = all[i];
+      if (!el.isConnected) continue;
+      if (/^(SCRIPT|STYLE|HEAD|HTML|BODY|MAIN|SECTION)$/.test(el.tagName)) continue;
+
+      // Keep the dedicated top navigation tab (#tabs) and left drawer item (#dp-left-drawer)
+      if (el.closest("#tabs") || el.closest("#dp-left-drawer")) continue;
+
+      var txt = (el.textContent || "").replace(/\s+/g, " ").trim();
+      if (!txt || !YOGA_RE.test(txt)) continue;
+
+      var pill = el;
+      while (
+        pill.parentElement &&
+        pill.parentElement !== document.body &&
+        !pill.parentElement.closest("#tabs") &&
+        !pill.parentElement.closest("#dp-left-drawer") &&
+        (pill.parentElement.textContent || "").replace(/\s+/g, " ").trim() === txt &&
+        pill.parentElement.children.length === 1
+      ) {
+        pill = pill.parentElement;
+      }
+
+      pill.style.setProperty("display", "none", "important");
+      pill.remove();
+    }
+  }
+
+  removeYogasFromTools();
+  document.addEventListener("DOMContentLoaded", removeYogasFromTools);
+  window.addEventListener("load", removeYogasFromTools);
+  document.addEventListener("click", function(){ setTimeout(removeYogasFromTools, 0); }, true);
+  new MutationObserver(removeYogasFromTools).observe(document.documentElement, {
+    childList: true,
+    subtree: true,
+    characterData: true
+  });
+})();
+</script>
+<!--REMOVE-TOOLS-YOGAS-END-->
 </body>
 </html>
 
