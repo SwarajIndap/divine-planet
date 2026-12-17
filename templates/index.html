@@ -10093,6 +10093,7 @@ html body > #dp-sr-cart-drawer.open { transform: translateX(0) !important; }
 </style>
 <!--SR-IMG-FIX-END-->
 
+
 <!--SR-ADMIN-LOCK-START-->
 <style>
 #dp-sr-lock {
@@ -10116,55 +10117,23 @@ html body > #dp-sr-cart-drawer.open { transform: translateX(0) !important; }
   text-align: center;
   box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
 }
-#dp-sr-lock-box h3 {
-  margin: 0 0 8px;
-  color: #f5c25b;
-  font-size: 20px;
-}
-#dp-sr-lock-box p {
-  margin: 0 0 18px;
-  font-size: 13px;
-  color: #cbd5e1;
-}
+#dp-sr-lock-box h3 { margin: 0 0 8px; color: #f5c25b; font-size: 20px; }
+#dp-sr-lock-box p { margin: 0 0 18px; font-size: 13px; color: #cbd5e1; }
 #dp-sr-pin {
-  width: 100%;
-  padding: 10px 12px;
-  border-radius: 8px;
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  background: #0d1226;
-  color: #fff;
-  font-size: 15px;
-  text-align: center;
-  letter-spacing: 3px;
-  margin-bottom: 12px;
-  box-sizing: border-box;
+  width: 100%; padding: 10px 12px; border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.2); background: #0d1226;
+  color: #fff; font-size: 15px; text-align: center; letter-spacing: 3px;
+  margin-bottom: 12px; box-sizing: border-box;
 }
 #dp-sr-unlock-btn {
-  width: 100%;
-  padding: 10px;
-  border: none;
-  border-radius: 8px;
-  background: #f5c25b;
-  color: #111;
-  font-weight: 700;
-  font-size: 14px;
-  cursor: pointer;
+  width: 100%; padding: 10px; border: none; border-radius: 8px;
+  background: #f5c25b; color: #111; font-weight: 700; font-size: 14px; cursor: pointer;
 }
 #dp-sr-lock-close {
-  margin-top: 12px;
-  background: transparent;
-  border: none;
-  color: #94a3b8;
-  font-size: 12px;
-  cursor: pointer;
-  text-decoration: underline;
+  margin-top: 12px; background: transparent; border: none;
+  color: #94a3b8; font-size: 12px; cursor: pointer; text-decoration: underline;
 }
-#dp-sr-lock-err {
-  color: #f87171;
-  font-size: 12px;
-  margin-top: 8px;
-  display: none;
-}
+#dp-sr-lock-err { color: #f87171; font-size: 12px; margin-top: 8px; display: none; }
 </style>
 
 <div id="dp-sr-lock">
@@ -10181,7 +10150,7 @@ html body > #dp-sr-cart-drawer.open { transform: translateX(0) !important; }
 
 <script>
 (function () {
-  var ADMIN_PIN = "1234"; // <-- Change this PIN anytime
+  var ADMIN_PIN = "1234";
   var overlay = document.getElementById("dp-sr-overlay");
   var lock = document.getElementById("dp-sr-lock");
   var pinInput = document.getElementById("dp-sr-pin");
@@ -10197,18 +10166,14 @@ html body > #dp-sr-cart-drawer.open { transform: translateX(0) !important; }
 
   function checkShowroomLock() {
     var style = window.getComputedStyle(overlay);
-    var isOpen = style.display !== "none" && style.visibility !== "hidden" && overlay.offsetParent !== null;
-    if (isOpen && !isUnlocked()) {
-      lock.style.display = "flex";
-    } else {
-      lock.style.display = "none";
-    }
+    var isOpen = style.display !== "none" && style.visibility !== "hidden" && parseFloat(style.opacity || "1") > 0;
+    lock.style.display = (isOpen && !isUnlocked()) ? "flex" : "none";
   }
 
-  // Watch whenever the showroom overlay opens/closes
   var observer = new MutationObserver(checkShowroomLock);
   observer.observe(overlay, { attributes: true, attributeFilter: ["style", "class"] });
-  setInterval(checkShowroomLock, 400);
+  setInterval(checkShowroomLock, 300);
+  checkShowroomLock();
 
   unlockBtn.addEventListener("click", function () {
     if (pinInput.value === ADMIN_PIN) {
