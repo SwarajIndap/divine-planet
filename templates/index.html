@@ -10020,17 +10020,113 @@ html body > #dp-sr-cart-drawer.open { transform: translateX(0) !important; }
 
 
 
-<!--SR-HIDE-START-->
+
+<!--SR-ADMIN-LOCK-START-->
 <style>
-#dp-sr-overlay,
-#dp-sr-fab,
-.dp-sr-fab,
-button[id*="showroom" i],
-a[href*="showroom" i] {
+body:not(.dp-sr-unlocked) #dp-sr-overlay {
   display: none !important;
+  visibility: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
 }
+#dp-sr-lock {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  background: rgba(10, 14, 28, 0.96);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  font-family: system-ui, -apple-system, sans-serif;
+  color: #fff;
+}
+#dp-sr-lock-box {
+  background: #141b35;
+  border: 1px solid rgba(245, 194, 91, 0.4);
+  border-radius: 14px;
+  padding: 26px 22px;
+  width: 90%;
+  max-width: 320px;
+  text-align: center;
+}
+#dp-sr-lock-box h3 { margin: 0 0 8px; color: #f5c25b; font-size: 19px; }
+#dp-sr-lock-box p { margin: 0 0 16px; font-size: 13px; color: #cbd5e1; }
+#dp-sr-pin {
+  width: 100%; padding: 10px; border-radius: 8px;
+  border: 1px solid rgba(255,255,255,0.2); background: #0d1226;
+  color: #fff; font-size: 15px; text-align: center; letter-spacing: 3px;
+  margin-bottom: 12px; box-sizing: border-box;
+}
+#dp-sr-unlock-btn {
+  width: 100%; padding: 10px; border: none; border-radius: 8px;
+  background: #f5c25b; color: #111; font-weight: 700; font-size: 14px; cursor: pointer;
+}
+#dp-sr-lock-close {
+  margin-top: 12px; background: transparent; border: none;
+  color: #94a3b8; font-size: 12px; cursor: pointer; text-decoration: underline;
+}
+#dp-sr-lock-err { color: #f87171; font-size: 12px; margin-top: 8px; display: none; }
 </style>
-<!--SR-HIDE-END-->
+
+<div id="dp-sr-lock">
+  <div id="dp-sr-lock-box">
+    <h3>Showroom Locked</h3>
+    <p>Admin access only. Enter PIN to open.</p>
+    <input type="password" id="dp-sr-pin" placeholder="Admin PIN" />
+    <button id="dp-sr-unlock-btn">Unlock</button>
+    <div id="dp-sr-lock-err">Incorrect PIN.</div>
+    <br />
+    <button id="dp-sr-lock-close">Close</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  var ADMIN_PIN = "1234"; // Change this PIN anytime
+  var lock = document.getElementById("dp-sr-lock");
+  var pinInput = document.getElementById("dp-sr-pin");
+  var unlockBtn = document.getElementById("dp-sr-unlock-btn");
+  var closeBtn = document.getElementById("dp-sr-lock-close");
+  var errEl = document.getElementById("dp-sr-lock-err");
+
+  if (sessionStorage.getItem("dp_sr_admin") === ADMIN_PIN) {
+    document.body.classList.add("dp-sr-unlocked");
+  }
+
+  document.addEventListener("click", function (e) {
+    if (document.body.classList.contains("dp-sr-unlocked")) return;
+    var el = e.target.closest("a, button, [role='button']");
+    if (!el) return;
+    var txt = (el.textContent || "").trim().toLowerCase();
+    if (txt.includes("showroom") || txt.includes("शोरूम") || (el.id && el.id.toLowerCase().includes("dp-sr-fab"))) {
+      e.preventDefault();
+      e.stopPropagation();
+      lock.style.display = "flex";
+      pinInput.focus();
+    }
+  }, true);
+
+  unlockBtn.addEventListener("click", function () {
+    if (pinInput.value === ADMIN_PIN) {
+      sessionStorage.setItem("dp_sr_admin", ADMIN_PIN);
+      document.body.classList.add("dp-sr-unlocked");
+      errEl.style.display = "none";
+      lock.style.display = "none";
+    } else {
+      errEl.style.display = "block";
+    }
+  });
+
+  pinInput.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") unlockBtn.click();
+  });
+
+  closeBtn.addEventListener("click", function () {
+    lock.style.display = "none";
+  });
+})();
+</script>
+<!--SR-ADMIN-LOCK-END-->
 </body>
 </html>
 
