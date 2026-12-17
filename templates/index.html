@@ -10060,6 +10060,38 @@ html body > #dp-sr-cart-drawer.open { transform: translateX(0) !important; }
 }
 </style>
 <!--SR-AMAZON-PHOTO-END-->
+
+<!--SR-IMG-FIX-START-->
+<style>
+#dp-sr-overlay .dp-sr-imgbox {
+  position: relative !important;
+  width: 100% !important;
+  height: 210px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  overflow: hidden !important;
+  display: block !important;
+  background: #0d1018 !important;
+}
+#dp-sr-overlay .dp-sr-imgbox img {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none !important;
+  max-height: none !important;
+  object-fit: cover !important;
+  display: block !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  z-index: 1 !important;
+}
+#dp-sr-overlay .dp-sr-tag,
+#dp-sr-overlay .dp-sr-cert {
+  z-index: 2 !important;
+}
+</style>
+<!--SR-IMG-FIX-END-->
 </body>
 </html>
 
