@@ -9680,512 +9680,248 @@ iframe[src*="razorpay"] {
 <!--RZP-FIX-END-->
 
 
+
 <!--AMAZON-SHOWROOM-START-->
 <style>
-/* Full-screen Amazon-style Showroom Overlay */
 html body > #dp-sr-overlay {
-  position: fixed !important;
-  inset: 0 !important;
-  width: 100vw !important;
-  height: 100vh !important;
-  max-height: 100vh !important;
+  position: fixed !important; inset: 0 !important;
+  width: 100vw !important; height: 100vh !important;
   z-index: 2147482000 !important;
-  background: #0b0f1f !important;
-  color: #f3ecdc !important;
-  display: none !important;
-  flex-direction: column !important;
+  background: #0b0f1f !important; color: #f3ecdc !important;
+  display: none !important; flex-direction: column !important;
   overflow: hidden !important;
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Devanagari", sans-serif !important;
 }
-html body > #dp-sr-overlay.open {
-  display: flex !important;
-}
+html body > #dp-sr-overlay.open { display: flex !important; }
 
-/* Top Amazon-style Header Bar */
-.dp-sr-nav {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px;
+#dp-sr-overlay .dp-sr-nav {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
   padding: 12px 18px;
   background: linear-gradient(90deg, #0d132b 0%, #161d3e 100%);
   border-bottom: 1px solid rgba(245, 194, 91, 0.28);
   flex-shrink: 0;
 }
-.dp-sr-brand {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-family: Georgia, serif;
-  font-size: 19px;
-  font-weight: 700;
-  color: #f7cf78;
-  cursor: pointer;
-  white-space: nowrap;
+#dp-sr-overlay .dp-sr-brand {
+  font-family: Georgia, serif; font-size: 19px; font-weight: 700;
+  color: #f7cf78; white-space: nowrap;
 }
-.dp-sr-searchwrap {
-  flex: 1;
-  min-width: 210px;
-  display: flex;
-  border-radius: 10px;
-  overflow: hidden;
-  border: 1px solid rgba(245, 194, 91, 0.35);
-  background: #080b18;
+#dp-sr-overlay .dp-sr-searchwrap {
+  flex: 1; min-width: 210px; display: flex; border-radius: 10px;
+  overflow: hidden; border: 1px solid rgba(245, 194, 91, 0.35); background: #080b18;
 }
-.dp-sr-searchwrap input {
-  flex: 1;
+#dp-sr-overlay .dp-sr-searchwrap input {
+  flex: 1; border: none !important; outline: none !important;
+  background: transparent !important; color: #fff !important;
+  padding: 9px 12px !important; font-size: 14px !important; margin: 0 !important;
+}
+#dp-sr-overlay .dp-sr-searchbtn {
   border: none !important;
-  outline: none !important;
-  background: transparent !important;
-  color: #fff !important;
-  padding: 9px 12px !important;
-  font-size: 14px !important;
-  margin: 0 !important;
+  background: linear-gradient(135deg, #fce8a6 0%, #e5b24c 100%) !important;
+  color: #1c1102 !important; font-weight: 700 !important;
+  padding: 0 16px !important; cursor: pointer !important;
+  border-radius: 0 !important; box-shadow: none !important;
 }
-.dp-sr-searchbtn {
-  border: none;
-  background: linear-gradient(135deg, #fce8a6 0%, #e5b24c 100%);
-  color: #1c1102;
-  font-weight: 700;
-  padding: 0 15px;
-  cursor: pointer;
-  font-size: 14px;
+#dp-sr-overlay .dp-sr-actions { display: flex; align-items: center; gap: 10px; }
+#dp-sr-overlay .dp-sr-cartbtn,
+#dp-sr-overlay .dp-sr-closebtn,
+#dp-sr-cart-drawer .dp-sr-closebtn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 8px 13px !important; border-radius: 10px !important;
+  font-size: 13.5px !important; font-weight: 600 !important; cursor: pointer !important;
+  border: 1px solid rgba(245, 194, 91, 0.35) !important;
+  background: rgba(255, 255, 255, 0.06) !important;
+  background-image: none !important;
+  color: #f8e3b0 !important; box-shadow: none !important;
 }
-.dp-sr-actions {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-.dp-sr-cartbtn, .dp-sr-closebtn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 8px 13px;
-  border-radius: 10px;
-  font-size: 13.5px;
-  font-weight: 600;
-  cursor: pointer;
-  border: 1px solid rgba(245, 194, 91, 0.35);
-  background: rgba(255, 255, 255, 0.06);
-  color: #f8e3b0;
-}
-.dp-sr-cartbtn:hover, .dp-sr-closebtn:hover {
-  border-color: rgba(245, 194, 91, 0.8);
-  background: rgba(245, 194, 91, 0.14);
-}
-.dp-sr-cart-count {
-  display: inline-grid;
-  place-items: center;
-  min-width: 20px;
-  height: 20px;
-  padding: 0 5px;
-  border-radius: 999px;
-  background: #e5b24c;
-  color: #1c1102;
-  font-size: 11.5px;
-  font-weight: 800;
+#dp-sr-overlay .dp-sr-cart-count {
+  display: inline-grid; place-items: center; min-width: 20px; height: 20px;
+  padding: 0 5px; border-radius: 999px; background: #e5b24c; color: #1c1102;
+  font-size: 11.5px; font-weight: 800;
 }
 
-/* Sub-nav Category Strip */
-.dp-sr-cats {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 9px 18px;
-  background: #0a0e20;
+/* Category Bar — overrides global gold button CSS */
+#dp-sr-overlay .dp-sr-cats {
+  display: flex; align-items: center; gap: 8px;
+  padding: 10px 18px; background: #0a0e20;
   border-bottom: 1px solid rgba(245, 194, 91, 0.16);
-  overflow-x: auto;
-  flex-shrink: 0;
+  overflow-x: auto; flex-shrink: 0;
 }
-.dp-sr-cat {
-  padding: 6px 13px;
-  border-radius: 999px;
-  font-size: 13px;
-  font-weight: 500;
-  color: rgba(240, 234, 220, 0.88);
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(245, 194, 91, 0.18);
-  cursor: pointer;
-  white-space: nowrap;
+#dp-sr-overlay .dp-sr-cats .dp-sr-cat {
+  padding: 6px 14px !important; border-radius: 999px !important;
+  font-size: 13px !important; font-weight: 500 !important;
+  color: rgba(240, 234, 220, 0.9) !important;
+  background: rgba(255, 255, 255, 0.06) !important;
+  background-image: none !important;
+  border: 1px solid rgba(245, 194, 91, 0.25) !important;
+  box-shadow: none !important; cursor: pointer !important; white-space: nowrap !important;
 }
-.dp-sr-cat.active {
-  color: #1c1102;
-  font-weight: 700;
-  background: linear-gradient(135deg, #fce8a6 0%, #e5b24c 100%);
-  border-color: #fce8a6;
+#dp-sr-overlay .dp-sr-cats .dp-sr-cat:hover {
+  background: rgba(245, 194, 91, 0.16) !important;
+  border-color: rgba(245, 194, 91, 0.6) !important;
+}
+#dp-sr-overlay .dp-sr-cats .dp-sr-cat.active {
+  color: #1c1102 !important; font-weight: 700 !important;
+  background: linear-gradient(135deg, #fce8a6 0%, #e5b24c 100%) !important;
+  border-color: #fce8a6 !important;
 }
 
-/* Scrollable Store Body */
-.dp-sr-body {
-  flex: 1;
-  overflow-y: auto;
-  overflow-x: hidden;
-  padding: 18px 20px 40px;
+#dp-sr-overlay .dp-sr-body { flex: 1; overflow-y: auto; padding: 18px 20px 40px; }
+#dp-sr-overlay .dp-sr-toolbar {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 10px; margin-bottom: 16px; font-size: 13px; color: rgba(235, 228, 212, 0.78);
 }
-.dp-sr-toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  margin-bottom: 16px;
-  font-size: 13px;
-  color: rgba(235, 228, 212, 0.78);
-}
-.dp-sr-sort {
-  background: #0e142c !important;
-  color: #f8e3b0 !important;
+#dp-sr-overlay .dp-sr-sort {
+  background: #0e142c !important; color: #f8e3b0 !important;
   border: 1px solid rgba(245, 194, 91, 0.3) !important;
-  border-radius: 8px !important;
-  padding: 6px 10px !important;
-  font-size: 13px !important;
-  width: auto !important;
+  border-radius: 8px !important; padding: 6px 10px !important; font-size: 13px !important;
 }
-
-/* Amazon-style Product Grid */
-.dp-sr-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
-  gap: 16px;
+#dp-sr-overlay .dp-sr-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px;
 }
-.dp-sr-card {
-  display: flex;
-  flex-direction: column;
+#dp-sr-overlay .dp-sr-card {
+  display: flex; flex-direction: column;
   background: linear-gradient(170deg, rgba(19, 25, 58, 0.94) 0%, rgba(10, 14, 34, 0.98) 100%);
   border: 1px solid rgba(245, 194, 91, 0.24);
-  border-radius: 14px;
-  overflow: hidden;
-  transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+  border-radius: 14px; overflow: hidden;
 }
-.dp-sr-card:hover {
-  transform: translateY(-3px);
-  border-color: rgba(245, 194, 91, 0.65);
-  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5);
+#dp-sr-overlay .dp-sr-imgbox {
+  position: relative; height: 200px; overflow: hidden;
+  background: #10162f; border-bottom: 1px solid rgba(245, 194, 91, 0.16);
 }
-.dp-sr-imgbox {
-  position: relative;
-  height: 165px;
-  display: grid;
-  place-items: center;
-  background: radial-gradient(circle at 50% 45%, rgba(245, 194, 91, 0.16), rgba(8, 11, 24, 0.95));
-  cursor: pointer;
-  font-size: 56px;
-  border-bottom: 1px solid rgba(245, 194, 91, 0.14);
+#dp-sr-overlay .dp-sr-imgbox img.dp-sr-img {
+  width: 100% !important; height: 100% !important;
+  object-fit: cover !important; display: block !important;
+  opacity: 1 !important; visibility: visible !important;
 }
-.dp-sr-tag {
-  position: absolute;
-  top: 10px;
-  left: 10px;
-  padding: 2px 8px;
-  border-radius: 6px;
-  font-size: 10.5px;
-  font-weight: 700;
-  color: #fff;
-  background: #c83e2b;
+#dp-sr-overlay .dp-sr-tag {
+  position: absolute; top: 10px; left: 10px; z-index: 2;
+  padding: 3px 8px; border-radius: 6px; font-size: 10.5px; font-weight: 700;
+  color: #fff; background: #c83e2b;
 }
-.dp-sr-cert {
-  position: absolute;
-  bottom: 8px;
-  right: 8px;
-  padding: 2px 8px;
-  border-radius: 999px;
-  font-size: 10.5px;
-  font-weight: 600;
-  color: #9ef0c4;
-  background: rgba(14, 48, 34, 0.85);
-  border: 1px solid rgba(110, 214, 160, 0.35);
+#dp-sr-overlay .dp-sr-cert {
+  position: absolute; bottom: 8px; right: 8px; z-index: 2;
+  padding: 2px 9px; border-radius: 999px; font-size: 10.5px; font-weight: 600;
+  color: #9ef0c4; background: rgba(11, 38, 28, 0.9);
+  border: 1px solid rgba(110, 214, 160, 0.4);
 }
-.dp-sr-info {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  padding: 13px 14px 14px;
+#dp-sr-overlay .dp-sr-info { display: flex; flex-direction: column; flex: 1; padding: 13px 14px 14px; }
+#dp-sr-overlay .dp-sr-planet { font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: #f5c25b; margin-bottom: 4px; }
+#dp-sr-overlay .dp-sr-title { margin: 0 0 6px; font-size: 14.5px; font-weight: 600; line-height: 1.35; color: #fff4d6; }
+#dp-sr-overlay .dp-sr-rating { font-size: 12px; color: #f7cf78; margin-bottom: 8px; }
+#dp-sr-overlay .dp-sr-rating span { color: rgba(235, 228, 212, 0.65); margin-left: 4px; }
+#dp-sr-overlay .dp-sr-price-row { display: flex; align-items: baseline; gap: 8px; margin-bottom: 10px; }
+#dp-sr-overlay .dp-sr-price { font-size: 19px; font-weight: 700; color: #fff; }
+#dp-sr-overlay .dp-sr-mrp { font-size: 12.5px; color: rgba(235, 228, 212, 0.5); text-decoration: line-through; }
+#dp-sr-overlay .dp-sr-off { font-size: 11.5px; font-weight: 700; color: #7ee7b3; }
+#dp-sr-overlay .dp-sr-btns { margin-top: auto; display: flex; flex-direction: column; gap: 7px; }
+#dp-sr-overlay .dp-btn-cart, #dp-sr-cart-drawer .dp-btn-cart {
+  width: 100%; padding: 8px 12px !important; border-radius: 999px !important;
+  border: 1px solid #e5b24c !important;
+  background: linear-gradient(135deg, #fce8a6 0%, #e5b24c 100%) !important;
+  color: #1c1102 !important; font-size: 13px !important; font-weight: 700 !important; cursor: pointer !important;
 }
-.dp-sr-planet {
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: #f5c25b;
-  margin-bottom: 4px;
-}
-.dp-sr-title {
-  margin: 0 0 6px;
-  font-size: 14.5px;
-  font-weight: 600;
-  line-height: 1.35;
-  color: #fff4d6;
-  cursor: pointer;
-}
-.dp-sr-title:hover {
-  color: #f7cf78;
-  text-decoration: underline;
-}
-.dp-sr-rating {
-  font-size: 12px;
-  color: #f7cf78;
-  margin-bottom: 8px;
-}
-.dp-sr-rating span {
-  color: rgba(235, 228, 212, 0.65);
-  margin-left: 4px;
-}
-.dp-sr-price-row {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-  margin-bottom: 10px;
-}
-.dp-sr-price {
-  font-size: 19px;
-  font-weight: 700;
-  color: #ffffff;
-}
-.dp-sr-mrp {
-  font-size: 12.5px;
-  color: rgba(235, 228, 212, 0.5);
-  text-decoration: line-through;
-}
-.dp-sr-off {
-  font-size: 11.5px;
-  font-weight: 700;
-  color: #7ee7b3;
-}
-.dp-sr-btns {
-  margin-top: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
-}
-.dp-btn-cart {
-  width: 100%;
-  padding: 8px 12px;
-  border-radius: 999px;
-  border: 1px solid #e5b24c;
-  background: linear-gradient(135deg, #fce8a6 0%, #e5b24c 100%);
-  color: #1c1102;
-  font-size: 13px;
-  font-weight: 700;
-  cursor: pointer;
-}
-.dp-btn-buy {
-  width: 100%;
-  padding: 8px 12px;
-  border-radius: 999px;
-  border: 1px solid rgba(245, 194, 91, 0.4);
-  background: rgba(245, 194, 91, 0.12);
-  color: #f8e3b0;
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-}
-.dp-btn-cart:hover { filter: brightness(1.06); }
-.dp-btn-buy:hover { background: rgba(245, 194, 91, 0.24); }
-
-/* Trust Footer Strip */
-.dp-sr-trust {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 12px;
-  margin-top: 26px;
-  padding: 16px;
-  border-radius: 14px;
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(245, 194, 91, 0.18);
-  font-size: 12.5px;
-  color: rgba(240, 234, 220, 0.85);
+#dp-sr-overlay .dp-btn-buy {
+  width: 100%; padding: 8px 12px !important; border-radius: 999px !important;
+  border: 1px solid rgba(245, 194, 91, 0.4) !important;
+  background: rgba(245, 194, 91, 0.12) !important; background-image: none !important;
+  color: #f8e3b0 !important; font-size: 13px !important; font-weight: 600 !important; cursor: pointer !important;
+  box-shadow: none !important;
 }
 
-/* Slide-out Cart Drawer */
 html body > #dp-sr-cart-drawer {
-  position: fixed !important;
-  top: 0 !important;
-  right: 0 !important;
-  bottom: 0 !important;
-  width: min(380px, 92vw) !important;
-  height: 100vh !important;
-  max-height: 100vh !important;
-  z-index: 2147482500 !important;
-  background: #0d1228 !important;
+  position: fixed !important; top: 0 !important; right: 0 !important; bottom: 0 !important;
+  width: min(380px, 92vw) !important; height: 100vh !important;
+  z-index: 2147482500 !important; background: #0d1228 !important;
   border-left: 1px solid rgba(245, 194, 91, 0.35) !important;
-  box-shadow: -14px 0 40px rgba(0, 0, 0, 0.75) !important;
-  display: flex !important;
-  flex-direction: column !important;
-  transform: translateX(105%) !important;
-  transition: transform 0.25s ease !important;
+  display: flex !important; flex-direction: column !important;
+  transform: translateX(105%) !important; transition: transform 0.25s ease !important;
 }
-html body > #dp-sr-cart-drawer.open {
-  transform: translateX(0) !important;
-}
-.dp-cd-hdr {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 15px 18px;
-  border-bottom: 1px solid rgba(245, 194, 91, 0.22);
-}
-.dp-cd-hdr h3 { margin: 0; font-size: 17px; color: #f7cf78; }
-.dp-cd-items {
-  flex: 1;
-  overflow-y: auto;
-  padding: 14px 16px;
-}
-.dp-cd-row {
-  display: flex;
-  gap: 11px;
-  padding: 10px 0;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-}
-.dp-cd-ico {
-  width: 52px;
-  height: 52px;
-  border-radius: 10px;
-  display: grid;
-  place-items: center;
-  font-size: 26px;
-  background: rgba(245, 194, 91, 0.1);
-  flex-shrink: 0;
-}
-.dp-cd-qty {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  margin-top: 6px;
-}
-.dp-cd-qty button {
-  width: 24px;
-  height: 24px;
-  border-radius: 6px;
-  border: 1px solid rgba(245, 194, 91, 0.35);
-  background: rgba(255, 255, 255, 0.06);
-  color: #fff;
-  cursor: pointer;
-}
-.dp-cd-ftr {
-  padding: 16px 18px;
-  border-top: 1px solid rgba(245, 194, 91, 0.22);
-  background: #090d1f;
-}
-.dp-cd-total {
-  display: flex;
-  justify-content: space-between;
-  font-size: 16px;
-  font-weight: 700;
-  color: #fff;
-  margin-bottom: 12px;
-}
+html body > #dp-sr-cart-drawer.open { transform: translateX(0) !important; }
+#dp-sr-cart-drawer .dp-cd-hdr { display: flex; align-items: center; justify-content: space-between; padding: 15px 18px; border-bottom: 1px solid rgba(245, 194, 91, 0.22); }
+#dp-sr-cart-drawer .dp-cd-hdr h3 { margin: 0; font-size: 17px; color: #f7cf78; }
+#dp-sr-cart-drawer .dp-cd-items { flex: 1; overflow-y: auto; padding: 14px 16px; }
+#dp-sr-cart-drawer .dp-cd-row { display: flex; gap: 11px; padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.08); }
+#dp-sr-cart-drawer .dp-cd-thumb { width: 56px; height: 56px; border-radius: 10px; object-fit: cover; flex-shrink: 0; }
+#dp-sr-cart-drawer .dp-cd-qty { display: inline-flex; align-items: center; gap: 8px; margin-top: 6px; }
+#dp-sr-cart-drawer .dp-cd-qty button { width: 24px; height: 24px; border-radius: 6px; border: 1px solid rgba(245,194,91,0.35) !important; background: rgba(255,255,255,0.08) !important; background-image: none !important; color: #fff !important; cursor: pointer; }
+#dp-sr-cart-drawer .dp-cd-ftr { padding: 16px 18px; border-top: 1px solid rgba(245,194,91,0.22); background: #090d1f; }
+#dp-sr-cart-drawer .dp-cd-total { display: flex; justify-content: space-between; font-size: 16px; font-weight: 700; color: #fff; margin-bottom: 12px; }
 </style>
 
 <script>
 (function(){
   var PRODUCTS = [
-    { id: "gem-yellow-sapphire", cat: "Gemstones", ico: "💛", name: "Certified Yellow Sapphire (Pukhraj) — 5.25 Ratti", planet: "Jupiter (Guru)", price: 8499, mrp: 12500, rating: "4.9", reviews: 312, cert: "Lab Certified", desc: "Natural unheated Ceylon Yellow Sapphire for wisdom, wealth, marriage harmony, and Jupiter strength." },
-    { id: "gem-emerald", cat: "Gemstones", ico: "💚", name: "Natural Emerald (Panna) — 4.50 Ratti", planet: "Mercury (Budh)", price: 6999, mrp: 9999, rating: "4.8", reviews: 248, cert: "Lab Certified", desc: "Colombian-grade Emerald supporting intellect, communication, business growth, and Mercury remedies." },
-    { id: "gem-blue-sapphire", cat: "Gemstones", ico: "💙", name: "Ceylon Blue Sapphire (Neelam) — 5.00 Ratti", planet: "Saturn (Shani)", price: 11999, mrp: 17500, rating: "4.9", reviews: 184, cert: "Lab Certified", desc: "Recommended only after Kundli verification. Supports career stability, focus, and Sade Sati balance." },
-    { id: "gem-ruby", cat: "Gemstones", ico: "❤️", name: "Burmese Ruby (Manik) — 4.25 Ratti", planet: "Sun (Surya)", price: 7499, mrp: 10999, rating: "4.8", reviews: 167, cert: "Lab Certified", desc: "Natural Ruby to strengthen confidence, authority, vitality, and Sun placement in the horoscope." },
-    { id: "gem-pearl", cat: "Gemstones", ico: "🤍", name: "South Sea Pearl (Moti) — 6.00 Ratti", planet: "Moon (Chandra)", price: 1999, mrp: 2999, rating: "4.7", reviews: 421, cert: "Lab Certified", desc: "Lustrous natural pearl for emotional peace, mental clarity, and calming Moon afflictions." },
-    { id: "gem-red-coral", cat: "Gemstones", ico: "🧡", name: "Italian Red Coral (Moonga) — 6.25 Ratti", planet: "Mars (Mangal)", price: 2499, mrp: 3600, rating: "4.8", reviews: 289, cert: "Lab Certified", desc: "Energized Red Coral for courage, energy, property matters, and Mangal Dosha balance." },
-    { id: "rud-5-mukhi", cat: "Rudraksha", ico: "📿", name: "5 Mukhi Nepal Rudraksha Mala (108 Beads)", planet: "Jupiter / All Rashis", price: 899, mrp: 1499, rating: "4.9", reviews: 842, cert: "Pran-Pratishthit", desc: "Authentic lab-tested Nepal Rudraksha mala for daily mantra jaap, peace of mind, and meditation." },
-    { id: "rud-7-mukhi", cat: "Rudraksha", ico: "🟤", name: "7 Mukhi Rudraksha (Saturn & Lakshmi)", planet: "Saturn (Shani)", price: 1499, mrp: 2200, rating: "4.8", reviews: 390, cert: "Lab Certified", desc: "Traditionally worn for financial stability, Sade Sati relief, and removing career obstacles." },
-    { id: "yan-shree", cat: "Yantras", ico: "🔯", name: "Energized Brass Shree Yantra (3×3 inch)", planet: "Venus / Lakshmi", price: 1199, mrp: 1899, rating: "4.9", reviews: 516, cert: "Energized", desc: "Precision-etched sacred geometry Yantra for home temple or office prosperity and positivity." },
-    { id: "yan-navagraha", cat: "Yantras", ico: "✨", name: "Navagraha Yantra (Gold-Plated Copper)", planet: "All 9 Planets", price: 799, mrp: 1299, rating: "4.7", reviews: 274, cert: "Energized", desc: "Balances the nine planetary energies in your home or workplace." },
-    { id: "kit-navagraha", cat: "Pooja Kits", ico: "🪔", name: "Complete Navagraha Shanti Pooja Kit", planet: "All 9 Planets", price: 1599, mrp: 2400, rating: "4.8", reviews: 203, cert: "Vedic Pack", desc: "Includes samidha, dhoop, kumkum, pure brass diya, kalava, and guided sankalp checklist." },
-    { id: "vas-tortoise", cat: "Vastu", ico: "🐢", name: "Pure Crystal Vastu Tortoise with Plate", planet: "Vastu Harmony", price: 699, mrp: 1199, rating: "4.7", reviews: 615, cert: "Authentic", desc: "Ideal for placing in the North or East direction of your home or desk for steady growth." },
-    { id: "rep-consultation", cat: "Reports", ico: "🎥", name: "1-on-1 Video / Phone Astrology Consultation", planet: "Personal Kundli", price: 1500, mrp: 2100, rating: "5.0", reviews: 938, cert: "Live Session", desc: "Private consultation covering career, marriage, Dasha, transits, and personalized remedies." }
+    { id: "gem-yellow-sapphire", cat: "Gemstones", img: "/static/showroom/yellow-sapphire.jpg", name: "Certified Yellow Sapphire (Pukhraj) — 5.25 Ratti", planet: "Jupiter (Guru)", price: 8499, mrp: 12500, rating: "4.9", reviews: 312, cert: "Lab Certified" },
+    { id: "gem-emerald", cat: "Gemstones", img: "/static/showroom/emerald.jpg", name: "Natural Emerald (Panna) — 4.50 Ratti", planet: "Mercury (Budh)", price: 6999, mrp: 9999, rating: "4.8", reviews: 248, cert: "Lab Certified" },
+    { id: "gem-blue-sapphire", cat: "Gemstones", img: "/static/showroom/blue-sapphire.jpg", name: "Ceylon Blue Sapphire (Neelam) — 5.00 Ratti", planet: "Saturn (Shani)", price: 11999, mrp: 17500, rating: "4.9", reviews: 184, cert: "Lab Certified" },
+    { id: "gem-ruby", cat: "Gemstones", img: "/static/showroom/ruby.jpg", name: "Burmese Ruby (Manik) — 4.25 Ratti", planet: "Sun (Surya)", price: 7499, mrp: 10999, rating: "4.8", reviews: 167, cert: "Lab Certified" },
+    { id: "gem-pearl", cat: "Gemstones", img: "/static/showroom/pearl.jpg", name: "South Sea Pearl (Moti) — 6.00 Ratti", planet: "Moon (Chandra)", price: 1999, mrp: 2999, rating: "4.7", reviews: 421, cert: "Lab Certified" },
+    { id: "gem-red-coral", cat: "Gemstones", img: "/static/showroom/red-coral.jpg", name: "Italian Red Coral (Moonga) — 6.25 Ratti", planet: "Mars (Mangal)", price: 2499, mrp: 3600, rating: "4.8", reviews: 289, cert: "Lab Certified" },
+    { id: "rud-5-mukhi", cat: "Rudraksha", img: "/static/showroom/rudraksha-5.jpg", name: "5 Mukhi Nepal Rudraksha Mala (108 Beads)", planet: "Jupiter / All Rashis", price: 899, mrp: 1499, rating: "4.9", reviews: 842, cert: "Pran-Pratishthit" },
+    { id: "rud-7-mukhi", cat: "Rudraksha", img: "/static/showroom/rudraksha-7.jpg", name: "7 Mukhi Rudraksha (Saturn & Lakshmi)", planet: "Saturn (Shani)", price: 1499, mrp: 2200, rating: "4.8", reviews: 390, cert: "Lab Certified" },
+    { id: "yan-shree", cat: "Yantras", img: "/static/showroom/shree-yantra.jpg", name: "Energized Brass Shree Yantra (3x3 inch)", planet: "Venus / Lakshmi", price: 1199, mrp: 1899, rating: "4.9", reviews: 516, cert: "Energized" },
+    { id: "yan-navagraha", cat: "Yantras", img: "/static/showroom/navagraha-yantra.jpg", name: "Navagraha Yantra (Gold-Plated Copper)", planet: "All 9 Planets", price: 799, mrp: 1299, rating: "4.7", reviews: 274, cert: "Energized" },
+    { id: "kit-navagraha", cat: "Pooja Kits", img: "/static/showroom/pooja-kit.jpg", name: "Complete Navagraha Shanti Pooja Kit", planet: "All 9 Planets", price: 1599, mrp: 2400, rating: "4.8", reviews: 203, cert: "Vedic Pack" },
+    { id: "vas-tortoise", cat: "Vastu", img: "/static/showroom/vastu-tortoise.jpg", name: "Pure Crystal Vastu Tortoise with Plate", planet: "Vastu Harmony", price: 699, mrp: 1199, rating: "4.7", reviews: 615, cert: "Authentic" },
+    { id: "rep-consultation", cat: "Reports", img: "/static/showroom/consultation.jpg", name: "1-on-1 Video / Phone Astrology Consultation", planet: "Personal Kundli", price: 1500, mrp: 2100, rating: "5.0", reviews: 938, cert: "Live Session" }
   ];
 
   var CATS = ["All", "Gemstones", "Rudraksha", "Yantras", "Pooja Kits", "Vastu", "Reports"];
-  var activeCat = "All";
-  var searchQuery = "";
-  var sortMode = "featured";
-  var cart = [];
-
+  var activeCat = "All", searchQuery = "", sortMode = "featured", cart = [];
   try { cart = JSON.parse(localStorage.getItem("dp_sr_cart") || "[]"); } catch(e) { cart = []; }
-  function saveCart(){
-    try { localStorage.setItem("dp_sr_cart", JSON.stringify(cart)); } catch(e){}
-    updateCartBadge();
-  }
-  function updateCartBadge(){
-    var total = cart.reduce(function(s, it){ return s + it.qty; }, 0);
-    var el = document.getElementById("dp-sr-cart-count");
-    if (el) el.textContent = String(total);
-  }
-  function esc(s){
-    return String(s == null ? "" : s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
-  }
-  function inr(n){ return "₹" + Number(n || 0).toLocaleString("en-IN"); }
+  function saveCart(){ try { localStorage.setItem("dp_sr_cart", JSON.stringify(cart)); } catch(e){} updateBadge(); }
+  function updateBadge(){ var el = document.getElementById("dp-sr-cart-count"); if (el) el.textContent = String(cart.reduce(function(s,i){ return s + i.qty; }, 0)); }
+  function esc(s){ return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+  function inr(n){ return "₹" + Number(n||0).toLocaleString("en-IN"); }
 
   function addToCart(id, openDrawer){
-    var prod = PRODUCTS.find(function(p){ return p.id === id; });
-    if (!prod) return;
-    var existing = cart.find(function(c){ return c.id === id; });
-    if (existing) existing.qty += 1;
-    else cart.push({ id: prod.id, name: prod.name, price: prod.price, ico: prod.ico, qty: 1 });
-    saveCart();
-    renderCart();
-    if (openDrawer) {
-      var dr = document.getElementById("dp-sr-cart-drawer");
-      if (dr) dr.classList.add("open");
-    }
+    var p = PRODUCTS.find(function(x){ return x.id === id; }); if (!p) return;
+    var ex = cart.find(function(c){ return c.id === id; });
+    if (ex) ex.qty += 1; else cart.push({ id: p.id, name: p.name, price: p.price, img: p.img, qty: 1 });
+    saveCart(); renderCart();
+    if (openDrawer) document.getElementById("dp-sr-cart-drawer").classList.add("open");
   }
 
   function renderCart(){
-    var box = document.getElementById("dp-cd-items");
-    var totEl = document.getElementById("dp-cd-subtotal");
+    var box = document.getElementById("dp-cd-items"), totEl = document.getElementById("dp-cd-subtotal");
     if (!box || !totEl) return;
-    if (!cart.length) {
-      box.innerHTML = '<p style="text-align:center;color:rgba(235,228,212,0.65);margin-top:40px;">Your cart is empty.</p>';
-      totEl.textContent = "₹0";
-      return;
-    }
+    if (!cart.length) { box.innerHTML = '<p style="text-align:center;color:rgba(235,228,212,0.65);margin-top:40px;">Your cart is empty.</p>'; totEl.textContent = "₹0"; return; }
     var sum = 0;
     box.innerHTML = cart.map(function(it){
       sum += it.price * it.qty;
       return '<div class="dp-cd-row">' +
-        '<div class="dp-cd-ico">' + it.ico + '</div>' +
+        '<img class="dp-cd-thumb" src="' + esc(it.img) + '" alt="' + esc(it.name) + '">' +
         '<div style="flex:1;">' +
-          '<div style="font-size:13.5px;font-weight:600;color:#fff4d6;line-height:1.3;">' + esc(it.name) + '</div>' +
+          '<div style="font-size:13.5px;font-weight:600;color:#fff4d6;">' + esc(it.name) + '</div>' +
           '<div style="font-size:14px;font-weight:700;color:#f7cf78;margin-top:3px;">' + inr(it.price * it.qty) + '</div>' +
           '<div class="dp-cd-qty">' +
             '<button type="button" data-qact="dec" data-id="' + esc(it.id) + '">−</button>' +
             '<span>' + it.qty + '</span>' +
             '<button type="button" data-qact="inc" data-id="' + esc(it.id) + '">+</button>' +
-            '<button type="button" data-qact="rm" data-id="' + esc(it.id) + '" style="margin-left:8px;width:auto;padding:0 8px;font-size:11px;color:#ffb4a8;">Remove</button>' +
+            '<button type="button" data-qact="rm" data-id="' + esc(it.id) + '" style="width:auto;padding:0 8px;font-size:11px;color:#ffb4a8;">Remove</button>' +
           '</div>' +
-        '</div>' +
-      '</div>';
+        '</div></div>';
     }).join("");
     totEl.textContent = inr(sum);
   }
 
   function renderProducts(){
-    var grid = document.getElementById("dp-sr-grid");
-    var countEl = document.getElementById("dp-sr-count");
+    var grid = document.getElementById("dp-sr-grid"), countEl = document.getElementById("dp-sr-count");
     if (!grid) return;
-
     var q = searchQuery.trim().toLowerCase();
     var list = PRODUCTS.filter(function(p){
-      var matchCat = (activeCat === "All" || p.cat === activeCat);
-      var matchQ = !q || (p.name + " " + p.planet + " " + p.cat + " " + p.desc).toLowerCase().indexOf(q) >= 0;
-      return matchCat && matchQ;
+      return (activeCat === "All" || p.cat === activeCat) && (!q || (p.name + " " + p.planet + " " + p.cat).toLowerCase().indexOf(q) >= 0);
     });
-
     if (sortMode === "low") list.sort(function(a,b){ return a.price - b.price; });
     if (sortMode === "high") list.sort(function(a,b){ return b.price - a.price; });
     if (sortMode === "rating") list.sort(function(a,b){ return parseFloat(b.rating) - parseFloat(a.rating); });
-
-    if (countEl) countEl.textContent = "Showing " + list.length + " product" + (list.length === 1 ? "" : "s") + (activeCat !== "All" ? " in " + activeCat : "");
-
-    if (!list.length) {
-      grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:40px;color:rgba(235,228,212,0.7);">No products match your search.</div>';
-      return;
-    }
-
+    if (countEl) countEl.textContent = "Showing " + list.length + " products";
     grid.innerHTML = list.map(function(p){
       var off = Math.round(((p.mrp - p.price) / p.mrp) * 100);
       return '<article class="dp-sr-card">' +
         '<div class="dp-sr-imgbox">' +
           '<span class="dp-sr-tag">-' + off + '%</span>' +
-          '<span>' + p.ico + '</span>' +
+          '<img class="dp-sr-img" loading="lazy" src="' + esc(p.img) + '" alt="' + esc(p.name) + '">' +
           '<span class="dp-sr-cert">✓ ' + esc(p.cert) + '</span>' +
         '</div>' +
         '<div class="dp-sr-info">' +
@@ -10201,207 +9937,86 @@ html body > #dp-sr-cart-drawer.open {
             '<button type="button" class="dp-btn-cart" data-add="' + esc(p.id) + '">Add to Cart</button>' +
             '<button type="button" class="dp-btn-buy" data-buy="' + esc(p.id) + '">Buy Now</button>' +
           '</div>' +
-        '</div>' +
-      '</article>';
+        '</div></article>';
     }).join("");
   }
 
-  function checkout(){
-    var total = cart.reduce(function(s, it){ return s + it.price * it.qty; }, 0);
-    if (!total) { alert("Your cart is empty."); return; }
-    var summary = cart.map(function(it){ return it.name + " (x" + it.qty + ")"; }).join(", ");
-    // Close showroom cart drawer and show checkout summary
-    alert("Order Summary\nItems: " + summary + "\nTotal: " + inr(total) + "\n\nReady to connect with your Razorpay checkout endpoint.");
-  }
-
   function mountShowroom(){
-    if (!document.getElementById("dp-sr-overlay")) {
-      var ov = document.createElement("div");
-      ov.id = "dp-sr-overlay";
-      ov.innerHTML =
-        '<div class="dp-sr-nav">' +
-          '<div class="dp-sr-brand" id="dp-sr-logo">✦ Divine Planet Showroom</div>' +
-          '<div class="dp-sr-searchwrap">' +
-            '<input type="text" id="dp-sr-search" placeholder="Search gemstones, Rudraksha, Yantra, Vastu...">' +
-            '<button type="button" class="dp-sr-searchbtn" id="dp-sr-searchbtn">Search</button>' +
-          '</div>' +
-          '<div class="dp-sr-actions">' +
-            '<button type="button" class="dp-sr-cartbtn" id="dp-sr-open-cart">🛒 Cart <span class="dp-sr-cart-count" id="dp-sr-cart-count">0</span></button>' +
-            '<button type="button" class="dp-sr-closebtn" id="dp-sr-close">✕ Close</button>' +
-          '</div>' +
-        '</div>' +
-        '<div class="dp-sr-cats" id="dp-sr-cats">' +
-          CATS.map(function(c){ return '<button type="button" class="dp-sr-cat' + (c === "All" ? " active" : "") + '" data-cat="' + c + '">' + c + '</button>'; }).join("") +
-        '</div>' +
-        '<div class="dp-sr-body">' +
-          '<div class="dp-sr-toolbar">' +
-            '<div id="dp-sr-count"></div>' +
-            '<select id="dp-sr-sort" class="dp-sr-sort">' +
-              '<option value="featured">Sort: Featured</option>' +
-              '<option value="low">Price: Low to High</option>' +
-              '<option value="high">Price: High to Low</option>' +
-              '<option value="rating">Avg. Customer Review</option>' +
-            '</select>' +
-          '</div>' +
-          '<div class="dp-sr-grid" id="dp-sr-grid"></div>' +
-          '<div class="dp-sr-trust">' +
-            '<div><b>✓ Lab Certified Gemstones</b><br>Authentic Vedic quality checks</div>' +
-            '<div><b>✓ Energized &amp; Blessed</b><br>Ready-to-wear Rudraksha &amp; Yantras</div>' +
-            '<div><b>✓ Secure Checkout</b><br>UPI, Cards &amp; NetBanking via Razorpay</div>' +
-            '<div><b>✓ Pan-India Shipping</b><br>Carefully packed &amp; insured delivery</div>' +
-          '</div>' +
-        '</div>';
-      document.body.appendChild(ov);
+    if (document.getElementById("dp-sr-overlay")) return;
+    var ov = document.createElement("div");
+    ov.id = "dp-sr-overlay";
+    ov.innerHTML =
+      '<div class="dp-sr-nav">' +
+        '<div class="dp-sr-brand">Divine Planet Showroom</div>' +
+        '<div class="dp-sr-searchwrap"><input type="text" id="dp-sr-search" placeholder="Search gemstones, Rudraksha, Yantra, Vastu..."><button type="button" class="dp-sr-searchbtn" id="dp-sr-searchbtn">Search</button></div>' +
+        '<div class="dp-sr-actions"><button type="button" class="dp-sr-cartbtn" id="dp-sr-open-cart">Cart <span class="dp-sr-cart-count" id="dp-sr-cart-count">0</span></button><button type="button" class="dp-sr-closebtn" id="dp-sr-close">Close</button></div>' +
+      '</div>' +
+      '<div class="dp-sr-cats" id="dp-sr-cats">' +
+        CATS.map(function(c){ return '<button type="button" class="dp-sr-cat' + (c === "All" ? " active" : "") + '" data-cat="' + c + '">' + c + '</button>'; }).join("") +
+      '</div>' +
+      '<div class="dp-sr-body">' +
+        '<div class="dp-sr-toolbar"><div id="dp-sr-count"></div><select id="dp-sr-sort" class="dp-sr-sort"><option value="featured">Sort: Featured</option><option value="low">Price: Low to High</option><option value="high">Price: High to Low</option><option value="rating">Avg. Rating</option></select></div>' +
+        '<div class="dp-sr-grid" id="dp-sr-grid"></div>' +
+      '</div>';
+    document.body.appendChild(ov);
 
-      // Cart Drawer
-      var dr = document.createElement("aside");
-      dr.id = "dp-sr-cart-drawer";
-      dr.innerHTML =
-        '<div class="dp-cd-hdr"><h3>Shopping Cart</h3><button type="button" class="dp-sr-closebtn" id="dp-cd-close">✕</button></div>' +
-        '<div class="dp-cd-items" id="dp-cd-items"></div>' +
-        '<div class="dp-cd-ftr">' +
-          '<div class="dp-cd-total"><span>Subtotal</span><span id="dp-cd-subtotal">₹0</span></div>' +
-          '<button type="button" class="dp-btn-cart" id="dp-cd-checkout">Proceed to Checkout</button>' +
-        '</div>';
-      document.body.appendChild(dr);
+    var dr = document.createElement("aside");
+    dr.id = "dp-sr-cart-drawer";
+    dr.innerHTML =
+      '<div class="dp-cd-hdr"><h3>Shopping Cart</h3><button type="button" class="dp-sr-closebtn" id="dp-cd-close">Close</button></div>' +
+      '<div class="dp-cd-items" id="dp-cd-items"></div>' +
+      '<div class="dp-cd-ftr"><div class="dp-cd-total"><span>Subtotal</span><span id="dp-cd-subtotal">₹0</span></div><button type="button" class="dp-btn-cart" id="dp-cd-checkout">Proceed to Checkout</button></div>';
+    document.body.appendChild(dr);
 
-      ov.querySelector("#dp-sr-close").addEventListener("click", function(){ ov.classList.remove("open"); });
-      ov.querySelector("#dp-sr-open-cart").addEventListener("click", function(){ renderCart(); dr.classList.add("open"); });
-      dr.querySelector("#dp-cd-close").addEventListener("click", function(){ dr.classList.remove("open"); });
-      dr.querySelector("#dp-cd-checkout").addEventListener("click", checkout);
-
-      ov.querySelector("#dp-sr-search").addEventListener("input", function(e){ searchQuery = e.target.value; renderProducts(); });
-      ov.querySelector("#dp-sr-searchbtn").addEventListener("click", function(){ searchQuery = ov.querySelector("#dp-sr-search").value; renderProducts(); });
-      ov.querySelector("#dp-sr-sort").addEventListener("change", function(e){ sortMode = e.target.value; renderProducts(); });
-
-      ov.querySelector("#dp-sr-cats").addEventListener("click", function(e){
-        var b = e.target.closest(".dp-sr-cat");
-        if (!b) return;
-        activeCat = b.getAttribute("data-cat");
-        ov.querySelectorAll(".dp-sr-cat").forEach(function(x){ x.classList.toggle("active", x === b); });
-        renderProducts();
-      });
-
-      ov.querySelector("#dp-sr-grid").addEventListener("click", function(e){
-        var addB = e.target.closest("[data-add]");
-        var buyB = e.target.closest("[data-buy]");
-        if (addB) addToCart(addB.getAttribute("data-add"), false);
-        if (buyB) addToCart(buyB.getAttribute("data-buy"), true);
-      });
-
-      dr.querySelector("#dp-cd-items").addEventListener("click", function(e){
-        var b = e.target.closest("button[data-qact]");
-        if (!b) return;
-        var id = b.getAttribute("data-id");
-        var act = b.getAttribute("data-qact");
-        var idx = cart.findIndex(function(c){ return c.id === id; });
-        if (idx < 0) return;
-        if (act === "inc") cart[idx].qty += 1;
-        if (act === "dec") { cart[idx].qty -= 1; if (cart[idx].qty <= 0) cart.splice(idx, 1); }
-        if (act === "rm") cart.splice(idx, 1);
-        saveCart();
-        renderCart();
-      });
-
-      updateCartBadge();
+    ov.querySelector("#dp-sr-close").addEventListener("click", function(){ ov.classList.remove("open"); });
+    ov.querySelector("#dp-sr-open-cart").addEventListener("click", function(){ renderCart(); dr.classList.add("open"); });
+    dr.querySelector("#dp-cd-close").addEventListener("click", function(){ dr.classList.remove("open"); });
+    dr.querySelector("#dp-cd-checkout").addEventListener("click", function(){
+      var tot = cart.reduce(function(s,i){ return s + i.price * i.qty; }, 0);
+      if (!tot) { alert("Your cart is empty."); return; }
+      alert("Order Total: " + inr(tot) + "\nReady to connect to Razorpay checkout.");
+    });
+    ov.querySelector("#dp-sr-search").addEventListener("input", function(e){ searchQuery = e.target.value; renderProducts(); });
+    ov.querySelector("#dp-sr-searchbtn").addEventListener("click", function(){ searchQuery = ov.querySelector("#dp-sr-search").value; renderProducts(); });
+    ov.querySelector("#dp-sr-sort").addEventListener("change", function(e){ sortMode = e.target.value; renderProducts(); });
+    ov.querySelector("#dp-sr-cats").addEventListener("click", function(e){
+      var b = e.target.closest(".dp-sr-cat"); if (!b) return;
+      activeCat = b.getAttribute("data-cat");
+      ov.querySelectorAll(".dp-sr-cat").forEach(function(x){ x.classList.toggle("active", x === b); });
       renderProducts();
-    }
+    });
+    ov.querySelector("#dp-sr-grid").addEventListener("click", function(e){
+      var a = e.target.closest("[data-add]"), b = e.target.closest("[data-buy]");
+      if (a) addToCart(a.getAttribute("data-add"), false);
+      if (b) addToCart(b.getAttribute("data-buy"), true);
+    });
+    dr.querySelector("#dp-cd-items").addEventListener("click", function(e){
+      var b = e.target.closest("button[data-qact]"); if (!b) return;
+      var id = b.getAttribute("data-id"), act = b.getAttribute("data-qact");
+      var idx = cart.findIndex(function(c){ return c.id === id; }); if (idx < 0) return;
+      if (act === "inc") cart[idx].qty += 1;
+      if (act === "dec") { cart[idx].qty -= 1; if (cart[idx].qty <= 0) cart.splice(idx, 1); }
+      if (act === "rm") cart.splice(idx, 1);
+      saveCart(); renderCart();
+    });
+    updateBadge(); renderProducts();
   }
 
-  function openShowroom(){
-    mountShowroom();
-    var ov = document.getElementById("dp-sr-overlay");
-    if (ov) { ov.classList.add("open"); renderProducts(); updateCartBadge(); }
-  }
-
-  // Hook any existing SHOWROOM / शोरूम button click to open the Amazon-style Showroom
   window.addEventListener("click", function(e){
     var btn = e.target && e.target.closest("button, a");
-    if (!btn) return;
-    if (btn.closest("#dp-sr-overlay, #dp-sr-cart-drawer")) return;
-    var txt = (btn.textContent || "").trim();
-    if (/SHOWROOM|शोरूम/i.test(txt)) {
-      e.preventDefault();
-      e.stopPropagation();
-      openShowroom();
+    if (!btn || btn.closest("#dp-sr-overlay, #dp-sr-cart-drawer")) return;
+    if (/SHOWROOM|शोरूम/i.test((btn.textContent || "").trim())) {
+      e.preventDefault(); e.stopPropagation();
+      mountShowroom();
+      document.getElementById("dp-sr-overlay").classList.add("open");
+      renderProducts(); updateBadge();
     }
   }, true);
-
-  document.addEventListener("keydown", function(e){
-    if (e.key === "Escape") {
-      var dr = document.getElementById("dp-sr-cart-drawer");
-      var ov = document.getElementById("dp-sr-overlay");
-      if (dr && dr.classList.contains("open")) { dr.classList.remove("open"); return; }
-      if (ov && ov.classList.contains("open")) ov.classList.remove("open");
-    }
-  });
 
   document.addEventListener("DOMContentLoaded", mountShowroom);
 })();
 </script>
 <!--AMAZON-SHOWROOM-END-->
-
-<!--SR-CAT-FIX-START-->
-<style>
-#dp-sr-overlay .dp-sr-cats .dp-sr-cat {
-  background: rgba(255, 255, 255, 0.06) !important;
-  background-image: none !important;
-  color: rgba(240, 234, 220, 0.9) !important;
-  border: 1px solid rgba(245, 194, 91, 0.28) !important;
-  box-shadow: none !important;
-  font-weight: 500 !important;
-  padding: 6px 14px !important;
-  border-radius: 999px !important;
-}
-#dp-sr-overlay .dp-sr-cats .dp-sr-cat:hover {
-  background: rgba(245, 194, 91, 0.16) !important;
-  border-color: rgba(245, 194, 91, 0.65) !important;
-  color: #fff4d6 !important;
-}
-#dp-sr-overlay .dp-sr-cats .dp-sr-cat.active {
-  background: linear-gradient(135deg, #fce8a6 0%, #e5b24c 100%) !important;
-  color: #1c1102 !important;
-  border-color: #fce8a6 !important;
-  font-weight: 700 !important;
-  box-shadow: 0 2px 10px rgba(229, 178, 76, 0.35) !important;
-}
-#dp-sr-overlay .dp-sr-imgbox img.dp-sr-img {
-  width: 100% !important;
-  height: 100% !important;
-  object-fit: cover !important;
-  display: block !important;
-  opacity: 1 !important;
-  visibility: visible !important;
-}
-</style>
-<!--SR-CAT-FIX-END-->
-
-<!--NO-EMOJI-FIX-START-->
-<style>
-#dp-sr-overlay .dp-sr-fallback { display: none !important; }
-#dp-sr-overlay .dp-sr-imgbox img.dp-sr-img {
-  width: 100% !important;
-  height: 100% !important;
-  object-fit: cover !important;
-  display: block !important;
-  opacity: 1 !important;
-  visibility: visible !important;
-}
-#dp-sr-overlay .dp-sr-cats .dp-sr-cat {
-  background: rgba(255, 255, 255, 0.06) !important;
-  background-image: none !important;
-  color: rgba(240, 234, 220, 0.9) !important;
-  border: 1px solid rgba(245, 194, 91, 0.28) !important;
-  box-shadow: none !important;
-}
-#dp-sr-overlay .dp-sr-cats .dp-sr-cat.active {
-  background: linear-gradient(135deg, #fce8a6 0%, #e5b24c 100%) !important;
-  color: #1c1102 !important;
-  border-color: #fce8a6 !important;
-  font-weight: 700 !important;
-}
-</style>
-<!--NO-EMOJI-FIX-END-->
 </body>
 </html>
 
