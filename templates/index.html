@@ -10375,6 +10375,33 @@ html body > #dp-sr-cart-drawer.open {
 }
 </style>
 <!--SR-CAT-FIX-END-->
+
+<!--NO-EMOJI-FIX-START-->
+<style>
+#dp-sr-overlay .dp-sr-fallback { display: none !important; }
+#dp-sr-overlay .dp-sr-imgbox img.dp-sr-img {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  display: block !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+#dp-sr-overlay .dp-sr-cats .dp-sr-cat {
+  background: rgba(255, 255, 255, 0.06) !important;
+  background-image: none !important;
+  color: rgba(240, 234, 220, 0.9) !important;
+  border: 1px solid rgba(245, 194, 91, 0.28) !important;
+  box-shadow: none !important;
+}
+#dp-sr-overlay .dp-sr-cats .dp-sr-cat.active {
+  background: linear-gradient(135deg, #fce8a6 0%, #e5b24c 100%) !important;
+  color: #1c1102 !important;
+  border-color: #fce8a6 !important;
+  font-weight: 700 !important;
+}
+</style>
+<!--NO-EMOJI-FIX-END-->
 </body>
 </html>
 
