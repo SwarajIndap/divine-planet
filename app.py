@@ -286,13 +286,3 @@ try:
         return resp
 except Exception as _e:
     print("security setup failed:", _e)
-
-# --- SHOWROOM IMAGE ROUTE ---
-from flask import send_from_directory
-import os as _sr_os
-
-@app.route("/showroom-img/<path:filename>")
-def showroom_img(filename):
-    folder = _sr_os.path.join(_sr_os.path.dirname(_sr_os.path.abspath(__file__)), "static", "showroom")
-    return send_from_directory(folder, filename)
-# --- END SHOWROOM IMAGE ROUTE ---
