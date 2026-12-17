@@ -7072,8 +7072,8 @@ header h1 {
       "Match": "+ मिलान करें", "Show": "देखें", "+ Match": "+ मिलान करें",
       "SHOWROOM": "शोरूम",
       "Showroom": "शोरूम",
-      "✦ SHOWROOM": "✦ शोरूम",
-      "✦ Showroom": "✦ शोरूम",
+      "✦ SHOWROOM": "🔒 शोरूम",
+      "✦ Showroom": "🔒 शोरूम",
       "TOOLS": "साधन",
       "Tools": "साधन",
       "✦ TOOLS": "✦ साधन",
@@ -7123,8 +7123,8 @@ header h1 {
       "Match": "+ जुळवा", "+ Match": "+ जुळवा", "जुवा": "+ जुळवा",
       "SHOWROOM": "शोरूम",
       "Showroom": "शोरूम",
-      "✦ SHOWROOM": "✦ शोरूम",
-      "✦ Showroom": "✦ शोरूम",
+      "✦ SHOWROOM": "🔒 शोरूम",
+      "✦ Showroom": "🔒 शोरूम",
       "TOOLS": "साधने",
       "Tools": "साधने",
       "✦ TOOLS": "✦ साधने",
@@ -10127,6 +10127,28 @@ body:not(.dp-sr-unlocked) #dp-sr-overlay {
 })();
 </script>
 <!--SR-ADMIN-LOCK-END-->
+
+<!--SR-LOCK-ICON-START-->
+<script>
+(function () {
+  function setLockIcon() {
+    var btns = document.querySelectorAll("a, button, [role='button']");
+    btns.forEach(function (el) {
+      var t = el.textContent || "";
+      if (t.includes("शोरूम") && !t.includes("🔒") && !document.body.classList.contains("dp-sr-unlocked")) {
+        el.innerHTML = el.innerHTML.replace("✦", "🔒");
+        if (!el.textContent.includes("🔒")) {
+          el.textContent = "🔒 " + el.textContent.trim();
+        }
+      }
+    });
+  }
+  setLockIcon();
+  setTimeout(setLockIcon, 500);
+  setInterval(setLockIcon, 1000);
+})();
+</script>
+<!--SR-LOCK-ICON-END-->
 </body>
 </html>
 
