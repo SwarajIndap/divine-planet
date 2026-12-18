@@ -528,93 +528,6 @@ html body #tabs button.on {
 </style>
 <!--TABS-TWO-LINE-END-->
 
-<!--PERF-BOOST-START-->
-<style>
-/* Smooth 60 FPS GPU rendering & premium feel — changes zero features or layout */
-html {
-  scroll-behavior: smooth !important;
-  -webkit-font-smoothing: antialiased !important;
-  -moz-osx-font-smoothing: grayscale !important;
-  text-rendering: optimizeLegibility !important;
-}
-
-body {
-  overflow-x: hidden !important;
-}
-
-/* Remove expensive continuous backdrop-filter re-blurring on scrolling card grids
-   while preserving the deep cosmic obsidian-glass look */
-.yd-card,
-.ss-hero,
-#place-dd,
-.place-dd,
-.ac-list {
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
-  transform: translateZ(0);
-  will-change: transform;
-}
-
-/* Crisp, buttery-smooth hover & tab transitions (GPU-composited only: transform + opacity) */
-#tabs button,
-.yd-card,
-.dp-lucky-pill {
-  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1),
-              border-color 0.18s ease,
-              box-shadow 0.18s ease,
-              color 0.18s ease !important;
-}
-
-/* Isolate heavy off-screen sections so the browser skips painting them until scrolled into view */
-#p-yogas,
-#p-sadesati,
-#p-vargas,
-.yd-section {
-  contain: layout style;
-}
-
-/* Crisp hardware-accelerated SVG charts */
-svg {
-  shape-rendering: geometricPrecision;
-  transform: translateZ(0);
-}
-
-/* Respect reduced motion preferences cleanly */
-@media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto !important; }
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    transition-duration: 0.01ms !important;
-  }
-}
-</style>
-<script>
-/* Passive scroll/touch listener hint so scrolling never waits on JavaScript */
-(function(){
-  try {
-    var origAdd = EventTarget.prototype.addEventListener;
-    var passiveEvents = { scroll: true, wheel: true, touchstart: true, touchmove: true };
-    EventTarget.prototype.addEventListener = function(type, listener, options){
-      if (passiveEvents[type] && options === undefined) {
-        return origAdd.call(this, type, listener, { passive: true });
-      }
-      return origAdd.call(this, type, listener, options);
-    };
-  } catch(e){}
-
-  /* Pause non-essential MutationObserver churn by giving the page a clean rAF batch helper */
-  var pending = false;
-  window.addEventListener("load", function(){
-    if (!pending) {
-      pending = true;
-      document.documentElement.classList.add("dp-ready");
-    }
-  });
-})();
-</script>
-<!--PERF-BOOST-END-->
-
-
 </head>
 <body>
 <!--PREMI-START-->
@@ -11064,30 +10977,6 @@ body:not(.dp-sr-unlocked) .dp-sr-fab::before {
 
 
 
-<!--RZP-CLEANUP-START-->
-<script>
-(function(){
-  function cleanStaleRazorpay(){
-    document.querySelectorAll(".razorpay-container, iframe.razorpay-checkout-frame").forEach(function(el){
-      try { el.remove(); } catch(e){}
-    });
-    document.documentElement.classList.remove("dp-rzp-open");
-    if (document.body) {
-      document.body.classList.remove("dp-rzp-open");
-      if (document.body.style.overflow === "hidden") document.body.style.overflow = "";
-    }
-    document.documentElement.style.overflow = "";
-  }
-
-  // Wipe any stale Razorpay container right before a second payment attempt
-  document.addEventListener("click", function(e){
-    if (e.target && e.target.closest("#c-vid-buy, #c-pay")) {
-      cleanStaleRazorpay();
-    }
-  }, true);
-})();
-</script>
-<!--RZP-CLEANUP-END-->
 </body>
 </html>
 
