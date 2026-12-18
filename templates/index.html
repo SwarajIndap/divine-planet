@@ -11227,6 +11227,55 @@ body:not(.dp-sr-unlocked) .dp-sr-fab::before {
 })();
 </script>
 <!--CHANDRA-LUCKY-END-->
+
+<!--TABS-CLIP-FIX-START-->
+<style>
+html body #tabs button {
+  width: auto !important;
+  max-width: none !important;
+  min-width: fit-content !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+  white-space: nowrap !important;
+  flex: 0 0 auto !important;
+  padding: 8px 18px !important;
+  line-height: 1.3 !important;
+}
+</style>
+<script>
+(function(){
+  function getLang(){
+    var el = document.getElementById("lang");
+    var v = el ? (el.value || "").toLowerCase() : "en";
+    if (v === "mr" || v === "marathi") return "mr";
+    if (v === "hi" || v === "hindi") return "hi";
+    return "en";
+  }
+
+  function fixVargasTabLabel(){
+    var lang = getLang();
+    if (lang !== "hi" && lang !== "mr") return;
+    var btn = document.querySelector('#tabs button[data-t="vargas"]');
+    if (!btn) return;
+    var txt = (btn.textContent || "").trim();
+    if (/वर्णाकार|आकृति|D2–D24|D2-D24/i.test(txt)) {
+      btn.textContent = (lang === "mr") ? "वर्ग चार्ट (D2–D24)" : "वर्ग चक्र (D2–D24)";
+      btn.setAttribute("translate", "no");
+      btn.classList.add("notranslate");
+    }
+  }
+
+  fixVargasTabLabel();
+  document.addEventListener("DOMContentLoaded", fixVargasTabLabel);
+  document.addEventListener("change", function(e){
+    if (e.target && e.target.id === "lang") {
+      setTimeout(fixVargasTabLabel, 80);
+      setTimeout(fixVargasTabLabel, 400);
+    }
+  }, true);
+})();
+</script>
+<!--TABS-CLIP-FIX-END-->
 </body>
 </html>
 
