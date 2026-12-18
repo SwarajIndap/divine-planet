@@ -11105,6 +11105,7 @@ html body #tabs button {
 <!--TABS-CLIP-FIX-END-->
 
 
+
 <!--LOCK-CUSTOMER-NAME-START-->
 <script>
 (function(){
@@ -11153,6 +11154,23 @@ html body #tabs button {
     var name = getCustomerName();
     if (!name) return;
 
+    // 1. Lock the standalone Kundli heading (e.g. h1/h2/h3 inside #p-kundli or main)
+    var headings = document.querySelectorAll("#p-kundli h1, #p-kundli h2, #p-kundli h3, main h2");
+    for (var h = 0; h < headings.length; h++) {
+      var hd = headings[h];
+      if (hd.getAttribute("data-dp-name-locked") === name) continue;
+      var ht = (hd.textContent || "").trim();
+      if (!ht) continue;
+      // If it already matches the English name (case-insensitive) OR is the first heading in #p-kundli
+      if (ht.toLowerCase() === name.toLowerCase() || (hd.closest("#p-kundli") && h === 0 && ht.split(/\s+/).length <= 4 && !/कुंडली|पंचांग|ग्रह|दशा|Kundli|Chart/i.test(ht))) {
+        hd.setAttribute("translate", "no");
+        hd.classList.add("notranslate");
+        hd.setAttribute("data-dp-name-locked", name);
+        hd.innerHTML = esc(name);
+      }
+    }
+
+    // 2. Lock the "Dedicated Kundli Reading · <Name>" badge
     var nodes = document.querySelectorAll("div, span, p, button, h1, h2, h3, h4, b, strong");
     for (var i = 0; i < nodes.length; i++) {
       var el = nodes[i];
