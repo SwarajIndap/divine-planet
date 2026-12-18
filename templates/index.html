@@ -8139,77 +8139,6 @@ body > *, .wrap, .layout, .grid, main, main > *, main .panel, main .panel.on,
 </script>
 <!--INDAP-FIX-END-->
 
-<!--META-I18N-START-->
-<script>
-(function(){
-  var META_REPLACEMENTS = {
-    hi: [
-      [/Moshier analytical ephemeris \(built into Swiss Ephemeris\)/gi, "मोशियर विश्लेषणात्मक पंचांग (स्विस पंचांग में निर्मित)"],
-      [/Swiss Ephemeris/gi, "स्विस पंचांग"],
-      [/Lahiri\s*\/\s*Chitrapaksha/gi, "लाहिड़ी / चित्रापक्ष अयनांश"],
-      [/Raman/gi, "रमन अयनांश"],
-      [/Krishnamurti|KP/g, "कृष्णमूर्ति (KP) अयनांश"],
-      [/Fagan-Bradley/gi, "फैगन-ब्रैडली अयनांश"],
-      [/Kalva Railway Station/gi, "कलवा रेलवे स्टेशन"],
-      [/Railway Station/gi, "रेलवे स्टेशन"],
-      [/Asia\/Kolkata/gi, "एशिया/कोलकाता"],
-      [/\bAM\b/g, "पूर्वाह्न"],
-      [/\bPM\b/g, "अपराह्न"]
-    ],
-    mr: [
-      [/Moshier analytical ephemeris \(built into Swiss Ephemeris\)/gi, "मोशियर विश्लेषणात्मक पंचांग (स्विस पंचांगात समाविष्ट)"],
-      [/Swiss Ephemeris/gi, "स्विस पंचांग"],
-      [/Lahiri\s*\/\s*Chitrapaksha/gi, "लाहिरी / चित्रापक्ष अयनांश"],
-      [/Raman/gi, "रमन अयनांश"],
-      [/Krishnamurti|KP/g, "कृष्णमूर्ती (KP) अयनांश"],
-      [/Fagan-Bradley/gi, "फॅगन-ब्रॅडली अयनांश"],
-      [/Kalva Railway Station/gi, "कळवा रेल्वे स्थानक"],
-      [/Railway Station/gi, "रेल्वे स्थानक"],
-      [/Asia\/Kolkata/gi, "आशिया/कोलकाता"],
-      [/\bAM\b/g, "सकाळी"],
-      [/\bPM\b/g, "दुपारी/सायंकाळी"]
-    ]
-  };
-
-  function translateMetaNodes(root){
-    var langEl = document.getElementById("lang");
-    var lang = langEl ? langEl.value : "en";
-    var rules = META_REPLACEMENTS[lang];
-    if (!rules) return;
-
-    var walker = document.createTreeWalker(root || document.body, NodeFilter.SHOW_TEXT, null, false);
-    var n;
-    while ((n = walker.nextNode())) {
-      var val = n.nodeValue;
-      if (!val || (!/Ephemeris|Chitrapaksha|Lahiri|Station|Kolkata|\bAM\b|\bPM\b/i.test(val))) continue;
-      var updated = val;
-      for (var i = 0; i < rules.length; i++) {
-        updated = updated.replace(rules[i][0], rules[i][1]);
-      }
-      if (updated !== val) n.nodeValue = updated;
-    }
-  }
-
-  document.addEventListener("change", function(e){
-    if (e.target && e.target.id === "lang") {
-      setTimeout(function(){ translateMetaNodes(document.body); }, 100);
-      setTimeout(function(){ translateMetaNodes(document.body); }, 600);
-    }
-  });
-  document.addEventListener("click", function(e){
-    if (e.target && e.target.closest("#go, #tabs button")) {
-      setTimeout(function(){ translateMetaNodes(document.body); }, 400);
-      setTimeout(function(){ translateMetaNodes(document.body); }, 1200);
-    }
-  });
-  new MutationObserver(function(){ translateMetaNodes(document.body); }).observe(document.body, {
-    childList: true,
-    subtree: true
-  });
-})();
-</script>
-<!--META-I18N-END-->
-
 <!--NO-PROFILE-TR-START-->
 <script>
 (function(){
@@ -8355,74 +8284,6 @@ body > *, .wrap, .layout, .grid, main, main > *, main .panel, main .panel.on,
 })();
 </script>
 <!--REMOVE-DIAGRAM-END-->
-
-<!--ASTRO-BADGE-NAME-FIX-START-->
-<script>
-(function(){
-  function stripAstroName(){
-    var el = document.getElementById("dp-astro-text");
-    if (!el) return;
-    var txt = el.textContent || "";
-    var cleaned = txt
-      .replace(/Astrologer\s+Santosh\s+Indap\s*:/gi, "Astrologer:")
-      .replace(/ज्योतिषी\s+संतोष\s+(?:इंदप|इंडैप)\s*:/g, "ज्योतिषी:");
-    if (cleaned !== txt) el.textContent = cleaned;
-  }
-
-  stripAstroName();
-  document.addEventListener("DOMContentLoaded", stripAstroName);
-  new MutationObserver(stripAstroName).observe(document.documentElement, {
-    childList: true,
-    subtree: true,
-    characterData: true
-  });
-})();
-</script>
-<!--ASTRO-BADGE-NAME-FIX-END-->
-
-
-<!--REMOVE-PLANETS-PILL-START-->
-<script>
-(function(){
-  var PILL_RE = /^(?:Planets\s*(?:&|and)\s*Sade\s*Sati|ग्रह\s*(?:और|एवं|व)\s*साढ़ेसाती|ग्रह\s*आणि\s*साडेसाती)$/i;
-
-  function removePlanetsPill(){
-    var all = document.body ? document.body.querySelectorAll("*") : [];
-    for (var i = 0; i < all.length; i++) {
-      var el = all[i];
-      if (!el.isConnected) continue;
-      if (/^(SCRIPT|STYLE|HEAD|HTML|BODY|MAIN|SECTION)$/.test(el.tagName)) continue;
-
-      var txt = (el.textContent || "").replace(/\s+/g, " ").trim();
-      if (!txt || !PILL_RE.test(txt)) continue;
-
-      var pill = el;
-      while (
-        pill.parentElement &&
-        pill.parentElement !== document.body &&
-        (pill.parentElement.textContent || "").replace(/\s+/g, " ").trim() === txt &&
-        pill.parentElement.children.length === 1
-      ) {
-        pill = pill.parentElement;
-      }
-
-      pill.style.setProperty("display", "none", "important");
-      pill.remove();
-    }
-  }
-
-  removePlanetsPill();
-  document.addEventListener("DOMContentLoaded", removePlanetsPill);
-  window.addEventListener("load", removePlanetsPill);
-  new MutationObserver(removePlanetsPill).observe(document.documentElement, {
-    childList: true,
-    subtree: true,
-    characterData: true
-  });
-})();
-</script>
-<!--REMOVE-PLANETS-PILL-END-->
-
 
 <!--YOGAS-SADESATI-TABS-START-->
 <style>
@@ -9297,7 +9158,7 @@ html body #dp-left-drawer .dp-drawer-close svg {
   });
   document.addEventListener("DOMContentLoaded", mountLeftMenu);
   window.addEventListener("load", mountLeftMenu);
-  setInterval(mountLeftMenu, 1000);
+  // removed laggy 1000ms poll
 })();
 </script>
 <!--LEFT-DRAWER-MENU-END-->
@@ -11223,7 +11084,7 @@ body:not(.dp-sr-unlocked) .dp-sr-fab::before {
     setTimeout(injectChandraLucky, 40);
     setTimeout(injectChandraLucky, 180);
   }, true);
-  setInterval(injectChandraLucky, 800);
+  // removed laggy 800ms poll
 })();
 </script>
 <!--CHANDRA-LUCKY-END-->
