@@ -3316,7 +3316,7 @@ loadProfiles();
   }
 
   // ---------- legal ----------
-  const CONTACT = '<p><b>Contact:</b> Santosh Indap' + (EMAIL ? ', ' + esc(EMAIL) : '') + ', ' + esc(PHONE) + ', Instagram @santosh.indap.</p>';
+  const CONTACT = '<p><b>Contact:</b> ' + (EMAIL ? ', ' + esc(EMAIL) : '') + ', ' + esc(PHONE) + ', Instagram @santosh.indap.</p>';
   const LEGAL = {
     terms: ['Terms of Use', `
       <p>By using Divine Planet you agree to these terms.</p>
@@ -6829,8 +6829,8 @@ html body #c-vid-buy{background:linear-gradient(135deg,#fff0b0,#f0b73a)!importan
 
   var LABELS = {
     en: { online: "Astrologer: Online", busy: "Astrologer: Busy with another customer", offline: "Astrologer: Offline" },
-    hi: { online: "\u091C\u094D\u092F\u094B\u0924\u093F\u0937\u0940 \u0938\u0902\u0924\u094B\u0937 \u0907\u0902\u0921\u092A: \u0911\u0928\u0932\u093E\u0907\u0928", busy: "\u091C\u094D\u092F\u094B\u0924\u093F\u0937\u0940 \u0938\u0902\u0924\u094B\u0937 \u0907\u0902\u0921\u092A: \u0905\u0928\u094D\u092F \u0917\u094D\u0930\u093E\u0939\u0915 \u0915\u0947 \u0938\u093E\u0925 \u0935\u094D\u092F\u0938\u094D\u0924", offline: "\u091C\u094D\u092F\u094B\u0924\u093F\u0937\u0940 \u0938\u0902\u0924\u094B\u0937 \u0907\u0902\u0921\u092A: \u0911\u092B\u0932\u093E\u0907\u0928" },
-    mr: { online: "\u091C\u094D\u092F\u094B\u0924\u093F\u0937\u0940 \u0938\u0902\u0924\u094B\u0937 \u0907\u0902\u0921\u092A: \u0911\u0928\u0932\u093E\u0907\u0928", busy: "\u091C\u094D\u092F\u094B\u0924\u093F\u0937\u0940 \u0938\u0902\u0924\u094B\u0937 \u0907\u0902\u0921\u092A: \u0907\u0924\u0930 \u0917\u094D\u0930\u093E\u0939\u0915\u093E\u0938\u094B\u092C\u0924 \u0935\u094D\u092F\u0938\u094D\u0924", offline: "\u091C\u094D\u092F\u094B\u0924\u093F\u0937\u0940 \u0938\u0902\u0924\u094B\u0937 \u0907\u0902\u0921\u092A: \u0911\u092B\u0932\u093E\u0907\u0928" }
+    hi: { online: "\u091C\u094D\u092F\u094B\u0924\u093F\u0937\u0940: \u0911\u0928\u0932\u093E\u0907\u0928", busy: "\u091C\u094D\u092F\u094B\u0924\u093F\u0937\u0940: \u0905\u0928\u094D\u092F \u0917\u094D\u0930\u093E\u0939\u0915 \u0915\u0947 \u0938\u093E\u0925 \u0935\u094D\u092F\u0938\u094D\u0924", offline: "\u091C\u094D\u092F\u094B\u0924\u093F\u0937\u0940: \u0911\u092B\u0932\u093E\u0907\u0928" },
+    mr: { online: "\u091C\u094D\u092F\u094B\u0924\u093F\u0937\u0940: \u0911\u0928\u0932\u093E\u0907\u0928", busy: "\u091C\u094D\u092F\u094B\u0924\u093F\u0937\u0940: \u0907\u0924\u0930 \u0917\u094D\u0930\u093E\u0939\u0915\u093E\u0938\u094B\u092C\u0924 \u0935\u094D\u092F\u0938\u094D\u0924", offline: "\u091C\u094D\u092F\u094B\u0924\u093F\u0937\u0940: \u0911\u092B\u0932\u093E\u0907\u0928" }
   };
   var currentState = "offline";
   var isAdminPage = (window.location.pathname.replace(/\/+$/, "") === "/admin7860");
@@ -8169,7 +8169,7 @@ body > *, .wrap, .layout, .grid, main, main > *, main .panel, main .panel.on,
         localStorage.setItem(p + lg + "_indap", "इंदप");
         localStorage.setItem(p + lg + "_Swaraj Indap", "स्वराज इंदप");
         localStorage.setItem(p + lg + "_swaraj indap", "स्वराज इंदप");
-        localStorage.setItem(p + lg + "_Santosh Indap", "संतोष इंदप");
+        localStorage.setItem(p + lg + "_", "संतोष इंदप");
       });
     } catch(e){}
   });
