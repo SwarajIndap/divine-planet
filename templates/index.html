@@ -10738,6 +10738,53 @@ body:not(.dp-sr-unlocked) .dp-sr-fab::before {
 })();
 </script>
 <!--RASHI-LUCKY-END-->
+
+<!--PARA-FIX-START-->
+<script>
+(function(){
+  function getLang(){
+    var el = document.getElementById("lang");
+    var v = el ? (el.value || "").toLowerCase() : "en";
+    if (v === "mr" || v === "marathi") return "mr";
+    if (v === "hi" || v === "hindi") return "hi";
+    try {
+      var ls = (localStorage.getItem("lang") || "").toLowerCase();
+      if (ls === "mr" || ls === "hi") return ls;
+    } catch(e){}
+    return "en";
+  }
+
+  function fixParaBtn(){
+    var lang = getLang();
+    if (lang !== "hi" && lang !== "mr") return;
+    var want = (lang === "mr") ? "पहा" : "देखें";
+
+    document.querySelectorAll("button, a, [role='button']").forEach(function(btn){
+      var txt = (btn.textContent || "").trim();
+      if (txt === "पारा" || txt === "Para" || txt === "para") {
+        btn.textContent = want;
+        btn.setAttribute("translate", "no");
+        btn.classList.add("notranslate");
+      }
+    });
+  }
+
+  fixParaBtn();
+  document.addEventListener("DOMContentLoaded", fixParaBtn);
+  document.addEventListener("change", function(e){
+    if (e.target && e.target.id === "lang") {
+      setTimeout(fixParaBtn, 80);
+      setTimeout(fixParaBtn, 400);
+    }
+  }, true);
+  new MutationObserver(fixParaBtn).observe(document.documentElement, {
+    childList: true,
+    subtree: true,
+    characterData: true
+  });
+})();
+</script>
+<!--PARA-FIX-END-->
 </body>
 </html>
 
