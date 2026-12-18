@@ -10452,6 +10452,75 @@ body:not(.dp-sr-unlocked) .dp-sr-fab::before {
 })();
 </script>
 <!--REMOVE-ASTRO-NAME-END-->
+
+<!--META-LINE-LOCK-START-->
+<script>
+(function(){
+  function getLang(){
+    var el = document.getElementById("lang");
+    var v = el ? (el.value || "").toLowerCase() : "";
+    if (v === "mr" || v === "marathi") return "mr";
+    if (v === "hi" || v === "hindi") return "hi";
+    return "en";
+  }
+
+  function cleanMetaText(txt, lang){
+    if (lang === "mr") {
+      return txt
+        .replace(/Lahiri\s*\/\s*Chitrapaksha(?:\s+Ayanamsa)?/gi, "लाहिरी / चित्रापक्ष अयनांश")
+        .replace(/Moshier\s+analytical\s+ephemeris\s*\(built\s+into\s+Swiss\s+Ephemeris\)/gi, "मोशियर विश्लेषण पंचांग (स्विस पंचांग समाविष्ट)")
+        .replace(/Asia\/Kolkata|एशिया\/कोलकाता/gi, "आशिया/कोलकाता");
+    }
+    if (lang === "hi") {
+      return txt
+        .replace(/Lahiri\s*\/\s*Chitrapaksha(?:\s+Ayanamsa)?/gi, "लाहिरी / चित्रापक्ष अयनांश")
+        .replace(/Moshier\s+analytical\s+ephemeris\s*\(built\s+into\s+Swiss\s+Ephemeris\)/gi, "मोशियर विश्लेषण पंचांग (स्विस पंचांग समाविष्ट)")
+        .replace(/Asia\/Kolkata|आशिया\/कोलकाता/gi, "एशिया/कोलकाता");
+    }
+    return txt;
+  }
+
+  function lockMetaLines(){
+    var lang = getLang();
+    var root = document.getElementById("p-kundli") || document;
+    var els = root.querySelectorAll("p, div, span, small");
+    for (var i = 0; i < els.length; i++) {
+      var el = els[i];
+      if (el.children.length > 1) continue;
+      var t = el.textContent || "";
+      // Match the exact birth metadata line containing coordinates + Lahiri/Chitrapaksha/Ephemeris
+      if (/\(\s*-?\d+\.\d+\s*,\s*-?\d+\.\d+\s*\)/.test(t) &&
+          /(Lahiri|Chitrapaksha|लाहिरी|चित्रापक्ष|Ephemeris|पंचांग|Moshier|मोशियर)/i.test(t)) {
+        if (el.getAttribute("data-dp-meta-locked") === lang) continue;
+        el.setAttribute("translate", "no");
+        el.classList.add("notranslate");
+        var cleaned = cleanMetaText(t, lang);
+        if (cleaned !== t) el.textContent = cleaned;
+        el.setAttribute("data-dp-meta-locked", lang);
+      }
+    }
+  }
+
+  document.addEventListener("DOMContentLoaded", function(){ setTimeout(lockMetaLines, 200); });
+  window.addEventListener("load", function(){ setTimeout(lockMetaLines, 500); });
+  document.addEventListener("click", function(e){
+    if (e.target && e.target.closest("#go")) {
+      setTimeout(lockMetaLines, 600);
+      setTimeout(lockMetaLines, 1500);
+    }
+  }, true);
+  document.addEventListener("change", function(e){
+    if (e.target && e.target.id === "lang") {
+      document.querySelectorAll("[data-dp-meta-locked]").forEach(function(el){
+        el.removeAttribute("data-dp-meta-locked");
+      });
+      setTimeout(lockMetaLines, 300);
+      setTimeout(lockMetaLines, 1000);
+    }
+  }, true);
+})();
+</script>
+<!--META-LINE-LOCK-END-->
 </body>
 </html>
 
