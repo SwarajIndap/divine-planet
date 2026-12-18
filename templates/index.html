@@ -1414,7 +1414,7 @@ function renderForecast(f){
   const ev = f.events.length ? `<div class="scroll"><table><tr><th>Date</th><th>Event</th></tr>${f.events.map(e => `<tr><td>${e.date}</td><td>${e.planet} ${esc(e.event)}</td></tr>`).join("")}</table></div>` : '<p class="muted">No sign changes or stations.</p>';
   const days = (f.good_days.length || f.caution_days.length) ? `<div class="grid2"><div><h3>Better days</h3><p>${f.good_days.join(", ") || "—"}</p></div><div><h3>Caution days</h3><p>${f.caution_days.join(", ") || "—"}</p></div></div>` : "";
   return `<h3>${f.kind[0].toUpperCase()+f.kind.slice(1)} outlook ${f.from} → ${f.to} ${pill(f.overall)}</h3>
-    <p class="muted">${esc(f.saturn_status)}</p><h3>Dasha</h3>${da}<h3>Transits from your Moon</h3>${tr}${days}<h3 class="notranslate" translate="no">${(typeof lang!=="undefined"&&lang==="hi")?"ग्रहों की घटनाएं":((typeof lang!=="undefined"&&lang==="mr")?"ग्रहांच्या घटना":"Planetary events")}</h3>${ev}<p class="basis" style="margin-top:8px">${esc(f.basis_note)}</p>`;
+    <p class="muted">${esc(f.saturn_status)}</p><h3>Dasha</h3>${da}<h3>Transits from your Moon</h3>${tr}${days}<h3 class="notranslate" translate="no">${(function(){var l=((document.getElementById("lang")||{}).value||localStorage.getItem("lang")||"en").toLowerCase();return l==="hi"?"ग्रहों की घटनाएं":(l==="mr"?"ग्रहांच्या घटना":"Planetary events");})()}</h3>${ev}<p class="basis" style="margin-top:8px">${esc(f.basis_note)}</p>`;
 }
 
 /* ---------------- panchang ---------------- */
