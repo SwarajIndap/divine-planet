@@ -7876,65 +7876,6 @@ body > *, .wrap, .layout, .grid, main, main > *, main .panel, main .panel.on,
 <!--VARGA-I18N-END-->
 
 
-<!--SVG-NOFLICKER-START-->
-<script>
-(function(){
-  // Seed translation cache so even if anything looks up "Asc" or "Ma", it gets the right Hindi/Marathi word
-  ["hi", "mr"].forEach(function(lg){
-    try {
-      localStorage.setItem("dp_tr_v2_" + lg + "_Asc", "लग्न");
-      localStorage.setItem("dp_tr_v2_" + lg + "_Ma", "मं");
-      localStorage.setItem("dp_tr_" + lg + "_Asc", "लग्न");
-      localStorage.setItem("dp_tr_" + lg + "_Ma", "मं");
-    } catch(e){}
-  });
-
-  var MAP = {
-    "Asc": "लग्न", "एन.एन.ई": "लग्न", "आरोही": "लग्न",
-    "Su": "सू", "Mo": "चं", "Ma": "मं", "मान": "मं",
-    "Me": "बु", "Ju": "गु", "Ve": "शु", "Sa": "श",
-    "Ra": "रा", "Ke": "के"
-  };
-
-  function cleanSvgs(){
-    var lang = (document.getElementById("lang") || {}).value || "en";
-    document.querySelectorAll("svg").forEach(function(svg){
-      svg.querySelectorAll("title").forEach(function(t){ t.remove(); });
-      svg.querySelectorAll("text, tspan").forEach(function(el){
-        var raw = (el.textContent || "").trim();
-        if (!raw) return;
-        if (raw === "R") {
-          el.setAttribute("dx", "3");
-          el.setAttribute("font-size", "9");
-          el.setAttribute("fill", "#f5c25b");
-        }
-        if (lang === "hi" || lang === "mr") {
-          var next = raw.replace(/^(एन\.एन\.ई|आरोही|मान|Asc|Su|Mo|Ma|Me|Ju|Ve|Sa|Ra|Ke)(?=\s|R|\d|°|$)/, function(m){
-            return MAP[m] || m;
-          });
-          if (next !== raw) el.textContent = next;
-        }
-      });
-    });
-  }
-
-  document.addEventListener("change", function(e){
-    if (e.target && e.target.id === "lang") {
-      setTimeout(cleanSvgs, 50);
-      setTimeout(cleanSvgs, 300);
-    }
-  });
-  document.addEventListener("click", function(e){
-    if (e.target && e.target.closest("#go, #tabs button")) {
-      setTimeout(cleanSvgs, 400);
-      setTimeout(cleanSvgs, 1200);
-    }
-  });
-  window.addEventListener("load", function(){ setTimeout(cleanSvgs, 300); });
-})();
-</script>
-<!--SVG-NOFLICKER-END-->
-
 <!--INDAP-FIX-START-->
 <script>
 (function(){
@@ -10232,6 +10173,125 @@ body:not(.dp-sr-unlocked) .dp-sr-fab::before {
 })();
 </script>
 <!--RZP-DISMISS-FIX-END-->
+
+<!--SVG-NOFLICKER-START-->
+<script>
+(function(){
+  ["hi", "mr"].forEach(function(lg){
+    try {
+      ["dp_tr_v2_", "dp_tr_"].forEach(function(p){
+        localStorage.setItem(p + lg + "_Asc", "लग्न");
+        localStorage.setItem(p + lg + "_Ma", "मं");
+        localStorage.setItem(p + lg + "_MaR", "मंR");
+      });
+    } catch(e){}
+  });
+
+  var PLANET_MAP = {
+    "Asc": "लग्न", "ASC": "लग्न", "Lagna": "लग्न",
+    "एन.एन.ई": "लग्न", "आरोही": "लग्न",
+    "Su": "सू", "Mo": "चं", "Ma": "मं", "मान": "मं",
+    "Me": "बु", "Ju": "गु", "Ve": "शु", "Sa": "श",
+    "Ra": "रा", "Ke": "के",
+    "Sun": "सूर्य", "Moon": "चंद्र", "Mars": "मंगल",
+    "Mercury": "बुध", "Jupiter": "गुरु", "Venus": "शुक्र",
+    "Saturn": "शनि", "Rahu": "राहु", "Ketu": "केतु"
+  };
+
+  function getLang(){
+    var el = document.getElementById("lang");
+    var v = el ? (el.value || "").toLowerCase() : "en";
+    if (v === "mr" || v === "marathi") return "mr";
+    if (v === "hi" || v === "hindi") return "hi";
+    return "en";
+  }
+
+  function translateTextNode(val, lang){
+    if (lang === "mr") PLANET_MAP["Mars"] = "मंगळ";
+    else PLANET_MAP["Mars"] = "मंगल";
+
+    // Handle combined retrograde tokens like MaR, SaR, JuR, MeR, VeR (with or without space/degree)
+    var out = val.replace(/\b(Asc|ASC|Lagna|एन\.एन\.ई|आरोही|मान|Su|Mo|Ma|Me|Ju|Ve|Sa|Ra|Ke)(R)?(?=\s|R|\d|°|\)|$)/g, function(_, p, r){
+      var mapped = PLANET_MAP[p] || p;
+      return r ? (mapped + "R") : mapped;
+    });
+    return out;
+  }
+
+  function translateSvg(svg){
+    if (!svg || !svg.querySelectorAll) return;
+    var lang = getLang();
+    if (lang !== "hi" && lang !== "mr") return;
+
+    svg.setAttribute("translate", "no");
+    svg.classList.add("notranslate");
+
+    svg.querySelectorAll("title").forEach(function(t){ t.remove(); });
+    svg.querySelectorAll("text, tspan").forEach(function(el){
+      // Only edit direct text nodes so nested <tspan> (like retrograde R) stay intact
+      for (var i = 0; i < el.childNodes.length; i++) {
+        var node = el.childNodes[i];
+        if (node.nodeType !== 3) continue;
+        var raw = node.nodeValue;
+        if (!raw || !raw.trim()) continue;
+        var next = translateTextNode(raw, lang);
+        if (next !== raw) node.nodeValue = next;
+      }
+      // Subtle spacing/gold color for standalone retrograde "R" tspan
+      if ((el.textContent || "").trim() === "R") {
+        el.setAttribute("dx", "2");
+        el.setAttribute("font-size", "9");
+        el.setAttribute("fill", "#f5c25b");
+      }
+    });
+  }
+
+  function scanAllSvgs(root){
+    if (getLang() === "en") return;
+    var scope = root || document;
+    if (scope.tagName && scope.tagName.toLowerCase() === "svg") {
+      translateSvg(scope);
+      return;
+    }
+    if (scope.querySelectorAll) {
+      scope.querySelectorAll("svg").forEach(translateSvg);
+    }
+  }
+
+  // Watch ONLY for newly added SVG charts (D1 through D60) — no infinite loop or flicker
+  var obs = new MutationObserver(function(muts){
+    if (getLang() === "en") return;
+    for (var i = 0; i < muts.length; i++) {
+      var added = muts[i].addedNodes;
+      if (!added) continue;
+      for (var j = 0; j < added.length; j++) {
+        var n = added[j];
+        if (n.nodeType !== 1) continue;
+        if (n.tagName.toLowerCase() === "svg" || (n.querySelector && n.querySelector("svg"))) {
+          scanAllSvgs(n);
+        }
+      }
+    }
+  });
+  obs.observe(document.documentElement, { childList: true, subtree: true });
+
+  document.addEventListener("change", function(e){
+    if (e.target && e.target.id === "lang") {
+      setTimeout(function(){ scanAllSvgs(document); }, 50);
+      setTimeout(function(){ scanAllSvgs(document); }, 400);
+    }
+  });
+  document.addEventListener("click", function(e){
+    if (e.target && e.target.closest("#go, #tabs button")) {
+      setTimeout(function(){ scanAllSvgs(document); }, 300);
+      setTimeout(function(){ scanAllSvgs(document); }, 1000);
+      setTimeout(function(){ scanAllSvgs(document); }, 2500);
+    }
+  });
+  window.addEventListener("load", function(){ setTimeout(function(){ scanAllSvgs(document); }, 300); });
+})();
+</script>
+<!--SVG-NOFLICKER-END-->
 </body>
 </html>
 
