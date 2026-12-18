@@ -652,6 +652,71 @@ aside.dp-drawer {
 }
 </style>
 <!--DRAWER-POLISH-END-->
+
+<!--TR-VEIL-START-->
+<style>
+  html.dp-tr-wait body {
+    opacity: 0 !important;
+    pointer-events: none !important;
+  }
+  html.dp-tr-wait::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 2147483646;
+    background: radial-gradient(circle at 50% 45%, #161b3d 0%, #070a1a 72%);
+  }
+  html.dp-tr-wait::after {
+    content: "";
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    width: 44px;
+    height: 44px;
+    margin: -22px 0 0 -22px;
+    z-index: 2147483647;
+    border-radius: 50%;
+    border: 2.5px solid rgba(245, 194, 91, 0.22);
+    border-top-color: #f5c25b;
+    animation: dpTrSpin 0.75s linear infinite;
+  }
+  @keyframes dpTrSpin {
+    to { transform: rotate(360deg); }
+  }
+  body {
+    transition: opacity 0.32s ease;
+  }
+</style>
+<script>
+(function(){
+  var lang = "en";
+  try { lang = (localStorage.getItem("lang") || "en").toLowerCase(); } catch(e){}
+  if (lang !== "hi" && lang !== "mr") return;
+
+  var root = document.documentElement;
+  root.classList.add("dp-tr-wait");
+
+  var done = false;
+  function reveal(){
+    if (done) return;
+    done = true;
+    root.classList.remove("dp-tr-wait");
+  }
+
+  // Wait until Google Translate adds translated-ltr/rtl or finishes initial pass
+  var obs = new MutationObserver(function(){
+    if (root.classList.contains("translated-ltr") || root.classList.contains("translated-rtl")) {
+      setTimeout(reveal, 180);
+      obs.disconnect();
+    }
+  });
+  obs.observe(root, { attributes: true, attributeFilter: ["class"] });
+
+  // Safety fallback so the page always reveals even on slow mobile networks
+  setTimeout(reveal, 1800);
+})();
+</script>
+<!--TR-VEIL-END-->
 </head>
 <body>
 <!--PREMI-START-->
