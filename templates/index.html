@@ -10176,6 +10176,7 @@ body:not(.dp-sr-unlocked) .dp-sr-fab::before {
 
 
 
+
 <!--SVG-NOFLICKER-START-->
 <script>
 (function(){
@@ -10184,15 +10185,30 @@ body:not(.dp-sr-unlocked) .dp-sr-fab::before {
     "Su": "सू", "Mo": "चं", "Ma": "मं", "Me": "बु",
     "Ju": "गु", "Ve": "शु", "Sa": "श", "Ra": "रा", "Ke": "के"
   };
-  var RX = /\b(Asc|ASC|Lagna|Su|Mo|Ma|Me|Ju|Ve|Sa|Ra|Ke)(R)?(?=\s|R|\d|°|\)|$)/g;
 
   function getLang(){
     var el = document.getElementById("lang");
     var v = el ? (el.value || "").toLowerCase() : "";
     if (!v) { try { v = (localStorage.getItem("lang") || "").toLowerCase(); } catch(e){} }
+    if (!v) {
+      var m = document.cookie.match(/googtrans=\/[^/]+\/(hi|mr)/i);
+      if (m) v = m[1].toLowerCase();
+    }
     if (v === "mr" || v === "marathi") return "mr";
     if (v === "hi" || v === "hindi") return "hi";
     return "en";
+  }
+
+  function replaceToken(raw){
+    // Catch exact combined retrograde tokens first (MaR, SaR, JuR, MeR, VeR)
+    var out = raw.replace(/(?<![A-Za-z])(Ma|Sa|Ju|Me|Ve)R(?![a-z])/g, function(_, p){
+      return (MAP[p] || p) + "R";
+    });
+    // Catch standalone planet/Asc abbreviations (even right before degree symbol or space)
+    out = out.replace(/(?<![A-Za-z])(Asc|ASC|Lagna|Su|Mo|Ma|Me|Ju|Ve|Sa|Ra|Ke)(?![A-Za-z])/g, function(_, p){
+      return MAP[p] || p;
+    });
+    return out;
   }
 
   function translateSvg(svg){
@@ -10209,9 +10225,7 @@ body:not(.dp-sr-unlocked) .dp-sr-fab::before {
         if (node.nodeType !== 3) continue;
         var raw = node.nodeValue;
         if (!raw || !raw.trim()) continue;
-        var next = raw.replace(RX, function(_, p, r){
-          return (MAP[p] || p) + (r ? "R" : "");
-        });
+        var next = replaceToken(raw);
         if (next !== raw) node.nodeValue = next;
       }
       if ((el.textContent || "").trim() === "R") {
@@ -10249,8 +10263,8 @@ body:not(.dp-sr-unlocked) .dp-sr-fab::before {
 
   document.addEventListener("change", function(e){
     if (e.target && e.target.id === "lang") {
-      setTimeout(function(){ scanSvgs(document); }, 50);
-      setTimeout(function(){ scanSvgs(document); }, 400);
+      setTimeout(function(){ scanSvgs(document); }, 80);
+      setTimeout(function(){ scanSvgs(document); }, 500);
     }
   });
   document.addEventListener("click", function(e){
@@ -10260,7 +10274,10 @@ body:not(.dp-sr-unlocked) .dp-sr-fab::before {
       setTimeout(function(){ scanSvgs(document); }, 2500);
     }
   });
-  window.addEventListener("load", function(){ setTimeout(function(){ scanSvgs(document); }, 300); });
+  window.addEventListener("load", function(){
+    setTimeout(function(){ scanSvgs(document); }, 300);
+    setTimeout(function(){ scanSvgs(document); }, 1200);
+  });
 })();
 </script>
 <!--SVG-NOFLICKER-END-->
