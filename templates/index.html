@@ -10281,6 +10281,105 @@ body:not(.dp-sr-unlocked) .dp-sr-fab::before {
 })();
 </script>
 <!--SVG-NOFLICKER-END-->
+
+<!--LOCK-CUSTOMER-NAME-START-->
+<script>
+(function(){
+  function lockEl(el){
+    if (!el || !el.setAttribute) return;
+    if (el.getAttribute("translate") !== "no") el.setAttribute("translate", "no");
+    if (!el.classList.contains("notranslate")) el.classList.add("notranslate");
+  }
+
+  function protectCustomerName(){
+    var input = document.getElementById("b-name");
+    if (input) lockEl(input);
+
+    // Collect current customer name (and any saved profile names in dropdowns)
+    var names = [];
+    if (input && input.value && input.value.trim().length >= 2) {
+      names.push(input.value.trim());
+    }
+    var full = null;
+    try { if (typeof FULL !== "undefined" && FULL) full = FULL; } catch(e){}
+    if (!full && window.FULL) full = window.FULL;
+    if (full && full.chart && full.chart.name && full.chart.name.trim().length >= 2) {
+      names.push(full.chart.name.trim());
+    } else if (full && full.name && full.name.trim().length >= 2) {
+      names.push(full.name.trim());
+    }
+
+    // Lock the profile selector options so saved customer names never translate
+    document.querySelectorAll("select").forEach(function(sel){
+      if (sel.id === "lang" || sel.id === "s-ay" || sel.id === "s-node" || sel.id === "s-hs" || sel.id === "s-style") return;
+      Array.from(sel.options).forEach(function(opt){
+        if (opt.value && opt.text.trim()) {
+          lockEl(opt);
+          names.push(opt.text.trim());
+        }
+      });
+    });
+
+    if (!names.length) return;
+
+    // Deduplicate longest-first
+    var seen = {};
+    names = names.filter(function(n){
+      var k = n.toLowerCase();
+      if (seen[k]) return false;
+      seen[k] = true;
+      return true;
+    });
+
+    // Lock any heading/span/element displaying a customer name
+    var candidates = document.querySelectorAll("h1, h2, h3, h4, .chart-title, .cust-name, .dp-name, #p-kundli strong, #p-kundli b, .card-head");
+    candidates.forEach(function(el){
+      var txt = (el.textContent || "").trim();
+      if (!txt) return;
+      var low = txt.toLowerCase();
+      for (var i = 0; i < names.length; i++) {
+        if (low === names[i].toLowerCase() || (el.children.length === 0 && low.indexOf(names[i].toLowerCase()) !== -1 && txt.length <= names[i].length + 4)) {
+          lockEl(el);
+          break;
+        }
+      }
+    });
+
+    // If a customer name was already translated inside an active heading (like "मेघा इंदाप"), restore original English text
+    var orig = (input && input.value.trim()) || (full && (full.name || (full.chart && full.chart.name))) || "";
+    if (orig) {
+      document.querySelectorAll("#p-kundli h1, #p-kundli h2, #p-kundli h3, main h2, main h3").forEach(function(el){
+        if (el.getAttribute("data-dp-orig-name") === orig) return;
+        // Skip known section titles
+        if (el.closest("#tabs") || el.classList.contains("ys-header")) return;
+        var hasFont = el.querySelector("font");
+        if (hasFont && (el.classList.contains("notranslate") || el.getAttribute("translate") === "no")) {
+          el.textContent = orig;
+          el.setAttribute("data-dp-orig-name", orig);
+        }
+      });
+    }
+  }
+
+  protectCustomerName();
+  document.addEventListener("DOMContentLoaded", protectCustomerName);
+  window.addEventListener("load", protectCustomerName);
+  document.addEventListener("input", function(e){
+    if (e.target && e.target.id === "b-name") protectCustomerName();
+  }, true);
+  document.addEventListener("click", function(e){
+    if (e.target && e.target.closest("#go, #tabs button")) {
+      setTimeout(protectCustomerName, 100);
+      setTimeout(protectCustomerName, 600);
+    }
+  }, true);
+
+  new MutationObserver(function(){
+    protectCustomerName();
+  }).observe(document.documentElement, { childList: true, subtree: true });
+})();
+</script>
+<!--LOCK-CUSTOMER-NAME-END-->
 </body>
 </html>
 
