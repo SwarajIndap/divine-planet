@@ -10380,6 +10380,43 @@ body:not(.dp-sr-unlocked) .dp-sr-fab::before {
 })();
 </script>
 <!--LOCK-CUSTOMER-NAME-END-->
+
+<!--REMOVE-ASTRO-NAME-START-->
+<script>
+(function(){
+  var RX_HI = /ज्योतिषी\s+संतोष\s+(?:इंडप|इंदप|इंडैप)\s*:/g;
+  var RX_EN = /Astrologer\s+Santosh\s+Indap\s*:/gi;
+  var RX_PLAIN = /\s*संतोष\s+(?:इंडप|इंदप|इंडैप)\s*/g;
+  var RX_PLAIN_EN = /\s*Santosh\s+Indap\s*/gi;
+
+  function cleanStatusBadge(){
+    var w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null), n;
+    while ((n = w.nextNode())) {
+      var v = n.nodeValue;
+      if (!v) continue;
+      if (RX_HI.test(v) || RX_EN.test(v) || RX_PLAIN.test(v) || RX_PLAIN_EN.test(v)) {
+        var next = v
+          .replace(RX_HI, "ज्योतिषी:")
+          .replace(RX_EN, "Astrologer:")
+          .replace(RX_PLAIN, " ")
+          .replace(RX_PLAIN_EN, " ")
+          .replace(/\s+:/g, ":");
+        if (next !== v) n.nodeValue = next;
+      }
+    }
+  }
+
+  cleanStatusBadge();
+  document.addEventListener("DOMContentLoaded", cleanStatusBadge);
+  window.addEventListener("load", cleanStatusBadge);
+  new MutationObserver(cleanStatusBadge).observe(document.documentElement, {
+    childList: true,
+    subtree: true,
+    characterData: true
+  });
+})();
+</script>
+<!--REMOVE-ASTRO-NAME-END-->
 </body>
 </html>
 
