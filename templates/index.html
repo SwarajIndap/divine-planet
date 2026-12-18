@@ -10582,37 +10582,39 @@ body:not(.dp-sr-unlocked) .dp-sr-fab::before {
 <!--META-LINE-LOCK-END-->
 
 
+
 <!--RASHI-LUCKY-START-->
 <style>
 .dp-lucky-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin-top: 12px;
-  padding-top: 10px;
-  border-top: 1px solid rgba(245, 194, 91, 0.16);
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: 10px !important;
+  margin-top: 12px !important;
+  padding-top: 10px !important;
+  border-top: 1px solid rgba(245, 194, 91, 0.2) !important;
 }
 .dp-lucky-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 5px 12px;
-  border-radius: 999px;
-  font-size: 12.5px;
-  font-weight: 600;
-  color: #f8e3b0;
-  background: rgba(245, 194, 91, 0.10);
-  border: 1px solid rgba(245, 194, 91, 0.28);
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  padding: 5px 13px !important;
+  border-radius: 999px !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  color: #f8e3b0 !important;
+  background: rgba(245, 194, 91, 0.12) !important;
+  border: 1px solid rgba(245, 194, 91, 0.35) !important;
 }
 .dp-lucky-pill b {
-  color: #ffd573;
+  color: #ffd573 !important;
 }
 .dp-lucky-dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  display: inline-block;
-  border: 1px solid rgba(255, 255, 255, 0.45);
+  width: 11px !important;
+  height: 11px !important;
+  border-radius: 50% !important;
+  display: inline-block !important;
+  border: 1px solid rgba(255, 255, 255, 0.5) !important;
 }
 </style>
 <script>
@@ -10641,7 +10643,7 @@ body:not(.dp-sr-unlocked) .dp-sr-fab::before {
     return now.getFullYear() * 10000 + (now.getMonth() + 1) * 100 + now.getDate();
   }
 
-  function getLuckyForSign(signIdx){
+  function getLucky(signIdx){
     var seed = daySeed();
     var dow = new Date().getDay();
     var colorArr = SIGN_COLOURS[signIdx] || SIGN_COLOURS[0];
@@ -10651,24 +10653,20 @@ body:not(.dp-sr-unlocked) .dp-sr-fab::before {
     return { num: num, colorName: color[0], colorHex: color[1] };
   }
 
-  function removeGlobalLuckyLine(){
-    var els = document.querySelectorAll("p, div, span");
-    for (var i = 0; i < els.length; i++) {
-      var el = els[i];
-      if (el.children.length > 4) continue;
-      if (/Lucky colou?r today:/i.test(el.innerHTML) && /nakshatra/i.test(el.textContent)) {
-        var cleaned = el.innerHTML.replace(/\s*Lucky colou?r today:\s*(?:<[^>]+>)*[^.<]+(?:<[^>]+>)*\.?/gi, "");
-        if (cleaned !== el.innerHTML) el.innerHTML = cleaned;
-      }
+  function findSignIdxFromText(txt){
+    for (var s = 0; s < SIGNS.length; s++) {
+      if (new RegExp("\\b" + SIGNS[s] + "\\b", "i").test(txt)) return s;
     }
+    return -1;
   }
 
-  function injectIntoCard(card, signIdx){
+  function renderLuckyOnCard(card, signIdx){
     if (!card || signIdx < 0 || signIdx > 11) return;
-    var old = card.querySelector(".dp-lucky-row");
-    if (old && old.getAttribute("data-sign") === String(signIdx)) return;
-    if (old) old.remove();
-    var lk = getLuckyForSign(signIdx);
+    var existing = card.querySelector(".dp-lucky-row");
+    if (existing && existing.getAttribute("data-sign") === String(signIdx)) return;
+    if (existing) existing.remove();
+
+    var lk = getLucky(signIdx);
     var row = document.createElement("div");
     row.className = "dp-lucky-row notranslate";
     row.setAttribute("translate", "no");
@@ -10679,43 +10677,25 @@ body:not(.dp-sr-unlocked) .dp-sr-fab::before {
     card.appendChild(row);
   }
 
-  function syncLucky(){
-    removeGlobalLuckyLine();
-
-    var allDivs = document.querySelectorAll("div");
-    for (var i = 0; i < allDivs.length; i++) {
-      var el = allDivs[i];
-      if (el.children.length > 8) continue;
-      var txt = el.textContent || "";
-      if (/Moon is in house \d+ from your sign/i.test(txt)) {
-        for (var s = 0; s < SIGNS.length; s++) {
-          if (new RegExp("^\\s*" + SIGNS[s] + "\\b", "i").test(txt)) {
-            injectIntoCard(el, s);
-            break;
-          }
-        }
-      }
-    }
-
-    var dhCard = document.querySelector(".dh-kundli-card");
-    if (dhCard) {
-      var activeBtn = document.querySelector(".dh-sign-btn.active[data-ridx]");
-      if (activeBtn) {
-        injectIntoCard(dhCard, parseInt(activeBtn.getAttribute("data-ridx"), 10));
+  function updateAll(){
+    // 1. Find the Daily Horoscope reading card containing "Moon is in house X"
+    var nodes = document.querySelectorAll("#sx-box div, .modal div, div");
+    for (var i = 0; i < nodes.length; i++) {
+      var el = nodes[i];
+      if (!el.firstElementChild) continue;
+      if (el.querySelector("button")) continue; // skip outer container holding the 12 buttons
+      var txt = el.innerText || el.textContent || "";
+      if (txt.length > 500) continue;
+      if (/Moon is in house \d+/i.test(txt)) {
+        var idx = findSignIdxFromText(txt);
+        if (idx >= 0) renderLuckyOnCard(el, idx);
       }
     }
   }
 
-  document.addEventListener("click", function(){
-    setTimeout(syncLucky, 60);
-    setTimeout(syncLucky, 220);
-  }, true);
-  document.addEventListener("DOMContentLoaded", function(){ setTimeout(syncLucky, 250); });
-  window.addEventListener("load", function(){ setTimeout(syncLucky, 400); });
-  new MutationObserver(function(){ syncLucky(); }).observe(document.documentElement, {
-    childList: true,
-    subtree: true
-  });
+  // Run reliably on open, click, and DOM changes
+  setInterval(updateAll, 300);
+  document.addEventListener("click", function(){ setTimeout(updateAll, 60); }, true);
 })();
 </script>
 <!--RASHI-LUCKY-END-->
