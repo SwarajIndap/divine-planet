@@ -10585,6 +10585,7 @@ body:not(.dp-sr-unlocked) .dp-sr-fab::before {
 
 
 
+
 <!--RASHI-LUCKY-START-->
 <style>
 .dp-lucky-row {
@@ -10678,26 +10679,25 @@ body:not(.dp-sr-unlocked) .dp-sr-fab::before {
     var node;
     while ((node = walker.nextNode())) {
       if (/Moon is in house \d+/i.test(node.nodeValue || "")) {
-        var card = node.parentElement;
-        while (card && card !== root && card !== document.body) {
-          if (card.parentElement === root) break;
-          var pTxt = card.textContent || "";
-          if (findSignIdx(pTxt) >= 0 && !/General guidance from the Moon/i.test(pTxt)) break;
-          card = card.parentElement;
+        var lineEl = node.parentElement;
+        if (!lineEl) continue;
+
+        // Use the reading card right above the "Moon is in house" line
+        var card = lineEl.parentElement || lineEl;
+        if (!card || /General guidance from the Moon/i.test(card.textContent || "")) {
+          card = lineEl;
         }
-        if (!card || card === root || card === document.body) continue;
 
         var idx = findSignIdx(card.textContent || "");
+        if (idx < 0) idx = findSignIdx(root.textContent || "");
         if (idx < 0) continue;
 
         var lk = getLucky(idx);
         var key = lk.seed + "-" + idx;
 
-        root.querySelectorAll(".dp-lucky-row").forEach(function(r){
-          if (r.parentElement !== card || r.getAttribute("data-key") !== key) r.remove();
-        });
-
-        if (card.querySelector(".dp-lucky-row")) return;
+        var existing = document.querySelector(".dp-lucky-row");
+        if (existing && existing.getAttribute("data-key") === key && existing.parentElement === card) return;
+        document.querySelectorAll(".dp-lucky-row").forEach(function(r){ r.remove(); });
 
         var row = document.createElement("div");
         row.className = "dp-lucky-row notranslate";
