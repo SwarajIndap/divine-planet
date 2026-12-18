@@ -562,6 +562,96 @@ body > .razorpay-container > iframe {
 }
 </style>
 <!--RZP-DESKTOP-FIX-END-->
+
+<!--DRAWER-POLISH-START-->
+<style>
+/* Sleek, smooth-scrolling left navigation drawer */
+#dp-drawer,
+.dp-drawer,
+nav.dp-drawer,
+aside.dp-drawer {
+  background: linear-gradient(175deg, rgba(11, 15, 36, 0.98) 0%, rgba(5, 8, 22, 0.99) 100%) !important;
+  border-right: 1px solid rgba(245, 194, 91, 0.24) !important;
+  box-shadow: 20px 0 60px rgba(0, 0, 0, 0.72) !important;
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1) !important;
+  will-change: transform;
+}
+
+/* Smooth momentum scrolling + slim gold scrollbar */
+#dp-drawer-list,
+#dp-drawer .dp-drawer-body,
+.dp-drawer-list,
+.dp-drawer-body,
+#dp-drawer nav {
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  -webkit-overflow-scrolling: touch !important;
+  scroll-behavior: smooth !important;
+  overscroll-behavior: contain !important;
+  scrollbar-width: thin !important;
+  scrollbar-color: rgba(245, 194, 91, 0.38) transparent !important;
+  padding: 10px 14px 24px !important;
+}
+
+#dp-drawer-list::-webkit-scrollbar,
+#dp-drawer .dp-drawer-body::-webkit-scrollbar,
+.dp-drawer-list::-webkit-scrollbar,
+.dp-drawer-body::-webkit-scrollbar,
+#dp-drawer nav::-webkit-scrollbar {
+  width: 4px !important;
+}
+
+#dp-drawer-list::-webkit-scrollbar-track,
+#dp-drawer .dp-drawer-body::-webkit-scrollbar-track,
+.dp-drawer-list::-webkit-scrollbar-track,
+.dp-drawer-body::-webkit-scrollbar-track,
+#dp-drawer nav::-webkit-scrollbar-track {
+  background: transparent !important;
+}
+
+#dp-drawer-list::-webkit-scrollbar-thumb,
+#dp-drawer .dp-drawer-body::-webkit-scrollbar-thumb,
+.dp-drawer-list::-webkit-scrollbar-thumb,
+.dp-drawer-body::-webkit-scrollbar-thumb,
+#dp-drawer nav::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, rgba(245, 194, 91, 0.52), rgba(245, 194, 91, 0.18)) !important;
+  border-radius: 999px !important;
+}
+
+/* Luxury glass-and-gold drawer items */
+#dp-drawer button,
+#dp-drawer a,
+.dp-drawer button,
+.dp-drawer a {
+  border-radius: 12px !important;
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+              background 0.2s ease,
+              border-color 0.2s ease,
+              box-shadow 0.2s ease !important;
+}
+
+#dp-drawer button:hover:not(.on):not(.active),
+#dp-drawer a:hover:not(.on):not(.active),
+.dp-drawer button:hover:not(.on):not(.active),
+.dp-drawer a:hover:not(.on):not(.active) {
+  background: rgba(245, 194, 91, 0.08) !important;
+  border-color: rgba(245, 194, 91, 0.26) !important;
+  transform: translateX(2px);
+}
+
+/* Refined metallic champagne-gold active pill */
+#dp-drawer button.on,
+#dp-drawer button.active,
+.dp-drawer button.on,
+.dp-drawer button.active {
+  background: linear-gradient(135deg, #f9df9b 0%, #e5b24c 55%, #c9922c 100%) !important;
+  color: #1c1102 !important;
+  font-weight: 700 !important;
+  border: 1px solid rgba(255, 238, 186, 0.65) !important;
+  box-shadow: 0 6px 20px rgba(229, 178, 76, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.5) !important;
+}
+</style>
+<!--DRAWER-POLISH-END-->
 </head>
 <body>
 <!--PREMI-START-->
