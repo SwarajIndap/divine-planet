@@ -11104,6 +11104,129 @@ body:not(.dp-sr-unlocked) .dp-sr-fab::before {
 })();
 </script>
 <!--RZP-MOBILE-ONLY-END-->
+
+<!--CHANDRA-LUCKY-START-->
+<style>
+.dp-chandra-lucky {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: 10px !important;
+  margin-top: 12px !important;
+}
+.dp-cl-pill {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 7px !important;
+  padding: 6px 14px !important;
+  border-radius: 999px !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  color: #f8e3b0 !important;
+  background: rgba(245, 194, 91, 0.14) !important;
+  border: 1px solid rgba(245, 194, 91, 0.42) !important;
+}
+.dp-cl-pill b {
+  color: #ffd573 !important;
+}
+.dp-cl-dot {
+  width: 11px !important;
+  height: 11px !important;
+  border-radius: 50% !important;
+  display: inline-block !important;
+  border: 1px solid rgba(255, 255, 255, 0.6) !important;
+}
+</style>
+<script>
+(function(){
+  var SIGNS = ["Aries","Taurus","Gemini","Cancer","Leo","Virgo","Libra","Scorpio","Sagittarius","Capricorn","Aquarius","Pisces"];
+
+  var COLOURS = [
+    ["Red", "#e53935"],
+    ["Cream White", "#f5f0e1"],
+    ["Emerald Green", "#2e7d32"],
+    ["Pearl Silver", "#cfd8dc"],
+    ["Royal Gold", "#f5c25b"],
+    ["Olive Green", "#8bc34a"],
+    ["Rose Pink", "#f48fb1"],
+    ["Deep Maroon", "#8e2430"],
+    ["Turmeric Yellow", "#fdd835"],
+    ["Navy Blue", "#1e88e5"],
+    ["Turquoise", "#26c6da"],
+    ["Lavender", "#b39ddb"]
+  ];
+
+  var NUMS = [9, 6, 5, 2, 1, 4, 7, 8, 3, 11, 12, 10];
+
+  function getLucky(signIdx){
+    var now = new Date();
+    var dayNum = Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86400000);
+    var c = COLOURS[(signIdx + dayNum) % 12];
+    var n = NUMS[(signIdx + dayNum) % 12];
+    return { num: n, colorName: c[0], colorHex: c[1], key: dayNum + "-" + signIdx };
+  }
+
+  function findChandraSign(text){
+    var m = text.match(/SELECTED RASHI\s*[·:\-]\s*([A-Za-z]+)/i);
+    if (m) {
+      var idx = SIGNS.findIndex(function(s){ return s.toLowerCase() === m[1].toLowerCase(); });
+      if (idx >= 0) return idx;
+    }
+    var m2 = text.match(/\b(Aries|Taurus|Gemini|Cancer|Leo|Virgo|Libra|Scorpio|Sagittarius|Capricorn|Aquarius|Pisces)\s*[—–-]\s*Today'?s Guidance/i);
+    if (m2) {
+      var idx2 = SIGNS.findIndex(function(s){ return s.toLowerCase() === m2[1].toLowerCase(); });
+      if (idx2 >= 0) return idx2;
+    }
+    return -1;
+  }
+
+  function injectChandraLucky(){
+    // Locate the "Transit Moon:" pill/line inside the Chandra Gochar card
+    var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
+    var node;
+    while ((node = walker.nextNode())) {
+      if (/Today'?s Guidance/i.test(node.nodeValue || "")) {
+        var card = node.parentElement;
+        while (card && card !== document.body) {
+          var t = card.innerText || card.textContent || "";
+          if (/SELECTED RASHI/i.test(t) && /Transit Moon:/i.test(t) && !/All 12 Moon Signs/i.test(t)) {
+            break;
+          }
+          card = card.parentElement;
+        }
+        if (!card || card === document.body) continue;
+
+        var idx = findChandraSign(card.innerText || card.textContent || "");
+        if (idx < 0) continue;
+
+        var lk = getLucky(idx);
+        var existing = card.querySelector(".dp-chandra-lucky");
+        if (existing && existing.getAttribute("data-key") === lk.key) return;
+        if (existing) existing.remove();
+
+        var row = document.createElement("div");
+        row.className = "dp-chandra-lucky notranslate";
+        row.setAttribute("translate", "no");
+        row.setAttribute("data-key", lk.key);
+        row.innerHTML =
+          '<div class="dp-cl-pill">Lucky Number: <b>' + lk.num + '</b></div>' +
+          '<div class="dp-cl-pill">Lucky Colour: <span class="dp-cl-dot" style="background:' + lk.colorHex + '"></span><b>' + lk.colorName + '</b></div>';
+        card.appendChild(row);
+        return;
+      }
+    }
+  }
+
+  injectChandraLucky();
+  document.addEventListener("DOMContentLoaded", injectChandraLucky);
+  document.addEventListener("click", function(){
+    setTimeout(injectChandraLucky, 40);
+    setTimeout(injectChandraLucky, 180);
+  }, true);
+  setInterval(injectChandraLucky, 800);
+})();
+</script>
+<!--CHANDRA-LUCKY-END-->
 </body>
 </html>
 
