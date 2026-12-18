@@ -11063,67 +11063,31 @@ body:not(.dp-sr-unlocked) .dp-sr-fab::before {
 <!--RAHU-KAAL-TOOL-END-->
 
 
-<!--RZP-MOBILE-FIX-START-->
-<style>
-html.dp-rzp-open,
-body.dp-rzp-open {
-  overflow: hidden !important;
-  position: relative !important;
-  height: auto !important;
-  transform: none !important;
-}
-html.dp-rzp-open .razorpay-container {
-  position: fixed !important;
-  top: 0 !important;
-  left: 0 !important;
-  right: 0 !important;
-  bottom: 0 !important;
-  width: 100% !important;
-  height: 100% !important;
-  margin: 0 !important;
-  padding: 0 !important;
-  z-index: 2147483647 !important;
-  transform: none !important;
-}
-html.dp-rzp-open .razorpay-container iframe {
-  position: fixed !important;
-  top: 0 !important;
-  left: 0 !important;
-  width: 100% !important;
-  height: 100% !important;
-  margin: 0 !important;
-  padding: 0 !important;
-  border: 0 !important;
-  transform: none !important;
-}
-</style>
+
+<!--RZP-CLEANUP-START-->
 <script>
 (function(){
-  function syncRzpState(){
-    var rc = document.querySelector(".razorpay-container");
-    var root = document.documentElement;
-    var body = document.body;
-    if (rc) {
-      root.classList.add("dp-rzp-open");
-      if (body) body.classList.add("dp-rzp-open");
-      var h = window.innerHeight + "px";
-      rc.style.setProperty("height", h, "important");
-      rc.style.setProperty("top", "0px", "important");
-      var ifr = rc.querySelector("iframe");
-      if (ifr) {
-        ifr.style.setProperty("height", h, "important");
-        ifr.style.setProperty("top", "0px", "important");
-      }
-    } else {
-      root.classList.remove("dp-rzp-open");
-      if (body) body.classList.remove("dp-rzp-open");
+  function cleanStaleRazorpay(){
+    document.querySelectorAll(".razorpay-container, iframe.razorpay-checkout-frame").forEach(function(el){
+      try { el.remove(); } catch(e){}
+    });
+    document.documentElement.classList.remove("dp-rzp-open");
+    if (document.body) {
+      document.body.classList.remove("dp-rzp-open");
+      if (document.body.style.overflow === "hidden") document.body.style.overflow = "";
     }
+    document.documentElement.style.overflow = "";
   }
-  new MutationObserver(syncRzpState).observe(document.documentElement, { childList: true, subtree: true });
-  window.addEventListener("resize", syncRzpState);
+
+  // Wipe any stale Razorpay container right before a second payment attempt
+  document.addEventListener("click", function(e){
+    if (e.target && e.target.closest("#c-vid-buy, #c-pay")) {
+      cleanStaleRazorpay();
+    }
+  }, true);
 })();
 </script>
-<!--RZP-MOBILE-FIX-END-->
+<!--RZP-CLEANUP-END-->
 </body>
 </html>
 
