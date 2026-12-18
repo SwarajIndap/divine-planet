@@ -10586,6 +10586,7 @@ body:not(.dp-sr-unlocked) .dp-sr-fab::before {
 
 
 
+
 <!--RASHI-LUCKY-START-->
 <style>
 .dp-lucky-row {
@@ -10624,50 +10625,43 @@ body:not(.dp-sr-unlocked) .dp-sr-fab::before {
 (function(){
   var SIGNS = ["Aries","Taurus","Gemini","Cancer","Leo","Virgo","Libra","Scorpio","Sagittarius","Capricorn","Aquarius","Pisces"];
 
+  // 12 completely separate colours — rotated daily so NO two Rashis share the same colour
   var COLOURS = [
     ["Red", "#e53935"],
-    ["White", "#f5f5f5"],
+    ["Cream White", "#f5f0e1"],
     ["Emerald Green", "#2e7d32"],
     ["Pearl Silver", "#cfd8dc"],
-    ["Gold", "#f5c25b"],
+    ["Royal Gold", "#f5c25b"],
     ["Olive Green", "#8bc34a"],
-    ["Pink", "#f48fb1"],
-    ["Maroon", "#8e2430"],
-    ["Yellow", "#fdd835"],
-    ["Royal Blue", "#1e88e5"],
+    ["Rose Pink", "#f48fb1"],
+    ["Deep Maroon", "#8e2430"],
+    ["Turmeric Yellow", "#fdd835"],
+    ["Navy Blue", "#1e88e5"],
     ["Turquoise", "#26c6da"],
     ["Lavender", "#b39ddb"]
   ];
 
-  var NUMBERS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
+  // 12 completely separate numbers — rotated daily so NO two Rashis share the same number
+  var NUMS = [9, 6, 5, 2, 1, 4, 7, 8, 3, 11, 12, 10];
 
-  function seededShuffle(arr, seed){
-    var copy = arr.slice();
-    var s = seed >>> 0;
-    for (var i = copy.length - 1; i > 0; i--) {
-      s = (Math.imul(1664525, s) + 1013904223) >>> 0;
-      var j = s % (i + 1);
-      var tmp = copy[i];
-      copy[i] = copy[j];
-      copy[j] = tmp;
-    }
-    return copy;
-  }
+  var lastClickedSignIdx = -1;
 
   function getLucky(signIdx){
     var now = new Date();
-    var daySeed = now.getFullYear() * 10000 + (now.getMonth() + 1) * 100 + now.getDate();
-    var dailyColours = seededShuffle(COLOURS, daySeed * 31 + 17);
-    var dailyNumbers = seededShuffle(NUMBERS, daySeed * 97 + 53);
-    var color = dailyColours[signIdx];
-    var num = dailyNumbers[signIdx];
-    return { num: num, colorName: color[0], colorHex: color[1], seed: daySeed };
+    var dayNum = Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86400000);
+    var c = COLOURS[(signIdx + dayNum) % 12];
+    var n = NUMS[(signIdx + dayNum) % 12];
+    return { num: n, colorName: c[0], colorHex: c[1] };
   }
 
-  function findSignIdx(txt){
+  function detectSignFromCard(card){
+    // 1. Check the card's very first word (e.g. "Aries Go gently", "Leo Go gently", "Sagittarius Go gently")
+    var txt = (card.innerText || card.textContent || "").trim();
     for (var i = 0; i < SIGNS.length; i++) {
-      if (new RegExp("\\b" + SIGNS[i] + "\\b", "i").test(txt)) return i;
+      if (new RegExp("^" + SIGNS[i] + "\\b", "i").test(txt)) return i;
     }
+    // 2. Fallback: check last clicked Rashi button
+    if (lastClickedSignIdx >= 0 && lastClickedSignIdx <= 11) return lastClickedSignIdx;
     return -1;
   }
 
@@ -10675,45 +10669,71 @@ body:not(.dp-sr-unlocked) .dp-sr-fab::before {
     var root = document.getElementById("sx-box") || document.body;
     if (!root) return;
 
-    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null, false);
-    var node;
-    while ((node = walker.nextNode())) {
-      if (/Moon is in house \d+/i.test(node.nodeValue || "")) {
-        var lineEl = node.parentElement;
-        if (!lineEl) continue;
-
-        // Use the reading card right above the "Moon is in house" line
-        var card = lineEl.parentElement || lineEl;
-        if (!card || /General guidance from the Moon/i.test(card.textContent || "")) {
-          card = lineEl;
+    var hr = root.querySelector("#sx-hr");
+    var card = null;
+    if (hr && hr.textContent && /Moon is in house/i.test(hr.textContent)) {
+      card = hr.firstElementChild || hr;
+    } else {
+      var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null, false);
+      var node;
+      while ((node = walker.nextNode())) {
+        if (/Moon is in house \d+/i.test(node.nodeValue || "")) {
+          card = node.parentElement;
+          while (card && card !== root && card !== document.body) {
+            if (card.parentElement === root || card.id === "sx-hr") break;
+            var t = (card.innerText || card.textContent || "").trim();
+            if (/^(Aries|Taurus|Gemini|Cancer|Leo|Virgo|Libra|Scorpio|Sagittarius|Capricorn|Aquarius|Pisces)\b/i.test(t) &&
+                !/General guidance from the Moon/i.test(t)) {
+              break;
+            }
+            card = card.parentElement;
+          }
+          break;
         }
-
-        var idx = findSignIdx(card.textContent || "");
-        if (idx < 0) idx = findSignIdx(root.textContent || "");
-        if (idx < 0) continue;
-
-        var lk = getLucky(idx);
-        var key = lk.seed + "-" + idx;
-
-        var existing = document.querySelector(".dp-lucky-row");
-        if (existing && existing.getAttribute("data-key") === key && existing.parentElement === card) return;
-        document.querySelectorAll(".dp-lucky-row").forEach(function(r){ r.remove(); });
-
-        var row = document.createElement("div");
-        row.className = "dp-lucky-row notranslate";
-        row.setAttribute("translate", "no");
-        row.setAttribute("data-key", key);
-        row.innerHTML =
-          '<div class="dp-lucky-pill">Lucky Number: <b>' + lk.num + '</b></div>' +
-          '<div class="dp-lucky-pill">Lucky Colour: <span class="dp-lucky-dot" style="background:' + lk.colorHex + '"></span><b>' + lk.colorName + '</b></div>';
-        card.appendChild(row);
-        return;
       }
     }
+
+    if (!card || card === root || card === document.body) return;
+
+    var idx = detectSignFromCard(card);
+    if (idx < 0) return;
+
+    var existing = root.querySelector(".dp-lucky-row");
+    if (existing && existing.parentElement === card && existing.getAttribute("data-sign") === String(idx)) return;
+    if (existing) root.querySelectorAll(".dp-lucky-row").forEach(function(r){ r.remove(); });
+
+    var lk = getLucky(idx);
+    var row = document.createElement("div");
+    row.className = "dp-lucky-row notranslate";
+    row.setAttribute("translate", "no");
+    row.setAttribute("data-sign", String(idx));
+    row.innerHTML =
+      '<div class="dp-lucky-pill">Lucky Number: <b>' + lk.num + '</b></div>' +
+      '<div class="dp-lucky-pill">Lucky Colour: <span class="dp-lucky-dot" style="background:' + lk.colorHex + '"></span><b>' + lk.colorName + '</b></div>';
+    card.appendChild(row);
   }
 
+  document.addEventListener("click", function(e){
+    var btn = e.target && e.target.closest(".sx-sign, .dh-sign-btn");
+    if (btn) {
+      var di = btn.getAttribute("data-i") || btn.getAttribute("data-ridx");
+      if (di !== null && di !== "") {
+        lastClickedSignIdx = parseInt(di, 10);
+      } else {
+        var bTxt = (btn.innerText || btn.textContent || "").trim();
+        for (var i = 0; i < SIGNS.length; i++) {
+          if (new RegExp("\\b" + SIGNS[i] + "\\b", "i").test(bTxt)) {
+            lastClickedSignIdx = i;
+            break;
+          }
+        }
+      }
+    }
+    setTimeout(injectLucky, 40);
+    setTimeout(injectLucky, 160);
+  }, true);
+
   setInterval(injectLucky, 250);
-  document.addEventListener("click", function(){ setTimeout(injectLucky, 50); }, true);
 })();
 </script>
 <!--RASHI-LUCKY-END-->
