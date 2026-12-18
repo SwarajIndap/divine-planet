@@ -1447,7 +1447,7 @@ $("#c-vid-buy").onclick = async () => {
           tkUI(TK.get() ? "ready" : "none");
           out.innerHTML = `Payment verified \u2713<br>Payment ID: <b>${esc(v.payment_id)}</b><br>` + (v.ticket ? "Your ticket is ready. Press Start video call." : "Keep this Payment ID and contact the astrologer.");
         } catch(e){ out.textContent = e.message; } }}).open();
-  } catch(e){ out.textContent = e.message; } finally { $("#c-vid-buy").disabled = false; }
+  } catch(e){ out.innerHTML = esc(e.message) + '<br><small>Try opening in Chrome/Safari or book on <a href="' + $("#c-wa").href + '" target="_blank" rel="noopener noreferrer" style="color:var(--accent)">WhatsApp</a>.</small>'; } finally { $("#c-vid-buy").disabled = false; }
 };
 $("#c-vid").onclick = async () => {
   const out = $("#c-vid-out"); out.style.display = "block"; out.textContent = "Creating room\u2026";
