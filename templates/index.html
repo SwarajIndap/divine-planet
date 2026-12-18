@@ -10913,14 +10913,25 @@ body:not(.dp-sr-unlocked) .dp-sr-fab::before {
   font-family: Georgia, "Noto Sans Devanagari", serif;
 }
 #dp-rk-close {
-  background: transparent;
-  border: 1px solid rgba(245, 194, 91, 0.35);
-  color: #f7cf78;
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  font-size: 16px;
-  cursor: pointer;
+  background: transparent !important;
+  border: 1px solid rgba(245, 194, 91, 0.45) !important;
+  color: #f7cf78 !important;
+  width: 32px !important;
+  height: 32px !important;
+  min-width: 32px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border-radius: 50% !important;
+  font-size: 20px !important;
+  line-height: 1 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  cursor: pointer !important;
+  flex-shrink: 0 !important;
+}
+#dp-rk-close:hover {
+  background: rgba(245, 194, 91, 0.14) !important;
 }
 .dp-rk-controls {
   display: flex;
