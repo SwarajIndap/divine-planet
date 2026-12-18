@@ -10175,29 +10175,63 @@ body:not(.dp-sr-unlocked) .dp-sr-fab::before {
 <!--RZP-DISMISS-FIX-END-->
 
 
+
 <!--SVG-NOFLICKER-START-->
 <script>
 (function(){
-  function lockSvg(svg){
-    if (!svg || !svg.setAttribute) return;
+  var MAP = {
+    "Asc": "लग्न", "ASC": "लग्न", "Lagna": "लग्न",
+    "Su": "सू", "Mo": "चं", "Ma": "मं", "Me": "बु",
+    "Ju": "गु", "Ve": "शु", "Sa": "श", "Ra": "रा", "Ke": "के"
+  };
+  var RX = /\b(Asc|ASC|Lagna|Su|Mo|Ma|Me|Ju|Ve|Sa|Ra|Ke)(R)?(?=\s|R|\d|°|\)|$)/g;
+
+  function getLang(){
+    var el = document.getElementById("lang");
+    var v = el ? (el.value || "").toLowerCase() : "";
+    if (!v) { try { v = (localStorage.getItem("lang") || "").toLowerCase(); } catch(e){} }
+    if (v === "mr" || v === "marathi") return "mr";
+    if (v === "hi" || v === "hindi") return "hi";
+    return "en";
+  }
+
+  function translateSvg(svg){
+    if (!svg || !svg.querySelectorAll) return;
     svg.setAttribute("translate", "no");
     svg.classList.add("notranslate");
+
+    var lang = getLang();
+    if (lang !== "hi" && lang !== "mr") return;
+
+    svg.querySelectorAll("text, tspan").forEach(function(el){
+      for (var i = 0; i < el.childNodes.length; i++) {
+        var node = el.childNodes[i];
+        if (node.nodeType !== 3) continue;
+        var raw = node.nodeValue;
+        if (!raw || !raw.trim()) continue;
+        var next = raw.replace(RX, function(_, p, r){
+          return (MAP[p] || p) + (r ? "R" : "");
+        });
+        if (next !== raw) node.nodeValue = next;
+      }
+      if ((el.textContent || "").trim() === "R") {
+        el.setAttribute("dx", "2");
+        el.setAttribute("font-size", "9");
+        el.setAttribute("fill", "#f5c25b");
+      }
+    });
   }
 
   function scanSvgs(root){
     var scope = root || document;
     if (scope.tagName && scope.tagName.toLowerCase() === "svg") {
-      lockSvg(scope);
+      translateSvg(scope);
       return;
     }
     if (scope.querySelectorAll) {
-      scope.querySelectorAll("svg").forEach(lockSvg);
+      scope.querySelectorAll("svg").forEach(translateSvg);
     }
   }
-
-  scanSvgs(document);
-  document.addEventListener("DOMContentLoaded", function(){ scanSvgs(document); });
-  window.addEventListener("load", function(){ scanSvgs(document); });
 
   new MutationObserver(function(muts){
     for (var i = 0; i < muts.length; i++) {
@@ -10212,6 +10246,21 @@ body:not(.dp-sr-unlocked) .dp-sr-fab::before {
       }
     }
   }).observe(document.documentElement, { childList: true, subtree: true });
+
+  document.addEventListener("change", function(e){
+    if (e.target && e.target.id === "lang") {
+      setTimeout(function(){ scanSvgs(document); }, 50);
+      setTimeout(function(){ scanSvgs(document); }, 400);
+    }
+  });
+  document.addEventListener("click", function(e){
+    if (e.target && e.target.closest("#go, #tabs button")) {
+      setTimeout(function(){ scanSvgs(document); }, 300);
+      setTimeout(function(){ scanSvgs(document); }, 1000);
+      setTimeout(function(){ scanSvgs(document); }, 2500);
+    }
+  });
+  window.addEventListener("load", function(){ setTimeout(function(){ scanSvgs(document); }, 300); });
 })();
 </script>
 <!--SVG-NOFLICKER-END-->
