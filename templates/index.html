@@ -10584,6 +10584,7 @@ body:not(.dp-sr-unlocked) .dp-sr-fab::before {
 
 
 
+
 <!--RASHI-LUCKY-START-->
 <style>
 .dp-lucky-row {
@@ -10621,31 +10622,45 @@ body:not(.dp-sr-unlocked) .dp-sr-fab::before {
 <script>
 (function(){
   var SIGNS = ["Aries","Taurus","Gemini","Cancer","Leo","Virgo","Libra","Scorpio","Sagittarius","Capricorn","Aquarius","Pisces"];
-  var SIGN_COLOURS = [
-    [["Red","#e53935"],["Coral","#ff7043"],["Maroon","#8e2430"],["White","#f5f5f5"],["Saffron","#ff9800"],["Crimson","#c62828"],["Gold","#f5c25b"]],
-    [["White","#f5f5f5"],["Pink","#f48fb1"],["Cream","#fff3cd"],["Silver","#cfd8dc"],["Light Green","#81c784"],["Sky Blue","#64b5f6"],["Ivory","#fffff0"]],
-    [["Green","#43a047"],["Mint","#69f0ae"],["Yellow","#fdd835"],["Light Blue","#4fc3f7"],["Emerald","#2e7d32"],["Silver","#cfd8dc"],["White","#f5f5f5"]],
-    [["White","#f5f5f5"],["Pearl","#eceff1"],["Silver","#cfd8dc"],["Cream","#fff3cd"],["Light Blue","#64b5f6"],["Yellow","#fdd835"],["Sea Green","#26a69a"]],
-    [["Gold","#f5c25b"],["Orange","#fb8c00"],["Saffron","#ff9800"],["Amber","#ffb300"],["Ruby Red","#d32f2f"],["Copper","#d87a4a"],["Yellow","#fdd835"]],
-    [["Green","#43a047"],["Olive","#9ccc65"],["Light Blue","#4fc3f7"],["White","#f5f5f5"],["Beige","#e6d5b8"],["Emerald","#2e7d32"],["Cream","#fff3cd"]],
-    [["Pink","#f48fb1"],["White","#f5f5f5"],["Light Blue","#64b5f6"],["Lavender","#b39ddb"],["Silver","#cfd8dc"],["Cream","#fff3cd"],["Rose","#ec407a"]],
-    [["Maroon","#8e2430"],["Deep Red","#b71c1c"],["Rust","#bf360c"],["Coral","#ff7043"],["Orange","#fb8c00"],["White","#f5f5f5"],["Gold","#f5c25b"]],
-    [["Yellow","#fdd835"],["Saffron","#ff9800"],["Gold","#f5c25b"],["Purple","#9c27b0"],["Orange","#fb8c00"],["Turquoise","#26c6da"],["Cream","#fff3cd"]],
-    [["Navy Blue","#283593"],["Charcoal","#546e7a"],["Dark Green","#2e7d32"],["Royal Blue","#1e88e5"],["Brown","#8d6e63"],["Grey","#90a4ae"],["Silver","#cfd8dc"]],
-    [["Royal Blue","#1e88e5"],["Electric Blue","#29b6f6"],["Turquoise","#26c6da"],["Violet","#7e57c2"],["Teal","#00897b"],["Silver","#cfd8dc"],["Grey","#90a4ae"]],
-    [["Yellow","#fdd835"],["Sea Green","#26a69a"],["Gold","#f5c25b"],["Lavender","#b39ddb"],["Aqua","#4dd0e1"],["Peach","#ffab91"],["Cream","#fff3cd"]]
+
+  var COLOURS = [
+    ["Red", "#e53935"],
+    ["White", "#f5f5f5"],
+    ["Emerald Green", "#2e7d32"],
+    ["Pearl Silver", "#cfd8dc"],
+    ["Gold", "#f5c25b"],
+    ["Olive Green", "#8bc34a"],
+    ["Pink", "#f48fb1"],
+    ["Maroon", "#8e2430"],
+    ["Yellow", "#fdd835"],
+    ["Royal Blue", "#1e88e5"],
+    ["Turquoise", "#26c6da"],
+    ["Lavender", "#b39ddb"]
   ];
-  var SIGN_BASE_NUM = [9, 6, 5, 2, 1, 5, 6, 9, 3, 8, 8, 3];
+
+  var NUMBERS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
+
+  function seededShuffle(arr, seed){
+    var copy = arr.slice();
+    var s = seed >>> 0;
+    for (var i = copy.length - 1; i > 0; i--) {
+      s = (Math.imul(1664525, s) + 1013904223) >>> 0;
+      var j = s % (i + 1);
+      var tmp = copy[i];
+      copy[i] = copy[j];
+      copy[j] = tmp;
+    }
+    return copy;
+  }
 
   function getLucky(signIdx){
     var now = new Date();
-    var seed = now.getFullYear() * 10000 + (now.getMonth() + 1) * 100 + now.getDate();
-    var dow = now.getDay();
-    var arr = SIGN_COLOURS[signIdx] || SIGN_COLOURS[0];
-    var color = arr[(seed + dow + signIdx) % arr.length];
-    var base = SIGN_BASE_NUM[signIdx] || 1;
-    var num = ((base + seed + signIdx * 3) % 9) + 1;
-    return { num: num, colorName: color[0], colorHex: color[1] };
+    var daySeed = now.getFullYear() * 10000 + (now.getMonth() + 1) * 100 + now.getDate();
+    var dailyColours = seededShuffle(COLOURS, daySeed * 31 + 17);
+    var dailyNumbers = seededShuffle(NUMBERS, daySeed * 97 + 53);
+    var color = dailyColours[signIdx];
+    var num = dailyNumbers[signIdx];
+    return { num: num, colorName: color[0], colorHex: color[1], seed: daySeed };
   }
 
   function findSignIdx(txt){
@@ -10658,31 +10673,36 @@ body:not(.dp-sr-unlocked) .dp-sr-fab::before {
   function injectLucky(){
     var root = document.getElementById("sx-box") || document.body;
     if (!root) return;
+
     var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null, false);
     var node;
     while ((node = walker.nextNode())) {
       if (/Moon is in house \d+/i.test(node.nodeValue || "")) {
-        // Walk up to the reading card container (contains sign name + Moon is in house, but no 12-sign buttons)
         var card = node.parentElement;
         while (card && card !== root && card !== document.body) {
-          var cTxt = card.textContent || "";
-          if (findSignIdx(cTxt) >= 0) break;
+          if (card.parentElement === root) break;
+          var pTxt = card.textContent || "";
+          if (findSignIdx(pTxt) >= 0 && !/General guidance from the Moon/i.test(pTxt)) break;
           card = card.parentElement;
         }
-        if (!card || card === document.body) continue;
+        if (!card || card === root || card === document.body) continue;
 
         var idx = findSignIdx(card.textContent || "");
         if (idx < 0) continue;
 
-        var existing = card.querySelector(".dp-lucky-row");
-        if (existing && existing.getAttribute("data-sign") === String(idx)) return;
-        if (existing) existing.remove();
-
         var lk = getLucky(idx);
+        var key = lk.seed + "-" + idx;
+
+        root.querySelectorAll(".dp-lucky-row").forEach(function(r){
+          if (r.parentElement !== card || r.getAttribute("data-key") !== key) r.remove();
+        });
+
+        if (card.querySelector(".dp-lucky-row")) return;
+
         var row = document.createElement("div");
         row.className = "dp-lucky-row notranslate";
         row.setAttribute("translate", "no");
-        row.setAttribute("data-sign", String(idx));
+        row.setAttribute("data-key", key);
         row.innerHTML =
           '<div class="dp-lucky-pill">Lucky Number: <b>' + lk.num + '</b></div>' +
           '<div class="dp-lucky-pill">Lucky Colour: <span class="dp-lucky-dot" style="background:' + lk.colorHex + '"></span><b>' + lk.colorName + '</b></div>';
