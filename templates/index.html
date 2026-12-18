@@ -10871,6 +10871,286 @@ body:not(.dp-sr-unlocked) .dp-sr-fab::before {
 })();
 </script>
 <!--PARA-FIX-END-->
+
+<!--RAHU-KAAL-TOOL-START-->
+<style>
+#dp-rk-modal {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 2147483630 !important;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(3, 6, 16, 0.78);
+}
+#dp-rk-modal.on {
+  display: flex;
+}
+#dp-rk-box {
+  width: 100%;
+  max-width: 520px;
+  background: linear-gradient(165deg, #101532 0%, #090c1e 100%);
+  border: 1px solid rgba(245, 194, 91, 0.42);
+  border-radius: 18px;
+  padding: 20px 22px;
+  box-shadow: 0 22px 60px rgba(0, 0, 0, 0.62);
+  color: #f4efe6;
+  font-family: "Noto Sans Devanagari", system-ui, sans-serif;
+}
+#dp-rk-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(245, 194, 91, 0.22);
+}
+#dp-rk-head h3 {
+  margin: 0;
+  font-size: 20px;
+  color: #f7cf78;
+  font-family: Georgia, "Noto Sans Devanagari", serif;
+}
+#dp-rk-close {
+  background: transparent;
+  border: 1px solid rgba(245, 194, 91, 0.35);
+  color: #f7cf78;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  font-size: 16px;
+  cursor: pointer;
+}
+.dp-rk-controls {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 14px;
+}
+.dp-rk-controls input[type="date"] {
+  flex: 1;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(245, 194, 91, 0.32);
+  color: #f8e3b0;
+  border-radius: 10px;
+  padding: 8px 12px;
+  font-size: 14px;
+}
+.dp-rk-card {
+  background: rgba(245, 194, 91, 0.08);
+  border: 1px solid rgba(245, 194, 91, 0.28);
+  border-radius: 12px;
+  padding: 12px 14px;
+  margin-bottom: 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+.dp-rk-card.rahu {
+  background: rgba(224, 83, 68, 0.14);
+  border-color: rgba(244, 114, 94, 0.55);
+}
+.dp-rk-card b {
+  color: #ffd573;
+  font-size: 15px;
+}
+.dp-rk-card.rahu b {
+  color: #ff9c91;
+}
+.dp-rk-time {
+  font-size: 15px;
+  font-weight: 700;
+  color: #fff;
+  white-space: nowrap;
+}
+.dp-rk-meta {
+  font-size: 12.5px;
+  color: rgba(238, 232, 220, 0.72);
+  line-height: 1.5;
+  margin-top: 8px;
+}
+</style>
+<script>
+(function(){
+  // Vedic daytime 8-part indices (1-based) by weekday (0=Sun ... 6=Sat)
+  var RAHU_PART = [8, 2, 7, 5, 6, 4, 3];
+  var YAMA_PART = [5, 4, 3, 2, 1, 7, 6];
+  var GULIKA_PART = [7, 6, 5, 4, 3, 2, 1];
+
+  var LABELS = {
+    en: {
+      btn: "Rahu Kaal",
+      title: "Rahu Kaal & Daily Timings",
+      rahu: "Rahu Kaal",
+      rahuSub: "Avoid starting new auspicious work",
+      yama: "Yamagandam",
+      yamaSub: "Avoid important beginnings",
+      gulika: "Gulika Kaal",
+      gulikaSub: "Neutral to supportive for repeated tasks",
+      note: "Estimated for your active location (defaults to Mumbai/Thane, IST) using 8-part daytime division from sunrise to sunset."
+    },
+    hi: {
+      btn: "राहुकाल",
+      title: "राहुकाल और दैनिक मुहूर्त",
+      rahu: "राहुकाल",
+      rahuSub: "नया शुभ कार्य शुरू करने से बचें",
+      yama: "यमगण्डम्",
+      yamaSub: "महत्वपूर्ण शुरुआत से बचें",
+      gulika: "गुलिक काल",
+      gulikaSub: "दोहराए जाने वाले कार्यों के लिए सामान्य",
+      note: "सूर्योदय से सूर्यास्त के 8 भागों के आधार पर (स्थान न चुनने पर मुंबई/ठाणे, IST माना गया)।"
+    },
+    mr: {
+      btn: "राहूकाळ",
+      title: "राहूकाळ आणि दैनिक वेळा",
+      rahu: "राहूकाळ",
+      rahuSub: "नवीन शुभ कार्य सुरू करणे टाळा",
+      yama: "यमगंडम",
+      yamaSub: "महत्त्वाची सुरुवात टाळा",
+      gulika: "गुलिक काळ",
+      gulikaSub: "नेहमीच्या कामांसाठी साधारण/अनुकूल",
+      note: "सूर्योदय ते सूर्यास्त 8 भागांवर आधारित (ठिकाण निवडले नसल्यास मुंबई/ठाणे, IST गृहीत धरले)."
+    }
+  };
+
+  function getLang(){
+    var el = document.getElementById("lang");
+    var v = el ? (el.value || "").toLowerCase() : "en";
+    if (v === "mr" || v === "marathi") return "mr";
+    if (v === "hi" || v === "hindi") return "hi";
+    try {
+      var ls = (localStorage.getItem("lang") || "").toLowerCase();
+      if (ls === "mr" || ls === "hi") return ls;
+    } catch(e){}
+    return "en";
+  }
+
+  // Approximate sunrise & sunset (minutes from midnight, local standard time)
+  function calcSunTimes(dateObj, lat, lon, tzOffsetMin){
+    var start = new Date(dateObj.getFullYear(), 0, 0);
+    var dayOfYear = Math.floor((dateObj - start) / 86400000);
+    var rad = Math.PI / 180;
+    var g = (2 * Math.PI / 365) * (dayOfYear - 1);
+    var eqtime = 229.18 * (0.000075 + 0.001868 * Math.cos(g) - 0.032077 * Math.sin(g)
+               - 0.014615 * Math.cos(2 * g) - 0.040849 * Math.sin(2 * g));
+    var decl = 0.006918 - 0.399912 * Math.cos(g) + 0.070257 * Math.sin(g)
+             - 0.006758 * Math.cos(2 * g) + 0.000907 * Math.sin(2 * g)
+             - 0.002697 * Math.cos(3 * g) + 0.00148 * Math.sin(3 * g);
+    var cosHa = (Math.cos(90.833 * rad) / (Math.cos(lat * rad) * Math.cos(decl))) - Math.tan(lat * rad) * Math.tan(decl);
+    cosHa = Math.max(-1, Math.min(1, cosHa));
+    var haDeg = Math.acos(cosHa) / rad;
+    var solarNoon = 720 - 4 * lon - eqtime + tzOffsetMin;
+    return {
+      sunrise: solarNoon - haDeg * 4,
+      sunset: solarNoon + haDeg * 4
+    };
+  }
+
+  function fmtTime(mins){
+    var m = Math.round(((mins % 1440) + 1440) % 1440);
+    var h24 = Math.floor(m / 60);
+    var mm = String(m % 60).padStart(2, "0");
+    var ap = h24 >= 12 ? "PM" : "AM";
+    var h12 = h24 % 12 || 12;
+    return h12 + ":" + mm + " " + ap;
+  }
+
+  function getSlotRange(sr, ss, part1Based){
+    var seg = (ss - sr) / 8;
+    var s = sr + seg * (part1Based - 1);
+    var e = s + seg;
+    return fmtTime(s) + " – " + fmtTime(e);
+  }
+
+  function renderRahuModal(dateStr){
+    var lang = getLang();
+    var L = LABELS[lang] || LABELS.en;
+    var parts = (dateStr || "").split("-");
+    var dObj = parts.length === 3
+      ? new Date(+parts[0], +parts[1] - 1, +parts[2])
+      : new Date();
+
+    var lat = parseFloat((document.getElementById("b-lat") || {}).value || "");
+    var lon = parseFloat((document.getElementById("b-lon") || {}).value || "");
+    if (isNaN(lat) || isNaN(lon)) { lat = 19.2183; lon = 72.9781; }
+    var sun = calcSunTimes(dObj, lat, lon, 330);
+    var wd = dObj.getDay();
+
+    var body = document.getElementById("dp-rk-body");
+    if (!body) return;
+    body.innerHTML =
+      '<div class="dp-rk-card rahu"><div><b>' + L.rahu + '</b><div style="font-size:12px;opacity:.82">' + L.rahuSub + '</div></div>' +
+        '<div class="dp-rk-time">' + getSlotRange(sun.sunrise, sun.sunset, RAHU_PART[wd]) + '</div></div>' +
+      '<div class="dp-rk-card"><div><b>' + L.yama + '</b><div style="font-size:12px;opacity:.82">' + L.yamaSub + '</div></div>' +
+        '<div class="dp-rk-time">' + getSlotRange(sun.sunrise, sun.sunset, YAMA_PART[wd]) + '</div></div>' +
+      '<div class="dp-rk-card"><div><b>' + L.gulika + '</b><div style="font-size:12px;opacity:.82">' + L.gulikaSub + '</div></div>' +
+        '<div class="dp-rk-time">' + getSlotRange(sun.sunrise, sun.sunset, GULIKA_PART[wd]) + '</div></div>' +
+      '<div class="dp-rk-meta">Sunrise: ' + fmtTime(sun.sunrise) + ' &nbsp;|&nbsp; Sunset: ' + fmtTime(sun.sunset) + '<br>' + L.note + '</div>';
+  }
+
+  function openRahuModal(){
+    var m = document.getElementById("dp-rk-modal");
+    var L = LABELS[getLang()] || LABELS.en;
+    if (!m) {
+      m = document.createElement("div");
+      m.id = "dp-rk-modal";
+      m.className = "notranslate";
+      m.setAttribute("translate", "no");
+      m.innerHTML =
+        '<div id="dp-rk-box">' +
+          '<div id="dp-rk-head"><h3 id="dp-rk-title">' + L.title + '</h3><button id="dp-rk-close" type="button">&times;</button></div>' +
+          '<div class="dp-rk-controls"><input type="date" id="dp-rk-date"></div>' +
+          '<div id="dp-rk-body"></div>' +
+        '</div>';
+      document.body.appendChild(m);
+      m.addEventListener("click", function(e){
+        if (e.target === m || e.target.id === "dp-rk-close") m.classList.remove("on");
+      });
+      document.getElementById("dp-rk-date").addEventListener("change", function(e){
+        renderRahuModal(e.target.value);
+      });
+    } else {
+      document.getElementById("dp-rk-title").textContent = L.title;
+    }
+
+    var inp = document.getElementById("dp-rk-date");
+    if (!inp.value) {
+      var now = new Date();
+      inp.value = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0") + "-" + String(now.getDate()).padStart(2, "0");
+    }
+    renderRahuModal(inp.value);
+    m.classList.add("on");
+  }
+
+  function ensureMenuButton(){
+    var menu = document.getElementById("sx-menu");
+    if (!menu) return;
+    var L = LABELS[getLang()] || LABELS.en;
+    var btn = document.getElementById("sx-rahu-kaal-btn");
+    if (!btn) {
+      btn = document.createElement("button");
+      btn.id = "sx-rahu-kaal-btn";
+      btn.type = "button";
+      btn.className = "notranslate";
+      btn.setAttribute("translate", "no");
+      btn.textContent = L.btn;
+      btn.addEventListener("click", openRahuModal);
+      menu.appendChild(btn);
+    } else {
+      btn.textContent = L.btn;
+    }
+  }
+
+  document.addEventListener("DOMContentLoaded", ensureMenuButton);
+  document.addEventListener("change", function(e){
+    if (e.target && e.target.id === "lang") setTimeout(ensureMenuButton, 80);
+  }, true);
+  setTimeout(ensureMenuButton, 500);
+})();
+</script>
+<!--RAHU-KAAL-TOOL-END-->
 </body>
 </html>
 
