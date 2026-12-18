@@ -10108,64 +10108,6 @@ body:not(.dp-sr-unlocked) .dp-sr-fab::before {
 </script>
 <!--SR-ADMIN-LOCK-END-->
 
-<!--RZP-DISMISS-FIX-START-->
-<script>
-(function () {
-  function clearStuckRazorpay() {
-    document.querySelectorAll(".razorpay-container, .razorpay-backdrop").forEach(function (el) {
-      el.remove();
-    });
-    document.body.style.overflow = "";
-    document.documentElement.style.overflow = "";
-  }
-
-  // Safely wrap Razorpay options to auto-cleanup on cancel/dismiss
-  var origRazorpay = window.Razorpay;
-  function wrapRazorpay(Rzp) {
-    if (!Rzp || Rzp._dpWrapped) return Rzp;
-    var Wrapped = function (options) {
-      options = options || {};
-      options.modal = options.modal || {};
-      var userOnDismiss = options.modal.ondismiss;
-      options.modal.ondismiss = function () {
-        clearStuckRazorpay();
-        if (typeof userOnDismiss === "function") userOnDismiss();
-      };
-      var instance = new Rzp(options);
-      instance.on("payment.failed", function () {
-        // Keep instance usable for retry; cleanup happens when modal closes
-      });
-      return instance;
-    };
-    Wrapped.prototype = Rzp.prototype;
-    Wrapped._dpWrapped = true;
-    return Wrapped;
-  }
-
-  if (origRazorpay) {
-    window.Razorpay = wrapRazorpay(origRazorpay);
-  } else {
-    var _rzp = undefined;
-    Object.defineProperty(window, "Razorpay", {
-      configurable: true,
-      get: function () { return _rzp; },
-      set: function (val) { _rzp = wrapRazorpay(val); }
-    });
-  }
-
-  // Fallback: if user clicks the dark backdrop outside the white box or presses Esc
-  document.addEventListener("keydown", function (e) {
-    if (e.key === "Escape") {
-      setTimeout(clearStuckRazorpay, 150);
-    }
-  });
-})();
-</script>
-<!--RZP-DISMISS-FIX-END-->
-
-
-
-
 <!--SVG-NOFLICKER-START-->
 <script>
 (function(){
