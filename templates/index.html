@@ -614,6 +614,39 @@ svg {
 </script>
 <!--PERF-BOOST-END-->
 
+
+<!--MOBILE-RAZORPAY-FIX-START-->
+<style>
+@media (max-width: 768px) {
+  .razorpay-container {
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100vw !important;
+    height: 100dvh !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: rgba(0, 0, 0, 0.72) !important;
+    z-index: 2147483647 !important;
+  }
+  .razorpay-container > iframe,
+  iframe.razorpay-checkout-frame {
+    position: fixed !important;
+    inset: 0 !important;
+    top: 0 !important;
+    left: 0 !important;
+    width: 100vw !important;
+    height: 100dvh !important;
+    max-height: 100dvh !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    transform: none !important;
+    background: transparent !important;
+  }
+}
+</style>
+<!--MOBILE-RAZORPAY-FIX-END-->
 </head>
 <body>
 <!--PREMI-START-->
@@ -697,7 +730,6 @@ svg {
 }
 
 </style>
-<div id="px-intro"><div class="t">Divine Planet</div><div class="l"></div></div>
 <script>try{var __i=document.getElementById('px-intro');if(sessionStorage.getItem('pxi')){__i.remove()}else{sessionStorage.setItem('pxi','1')}}catch(e){}</script>
 <!--PREMI-END-->
 <div id="galaxy" aria-hidden="true"><canvas id="galaxy-canvas"></canvas></div>
@@ -9698,69 +9730,6 @@ html body #dp-left-drawer .dp-drawer-close svg {
 </script>
 <!--DAILY-HOROSCOPE-TAB-END-->
 
-<!--RZP-FIX-START-->
-<style>
-.razorpay-container,
-body > .razorpay-container {
-  position: fixed !important;
-  inset: 0 !important;
-  top: 0 !important;
-  left: 0 !important;
-  width: 100vw !important;
-  height: 100vh !important;
-  max-height: none !important;
-  z-index: 2147483647 !important;
-  overflow: auto !important;
-  display: block !important;
-  background: rgba(0, 0, 0, 0.65) !important;
-  transform: none !important;
-  filter: none !important;
-  backdrop-filter: none !important;
-}
-.razorpay-container iframe,
-.razorpay-checkout-frame,
-iframe[src*="razorpay"] {
-  position: fixed !important;
-  top: 50% !important;
-  left: 50% !important;
-  transform: translate(-50%, -50%) !important;
-  width: min(440px, 95vw) !important;
-  height: min(640px, 92vh) !important;
-  max-height: 92vh !important;
-  z-index: 2147483647 !important;
-  border-radius: 14px !important;
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65) !important;
-  background: #ffffff !important;
-}
-</style>
-<script>
-(function(){
-  // Ensure Razorpay's container is always a direct child of <body>
-  // so no parent transform/filter/overflow rule can clip or push it up
-  function liftRazorpay(){
-    var rzp = document.querySelectorAll(".razorpay-container");
-    for (var i = 0; i < rzp.length; i++) {
-      if (rzp[i].parentElement !== document.body) {
-        document.body.appendChild(rzp[i]);
-      }
-      rzp[i].style.setProperty("position", "fixed", "important");
-      rzp[i].style.setProperty("top", "0", "important");
-      rzp[i].style.setProperty("left", "0", "important");
-      rzp[i].style.setProperty("width", "100vw", "important");
-      rzp[i].style.setProperty("height", "100vh", "important");
-      rzp[i].style.setProperty("z-index", "2147483647", "important");
-    }
-  }
-  new MutationObserver(liftRazorpay).observe(document.documentElement, {
-    childList: true,
-    subtree: true
-  });
-})();
-</script>
-<!--RZP-FIX-END-->
-
-
-
 <!--AMAZON-SHOWROOM-START-->
 <style>
 html body > #dp-sr-overlay {
@@ -11125,104 +11094,6 @@ body:not(.dp-sr-unlocked) .dp-sr-fab::before {
 </script>
 <!--RAHU-KAAL-TOOL-END-->
 
-<!--MOBILE-RAZORPAY-FIX-START-->
-<style>
-/* Hide #px-intro and any 1px vertical bar in the header */
-#px-intro, #px-intro .l, #px-load {
-  display: none !important;
-  opacity: 0 !important;
-  visibility: hidden !important;
-  pointer-events: none !important;
-  width: 0 !important;
-  height: 0 !important;
-}
-header, header .brand, header .brand * {
-  border-left: 0 !important;
-  border-right: 0 !important;
-}
-header::before, header::after,
-header .brand::before, header .brand::after,
-header .brand h1::before, header .brand h1::after {
-  display: none !important;
-  content: none !important;
-}
-
-/* Force Razorpay container & iframe flush to top on mobile */
-.razorpay-container {
-  position: fixed !important;
-  inset: 0 !important;
-  top: 0 !important;
-  left: 0 !important;
-  right: 0 !important;
-  bottom: 0 !important;
-  width: 100vw !important;
-  height: 100dvh !important;
-  margin: 0 !important;
-  padding: 0 !important;
-  display: block !important;
-  background: rgba(0, 0, 0, 0.72) !important;
-  z-index: 2147483647 !important;
-}
-.razorpay-container iframe,
-iframe.razorpay-checkout-frame {
-  position: fixed !important;
-  top: 0 !important;
-  left: 0 !important;
-  width: 100vw !important;
-  height: 100dvh !important;
-  min-height: 100dvh !important;
-  margin: 0 !important;
-  padding: 0 !important;
-  border: 0 !important;
-  transform: none !important;
-}
-</style>
-<script>
-(function(){
-  function cleanVLine(){
-    var intro = document.getElementById("px-intro");
-    if (intro) intro.remove();
-    // Remove any tiny 1px-3px vertical element sitting over the top header
-    document.querySelectorAll("div, span, hr").forEach(function(el){
-      if (el.children.length > 0 || (el.textContent || "").trim()) return;
-      if (el.closest(".dp-burger-lines, svg, select, button")) return;
-      var r = el.getBoundingClientRect();
-      if (r.top < 140 && r.width > 0 && r.width <= 3 && r.height >= 20) {
-        el.remove();
-      }
-    });
-  }
-
-  function fixRazorpay(){
-    var rc = document.querySelector(".razorpay-container");
-    if (!rc) return;
-    rc.style.setProperty("top", "0px", "important");
-    rc.style.setProperty("padding-top", "0px", "important");
-    rc.style.setProperty("margin-top", "0px", "important");
-    rc.style.setProperty("height", "100dvh", "important");
-    rc.style.setProperty("display", "block", "important");
-    var ifr = rc.querySelector("iframe");
-    if (ifr) {
-      ifr.style.setProperty("position", "fixed", "important");
-      ifr.style.setProperty("top", "0px", "important");
-      ifr.style.setProperty("left", "0px", "important");
-      ifr.style.setProperty("width", "100vw", "important");
-      ifr.style.setProperty("height", "100dvh", "important");
-      ifr.style.setProperty("margin", "0px", "important");
-      ifr.style.setProperty("padding", "0px", "important");
-    }
-  }
-
-  cleanVLine();
-  document.addEventListener("DOMContentLoaded", cleanVLine);
-  window.addEventListener("load", cleanVLine);
-
-  new MutationObserver(function(){
-    if (document.querySelector(".razorpay-container")) fixRazorpay();
-  }).observe(document.body || document.documentElement, { childList: true, subtree: true });
-})();
-</script>
-<!--MOBILE-RAZORPAY-FIX-END-->
 </body>
 </html>
 
