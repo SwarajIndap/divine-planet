@@ -10953,6 +10953,67 @@ body:not(.dp-sr-unlocked) .dp-sr-fab::before {
 
 
 
+
+<!--RZP-MOBILE-ONLY-START-->
+<style>
+@media (max-width: 768px) {
+  body > .razorpay-container {
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    height: 100dvh !important;
+    max-height: 100dvh !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+    transform: none !important;
+    z-index: 2147483647 !important;
+  }
+  body > .razorpay-container > iframe,
+  iframe.razorpay-checkout-frame {
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    height: 100dvh !important;
+    min-height: 0 !important;
+    max-height: 100dvh !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    transform: none !important;
+  }
+}
+</style>
+<script>
+(function(){
+  if (window.innerWidth > 768) return;
+  function fitMobileRzp(){
+    if (window.innerWidth > 768) return;
+    var rc = document.querySelector("body > .razorpay-container");
+    if (!rc) return;
+    var h = (window.visualViewport ? window.visualViewport.height : window.innerHeight) + "px";
+    rc.style.setProperty("height", h, "important");
+    rc.style.setProperty("max-height", h, "important");
+    var ifr = rc.querySelector("iframe");
+    if (ifr) {
+      ifr.style.setProperty("height", h, "important");
+      ifr.style.setProperty("max-height", h, "important");
+      ifr.style.setProperty("top", "0px", "important");
+    }
+  }
+  new MutationObserver(fitMobileRzp).observe(document.body, { childList: true });
+  window.addEventListener("resize", fitMobileRzp);
+  if (window.visualViewport) window.visualViewport.addEventListener("resize", fitMobileRzp);
+})();
+</script>
+<!--RZP-MOBILE-ONLY-END-->
 </body>
 </html>
 
