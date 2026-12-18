@@ -820,7 +820,7 @@ aside.dp-drawer {
 <aside class="card">
   <h2 data-i="birth">Birth details</h2>
   <div class="field"><label data-i="saved">Saved profile</label><select id="profileSel"><option value="">—</option></select></div>
-  <div class="field"><label data-i="name">Name</label><input id="b-name" autocomplete="off"></div>
+  <div class="field"><label data-i="name">Name</label><input id="b-name" autocomplete="off" class="notranslate" translate="no"></div>
   <div class="row2">
     <div class="field"><label data-i="date">Date of birth</label><input id="b-date" type="date"></div>
     <div class="field">
@@ -11107,14 +11107,17 @@ html body #tabs button {
 
 
 
+
 <!--LOCK-CUSTOMER-NAME-START-->
 <script>
 (function(){
   var STORE_KEY = "dp_orig_customer_name";
 
+  function isDevanagari(s){ return /[\u0900-\u097F]/.test(s || ""); }
+
   function saveName(val){
     var n = (val || "").trim();
-    if (n && !/[\u0900-\u097F]/.test(n)) {
+    if (n && !isDevanagari(n)) {
       try { localStorage.setItem(STORE_KEY, n); } catch(e){}
     }
   }
@@ -11122,18 +11125,12 @@ html body #tabs button {
   function getCustomerName(){
     var inp = document.getElementById("b-name");
     var n = inp ? (inp.value || "").trim() : "";
-    if (n && !/[\u0900-\u097F]/.test(n)) {
-      saveName(n);
-      return n;
-    }
+    if (n && !isDevanagari(n)) { saveName(n); return n; }
     if (window.FULL) {
       var f = window.FULL;
       var b = f.birth || f.input || (f.chart && (f.chart.birth || f.chart.input)) || f;
       var fn = (b && b.name ? String(b.name) : "").trim();
-      if (fn && !/[\u0900-\u097F]/.test(fn)) {
-        saveName(fn);
-        return fn;
-      }
+      if (fn && !isDevanagari(fn)) { saveName(fn); return fn; }
     }
     try { return (localStorage.getItem(STORE_KEY) || "").trim(); } catch(e){}
     return "";
@@ -11143,47 +11140,46 @@ html body #tabs button {
     return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
   }
 
+  function lockEl(el, text){
+    el.setAttribute("translate", "no");
+    el.classList.add("notranslate");
+    if (el.textContent.trim() !== text) el.textContent = text;
+  }
+
   function protectCustomerName(){
-    ["b-name", "c-name", "profileSel", "dp-astro-badge"].forEach(function(id){
+    ["b-name", "c-name", "profileSel"].forEach(function(id){
       var el = document.getElementById(id);
-      if (el) {
-        el.setAttribute("translate", "no");
-        el.classList.add("notranslate");
-      }
+      if (el) { el.setAttribute("translate", "no"); el.classList.add("notranslate"); }
     });
 
     var name = getCustomerName();
     if (!name) return;
 
-    // 1. Lock the standalone Kundli heading (e.g. h1/h2/h3 inside #p-kundli or main)
-    var headings = document.querySelectorAll("#p-kundli h1, #p-kundli h2, #p-kundli h3, main h2");
-    for (var h = 0; h < headings.length; h++) {
-      var hd = headings[h];
-      if (hd.getAttribute("data-dp-name-locked") === name) continue;
-      var ht = (hd.textContent || "").trim();
-      if (!ht) continue;
-      // If it already matches the English name (case-insensitive) OR is the first heading in #p-kundli
-      if (ht.toLowerCase() === name.toLowerCase() || (hd.closest("#p-kundli") && h === 0 && ht.split(/\s+/).length <= 4 && !/कुंडली|पंचांग|ग्रह|दशा|Kundli|Chart/i.test(ht))) {
-        hd.setAttribute("translate", "no");
-        hd.classList.add("notranslate");
-        hd.setAttribute("data-dp-name-locked", name);
-        hd.innerHTML = esc(name);
+    // 1. Lock the main golden Kundli name heading (checks h1, h2, h3 inside #p-kundli and main)
+    var headings = document.querySelectorAll("#p-kundli h1, #p-kundli h2, #p-kundli h3, main .panel h1, main .panel h2");
+    for (var i = 0; i < headings.length; i++) {
+      var hd = headings[i];
+      var t = (hd.textContent || "").replace(/\s+/g, " ").trim();
+      if (!t) continue;
+      // Exact match in English OR Hindi/Marathi transliteration sitting right in the Kundli title slot
+      var isExact = t.toLowerCase() === name.toLowerCase();
+      var isFirstKundliTitle = hd.closest("#p-kundli") && hd.tagName === "H2" && t.split(" ").length <= 4 && !/कुंडली|पंचांग|ग्रह|दशा|फल|राशि|Chart|Kundli|Planetary|Transit|Dasha|Panchang/i.test(t);
+      if (isExact || isFirstKundliTitle) {
+        lockEl(hd, name);
       }
     }
 
     // 2. Lock the "Dedicated Kundli Reading · <Name>" badge
-    var nodes = document.querySelectorAll("div, span, p, button, h1, h2, h3, h4, b, strong");
-    for (var i = 0; i < nodes.length; i++) {
-      var el = nodes[i];
+    var nodes = document.querySelectorAll("div, span, p, button, h3, h4, b, strong");
+    for (var j = 0; j < nodes.length; j++) {
+      var el = nodes[j];
       if (el.querySelector && el.querySelector(".dp-cname-lock")) continue;
       if (el.children.length > 0 && !el.querySelector("font")) continue;
-
-      var t = (el.textContent || "").replace(/\s+/g, " ").trim();
-      if (!t || t.indexOf("·") === -1) continue;
-
-      if (/Dedicated|समर्पित|कुंडली\s*वाचन|कुंडली\s*पठन/i.test(t)) {
-        var idx = t.indexOf("·");
-        var label = t.slice(0, idx).trim();
+      var txt = (el.textContent || "").replace(/\s+/g, " ").trim();
+      if (!txt || txt.indexOf("·") === -1) continue;
+      if (/Dedicated|समर्पित|कुंडली\s*वाचन|कुंडली\s*पठन/i.test(txt)) {
+        var idx = txt.indexOf("·");
+        var label = txt.slice(0, idx).trim();
         el.innerHTML = label + ' · <span class="notranslate dp-cname-lock" translate="no">' + esc(name) + '</span>';
       }
     }
@@ -11192,7 +11188,6 @@ html body #tabs button {
   document.addEventListener("input", function(e){
     if (e.target && e.target.id === "b-name") saveName(e.target.value);
   }, true);
-
   document.addEventListener("change", function(e){
     if (e.target && (e.target.id === "b-name" || e.target.id === "lang" || e.target.id === "profileSel")) {
       if (e.target.id === "b-name") saveName(e.target.value);
@@ -11201,7 +11196,6 @@ html body #tabs button {
       setTimeout(protectCustomerName, 1400);
     }
   }, true);
-
   document.addEventListener("click", function(e){
     if (e.target && e.target.closest("#go, #tabs button")) {
       var inp = document.getElementById("b-name");
@@ -11214,12 +11208,12 @@ html body #tabs button {
 
   document.addEventListener("DOMContentLoaded", function(){
     protectCustomerName();
-    setTimeout(protectCustomerName, 800);
-    setTimeout(protectCustomerName, 1800);
+    setTimeout(protectCustomerName, 700);
+    setTimeout(protectCustomerName, 1600);
   });
   window.addEventListener("load", function(){
-    setTimeout(protectCustomerName, 400);
-    setTimeout(protectCustomerName, 1200);
+    setTimeout(protectCustomerName, 300);
+    setTimeout(protectCustomerName, 1100);
   });
 })();
 </script>
