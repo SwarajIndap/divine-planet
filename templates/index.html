@@ -11218,6 +11218,43 @@ html body #tabs button {
 })();
 </script>
 <!--LOCK-CUSTOMER-NAME-END-->
+
+<!--MR-COPY-FIX-START-->
+<script>
+(function(){
+  function fixMarathiCopy(){
+    var lang = ((document.getElementById("lang") || {}).value || localStorage.getItem("lang") || "").toLowerCase();
+    if (lang !== "mr" && lang !== "marathi") return;
+
+    var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
+    var n;
+    while ((n = walker.nextNode())) {
+      var v = n.nodeValue;
+      if (!v) continue;
+      var next = v
+        .replace(/निर्देशांक विवाह करतात\.\s*लहान गावांसाठी\.?/g, "विवाह निर्देशांक · लहान गावांसाठी.")
+        .replace(/गणना पहा/g, "गणना करा");
+      if (next !== v) {
+        n.nodeValue = next;
+        if (n.parentElement) {
+          n.parentElement.setAttribute("translate", "no");
+          n.parentElement.classList.add("notranslate");
+        }
+      }
+    }
+  }
+
+  fixMarathiCopy();
+  document.addEventListener("DOMContentLoaded", fixMarathiCopy);
+  document.addEventListener("change", function(e){
+    if (e.target && e.target.id === "lang") {
+      setTimeout(fixMarathiCopy, 150);
+      setTimeout(fixMarathiCopy, 700);
+    }
+  }, true);
+})();
+</script>
+<!--MR-COPY-FIX-END-->
 </body>
 </html>
 
