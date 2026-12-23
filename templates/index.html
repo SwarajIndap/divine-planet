@@ -866,7 +866,6 @@ aside.dp-drawer {
     <button data-t="vargas" data-i="t_vargas">Divisional Charts</button>
     <button data-t="yogas" data-i="t_yogas">Yogas &amp; Doshas</button>
     <button data-t="sadesati" data-i="t_sadesati">Sade Sati</button>
-    <button data-t="horoscope" data-i="t_horoscope">Daily Horoscope</button>
     <button data-t="predict" data-i="t_predict">Predictions</button>
     <button data-t="forecast" data-i="t_forecast">Forecast</button>
     <button data-t="dasha" data-i="t_dasha">Dasha</button>
@@ -11361,6 +11360,39 @@ html body #tabs button {
 })();
 </script>
 <!--AYANAMSA-SYNC-END-->
+
+<!--REMOVE-DAILY-HOROSCOPE-START-->
+<script>
+(function(){
+  var RX = /^(?:daily\s*horoscope|दैनिक\s*राशिफल|दैनिक\s*भविष्य)$/i;
+
+  function pruneDailyHoroscopeTab(){
+    var tabs = document.querySelectorAll("#tabs button, #tabs a");
+    for (var i = 0; i < tabs.length; i++) {
+      var el = tabs[i];
+      var dt = (el.getAttribute("data-t") || "").toLowerCase();
+      var txt = (el.textContent || "").replace(/\s+/g, " ").trim();
+      if (dt === "horoscope" || dt === "daily-horoscope" || RX.test(txt)) {
+        el.style.setProperty("display", "none", "important");
+        el.remove();
+      }
+    }
+  }
+
+  pruneDailyHoroscopeTab();
+  document.addEventListener("DOMContentLoaded", pruneDailyHoroscopeTab);
+  window.addEventListener("load", pruneDailyHoroscopeTab);
+  var tabsRoot = document.getElementById("tabs") || document.body;
+  if (tabsRoot) {
+    new MutationObserver(pruneDailyHoroscopeTab).observe(tabsRoot, {
+      childList: true,
+      subtree: true,
+      characterData: true
+    });
+  }
+})();
+</script>
+<!--REMOVE-DAILY-HOROSCOPE-END-->
 </body>
 </html>
 
