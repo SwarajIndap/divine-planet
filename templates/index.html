@@ -11678,6 +11678,104 @@ html body #tabs button {
 })();
 </script>
 <!--PREDICT-SLIM-END-->
+
+<!--PLANET-BHAVA-USE-START-->
+<style>
+.dp-bhava-use-cell {
+  max-width: 340px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: rgba(242, 236, 222, 0.9);
+}
+</style>
+<script>
+(function(){
+  var BHAVA_HELP = {
+    1:  "Self, vitality & temperament; anchors the chart.",
+    2:  "Savings, family & speech; check funds and tone.",
+    3:  "Initiative, siblings & short trips; drives outreach.",
+    4:  "Home, vehicles & inner peace; grounds security.",
+    5:  "Creativity, study & children; shapes judgment.",
+    6:  "Health, work load & disputes; tests endurance.",
+    7:  "Marriage & partnerships; governs agreements.",
+    8:  "Shared/tax funds, research & shifts; needs caution.",
+    9:  "Higher study, dharma & mentors; broadens luck.",
+    10: "Career & public standing; defines visible output.",
+    11: "Income & networks; measures realized gains.",
+    12: "Expenses, sleep & foreign ties; drains if unguarded."
+  };
+
+  function parseHouse(txt){
+    var m = String(txt || "").match(/bhava\s*(\d{1,2})/i) || String(txt || "").match(/\b(\d{1,2})\b/);
+    var h = m ? parseInt(m[1], 10) : 0;
+    return (h >= 1 && h <= 12) ? h : 0;
+  }
+
+  function buildUse(rowText, house){
+    if (!house) return "Reference point; read with its dispositor.";
+    var base = BHAVA_HELP[house] || "";
+    var notes = [];
+    if (/debilitated/i.test(rowText)) notes.push("weakened by debilitation");
+    else if (/exalted|own sign/i.test(rowText)) notes.push("supported by dignity");
+    else if (/enemy/i.test(rowText)) notes.push("strained in enemy sign");
+    if (/\bcombust\b/i.test(rowText)) notes.push("combust (less independent)");
+    if (/\bR\b/.test(rowText)) notes.push("retrograde (revisit/delay)");
+    return base + (notes.length ? " (" + notes.join(", ") + ")." : "");
+  }
+
+  function enhancePlanetsTable(){
+    var panel = document.getElementById("p-kundli");
+    if (!panel) return;
+    var tables = panel.querySelectorAll("table");
+    for (var t = 0; t < tables.length; t++){
+      var tbl = tables[t];
+      var hdrRow = tbl.querySelector("tr");
+      if (!hdrRow) continue;
+      var hText = hdrRow.textContent || "";
+      if (!/Planet/i.test(hText) || !/House/i.test(hText)) continue;
+
+      var ths = hdrRow.querySelectorAll("th");
+      var houseCol = -1;
+      for (var i = 0; i < ths.length; i++){
+        if (/house/i.test(ths[i].textContent || "")) { houseCol = i; break; }
+      }
+      if (houseCol < 0) continue;
+
+      if (!hdrRow.querySelector(".dp-th-bhava-use")){
+        var th = document.createElement("th");
+        th.className = "dp-th-bhava-use";
+        th.textContent = "Bhava Usefulness";
+        hdrRow.appendChild(th);
+      }
+
+      var rows = tbl.querySelectorAll("tr");
+      for (var r = 1; r < rows.length; r++){
+        var tr = rows[r];
+        var tds = tr.querySelectorAll("td");
+        if (tds.length <= houseCol) continue;
+        var cell = tr.querySelector(".dp-bhava-use-cell");
+        if (!cell){
+          cell = document.createElement("td");
+          cell.className = "dp-bhava-use-cell";
+          tr.appendChild(cell);
+        }
+        var h = parseHouse(tds[houseCol].textContent);
+        var txt = buildUse(tr.textContent || "", h);
+        if (cell.textContent !== txt) cell.textContent = txt;
+      }
+    }
+  }
+
+  document.addEventListener("click", function(e){
+    if (e.target && e.target.closest('#go, [data-t="kundli"]')){
+      setTimeout(enhancePlanetsTable, 250);
+      setTimeout(enhancePlanetsTable, 900);
+    }
+  }, true);
+  window.addEventListener("load", function(){ setTimeout(enhancePlanetsTable, 400); });
+})();
+</script>
+<!--PLANET-BHAVA-USE-END-->
 </body>
 </html>
 
