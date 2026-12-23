@@ -11106,110 +11106,6 @@ html body #tabs button {
 
 
 
-<!--AYANAMSA-SYNC-START-->
-<script>
-(function(){
-  function normAy(raw){
-    var s = String(raw || "").trim().toLowerCase();
-    if (s.indexOf("raman") !== -1) return "raman";
-    if (s.indexOf("krishnamurti") !== -1 || s === "kp" || /\bkp\b/.test(s)) return "krishnamurti";
-    return "lahiri";
-  }
-  function normNode(raw){
-    return String(raw || "").toLowerCase().indexOf("true") !== -1 ? "true" : "mean";
-  }
-  function normHs(raw){
-    var s = String(raw || "").trim().toUpperCase();
-    if (s === "P" || s.indexOf("PLACIDUS") !== -1) return "P";
-    if (s === "S" || s.indexOf("SRIPATI") !== -1) return "S";
-    if (s === "E" || s.indexOf("EQUAL") !== -1) return "E";
-    return "W";
-  }
-  function getSelectByIdsOrLabel(ids, rx){
-    for (var i = 0; i < ids.length; i++){
-      var el = document.getElementById(ids[i]);
-      if (el && el.tagName === "SELECT") return el;
-    }
-    var labels = document.querySelectorAll("label");
-    for (var j = 0; j < labels.length; j++){
-      if (rx.test((labels[j].textContent || "").trim())){
-        var p = labels[j].parentElement;
-        var sel = p && p.querySelector("select");
-        if (sel) return sel;
-      }
-    }
-    return null;
-  }
-  function readSel(el){
-    if (!el) return "";
-    var opt = el.options && el.selectedIndex >= 0 ? el.options[el.selectedIndex] : null;
-    return (el.value || (opt && (opt.value || opt.text)) || "").trim();
-  }
-
-  if (typeof window.fetch === "function" && !window.__dpAyForceFetch){
-    window.__dpAyForceFetch = true;
-    var origFetch = window.fetch.bind(window);
-    window.fetch = function(input, init){
-      try {
-        var url = typeof input === "string" ? input : (input && input.url) || "";
-        if (init && typeof init.body === "string" && /\/api\/(chart|varga)\b/.test(url)){
-          var ayEl = getSelectByIdsOrLabel(["s-ay","b-ay"], /ayanamsa/i);
-          var ndEl = getSelectByIdsOrLabel(["s-node","b-node"], /rahu|ketu|node/i);
-          var hsEl = getSelectByIdsOrLabel(["s-hs","b-hs"], /bhava|house/i);
-
-          var ay = normAy(readSel(ayEl) || localStorage.getItem("dp_ay_forced") || "lahiri");
-          var nd = normNode(readSel(ndEl) || "mean");
-          var hs = normHs(readSel(hsEl) || "W");
-
-          var body = JSON.parse(init.body);
-          body.ayanamsa = ay;
-          body.node = nd;
-          body.house_system = hs;
-          if (body.birth && typeof body.birth === "object"){
-            body.birth.ayanamsa = ay;
-            body.birth.node = nd;
-            body.birth.house_system = hs;
-          }
-          var headers = new Headers(init.headers || {});
-          headers.set("X-DP-Ayanamsa", ay);
-          init = Object.assign({}, init, {
-            cache: "no-store",
-            headers: headers,
-            body: JSON.stringify(body)
-          });
-          console.log("[DP-AY]", url, "->", ay, nd, hs);
-        }
-      } catch(e){}
-      return origFetch(input, init);
-    };
-  }
-
-  function wire(){
-    var ayEl = getSelectByIdsOrLabel(["s-ay","b-ay"], /ayanamsa/i);
-    var ndEl = getSelectByIdsOrLabel(["s-node","b-node"], /rahu|ketu|node/i);
-    var hsEl = getSelectByIdsOrLabel(["s-hs","b-hs"], /bhava|house/i);
-    [ayEl, ndEl, hsEl].forEach(function(el){
-      if (!el || el.dataset.dpAyForce === "1") return;
-      el.dataset.dpAyForce = "1";
-      el.addEventListener("change", function(){
-        var ay = normAy(readSel(ayEl));
-        try {
-          localStorage.setItem("dp_ay_forced", ay);
-          window.FULL = null;
-        } catch(e){}
-        var go = document.getElementById("go");
-        if (go && !go.disabled) go.click();
-      });
-    });
-  }
-
-  wire();
-  document.addEventListener("DOMContentLoaded", wire);
-  window.addEventListener("load", function(){ setTimeout(wire, 300); });
-})();
-</script>
-<!--AYANAMSA-SYNC-END-->
-
 <!--REMOVE-DAILY-HOROSCOPE-START-->
 <script>
 (function(){
@@ -11776,6 +11672,174 @@ html body #tabs button {
 })();
 </script>
 <!--PLANET-BHAVA-USE-END-->
+
+<!--KP-CHART-FIX-START-->
+<style>
+.dp-kp-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  margin: 6px 0 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #ffe7a3;
+  background: rgba(245, 194, 91, 0.14);
+  border: 1px solid rgba(245, 194, 91, 0.45);
+}
+.dp-kp-badge.warn {
+  color: #ffb4a8;
+  background: rgba(224, 83, 68, 0.16);
+  border-color: rgba(224, 83, 68, 0.55);
+}
+</style>
+<script>
+(function(){
+  function normAy(raw){
+    var s = String(raw || "").trim().toLowerCase();
+    if (s.indexOf("raman") !== -1) return "raman";
+    if (s.indexOf("krishnamurti") !== -1 || s === "kp" || /\bkp\b/.test(s)) return "krishnamurti";
+    return "lahiri";
+  }
+  function normNode(raw){
+    return String(raw || "").toLowerCase().indexOf("true") !== -1 ? "true" : "mean";
+  }
+  function normHs(raw, ay){
+    var s = String(raw || "").trim().toUpperCase();
+    if (ay === "krishnamurti" && (!s || s === "W" || s === "WHOLE" || s === "WHOLE SIGN")) {
+      return "P"; // KP standard Placidus cusps unless user explicitly picks another system
+    }
+    if (s === "P" || s.indexOf("PLACIDUS") !== -1) return "P";
+    if (s === "K" || s.indexOf("KOCH") !== -1) return "K";
+    if (s === "E" || s.indexOf("EQUAL") !== -1) return "E";
+    if (s === "S" || s.indexOf("SRIPATI") !== -1) return "S";
+    return "W";
+  }
+  function findSelect(ids, rx){
+    for (var i = 0; i < ids.length; i++){
+      var el = document.getElementById(ids[i]);
+      if (el && el.tagName === "SELECT") return el;
+    }
+    var labels = document.querySelectorAll("label");
+    for (var j = 0; j < labels.length; j++){
+      if (rx.test((labels[j].textContent || "").trim())){
+        var sel = labels[j].parentElement && labels[j].parentElement.querySelector("select");
+        if (sel) return sel;
+      }
+    }
+    return null;
+  }
+  function readSel(el){
+    if (!el) return "";
+    var opt = el.options && el.selectedIndex >= 0 ? el.options[el.selectedIndex] : null;
+    return (el.value || (opt && (opt.value || opt.text)) || "").trim();
+  }
+  function getCalcSettings(){
+    var ayEl = findSelect(["s-ay","b-ay"], /ayanamsa/i);
+    var ndEl = findSelect(["s-node","b-node"], /rahu|ketu|node/i);
+    var hsEl = findSelect(["s-hs","b-hs"], /bhava|house/i);
+    var ay = normAy(readSel(ayEl) || localStorage.getItem("dp_ay_forced") || "lahiri");
+    var node = normNode(readSel(ndEl) || "mean");
+    var hs = normHs(readSel(hsEl) || "", ay);
+    return { ay: ay, node: node, hs: hs, isKP: ay === "krishnamurti" };
+  }
+
+  function updateBadge(respData, cfg){
+    var host = document.getElementById("p-kundli") || document.body;
+    if (!host) return;
+    var badge = host.querySelector(".dp-kp-badge");
+    if (!badge){
+      badge = document.createElement("div");
+      badge.className = "dp-kp-badge";
+      host.insertBefore(badge, host.firstChild);
+    }
+    var retAy = (respData && (respData.ayanamsa || (respData.settings && respData.settings.ayanamsa) || (respData.chart && respData.chart.ayanamsa))) || "";
+    var retHs = (respData && (respData.house_system || (respData.settings && respData.settings.house_system) || (respData.chart && respData.chart.house_system))) || "";
+    var hasCusps = !!(respData && (respData.cusps || respData.bhava_cusps || (respData.chart && (respData.chart.cusps || respData.chart.bhava_cusps))));
+    if (cfg.isKP){
+      if (String(retAy).toLowerCase().indexOf("krishnamurti") === -1 && String(retAy).toLowerCase().indexOf("kp") === -1){
+        badge.className = "dp-kp-badge warn";
+        badge.textContent = "KP Mismatch: Backend returned '" + (retAy || "unknown") + "' (House: " + (retHs || "N/A") + "). Check /api/chart in app.py.";
+      } else {
+        badge.className = "dp-kp-badge";
+        badge.textContent = "KP Active · Ayanamsa: " + retAy + " · Cusps: " + (retHs || cfg.hs) + (hasCusps ? " (Bhava cusps present)" : " (Verify Bhava cusps in backend)");
+      }
+    } else {
+      badge.className = "dp-kp-badge";
+      badge.textContent = "Ayanamsa: " + (retAy || cfg.ay) + " · House System: " + (retHs || cfg.hs);
+    }
+  }
+
+  if (typeof window.fetch === "function" && !window.__dpKpFetchWrapped){
+    window.__dpKpFetchWrapped = true;
+    var origFetch = window.fetch.bind(window);
+    window.fetch = function(input, init){
+      var url = typeof input === "string" ? input : (input && input.url) || "";
+      var cfg = getCalcSettings();
+      var nextInit = init;
+      if (init && typeof init.body === "string" && /\/api\/(chart|varga)\b/.test(url)){
+        try {
+          var body = JSON.parse(init.body);
+          body.ayanamsa = cfg.ay;
+          body.node = cfg.node;
+          body.house_system = cfg.hs;
+          body.kp_mode = cfg.isKP;
+          body._nocache = Date.now();
+          if (body.birth && typeof body.birth === "object"){
+            body.birth.ayanamsa = cfg.ay;
+            body.birth.node = cfg.node;
+            body.birth.house_system = cfg.hs;
+          }
+          var headers = new Headers(init.headers || {});
+          headers.set("X-DP-Ayanamsa", cfg.ay);
+          headers.set("X-DP-House-System", cfg.hs);
+          nextInit = Object.assign({}, init, {
+            cache: "no-store",
+            headers: headers,
+            body: JSON.stringify(body)
+          });
+        } catch(e){}
+      }
+      var p = origFetch(input, nextInit);
+      if (/\/api\/chart\b/.test(url)){
+        p.then(function(r){ return r.clone().json().catch(function(){ return null; }); })
+         .then(function(data){ if (data) updateBadge(data, cfg); })
+         .catch(function(){});
+      }
+      return p;
+    };
+  }
+
+  function bindSettings(){
+    var ayEl = findSelect(["s-ay","b-ay"], /ayanamsa/i);
+    var ndEl = findSelect(["s-node","b-node"], /rahu|ketu|node/i);
+    var hsEl = findSelect(["s-hs","b-hs"], /bhava|house/i);
+    [ayEl, ndEl, hsEl].forEach(function(el){
+      if (!el || el.dataset.dpKpBound === "1") return;
+      el.dataset.dpKpBound = "1";
+      el.addEventListener("change", function(){
+        var cfg = getCalcSettings();
+        try {
+          localStorage.setItem("dp_ay_forced", cfg.ay);
+          window.FULL = null;
+        } catch(e){}
+        if (cfg.isKP && hsEl && (!hsEl.value || hsEl.value === "W")) {
+          var pOpt = Array.from(hsEl.options || []).find(function(o){ return /^(P|PLACIDUS)$/i.test(o.value); });
+          if (pOpt) hsEl.value = pOpt.value;
+        }
+        var go = document.getElementById("go");
+        if (go && !go.disabled) go.click();
+      });
+    });
+  }
+
+  bindSettings();
+  document.addEventListener("DOMContentLoaded", bindSettings);
+  window.addEventListener("load", function(){ setTimeout(bindSettings, 300); });
+})();
+</script>
+<!--KP-CHART-FIX-END-->
 </body>
 </html>
 
