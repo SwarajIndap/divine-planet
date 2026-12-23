@@ -11246,12 +11246,13 @@ html body #tabs button {
 
 
 
+
 <!--TOMORROW-RASHI-START-->
 <style>
 .dp-card-extra {
   margin-top: 12px;
   padding-top: 10px;
-  border-top: 1px solid rgba(245, 194, 91, 0.22);
+  border-top: 1px solid rgba(245, 194, 91, 0.24);
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -11267,8 +11268,8 @@ html body #tabs button {
   display: inline-flex;
   padding: 2px;
   border-radius: 999px;
-  background: rgba(5, 8, 20, 0.9);
-  border: 1px solid rgba(245, 194, 91, 0.35);
+  background: rgba(5, 8, 20, 0.92);
+  border: 1px solid rgba(245, 194, 91, 0.38);
   gap: 4px;
 }
 .dp-day-btn {
@@ -11300,8 +11301,8 @@ html body #tabs button {
   font-size: 12.5px;
   font-weight: 600;
   color: #f8e3b0;
-  background: rgba(245, 194, 91, 0.13);
-  border: 1px solid rgba(245, 194, 91, 0.36);
+  background: rgba(245, 194, 91, 0.14);
+  border: 1px solid rgba(245, 194, 91, 0.38);
 }
 .dp-lucky-dot {
   width: 10px;
@@ -11312,8 +11313,12 @@ html body #tabs button {
 }
 .dp-tmw-line {
   font-size: 13px;
-  line-height: 1.48;
-  color: rgba(244, 236, 218, 0.9);
+  line-height: 1.5;
+  color: #fce8a6;
+  background: rgba(245, 194, 91, 0.08);
+  border-left: 2px solid #e5b24c;
+  padding: 8px 11px;
+  border-radius: 6px;
 }
 </style>
 <script>
@@ -11383,6 +11388,7 @@ html body #tabs button {
   };
 
   var activeDay = "today";
+  var busy = false;
 
   function getLang(){
     var el = document.getElementById("lang");
@@ -11411,94 +11417,117 @@ html body #tabs button {
     return copy;
   }
 
-  function findSignIdx(txt){
+  function detectSignIdx(text){
     for (var i = 0; i < SIGNS.length; i++){
-      if (new RegExp("\\b" + SIGNS[i] + "\\b", "i").test(txt)) return i;
+      if (new RegExp("\\b" + SIGNS[i] + "\\b", "i").test(text)) return i;
     }
     return -1;
   }
 
-  function syncCardExtra(){
-    var oldWrap = document.getElementById("dp-prem-wrap");
-    if (oldWrap) oldWrap.remove();
-
-    var root = document.getElementById("sx-box") || document.getElementById("p-horoscope");
-    if (!root) return;
-
-    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null, false);
-    var node, card = null, signIdx = -1;
-    while ((node = walker.nextNode())){
-      if (/Moon is in house \d+/i.test(node.nodeValue || "")){
-        var cur = node.parentElement;
-        while (cur && cur !== root && cur !== document.body){
-          if (cur.parentElement === root) break;
-          var t = cur.textContent || "";
-          if (findSignIdx(t) >= 0 && !/General guidance from the Moon/i.test(t)) break;
-          cur = cur.parentElement;
+  function findReadingCard(root){
+    var candidates = root.querySelectorAll("div, section, article");
+    for (var i = 0; i < candidates.length; i++){
+      var el = candidates[i];
+      if (el.id === "sx-box" || el.classList.contains("dp-card-extra")) continue;
+      var txt = (el.textContent || "").trim();
+      if (!txt || txt.length > 500) continue;
+      if (/house\s+\d+/i.test(txt) && detectSignIdx(txt) >= 0 && !/General guidance from the Moon/i.test(txt)){
+        // Prefer the innermost matching card
+        var hasInnerMatch = false;
+        var kids = el.children;
+        for (var k = 0; k < kids.length; k++){
+          var kt = (kids[k].textContent || "").trim();
+          if (/house\s+\d+/i.test(kt) && detectSignIdx(kt) >= 0) { hasInnerMatch = true; break; }
         }
-        if (cur && cur !== root && cur !== document.body){
-          card = cur;
-          signIdx = findSignIdx(cur.textContent || "");
-          break;
-        }
+        if (!hasInnerMatch) return el;
       }
     }
-    if (!card || signIdx < 0) return;
+    return null;
+  }
 
-    var lang = getLang();
-    var offset = activeDay === "tomorrow" ? 1 : 0;
-    var seed = daySeed(offset);
-    var col = seededShuffle(COLORS, seed * 31 + 17)[signIdx];
-    var num = seededShuffle(NUMBERS, seed * 97 + 53)[signIdx];
-    var tmwText = (TMW_LINES[lang] || TMW_LINES.en)[signIdx];
-    var lblNum = lang === "hi" ? "लकी नंबर" : (lang === "mr" ? "लकी नंबर" : "Lucky Number");
-    var lblCol = lang === "hi" ? "लकी रंग" : (lang === "mr" ? "लकी रंग" : "Lucky Colour");
+  function syncCardExtra(){
+    if (busy) return;
+    busy = true;
+    try {
+      var root = document.getElementById("sx-box") || document.getElementById("p-horoscope");
+      if (!root) return;
 
-    var extra = card.querySelector(".dp-card-extra");
-    if (!extra){
-      extra = document.createElement("div");
-      extra.className = "dp-card-extra notranslate";
-      extra.setAttribute("translate", "no");
-      card.appendChild(extra);
-    }
+      var card = findReadingCard(root);
+      if (!card) return;
 
-    extra.innerHTML =
-      '<div class="dp-card-top">' +
-        '<div class="dp-lucky-row">' +
-          '<span class="dp-lucky-pill">' + lblNum + ': <b>' + num + '</b></span>' +
-          '<span class="dp-lucky-pill">' + lblCol + ': <span class="dp-lucky-dot" style="background:' + col.hex + '"></span><b>' + (col[lang] || col.en) + '</b></span>' +
+      var signIdx = detectSignIdx(card.textContent || "");
+      if (signIdx < 0) return;
+
+      var lang = getLang();
+      var offset = activeDay === "tomorrow" ? 1 : 0;
+      var seed = daySeed(offset);
+      var col = seededShuffle(COLORS, seed * 31 + 17)[signIdx];
+      var num = seededShuffle(NUMBERS, seed * 97 + 53)[signIdx];
+      var tmwText = (TMW_LINES[lang] || TMW_LINES.en)[signIdx];
+      var lblNum = lang === "hi" ? "लकी नंबर" : (lang === "mr" ? "लकी नंबर" : "Lucky Number");
+      var lblCol = lang === "hi" ? "लकी रंग" : (lang === "mr" ? "लकी रंग" : "Lucky Colour");
+
+      var key = activeDay + "-" + lang + "-" + signIdx;
+      var extra = card.querySelector(".dp-card-extra");
+      if (extra && extra.getAttribute("data-key") === key) return;
+
+      if (!extra){
+        extra = document.createElement("div");
+        extra.className = "dp-card-extra notranslate";
+        extra.setAttribute("translate", "no");
+        card.appendChild(extra);
+      }
+      extra.setAttribute("data-key", key);
+
+      extra.innerHTML =
+        '<div class="dp-card-top">' +
+          '<div class="dp-lucky-row">' +
+            '<span class="dp-lucky-pill">' + lblNum + ': <b>' + num + '</b></span>' +
+            '<span class="dp-lucky-pill">' + lblCol + ': <span class="dp-lucky-dot" style="background:' + col.hex + '"></span><b>' + (col[lang] || col.en) + '</b></span>' +
+          '</div>' +
+          '<div class="dp-day-toggle">' +
+            '<button type="button" class="dp-day-btn ' + (activeDay === "today" ? "active" : "") + '" data-day="today">Today</button>' +
+            '<button type="button" class="dp-day-btn ' + (activeDay === "tomorrow" ? "active" : "") + '" data-day="tomorrow">Tomorrow</button>' +
+          '</div>' +
         '</div>' +
-        '<div class="dp-day-toggle">' +
-          '<button type="button" class="dp-day-btn ' + (activeDay === "today" ? "active" : "") + '" data-day="today">Today</button>' +
-          '<button type="button" class="dp-day-btn ' + (activeDay === "tomorrow" ? "active" : "") + '" data-day="tomorrow">Tomorrow</button>' +
-        '</div>' +
-      '</div>' +
-      (activeDay === "tomorrow" ? '<div class="dp-tmw-line">' + tmwText + '</div>' : '');
+        (activeDay === "tomorrow" ? '<div class="dp-tmw-line">' + tmwText + '</div>' : '');
 
-    var toggle = extra.querySelector(".dp-day-toggle");
-    if (toggle && !toggle.dataset.wired){
-      toggle.dataset.wired = "1";
-      toggle.addEventListener("click", function(e){
-        var btn = e.target.closest(".dp-day-btn");
-        if (!btn) return;
-        activeDay = btn.getAttribute("data-day") === "tomorrow" ? "tomorrow" : "today";
-        syncCardExtra();
-      });
+      var toggle = extra.querySelector(".dp-day-toggle");
+      if (toggle && !toggle.dataset.wired){
+        toggle.dataset.wired = "1";
+        toggle.addEventListener("click", function(e){
+          e.stopPropagation();
+          var btn = e.target.closest(".dp-day-btn");
+          if (!btn) return;
+          activeDay = btn.getAttribute("data-day") === "tomorrow" ? "tomorrow" : "today";
+          var curExtra = card.querySelector(".dp-card-extra");
+          if (curExtra) curExtra.removeAttribute("data-key");
+          syncCardExtra();
+        });
+      }
+    } finally {
+      busy = false;
     }
   }
 
+  function startObserver(){
+    var target = document.getElementById("sx-box") || document.body;
+    if (!target || target.dataset.dpCardObs) return;
+    target.dataset.dpCardObs = "1";
+    new MutationObserver(function(){
+      setTimeout(syncCardExtra, 40);
+    }).observe(target, { childList: true, subtree: true });
+  }
+
+  document.addEventListener("DOMContentLoaded", function(){ startObserver(); syncCardExtra(); });
+  window.addEventListener("load", function(){ startObserver(); setTimeout(syncCardExtra, 250); });
   document.addEventListener("click", function(e){
     if (e.target && e.target.closest("#sx-box button, [data-action='horoscope']")){
+      startObserver();
       setTimeout(syncCardExtra, 60);
-      setTimeout(syncCardExtra, 260);
+      setTimeout(syncCardExtra, 250);
     }
   }, true);
-
-  document.addEventListener("change", function(e){
-    if (e.target && e.target.id === "lang") setTimeout(syncCardExtra, 120);
-  });
-
-  window.addEventListener("load", function(){ setTimeout(syncCardExtra, 350); });
 })();
 </script>
 <!--TOMORROW-RASHI-END-->
