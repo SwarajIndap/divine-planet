@@ -11327,6 +11327,94 @@ html body #tabs button {
 })();
 </script>
 <!--SELECT-FIX-END-->
+
+<!--AYANAMSA-SYNC-START-->
+<script>
+(function(){
+  function normalizeAyanamsa(raw){
+    var s = String(raw || "").trim().toLowerCase();
+    if (s.indexOf("raman") !== -1) return "raman";
+    if (s.indexOf("kp") !== -1 || s.indexOf("krishnamurti") !== -1) return "kp";
+    if (s.indexOf("fagan") !== -1) return "fagan_bradley";
+    return "lahiri";
+  }
+
+  function getAySelect(){
+    return document.getElementById("s-ay") || document.getElementById("b-ay") || null;
+  }
+
+  function getHsSelect(){
+    return document.getElementById("s-hs") || document.getElementById("b-hs") || null;
+  }
+
+  function getStyleSelect(){
+    return document.getElementById("s-style") || document.getElementById("b-style") || null;
+  }
+
+  // Intercept /api/chart and /api/varga JSON bodies so the active select always wins
+  if (typeof window.fetch === "function" && !window.__dpAyFetchWrapped) {
+    window.__dpAyFetchWrapped = true;
+    var origFetch = window.fetch.bind(window);
+    window.fetch = function(input, init){
+      try {
+        var url = typeof input === "string" ? input : (input && input.url) || "";
+        if (init && typeof init.body === "string" && (/\/api\/chart\b|\/api\/varga\b/.test(url))) {
+          var ayEl = getAySelect();
+          var hsEl = getHsSelect();
+          var stEl = getStyleSelect();
+          var payload = JSON.parse(init.body);
+          if (ayEl && ayEl.value) {
+            var normAy = normalizeAyanamsa(ayEl.value);
+            payload.ayanamsa = normAy;
+            if (payload.birth && typeof payload.birth === "object") payload.birth.ayanamsa = normAy;
+          }
+          if (hsEl && hsEl.value) {
+            payload.house_system = hsEl.value;
+          }
+          if (stEl && stEl.value) {
+            payload.style = stEl.value;
+          }
+          init = Object.assign({}, init, { body: JSON.stringify(payload) });
+        }
+      } catch(e){}
+      return origFetch(input, init);
+    };
+  }
+
+  function onAyanamsaChange(){
+    var ayEl = getAySelect();
+    if (!ayEl) return;
+    var norm = normalizeAyanamsa(ayEl.value);
+    try {
+      localStorage.setItem("dp_ayanamsa", ayEl.value);
+      localStorage.setItem("dp_ayanamsa_key", norm);
+    } catch(e){}
+
+    // Drop stale cached chart object so recalculation actually hits the backend
+    try { window.FULL = null; } catch(e){}
+
+    var goBtn = document.getElementById("go") || document.querySelector("[data-action='generate'], #btn-go");
+    if (goBtn && !goBtn.disabled) {
+      goBtn.click();
+    }
+  }
+
+  function attach(){
+    var ayEl = getAySelect();
+    if (ayEl && ayEl.dataset.dpAySync !== "1") {
+      ayEl.dataset.dpAySync = "1";
+      ayEl.addEventListener("change", function(){
+        setTimeout(onAyanamsaChange, 30);
+      });
+    }
+  }
+
+  attach();
+  document.addEventListener("DOMContentLoaded", attach);
+  window.addEventListener("load", function(){ setTimeout(attach, 300); });
+})();
+</script>
+<!--AYANAMSA-SYNC-END-->
 </body>
 </html>
 
