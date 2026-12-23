@@ -11247,6 +11247,7 @@ html body #tabs button {
 
 
 
+
 <!--TOMORROW-RASHI-START-->
 <style>
 .dp-card-extra {
@@ -11324,210 +11325,107 @@ html body #tabs button {
 <script>
 (function(){
   var SIGNS = ["Aries","Taurus","Gemini","Cancer","Leo","Virgo","Libra","Scorpio","Sagittarius","Capricorn","Aquarius","Pisces"];
-
   var COLORS = [
-    { en: "Red", hi: "लाल", mr: "लाल", hex: "#e53935" },
-    { en: "White", hi: "सफ़ेद", mr: "पांढरा", hex: "#f5f5f5" },
-    { en: "Emerald Green", hi: "हरा", mr: "हिरवा", hex: "#2e7d32" },
-    { en: "Pearl Silver", hi: "चांदी जैसा", mr: "चांदीसारखा", hex: "#cfd8dc" },
-    { en: "Gold", hi: "सुनहरा", mr: "सोनेरी", hex: "#f5c25b" },
-    { en: "Olive Green", hi: "जैतूनी हरा", mr: "ऑलिव्ह हिरवा", hex: "#8bc34a" },
-    { en: "Pink", hi: "गुलाबी", mr: "गुलाबी", hex: "#f48fb1" },
-    { en: "Maroon", hi: "मैरून", mr: "मरून", hex: "#8e2430" },
-    { en: "Yellow", hi: "पीला", mr: "पिवळा", hex: "#fdd835" },
-    { en: "Royal Blue", hi: "रॉयल ब्लू", mr: "रॉयल ब्लू", hex: "#1e88e5" },
-    { en: "Turquoise", hi: "फ़िरोज़ी", mr: "फिरोजी", hex: "#26c6da" },
-    { en: "Lavender", hi: "लैवेंडर", mr: "लॅव्हेंडर", hex: "#b39ddb" }
+    ["Red","#e53935"],["White","#f5f5f5"],["Emerald Green","#2e7d32"],["Pearl Silver","#cfd8dc"],
+    ["Gold","#f5c25b"],["Olive Green","#8bc34a"],["Pink","#f48fb1"],["Maroon","#8e2430"],
+    ["Yellow","#fdd835"],["Royal Blue","#1e88e5"],["Turquoise","#26c6da"],["Lavender","#b39ddb"]
   ];
-
-  var NUMBERS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
-
-  var TMW_LINES = {
-    en: [
-      "Tomorrow: Financial clarity improves; settle pending bills and speak concisely.",
-      "Tomorrow: Practical gains and supportive elders favor career and property checks.",
-      "Tomorrow: Short networking calls open useful leads; keep commitments realistic.",
-      "Tomorrow: Inner calm returns; prioritize home harmony and restorative sleep.",
-      "Tomorrow: Creative confidence rises; delegate secondary chores to stay sharp.",
-      "Tomorrow: Detail-oriented reviews catch errors early; stick to verified timelines.",
-      "Tomorrow: Balanced negotiations aid contracts; avoid overpromising on delivery.",
-      "Tomorrow: Strategic patience pays off; keep confidential plans private for now.",
-      "Tomorrow: Optimism lifts morale; confirm travel bookings and documents early.",
-      "Tomorrow: Disciplined execution earns recognition; avoid taking on others' stress.",
-      "Tomorrow: Collaborative tools speed up output; test ideas on a small scale first.",
-      "Tomorrow: Intuition guides good choices; simplify schedules and hydrate well."
-    ],
-    hi: [
-      "कल: आर्थिक स्पष्टता बढ़ेगी; बकाया भुगतान निपटाएं और संक्षेप में बोलें।",
-      "कल: व्यावहारिक लाभ और बड़ों का सहयोग करियर व कामकाज में मदद करेगा।",
-      "कल: छोटी बातचीत से उपयोगी सूत्र मिलेंगे; वादे यथार्थवादी रखें।",
-      "कल: भीतर की शांति लौटेगी; घर का तालमेल और पर्याप्त नींद प्राथमिकता दें।",
-      "कल: रचनात्मक आत्मविश्वास बढ़ेगा; सहायक काम सौंपकर मुख्य लक्ष्य साधें।",
-      "कल: बारीक जांच से गलतियां पहले पकड़ में आएंगी; तय समय पर चलें।",
-      "कल: संतुलित बातचीत से समझौते सुधरेंगे; अतिशयोक्तिपूर्ण वादे टालें।",
-      "कल: रणनीतिक धैर्य लाभ देगा; गोपनीय योजनाएं फिलहाल साझा न करें।",
-      "कल: सकारात्मकता से उत्साह बढ़ेगा; यात्रा बुकिंग और कागज़ात पहले जांचें।",
-      "कल: अनुशासित काम से पहचान मिलेगी; दूसरों का तनाव अपने सिर न लें।",
-      "कल: सहयोग से गति बढ़ेगी; नए विचार पहले छोटे स्तर पर आज़माएं।",
-      "कल: अंतर्ज्ञान सही चुनाव कराएगा; कार्यक्रम सरल रखें और पानी पर्याप्त पिएं।"
-    ],
-    mr: [
-      "उद्या: आर्थिक स्पष्टता वाढेल; थकबाकी मिटवा आणि मोजके बोला.",
-      "उद्या: व्यावहारिक लाभ व ज्येष्ठांची साथ करिअर आणि कामास अनुकूल ठरेल.",
-      "उद्या: संवादातून उपयुक्त संधी मिळतील; आश्वासने वास्तववादी ठेवा.",
-      "उद्या: अंतर्गत शांतता परत येईल; घरातील सुसंवाद व झोपेला प्राधान्य द्या.",
-      "उद्या: सर्जनशील आत्मविश्वास वाढेल; दुय्यम कामे सोपवून मुख्य ध्येय साधा.",
-      "उद्या: बारकाईने तपासणी केल्यास चुका लवकर समजतील; वेळापत्रक पाळा.",
-      "उद्या: संतुलित बोलणी करारांना पूरक ठरेल; अवास्तव आश्वासने टाळा.",
-      "उद्या: रणनीतिक संयम फायदेशीर ठरेल; खाजगी योजना सध्या गुप्त ठेवा.",
-      "उद्या: आशावादामुळे उत्साह वाढेल; प्रवास बुकिंग व कागदपत्रे आधी तपासा.",
-      "उद्या: शिस्तबद्ध कामाची दखल घेतली जाईल; इतरांचा ताण अंगावर घेऊ नका.",
-      "उद्या: सहकार्याने वेग येईल; कल्पना आधी लहान स्तरावर तपासून पहा.",
-      "उद्या: अंतर्ज्ञानातून योग्य निवड होईल; वेळापत्रक साधे ठेवा व पुरेसे पाणी प्या."
-    ]
-  };
-
+  var NUMBERS = [1,2,3,4,5,6,7,8,9,10,11,12];
+  var TMW = [
+    "Tomorrow: Financial clarity improves; settle pending bills and speak concisely.",
+    "Tomorrow: Practical gains and supportive elders favor career and property checks.",
+    "Tomorrow: Short networking calls open useful leads; keep commitments realistic.",
+    "Tomorrow: Inner calm returns; prioritize home harmony and restorative sleep.",
+    "Tomorrow: Creative confidence rises; delegate secondary chores to stay sharp.",
+    "Tomorrow: Detail-oriented reviews catch errors early; stick to verified timelines.",
+    "Tomorrow: Balanced negotiations aid contracts; avoid overpromising on delivery.",
+    "Tomorrow: Strategic patience pays off; keep confidential plans private for now.",
+    "Tomorrow: Optimism lifts morale; confirm travel bookings and documents early.",
+    "Tomorrow: Disciplined execution earns recognition; avoid taking on others' stress.",
+    "Tomorrow: Collaborative tools speed up output; test ideas on a small scale first.",
+    "Tomorrow: Intuition guides good choices; simplify schedules and hydrate well."
+  ];
   var activeDay = "today";
-  var busy = false;
 
-  function getLang(){
-    var el = document.getElementById("lang");
-    var v = ((el && el.value) || localStorage.getItem("lang") || "en").toLowerCase();
-    if (v.indexOf("mr") === 0) return "mr";
-    if (v.indexOf("hi") === 0) return "hi";
-    return "en";
-  }
-
-  function daySeed(offsetDays){
+  function daySeed(offset){
     var d = new Date();
-    d.setDate(d.getDate() + offsetDays);
-    return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
+    d.setDate(d.getDate() + offset);
+    return d.getFullYear()*10000 + (d.getMonth()+1)*100 + d.getDate();
   }
-
-  function seededShuffle(arr, seed){
-    var copy = arr.slice();
-    var s = seed >>> 0;
-    for (var i = copy.length - 1; i > 0; i--){
+  function shuffle(arr, seed){
+    var a = arr.slice(), s = seed >>> 0;
+    for (var i = a.length - 1; i > 0; i--){
       s = (Math.imul(1664525, s) + 1013904223) >>> 0;
-      var j = s % (i + 1);
-      var tmp = copy[i];
-      copy[i] = copy[j];
-      copy[j] = tmp;
+      var j = s % (i + 1), t = a[i]; a[i] = a[j]; a[j] = t;
     }
-    return copy;
+    return a;
   }
-
-  function detectSignIdx(text){
+  function signIdxFromText(t){
     for (var i = 0; i < SIGNS.length; i++){
-      if (new RegExp("\\b" + SIGNS[i] + "\\b", "i").test(text)) return i;
+      if (new RegExp("\\b" + SIGNS[i] + "\\b", "i").test(t)) return i;
     }
     return -1;
   }
-
-  function findReadingCard(root){
-    var candidates = root.querySelectorAll("div, section, article");
-    for (var i = 0; i < candidates.length; i++){
-      var el = candidates[i];
+  function findCard(root){
+    var els = root.querySelectorAll("div, section, article");
+    for (var i = els.length - 1; i >= 0; i--){
+      var el = els[i];
       if (el.id === "sx-box" || el.classList.contains("dp-card-extra")) continue;
-      var txt = (el.textContent || "").trim();
-      if (!txt || txt.length > 500) continue;
-      if (/house\s+\d+/i.test(txt) && detectSignIdx(txt) >= 0 && !/General guidance from the Moon/i.test(txt)){
-        // Prefer the innermost matching card
-        var hasInnerMatch = false;
-        var kids = el.children;
-        for (var k = 0; k < kids.length; k++){
-          var kt = (kids[k].textContent || "").trim();
-          if (/house\s+\d+/i.test(kt) && detectSignIdx(kt) >= 0) { hasInnerMatch = true; break; }
-        }
-        if (!hasInnerMatch) return el;
+      var t = (el.textContent || "").trim();
+      if (t.length > 0 && t.length < 450 && /house\s+\d+/i.test(t) && signIdxFromText(t) >= 0){
+        return el;
       }
     }
     return null;
   }
+  function renderCard(){
+    var root = document.getElementById("sx-box") || document.getElementById("p-horoscope");
+    if (!root) return;
+    var card = findCard(root);
+    if (!card) return;
+    var idx = signIdxFromText(card.textContent || "");
+    if (idx < 0) return;
 
-  function syncCardExtra(){
-    if (busy) return;
-    busy = true;
-    try {
-      var root = document.getElementById("sx-box") || document.getElementById("p-horoscope");
-      if (!root) return;
+    var seed = daySeed(activeDay === "tomorrow" ? 1 : 0);
+    var col = shuffle(COLORS, seed*31 + 17)[idx];
+    var num = shuffle(NUMBERS, seed*97 + 53)[idx];
 
-      var card = findReadingCard(root);
-      if (!card) return;
-
-      var signIdx = detectSignIdx(card.textContent || "");
-      if (signIdx < 0) return;
-
-      var lang = getLang();
-      var offset = activeDay === "tomorrow" ? 1 : 0;
-      var seed = daySeed(offset);
-      var col = seededShuffle(COLORS, seed * 31 + 17)[signIdx];
-      var num = seededShuffle(NUMBERS, seed * 97 + 53)[signIdx];
-      var tmwText = (TMW_LINES[lang] || TMW_LINES.en)[signIdx];
-      var lblNum = lang === "hi" ? "लकी नंबर" : (lang === "mr" ? "लकी नंबर" : "Lucky Number");
-      var lblCol = lang === "hi" ? "लकी रंग" : (lang === "mr" ? "लकी रंग" : "Lucky Colour");
-
-      var key = activeDay + "-" + lang + "-" + signIdx;
-      var extra = card.querySelector(".dp-card-extra");
-      if (extra && extra.getAttribute("data-key") === key) return;
-
-      if (!extra){
-        extra = document.createElement("div");
-        extra.className = "dp-card-extra notranslate";
-        extra.setAttribute("translate", "no");
-        card.appendChild(extra);
-      }
-      extra.setAttribute("data-key", key);
-
-      extra.innerHTML =
-        '<div class="dp-card-top">' +
-          '<div class="dp-lucky-row">' +
-            '<span class="dp-lucky-pill">' + lblNum + ': <b>' + num + '</b></span>' +
-            '<span class="dp-lucky-pill">' + lblCol + ': <span class="dp-lucky-dot" style="background:' + col.hex + '"></span><b>' + (col[lang] || col.en) + '</b></span>' +
-          '</div>' +
-          '<div class="dp-day-toggle">' +
-            '<button type="button" class="dp-day-btn ' + (activeDay === "today" ? "active" : "") + '" data-day="today">Today</button>' +
-            '<button type="button" class="dp-day-btn ' + (activeDay === "tomorrow" ? "active" : "") + '" data-day="tomorrow">Tomorrow</button>' +
-          '</div>' +
-        '</div>' +
-        (activeDay === "tomorrow" ? '<div class="dp-tmw-line">' + tmwText + '</div>' : '');
-
-      var toggle = extra.querySelector(".dp-day-toggle");
-      if (toggle && !toggle.dataset.wired){
-        toggle.dataset.wired = "1";
-        toggle.addEventListener("click", function(e){
-          e.stopPropagation();
-          var btn = e.target.closest(".dp-day-btn");
-          if (!btn) return;
-          activeDay = btn.getAttribute("data-day") === "tomorrow" ? "tomorrow" : "today";
-          var curExtra = card.querySelector(".dp-card-extra");
-          if (curExtra) curExtra.removeAttribute("data-key");
-          syncCardExtra();
-        });
-      }
-    } finally {
-      busy = false;
+    var extra = card.querySelector(".dp-card-extra");
+    if (!extra){
+      extra = document.createElement("div");
+      extra.className = "dp-card-extra notranslate";
+      extra.setAttribute("translate", "no");
+      card.appendChild(extra);
     }
+    extra.innerHTML =
+      '<div class="dp-card-top">' +
+        '<div class="dp-lucky-row">' +
+          '<span class="dp-lucky-pill">Lucky Number: <b>' + num + '</b></span>' +
+          '<span class="dp-lucky-pill">Lucky Colour: <span class="dp-lucky-dot" style="background:' + col[1] + '"></span><b>' + col[0] + '</b></span>' +
+        '</div>' +
+        '<div class="dp-day-toggle">' +
+          '<button type="button" class="dp-day-btn ' + (activeDay === "today" ? "active" : "") + '" data-day="today">Today</button>' +
+          '<button type="button" class="dp-day-btn ' + (activeDay === "tomorrow" ? "active" : "") + '" data-day="tomorrow">Tomorrow</button>' +
+        '</div>' +
+      '</div>' +
+      (activeDay === "tomorrow" ? '<div class="dp-tmw-line">' + TMW[idx] + '</div>' : '');
+
+    extra.querySelectorAll(".dp-day-btn").forEach(function(btn){
+      btn.onclick = function(e){
+        e.stopPropagation();
+        activeDay = btn.getAttribute("data-day") === "tomorrow" ? "tomorrow" : "today";
+        renderCard();
+      };
+    });
   }
 
-  function startObserver(){
-    var target = document.getElementById("sx-box") || document.body;
-    if (!target || target.dataset.dpCardObs) return;
-    target.dataset.dpCardObs = "1";
-    new MutationObserver(function(){
-      setTimeout(syncCardExtra, 40);
-    }).observe(target, { childList: true, subtree: true });
-  }
-
-  document.addEventListener("DOMContentLoaded", function(){ startObserver(); syncCardExtra(); });
-  window.addEventListener("load", function(){ startObserver(); setTimeout(syncCardExtra, 250); });
   document.addEventListener("click", function(e){
     if (e.target && e.target.closest("#sx-box button, [data-action='horoscope']")){
-      startObserver();
-      setTimeout(syncCardExtra, 60);
-      setTimeout(syncCardExtra, 250);
+      setTimeout(renderCard, 80);
+      setTimeout(renderCard, 300);
     }
   }, true);
+  window.addEventListener("load", function(){ setTimeout(renderCard, 400); });
 })();
 </script>
 <!--TOMORROW-RASHI-END-->
