@@ -11257,6 +11257,7 @@ html body #tabs button {
 <!--MR-COPY-FIX-END-->
 
 
+
 <!--AYANAMSA-SYNC-START-->
 <script>
 (function(){
@@ -11276,57 +11277,87 @@ html body #tabs button {
     if (s === "E" || s.indexOf("EQUAL") !== -1) return "E";
     return "W";
   }
-  function selVal(id){
-    var el = document.getElementById(id);
+  function getSelectByIdsOrLabel(ids, rx){
+    for (var i = 0; i < ids.length; i++){
+      var el = document.getElementById(ids[i]);
+      if (el && el.tagName === "SELECT") return el;
+    }
+    var labels = document.querySelectorAll("label");
+    for (var j = 0; j < labels.length; j++){
+      if (rx.test((labels[j].textContent || "").trim())){
+        var p = labels[j].parentElement;
+        var sel = p && p.querySelector("select");
+        if (sel) return sel;
+      }
+    }
+    return null;
+  }
+  function readSel(el){
     if (!el) return "";
     var opt = el.options && el.selectedIndex >= 0 ? el.options[el.selectedIndex] : null;
-    return el.value || (opt ? opt.text : "");
+    return (el.value || (opt && (opt.value || opt.text)) || "").trim();
   }
 
-  if (typeof window.fetch === "function" && !window.__dpCleanCalcFetch) {
-    window.__dpCleanCalcFetch = true;
+  if (typeof window.fetch === "function" && !window.__dpAyForceFetch){
+    window.__dpAyForceFetch = true;
     var origFetch = window.fetch.bind(window);
     window.fetch = function(input, init){
       try {
         var url = typeof input === "string" ? input : (input && input.url) || "";
-        if (init && typeof init.body === "string" && /\/api\/(chart|varga)\b/.test(url)) {
+        if (init && typeof init.body === "string" && /\/api\/(chart|varga)\b/.test(url)){
+          var ayEl = getSelectByIdsOrLabel(["s-ay","b-ay"], /ayanamsa/i);
+          var ndEl = getSelectByIdsOrLabel(["s-node","b-node"], /rahu|ketu|node/i);
+          var hsEl = getSelectByIdsOrLabel(["s-hs","b-hs"], /bhava|house/i);
+
+          var ay = normAy(readSel(ayEl) || localStorage.getItem("dp_ay_forced") || "lahiri");
+          var nd = normNode(readSel(ndEl) || "mean");
+          var hs = normHs(readSel(hsEl) || "W");
+
           var body = JSON.parse(init.body);
-          var ay = normAy(selVal("s-ay") || selVal("b-ay") || body.ayanamsa);
-          var nd = normNode(selVal("s-node") || selVal("b-node") || body.node);
-          var hs = normHs(selVal("s-hs") || selVal("b-hs") || body.house_system);
           body.ayanamsa = ay;
           body.node = nd;
           body.house_system = hs;
-          if (body.birth && typeof body.birth === "object") {
+          if (body.birth && typeof body.birth === "object"){
             body.birth.ayanamsa = ay;
             body.birth.node = nd;
             body.birth.house_system = hs;
           }
-          init = Object.assign({}, init, { body: JSON.stringify(body) });
+          var headers = new Headers(init.headers || {});
+          headers.set("X-DP-Ayanamsa", ay);
+          init = Object.assign({}, init, {
+            cache: "no-store",
+            headers: headers,
+            body: JSON.stringify(body)
+          });
+          console.log("[DP-AY]", url, "->", ay, nd, hs);
         }
       } catch(e){}
       return origFetch(input, init);
     };
   }
 
-  function invalidateAndRefresh(){
-    try { window.FULL = null; } catch(e){}
-    ["vargas-slot", "yogas-slot", "sadesati-slot"].forEach(function(id){
-      var slot = document.getElementById(id);
-      if (slot) slot.dataset.dpStale = "1";
+  function wire(){
+    var ayEl = getSelectByIdsOrLabel(["s-ay","b-ay"], /ayanamsa/i);
+    var ndEl = getSelectByIdsOrLabel(["s-node","b-node"], /rahu|ketu|node/i);
+    var hsEl = getSelectByIdsOrLabel(["s-hs","b-hs"], /bhava|house/i);
+    [ayEl, ndEl, hsEl].forEach(function(el){
+      if (!el || el.dataset.dpAyForce === "1") return;
+      el.dataset.dpAyForce = "1";
+      el.addEventListener("change", function(){
+        var ay = normAy(readSel(ayEl));
+        try {
+          localStorage.setItem("dp_ay_forced", ay);
+          window.FULL = null;
+        } catch(e){}
+        var go = document.getElementById("go");
+        if (go && !go.disabled) go.click();
+      });
     });
-    var go = document.getElementById("go");
-    if (go && !go.disabled) go.click();
   }
 
-  ["s-ay", "s-node", "s-hs", "b-ay", "b-node", "b-hs"].forEach(function(id){
-    var el = document.getElementById(id);
-    if (!el || el.dataset.dpCalcWired === "1") return;
-    el.dataset.dpCalcWired = "1";
-    el.addEventListener("change", function(){
-      setTimeout(invalidateAndRefresh, 40);
-    });
-  });
+  wire();
+  document.addEventListener("DOMContentLoaded", wire);
+  window.addEventListener("load", function(){ setTimeout(wire, 300); });
 })();
 </script>
 <!--AYANAMSA-SYNC-END-->
