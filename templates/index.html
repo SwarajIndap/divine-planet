@@ -11840,6 +11840,73 @@ html body #tabs button {
 })();
 </script>
 <!--KP-CHART-FIX-END-->
+
+<!--KP-VERIFY-START-->
+<script>
+(function(){
+  function isKPSelected(){
+    var sel = document.getElementById("s-ay") || document.getElementById("b-ay");
+    var v = sel ? (sel.value || (sel.options[sel.selectedIndex] && sel.options[sel.selectedIndex].text) || "") : "";
+    return /krishnamurti|kp/i.test(String(v));
+  }
+
+  function showStatus(msg, isErr){
+    var target = document.getElementById("p-kundli") || document.querySelector("main") || document.body;
+    if (!target) return;
+    var bar = document.getElementById("dp-kp-status");
+    if (!bar){
+      bar = document.createElement("div");
+      bar.id = "dp-kp-status";
+      bar.style.cssText = "margin:8px 0;padding:8px 12px;border-radius:8px;font-size:12.5px;font-weight:600;border:1px solid rgba(245,194,91,.5);background:rgba(20,24,48,.9);color:#ffe7a3;";
+      target.insertBefore(bar, target.firstChild);
+    }
+    bar.style.borderColor = isErr ? "rgba(224,83,68,.8)" : "rgba(245,194,91,.5)";
+    bar.style.color = isErr ? "#ffb4a8" : "#ffe7a3";
+    bar.textContent = msg;
+  }
+
+  if (typeof window.fetch === "function" && !window.__dpKpVerifyFetch){
+    window.__dpKpVerifyFetch = true;
+    var orig = window.fetch.bind(window);
+    window.fetch = function(input, init){
+      var url = typeof input === "string" ? input : (input && input.url) || "";
+      var kp = isKPSelected();
+      var nextInit = init;
+      if (init && typeof init.body === "string" && /\/api\/chart\b/.test(url) && kp){
+        try {
+          var body = JSON.parse(init.body);
+          body.ayanamsa = "krishnamurti";
+          body.house_system = "P";
+          body.kp_mode = true;
+          body._kp_ts = Date.now();
+          if (body.birth && typeof body.birth === "object"){
+            body.birth.ayanamsa = "krishnamurti";
+            body.birth.house_system = "P";
+          }
+          nextInit = Object.assign({}, init, { cache: "no-store", body: JSON.stringify(body) });
+        } catch(e){}
+      }
+      var p = orig(input, nextInit);
+      if (/\/api\/chart\b/.test(url)){
+        p.then(function(r){
+          return r.clone().text().then(function(txt){
+            if (!r.ok){ showStatus("KP /api/chart HTTP " + r.status + ": " + txt.slice(0, 180), true); return; }
+            try {
+              var d = JSON.parse(txt);
+              var ay = d.ayanamsa || (d.settings && d.settings.ayanamsa) || (d.chart && d.chart.ayanamsa) || "none";
+              var hs = d.house_system || (d.settings && d.settings.house_system) || "none";
+              var cusps = d.cusps || d.bhava_cusps || (d.chart && (d.chart.cusps || d.chart.bhava_cusps));
+              showStatus("API returned ayanamsa=" + ay + " | house_system=" + hs + " | cusps=" + (Array.isArray(cusps) ? cusps.length : "missing"), kp && !/krishnamurti|kp/i.test(String(ay)));
+            } catch(e){ showStatus("KP response parse error", true); }
+          });
+        }).catch(function(err){ showStatus("KP fetch failed: " + err, true); });
+      }
+      return p;
+    };
+  }
+})();
+</script>
+<!--KP-VERIFY-END-->
 </body>
 </html>
 
