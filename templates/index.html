@@ -11328,30 +11328,62 @@ html body #tabs button {
 </script>
 <!--SELECT-FIX-END-->
 
+
 <!--AYANAMSA-SYNC-START-->
 <script>
 (function(){
   function normalizeAyanamsa(raw){
     var s = String(raw || "").trim().toLowerCase();
     if (s.indexOf("raman") !== -1) return "raman";
-    if (s.indexOf("kp") !== -1 || s.indexOf("krishnamurti") !== -1) return "kp";
-    if (s.indexOf("fagan") !== -1) return "fagan_bradley";
+    if (s.indexOf("krishnamurti") !== -1 || s === "kp" || s.indexOf("(kp)") !== -1 || /\bkp\b/.test(s)) {
+      return "krishnamurti";
+    }
     return "lahiri";
   }
 
-  function getAySelect(){
-    return document.getElementById("s-ay") || document.getElementById("b-ay") || null;
+  function normalizeNode(raw){
+    var s = String(raw || "").trim().toLowerCase();
+    return s.indexOf("true") !== -1 ? "true" : "mean";
   }
 
-  function getHsSelect(){
-    return document.getElementById("s-hs") || document.getElementById("b-hs") || null;
+  function normalizeHouseSystem(raw){
+    var s = String(raw || "").trim().toLowerCase();
+    if (!s) return "W";
+    if (s.indexOf("whole") !== -1 || s === "w") return "W";
+    if (s.indexOf("equal") !== -1 || s === "e") return "E";
+    if (s.indexOf("placidus") !== -1 || s === "p") return "P";
+    if (s.indexOf("koch") !== -1 || s === "k") return "K";
+    if (s.indexOf("porphyry") !== -1 || s === "o") return "O";
+    if (s.indexOf("regiomontanus") !== -1 || s === "r") return "R";
+    if (s.indexOf("campanus") !== -1 || s === "c") return "C";
+    return raw;
   }
 
-  function getStyleSelect(){
-    return document.getElementById("s-style") || document.getElementById("b-style") || null;
+  function getSelect(ids, labelRx){
+    for (var i = 0; i < ids.length; i++) {
+      var el = document.getElementById(ids[i]);
+      if (el && el.tagName === "SELECT") return el;
+    }
+    var labels = document.querySelectorAll("label");
+    for (var j = 0; j < labels.length; j++) {
+      if (labelRx.test((labels[j].textContent || "").trim())) {
+        var forId = labels[j].getAttribute("for");
+        if (forId) {
+          var fEl = document.getElementById(forId);
+          if (fEl && fEl.tagName === "SELECT") return fEl;
+        }
+        var sel = labels[j].parentElement && labels[j].parentElement.querySelector("select");
+        if (sel) return sel;
+      }
+    }
+    return null;
   }
 
-  // Intercept /api/chart and /api/varga JSON bodies so the active select always wins
+  function getAySelect(){ return getSelect(["s-ay", "b-ay"], /ayanamsa/i); }
+  function getNodeSelect(){ return getSelect(["s-node", "b-node"], /rahu|ketu|node/i); }
+  function getHsSelect(){ return getSelect(["s-hs", "b-hs"], /bhava|house/i); }
+  function getStyleSelect(){ return getSelect(["s-style", "b-style"], /chart\s*style/i); }
+
   if (typeof window.fetch === "function" && !window.__dpAyFetchWrapped) {
     window.__dpAyFetchWrapped = true;
     var origFetch = window.fetch.bind(window);
@@ -11359,20 +11391,32 @@ html body #tabs button {
       try {
         var url = typeof input === "string" ? input : (input && input.url) || "";
         if (init && typeof init.body === "string" && (/\/api\/chart\b|\/api\/varga\b/.test(url))) {
+          var payload = JSON.parse(init.body);
           var ayEl = getAySelect();
+          var nodeEl = getNodeSelect();
           var hsEl = getHsSelect();
           var stEl = getStyleSelect();
-          var payload = JSON.parse(init.body);
-          if (ayEl && ayEl.value) {
-            var normAy = normalizeAyanamsa(ayEl.value);
+
+          if (ayEl && (ayEl.value || (ayEl.options[ayEl.selectedIndex] && ayEl.options[ayEl.selectedIndex].text))) {
+            var ayRaw = ayEl.value || ayEl.options[ayEl.selectedIndex].text;
+            var normAy = normalizeAyanamsa(ayRaw);
             payload.ayanamsa = normAy;
             if (payload.birth && typeof payload.birth === "object") payload.birth.ayanamsa = normAy;
           }
-          if (hsEl && hsEl.value) {
-            payload.house_system = hsEl.value;
+          if (nodeEl && (nodeEl.value || (nodeEl.options[nodeEl.selectedIndex] && nodeEl.options[nodeEl.selectedIndex].text))) {
+            var nRaw = nodeEl.value || nodeEl.options[nodeEl.selectedIndex].text;
+            var normNode = normalizeNode(nRaw);
+            payload.node = normNode;
+            if (payload.birth && typeof payload.birth === "object") payload.birth.node = normNode;
           }
-          if (stEl && stEl.value) {
-            payload.style = stEl.value;
+          if (hsEl && (hsEl.value || (hsEl.options[hsEl.selectedIndex] && hsEl.options[hsEl.selectedIndex].text))) {
+            var hsRaw = hsEl.value || hsEl.options[hsEl.selectedIndex].text;
+            var normHs = normalizeHouseSystem(hsRaw);
+            payload.house_system = normHs;
+            if (payload.birth && typeof payload.birth === "object") payload.birth.house_system = normHs;
+          }
+          if (stEl && (stEl.value || (stEl.options[stEl.selectedIndex] && stEl.options[stEl.selectedIndex].text))) {
+            payload.style = stEl.value || stEl.options[stEl.selectedIndex].text;
           }
           init = Object.assign({}, init, { body: JSON.stringify(payload) });
         }
@@ -11381,32 +11425,31 @@ html body #tabs button {
     };
   }
 
-  function onAyanamsaChange(){
+  function onCalcSettingChange(){
     var ayEl = getAySelect();
-    if (!ayEl) return;
-    var norm = normalizeAyanamsa(ayEl.value);
+    var nodeEl = getNodeSelect();
+    var hsEl = getHsSelect();
+    var stEl = getStyleSelect();
     try {
-      localStorage.setItem("dp_ayanamsa", ayEl.value);
-      localStorage.setItem("dp_ayanamsa_key", norm);
+      if (ayEl) localStorage.setItem("dp_ayanamsa_key", normalizeAyanamsa(ayEl.value || (ayEl.options[ayEl.selectedIndex] && ayEl.options[ayEl.selectedIndex].text)));
+      if (nodeEl) localStorage.setItem("dp_node_key", normalizeNode(nodeEl.value || (nodeEl.options[nodeEl.selectedIndex] && nodeEl.options[nodeEl.selectedIndex].text)));
+      if (hsEl) localStorage.setItem("dp_hs_key", normalizeHouseSystem(hsEl.value || (hsEl.options[hsEl.selectedIndex] && hsEl.options[hsEl.selectedIndex].text)));
+      if (stEl) localStorage.setItem("dp_chart_style", stEl.value || "");
+      window.FULL = null;
     } catch(e){}
 
-    // Drop stale cached chart object so recalculation actually hits the backend
-    try { window.FULL = null; } catch(e){}
-
     var goBtn = document.getElementById("go") || document.querySelector("[data-action='generate'], #btn-go");
-    if (goBtn && !goBtn.disabled) {
-      goBtn.click();
-    }
+    if (goBtn && !goBtn.disabled) goBtn.click();
   }
 
   function attach(){
-    var ayEl = getAySelect();
-    if (ayEl && ayEl.dataset.dpAySync !== "1") {
-      ayEl.dataset.dpAySync = "1";
-      ayEl.addEventListener("change", function(){
-        setTimeout(onAyanamsaChange, 30);
+    [getAySelect(), getNodeSelect(), getHsSelect(), getStyleSelect()].forEach(function(el){
+      if (!el || el.dataset.dpCalcBound === "1") return;
+      el.dataset.dpCalcBound = "1";
+      el.addEventListener("change", function(){
+        setTimeout(onCalcSettingChange, 30);
       });
-    }
+    });
   }
 
   attach();
