@@ -11244,148 +11244,80 @@ html body #tabs button {
 <!--REMOVE-DAILY-HOROSCOPE-END-->
 
 
+
 <!--TOMORROW-RASHI-START-->
 <style>
-.dp-prem-wrap {
-  margin-top: 18px;
-  padding: 18px;
-  border-radius: 18px;
-  background: radial-gradient(circle at 15% 0%, rgba(245, 194, 91, 0.12), transparent 48%),
-              linear-gradient(170deg, rgba(15, 20, 48, 0.96) 0%, rgba(6, 9, 22, 0.99) 100%);
-  border: 1px solid rgba(245, 194, 91, 0.34);
-  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 236, 179, 0.16);
+.dp-card-extra {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(245, 194, 91, 0.22);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
-.dp-prem-head {
+.dp-card-top {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding-bottom: 14px;
-  margin-bottom: 16px;
-  border-bottom: 1px solid rgba(245, 194, 91, 0.22);
-}
-.dp-prem-title {
-  margin: 0;
-  font-family: Georgia, "Times New Roman", serif;
-  font-size: 18px;
-  letter-spacing: 0.02em;
-  color: #f7d584;
-}
-.dp-prem-sub {
-  margin: 3px 0 0;
-  font-size: 12.5px;
-  color: rgba(236, 228, 210, 0.72);
+  gap: 10px;
 }
 .dp-day-toggle {
   display: inline-flex;
-  padding: 3px;
+  padding: 2px;
   border-radius: 999px;
   background: rgba(5, 8, 20, 0.9);
   border: 1px solid rgba(245, 194, 91, 0.35);
   gap: 4px;
 }
 .dp-day-btn {
-  padding: 7px 16px;
+  padding: 4px 12px;
   border-radius: 999px;
   border: 0;
   background: transparent;
   color: #e9d9b2;
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 700;
   cursor: pointer;
-  transition: all 0.2s ease;
 }
 .dp-day-btn.active {
-  background: linear-gradient(135deg, #fff0b8 0%, #e5b24c 55%, #c8912c 100%);
+  background: linear-gradient(135deg, #fff0b8 0%, #e5b24c 60%, #c8912c 100%);
   color: #1b1102;
-  box-shadow: 0 4px 14px rgba(229, 178, 76, 0.35);
-}
-.dp-all-rashi-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
-  gap: 14px;
-}
-.dp-rashi-card {
-  position: relative;
-  background: linear-gradient(165deg, rgba(20, 27, 62, 0.92) 0%, rgba(8, 12, 29, 0.97) 100%);
-  border: 1px solid rgba(245, 194, 91, 0.26);
-  border-radius: 15px;
-  padding: 15px 16px;
-  transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
-}
-.dp-rashi-card:hover {
-  transform: translateY(-2px);
-  border-color: rgba(245, 194, 91, 0.62);
-  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.45);
-}
-.dp-rashi-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 8px;
-}
-.dp-rashi-card h4 {
-  margin: 0;
-  font-family: Georgia, "Times New Roman", serif;
-  font-size: 15.5px;
-  color: #f8da8d;
-}
-.dp-rashi-sym {
-  font-size: 16px;
-  color: rgba(245, 194, 91, 0.85);
-}
-.dp-rashi-card p {
-  margin: 0;
-  font-size: 13px;
-  line-height: 1.52;
-  color: rgba(241, 236, 224, 0.88);
 }
 .dp-lucky-row {
-  display: flex !important;
-  flex-wrap: wrap !important;
-  gap: 8px !important;
-  margin-top: 12px !important;
-  padding-top: 10px !important;
-  border-top: 1px solid rgba(245, 194, 91, 0.18) !important;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
 }
 .dp-lucky-pill {
-  display: inline-flex !important;
-  align-items: center !important;
-  gap: 6px !important;
-  padding: 4px 11px !important;
-  border-radius: 999px !important;
-  font-size: 12px !important;
-  font-weight: 600 !important;
-  color: #f8e3b0 !important;
-  background: rgba(245, 194, 91, 0.12) !important;
-  border: 1px solid rgba(245, 194, 91, 0.34) !important;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #f8e3b0;
+  background: rgba(245, 194, 91, 0.13);
+  border: 1px solid rgba(245, 194, 91, 0.36);
 }
 .dp-lucky-dot {
-  width: 10px !important;
-  height: 10px !important;
-  border-radius: 50% !important;
-  display: inline-block !important;
-  border: 1px solid rgba(255, 255, 255, 0.65) !important;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  display: inline-block;
+  border: 1px solid rgba(255, 255, 255, 0.65);
+}
+.dp-tmw-line {
+  font-size: 13px;
+  line-height: 1.48;
+  color: rgba(244, 236, 218, 0.9);
 }
 </style>
 <script>
 (function(){
-  var SIGNS = [
-    { en: "Aries", hi: "मेष", mr: "मेष", sym: "♈︎" },
-    { en: "Taurus", hi: "वृषभ", mr: "वृषभ", sym: "♉︎" },
-    { en: "Gemini", hi: "मिथुन", mr: "मिथुन", sym: "♊︎" },
-    { en: "Cancer", hi: "कर्क", mr: "कर्क", sym: "♋︎" },
-    { en: "Leo", hi: "सिंह", mr: "सिंह", sym: "♌︎" },
-    { en: "Virgo", hi: "कन्या", mr: "कन्या", sym: "♍︎" },
-    { en: "Libra", hi: "तुला", mr: "तूळ", sym: "♎︎" },
-    { en: "Scorpio", hi: "वृश्चिक", mr: "वृश्चिक", sym: "♏︎" },
-    { en: "Sagittarius", hi: "धनु", mr: "धनु", sym: "♐︎" },
-    { en: "Capricorn", hi: "मकर", mr: "मकर", sym: "♑︎" },
-    { en: "Aquarius", hi: "कुंभ", mr: "कुंभ", sym: "♒︎" },
-    { en: "Pisces", hi: "मीन", mr: "मीन", sym: "♓︎" }
-  ];
+  var SIGNS = ["Aries","Taurus","Gemini","Cancer","Leo","Virgo","Libra","Scorpio","Sagittarius","Capricorn","Aquarius","Pisces"];
 
   var COLORS = [
     { en: "Red", hi: "लाल", mr: "लाल", hex: "#e53935" },
@@ -11404,95 +11336,49 @@ html body #tabs button {
 
   var NUMBERS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
 
-  var LINES = {
-    today: {
-      en: [
-        "Focus on budget discipline and measured speech; avoid impulsive commitments.",
-        "Steady progress in routine work; comfort and family warmth support you.",
-        "Clear communication helps resolve pending tasks; verify details before signing.",
-        "Emotional balance matters most; keep expectations grounded and rest well.",
-        "Leadership stands out, though patience with teammates prevents friction.",
-        "Organize schedules and health habits; small completions build momentum.",
-        "Partnerships benefit from compromise; double-check shared expenses.",
-        "Research quietly before acting; protect energy from unnecessary debates.",
-        "Learning, travel planning, or mentoring brings constructive clarity.",
-        "Long-term responsibilities take priority; stay consistent without rushing.",
-        "Fresh ideas gain traction in group discussions; keep notes practical.",
-        "Quiet reflection restores focus; close loose ends before starting new ones."
-      ],
-      hi: [
-        "बजट और वाणी पर संयम रखें; जल्दबाज़ी में वादे न करें।",
-        "नियमित कार्यों में स्थिर प्रगति; परिवार और सुख-सुविधाओं का सहयोग मिलेगा।",
-        "स्पष्ट संवाद से अटके काम बनेंगे; हस्ताक्षर से पहले विवरण जांच लें।",
-        "भावनात्मक संतुलन रखें; अपेक्षाएं व्यावहारिक रखें और विश्राम करें।",
-        "नेतृत्व उभरेगा, पर सहयोगियों के साथ धैर्य टकराव से बचाएगा।",
-        "दिनचर्या और सेहत व्यवस्थित करें; छोटे पूरे काम गति देंगे।",
-        "साझेदारी में सामंजस्य रखें; साझा खर्चों का हिसाब स्पष्ट करें।",
-        "कदम उठाने से पहले शांत मन से जांच करें; अनावश्यक बहस टालें।",
-        "अध्ययन, यात्रा योजना या मार्गदर्शन से स्पष्ट दिशा मिलेगी।",
-        "दीर्घकालिक ज़िम्मेदारियां प्राथमिकता में रहेंगी; बिना हड़बड़ी आगे बढ़ें।",
-        "समूह चर्चा में नए विचार आगे बढ़ेंगे; योजना व्यावहारिक रखें।",
-        "शांत चिंतन से एकाग्रता लौटेगी; नए काम से पहले पुराने पूरे करें।"
-      ],
-      mr: [
-        "अंदाजपत्रक आणि बोलण्यावर संयम ठेवा; घाईत निर्णय घेऊ नका.",
-        "नियमित कामात स्थिर प्रगती; कुटुंब आणि सोयींचा आधार मिळेल.",
-        "स्पष्ट संवादातून रखडलेली कामे मार्गी लागतील; तपशील तपासून घ्या.",
-        "भावनिक समतोल राखा; अपेक्षा वास्तववादी ठेवा आणि विश्रांती घ्या.",
-        "नेतृत्व पुढे येईल, पण सहकाऱ्यांशी संयम ठेवल्यास वाद टळतील.",
-        "दिनचर्या व आरोग्य नीट ठेवा; लहान पूर्ण कामे गती देतील.",
-        "भागीदारीत तडजोड फायदेशीर ठरेल; सामायिक खर्च स्पष्ट करा.",
-        "कृतीपूर्वी शांतपणे अभ्यास करा; अनावश्यक वाद टाळा.",
-        "अभ्यास, प्रवास नियोजन किंवा मार्गदर्शनातून स्पष्टता येईल.",
-        "दीर्घकालीन जबाबदाऱ्यांना प्राधान्य द्या; घाई न करता पुढे जा.",
-        "गटचर्चेत नवीन कल्पनांना चालना मिळेल; नोंदी व्यावहारिक ठेवा.",
-        "शांत चिंतनाने लक्ष केंद्रित होईल; नवीन कामापूर्वी जुनी पूर्ण करा."
-      ]
-    },
-    tomorrow: {
-      en: [
-        "Financial clarity improves; settle pending bills and speak concisely.",
-        "Practical gains and supportive elders favor career and property checks.",
-        "Short networking calls open useful leads; keep commitments realistic.",
-        "Inner calm returns; prioritize home harmony and restorative sleep.",
-        "Creative confidence rises; delegate secondary chores to stay sharp.",
-        "Detail-oriented reviews catch errors early; stick to verified timelines.",
-        "Balanced negotiations aid contracts; avoid overpromising on delivery.",
-        "Strategic patience pays off; keep confidential plans private for now.",
-        "Optimism lifts morale; confirm travel bookings and documents early.",
-        "Disciplined execution earns recognition; avoid taking on others' stress.",
-        "Collaborative tools speed up output; test ideas on a small scale first.",
-        "Intuition guides good choices; simplify schedules and hydrate well."
-      ],
-      hi: [
-        "आर्थिक स्पष्टता बढ़ेगी; बकाया भुगतान निपटाएं और संक्षेप में बोलें।",
-        "व्यावहारिक लाभ और बड़ों का सहयोग करियर व कामकाज में मदद करेगा।",
-        "छोटी बातचीत से उपयोगी सूत्र मिलेंगे; वादे यथार्थवादी रखें।",
-        "भीतर की शांति लौटेगी; घर का तालमेल और पर्याप्त नींद प्राथमिकता दें।",
-        "रचनात्मक आत्मविश्वास बढ़ेगा; सहायक काम सौंपकर मुख्य लक्ष्य साधें।",
-        "बारीक जांच से गलतियां पहले पकड़ में आएंगी; तय समय पर चलें।",
-        "संतुलित बातचीत से समझौते सुधरेंगे; अतिशयोक्तिपूर्ण वादे टालें।",
-        "रणनीतिक धैर्य लाभ देगा; गोपनीय योजनाएं फिलहाल साझा न करें।",
-        "सकारात्मकता से उत्साह बढ़ेगा; यात्रा बुकिंग और कागज़ात पहले जांचें।",
-        "अनुशासित काम से पहचान मिलेगी; दूसरों का तनाव अपने सिर न लें।",
-        "सहयोग से गति बढ़ेगी; नए विचार पहले छोटे स्तर पर आज़माएं।",
-        "अंतर्ज्ञान सही चुनाव कराएगा; कार्यक्रम सरल रखें और पानी पर्याप्त पिएं।"
-      ],
-      mr: [
-        "आर्थिक स्पष्टता वाढेल; थकबाकी मिटवा आणि मोजके बोला.",
-        "व्यावहारिक लाभ व ज्येष्ठांची साथ करिअर आणि कामास अनुकूल ठरेल.",
-        "संवादातून उपयुक्त संधी मिळतील; आश्वासने वास्तववादी ठेवा.",
-        "अंतर्गत शांतता परत येईल; घरातील सुसंवाद व झोपेला प्राधान्य द्या.",
-        "सर्जनशील आत्मविश्वास वाढेल; दुय्यम कामे सोपवून मुख्य ध्येय साधा.",
-        "बारकाईने तपासणी केल्यास चुका लवकर समजतील; वेळापत्रक पाळा.",
-        "संतुलित बोलणी करारांना पूरक ठरेल; अवास्तव आश्वासने टाळा.",
-        "रणनीतिक संयम फायदेशीर ठरेल; खाजगी योजना सध्या गुप्त ठेवा.",
-        "आशावादामुळे उत्साह वाढेल; प्रवास बुकिंग व कागदपत्रे आधी तपासा.",
-        "शिस्तबद्ध कामाची दखल घेतली जाईल; इतरांचा ताण अंगावर घेऊ नका.",
-        "सहकार्याने वेग येईल; कल्पना आधी लहान स्तरावर तपासून पहा.",
-        "अंतर्ज्ञानातून योग्य निवड होईल; वेळापत्रक साधे ठेवा व पुरेसे पाणी प्या."
-      ]
-    }
+  var TMW_LINES = {
+    en: [
+      "Tomorrow: Financial clarity improves; settle pending bills and speak concisely.",
+      "Tomorrow: Practical gains and supportive elders favor career and property checks.",
+      "Tomorrow: Short networking calls open useful leads; keep commitments realistic.",
+      "Tomorrow: Inner calm returns; prioritize home harmony and restorative sleep.",
+      "Tomorrow: Creative confidence rises; delegate secondary chores to stay sharp.",
+      "Tomorrow: Detail-oriented reviews catch errors early; stick to verified timelines.",
+      "Tomorrow: Balanced negotiations aid contracts; avoid overpromising on delivery.",
+      "Tomorrow: Strategic patience pays off; keep confidential plans private for now.",
+      "Tomorrow: Optimism lifts morale; confirm travel bookings and documents early.",
+      "Tomorrow: Disciplined execution earns recognition; avoid taking on others' stress.",
+      "Tomorrow: Collaborative tools speed up output; test ideas on a small scale first.",
+      "Tomorrow: Intuition guides good choices; simplify schedules and hydrate well."
+    ],
+    hi: [
+      "कल: आर्थिक स्पष्टता बढ़ेगी; बकाया भुगतान निपटाएं और संक्षेप में बोलें।",
+      "कल: व्यावहारिक लाभ और बड़ों का सहयोग करियर व कामकाज में मदद करेगा।",
+      "कल: छोटी बातचीत से उपयोगी सूत्र मिलेंगे; वादे यथार्थवादी रखें।",
+      "कल: भीतर की शांति लौटेगी; घर का तालमेल और पर्याप्त नींद प्राथमिकता दें।",
+      "कल: रचनात्मक आत्मविश्वास बढ़ेगा; सहायक काम सौंपकर मुख्य लक्ष्य साधें।",
+      "कल: बारीक जांच से गलतियां पहले पकड़ में आएंगी; तय समय पर चलें।",
+      "कल: संतुलित बातचीत से समझौते सुधरेंगे; अतिशयोक्तिपूर्ण वादे टालें।",
+      "कल: रणनीतिक धैर्य लाभ देगा; गोपनीय योजनाएं फिलहाल साझा न करें।",
+      "कल: सकारात्मकता से उत्साह बढ़ेगा; यात्रा बुकिंग और कागज़ात पहले जांचें।",
+      "कल: अनुशासित काम से पहचान मिलेगी; दूसरों का तनाव अपने सिर न लें।",
+      "कल: सहयोग से गति बढ़ेगी; नए विचार पहले छोटे स्तर पर आज़माएं।",
+      "कल: अंतर्ज्ञान सही चुनाव कराएगा; कार्यक्रम सरल रखें और पानी पर्याप्त पिएं।"
+    ],
+    mr: [
+      "उद्या: आर्थिक स्पष्टता वाढेल; थकबाकी मिटवा आणि मोजके बोला.",
+      "उद्या: व्यावहारिक लाभ व ज्येष्ठांची साथ करिअर आणि कामास अनुकूल ठरेल.",
+      "उद्या: संवादातून उपयुक्त संधी मिळतील; आश्वासने वास्तववादी ठेवा.",
+      "उद्या: अंतर्गत शांतता परत येईल; घरातील सुसंवाद व झोपेला प्राधान्य द्या.",
+      "उद्या: सर्जनशील आत्मविश्वास वाढेल; दुय्यम कामे सोपवून मुख्य ध्येय साधा.",
+      "उद्या: बारकाईने तपासणी केल्यास चुका लवकर समजतील; वेळापत्रक पाळा.",
+      "उद्या: संतुलित बोलणी करारांना पूरक ठरेल; अवास्तव आश्वासने टाळा.",
+      "उद्या: रणनीतिक संयम फायदेशीर ठरेल; खाजगी योजना सध्या गुप्त ठेवा.",
+      "उद्या: आशावादामुळे उत्साह वाढेल; प्रवास बुकिंग व कागदपत्रे आधी तपासा.",
+      "उद्या: शिस्तबद्ध कामाची दखल घेतली जाईल; इतरांचा ताण अंगावर घेऊ नका.",
+      "उद्या: सहकार्याने वेग येईल; कल्पना आधी लहान स्तरावर तपासून पहा.",
+      "उद्या: अंतर्ज्ञानातून योग्य निवड होईल; वेळापत्रक साधे ठेवा व पुरेसे पाणी प्या."
+    ]
   };
 
   var activeDay = "today";
@@ -11524,118 +11410,94 @@ html body #tabs button {
     return copy;
   }
 
-  function repairBlankTiles(root){
-    var lang = getLang();
-    var btns = root.querySelectorAll("button");
-    var signBtns = [];
-    for (var i = 0; i < btns.length; i++){
-      var b = btns[i];
-      if (b.classList.contains("dp-day-btn")) continue;
-      var r = b.getBoundingClientRect();
-      if (r.height >= 48 && r.height <= 130 && r.width >= 60) {
-        signBtns.push(b);
-      }
+  function findSignIdx(txt){
+    for (var i = 0; i < SIGNS.length; i++){
+      if (new RegExp("\\b" + SIGNS[i] + "\\b", "i").test(txt)) return i;
     }
-    if (signBtns.length >= 12) {
-      for (var k = 0; k < 12; k++){
-        var s = SIGNS[k];
-        var label = s[lang] || s.en;
-        var cur = (signBtns[k].textContent || "").trim();
-        if (!cur) {
-          signBtns[k].innerHTML =
-            '<div style="font-size:20px;line-height:1.1;color:#f5c25b;">' + s.sym + '</div>' +
-            '<div style="font-size:12.5px;font-weight:600;margin-top:4px;color:#f4ead2;">' + label + '</div>';
+    return -1;
+  }
+
+  function syncCardExtra(){
+    var oldWrap = document.getElementById("dp-prem-wrap");
+    if (oldWrap) oldWrap.remove();
+
+    var root = document.getElementById("sx-box") || document.getElementById("p-horoscope");
+    if (!root) return;
+
+    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null, false);
+    var node, card = null, signIdx = -1;
+    while ((node = walker.nextNode())){
+      if (/Moon is in house \d+/i.test(node.nodeValue || "")){
+        var cur = node.parentElement;
+        while (cur && cur !== root && cur !== document.body){
+          if (cur.parentElement === root) break;
+          var t = cur.textContent || "";
+          if (findSignIdx(t) >= 0 && !/General guidance from the Moon/i.test(t)) break;
+          cur = cur.parentElement;
+        }
+        if (cur && cur !== root && cur !== document.body){
+          card = cur;
+          signIdx = findSignIdx(cur.textContent || "");
+          break;
         }
       }
     }
-  }
-
-  function renderGrid(){
-    var root = document.getElementById("sx-box") || document.getElementById("p-horoscope");
-    if (!root) return;
-    repairBlankTiles(root);
-
-    var grid = document.getElementById("dp-all-rashi-grid");
-    if (!grid) return;
+    if (!card || signIdx < 0) return;
 
     var lang = getLang();
     var offset = activeDay === "tomorrow" ? 1 : 0;
     var seed = daySeed(offset);
-    var colors = seededShuffle(COLORS, seed * 31 + 17);
-    var nums = seededShuffle(NUMBERS, seed * 97 + 53);
-    var lines = LINES[activeDay][lang] || LINES[activeDay].en;
-
+    var col = seededShuffle(COLORS, seed * 31 + 17)[signIdx];
+    var num = seededShuffle(NUMBERS, seed * 97 + 53)[signIdx];
+    var tmwText = (TMW_LINES[lang] || TMW_LINES.en)[signIdx];
     var lblNum = lang === "hi" ? "लकी नंबर" : (lang === "mr" ? "लकी नंबर" : "Lucky Number");
     var lblCol = lang === "hi" ? "लकी रंग" : (lang === "mr" ? "लकी रंग" : "Lucky Colour");
 
-    var subEl = document.getElementById("dp-prem-sub");
-    if (subEl) {
-      var dateLbl = activeDay === "tomorrow" ? "Thursday, 24 December 2026" : "Wednesday, 23 December 2026";
-      subEl.textContent = dateLbl + " · All 12 Rashis · Unique daily Lucky Number & Colour";
+    var extra = card.querySelector(".dp-card-extra");
+    if (!extra){
+      extra = document.createElement("div");
+      extra.className = "dp-card-extra notranslate";
+      extra.setAttribute("translate", "no");
+      card.appendChild(extra);
     }
 
-    grid.innerHTML = SIGNS.map(function(s, i){
-      var c = colors[i];
-      var n = nums[i];
-      return '<div class="dp-rashi-card notranslate" translate="no">' +
-        '<div class="dp-rashi-top"><h4>' + (s[lang] || s.en) + '</h4><span class="dp-rashi-sym">' + s.sym + '</span></div>' +
-        '<p>' + lines[i] + '</p>' +
+    extra.innerHTML =
+      '<div class="dp-card-top">' +
         '<div class="dp-lucky-row">' +
-          '<span class="dp-lucky-pill">' + lblNum + ': <b>' + n + '</b></span>' +
-          '<span class="dp-lucky-pill">' + lblCol + ': <span class="dp-lucky-dot" style="background:' + c.hex + '"></span><b>' + (c[lang] || c.en) + '</b></span>' +
+          '<span class="dp-lucky-pill">' + lblNum + ': <b>' + num + '</b></span>' +
+          '<span class="dp-lucky-pill">' + lblCol + ': <span class="dp-lucky-dot" style="background:' + col.hex + '"></span><b>' + (col[lang] || col.en) + '</b></span>' +
         '</div>' +
-      '</div>';
-    }).join("");
-  }
-
-  function mountPremium(){
-    var root = document.getElementById("sx-box") || document.getElementById("p-horoscope");
-    if (!root) return;
-    repairBlankTiles(root);
-
-    if (!document.getElementById("dp-prem-wrap")) {
-      var wrap = document.createElement("div");
-      wrap.id = "dp-prem-wrap";
-      wrap.className = "dp-prem-wrap notranslate";
-      wrap.setAttribute("translate", "no");
-      wrap.innerHTML =
-        '<div class="dp-prem-head">' +
-          '<div>' +
-            '<h3 class="dp-prem-title">All 12 Rashis — Daily &amp; Tomorrow</h3>' +
-            '<p id="dp-prem-sub" class="dp-prem-sub"></p>' +
-          '</div>' +
-          '<div class="dp-day-toggle">' +
-            '<button type="button" class="dp-day-btn active" data-day="today">Today</button>' +
-            '<button type="button" class="dp-day-btn" data-day="tomorrow">Tomorrow (Dec 24)</button>' +
-          '</div>' +
+        '<div class="dp-day-toggle">' +
+          '<button type="button" class="dp-day-btn ' + (activeDay === "today" ? "active" : "") + '" data-day="today">Today</button>' +
+          '<button type="button" class="dp-day-btn ' + (activeDay === "tomorrow" ? "active" : "") + '" data-day="tomorrow">Tomorrow</button>' +
         '</div>' +
-        '<div id="dp-all-rashi-grid" class="dp-all-rashi-grid"></div>';
+      '</div>' +
+      (activeDay === "tomorrow" ? '<div class="dp-tmw-line">' + tmwText + '</div>' : '');
 
-      root.appendChild(wrap);
-
-      wrap.addEventListener("click", function(e){
+    var toggle = extra.querySelector(".dp-day-toggle");
+    if (toggle && !toggle.dataset.wired){
+      toggle.dataset.wired = "1";
+      toggle.addEventListener("click", function(e){
         var btn = e.target.closest(".dp-day-btn");
         if (!btn) return;
         activeDay = btn.getAttribute("data-day") === "tomorrow" ? "tomorrow" : "today";
-        wrap.querySelectorAll(".dp-day-btn").forEach(function(b){
-          b.classList.toggle("active", b === btn);
-        });
-        renderGrid();
+        syncCardExtra();
       });
     }
-    renderGrid();
   }
 
-  document.addEventListener("DOMContentLoaded", mountPremium);
-  window.addEventListener("load", function(){ setTimeout(mountPremium, 300); });
   document.addEventListener("click", function(e){
-    if (e.target && e.target.closest("#tabs button, #sx-box button, [data-action='horoscope']")) {
-      setTimeout(mountPremium, 140);
+    if (e.target && e.target.closest("#sx-box button, [data-action='horoscope']")){
+      setTimeout(syncCardExtra, 60);
+      setTimeout(syncCardExtra, 260);
     }
-  });
+  }, true);
+
   document.addEventListener("change", function(e){
-    if (e.target && e.target.id === "lang") renderGrid();
+    if (e.target && e.target.id === "lang") setTimeout(syncCardExtra, 120);
   });
+
+  window.addEventListener("load", function(){ setTimeout(syncCardExtra, 350); });
 })();
 </script>
 <!--TOMORROW-RASHI-END-->
