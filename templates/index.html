@@ -11673,27 +11673,8 @@ html body #tabs button {
 </script>
 <!--PLANET-BHAVA-USE-END-->
 
-<!--KP-CHART-FIX-START-->
-<style>
-.dp-kp-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 10px;
-  margin: 6px 0 10px;
-  border-radius: 999px;
-  font-size: 12px;
-  font-weight: 600;
-  color: #ffe7a3;
-  background: rgba(245, 194, 91, 0.14);
-  border: 1px solid rgba(245, 194, 91, 0.45);
-}
-.dp-kp-badge.warn {
-  color: #ffb4a8;
-  background: rgba(224, 83, 68, 0.16);
-  border-color: rgba(224, 83, 68, 0.55);
-}
-</style>
+
+<!--AYANAMSA-SYNC-START-->
 <script>
 (function(){
   function normAy(raw){
@@ -11707,206 +11688,71 @@ html body #tabs button {
   }
   function normHs(raw, ay){
     var s = String(raw || "").trim().toUpperCase();
-    if (ay === "krishnamurti" && (!s || s === "W" || s === "WHOLE" || s === "WHOLE SIGN")) {
-      return "P"; // KP standard Placidus cusps unless user explicitly picks another system
-    }
     if (s === "P" || s.indexOf("PLACIDUS") !== -1) return "P";
-    if (s === "K" || s.indexOf("KOCH") !== -1) return "K";
-    if (s === "E" || s.indexOf("EQUAL") !== -1) return "E";
     if (s === "S" || s.indexOf("SRIPATI") !== -1) return "S";
-    return "W";
+    if (s === "E" || s.indexOf("EQUAL") !== -1) return "E";
+    if (s === "W" || s.indexOf("WHOLE") !== -1) return "W";
+    return ay === "krishnamurti" ? "P" : "W";
   }
-  function findSelect(ids, rx){
-    for (var i = 0; i < ids.length; i++){
-      var el = document.getElementById(ids[i]);
-      if (el && el.tagName === "SELECT") return el;
-    }
-    var labels = document.querySelectorAll("label");
-    for (var j = 0; j < labels.length; j++){
-      if (rx.test((labels[j].textContent || "").trim())){
-        var sel = labels[j].parentElement && labels[j].parentElement.querySelector("select");
-        if (sel) return sel;
-      }
-    }
-    return null;
-  }
-  function readSel(el){
+  function readSel(id){
+    var el = document.getElementById(id);
     if (!el) return "";
     var opt = el.options && el.selectedIndex >= 0 ? el.options[el.selectedIndex] : null;
     return (el.value || (opt && (opt.value || opt.text)) || "").trim();
   }
-  function getCalcSettings(){
-    var ayEl = findSelect(["s-ay","b-ay"], /ayanamsa/i);
-    var ndEl = findSelect(["s-node","b-node"], /rahu|ketu|node/i);
-    var hsEl = findSelect(["s-hs","b-hs"], /bhava|house/i);
-    var ay = normAy(readSel(ayEl) || localStorage.getItem("dp_ay_forced") || "lahiri");
-    var node = normNode(readSel(ndEl) || "mean");
-    var hs = normHs(readSel(hsEl) || "", ay);
-    return { ay: ay, node: node, hs: hs, isKP: ay === "krishnamurti" };
+  function getSettings(){
+    var ay = normAy(readSel("s-ay") || readSel("b-ay") || localStorage.getItem("dp_ay_key") || "lahiri");
+    var node = normNode(readSel("s-node") || readSel("b-node") || "mean");
+    var hs = normHs(readSel("s-hs") || readSel("b-hs") || "", ay);
+    return { ay: ay, node: node, hs: hs };
   }
 
-  function updateBadge(respData, cfg){
-    var host = document.getElementById("p-kundli") || document.body;
-    if (!host) return;
-    var badge = host.querySelector(".dp-kp-badge");
-    if (!badge){
-      badge = document.createElement("div");
-      badge.className = "dp-kp-badge";
-      host.insertBefore(badge, host.firstChild);
-    }
-    var retAy = (respData && (respData.ayanamsa || (respData.settings && respData.settings.ayanamsa) || (respData.chart && respData.chart.ayanamsa))) || "";
-    var retHs = (respData && (respData.house_system || (respData.settings && respData.settings.house_system) || (respData.chart && respData.chart.house_system))) || "";
-    var hasCusps = !!(respData && (respData.cusps || respData.bhava_cusps || (respData.chart && (respData.chart.cusps || respData.chart.bhava_cusps))));
-    if (cfg.isKP){
-      if (String(retAy).toLowerCase().indexOf("krishnamurti") === -1 && String(retAy).toLowerCase().indexOf("kp") === -1){
-        badge.className = "dp-kp-badge warn";
-        badge.textContent = "KP Mismatch: Backend returned '" + (retAy || "unknown") + "' (House: " + (retHs || "N/A") + "). Check /api/chart in app.py.";
-      } else {
-        badge.className = "dp-kp-badge";
-        badge.textContent = "KP Active · Ayanamsa: " + retAy + " · Cusps: " + (retHs || cfg.hs) + (hasCusps ? " (Bhava cusps present)" : " (Verify Bhava cusps in backend)");
-      }
-    } else {
-      badge.className = "dp-kp-badge";
-      badge.textContent = "Ayanamsa: " + (retAy || cfg.ay) + " · House System: " + (retHs || cfg.hs);
-    }
-  }
-
-  if (typeof window.fetch === "function" && !window.__dpKpFetchWrapped){
-    window.__dpKpFetchWrapped = true;
+  if (typeof window.fetch === "function" && !window.__dpCleanAyFetch){
+    window.__dpCleanAyFetch = true;
     var origFetch = window.fetch.bind(window);
     window.fetch = function(input, init){
       var url = typeof input === "string" ? input : (input && input.url) || "";
-      var cfg = getCalcSettings();
       var nextInit = init;
       if (init && typeof init.body === "string" && /\/api\/(chart|varga)\b/.test(url)){
         try {
+          var cfg = getSettings();
           var body = JSON.parse(init.body);
           body.ayanamsa = cfg.ay;
           body.node = cfg.node;
           body.house_system = cfg.hs;
-          body.kp_mode = cfg.isKP;
-          body._nocache = Date.now();
           if (body.birth && typeof body.birth === "object"){
             body.birth.ayanamsa = cfg.ay;
             body.birth.node = cfg.node;
             body.birth.house_system = cfg.hs;
           }
-          var headers = new Headers(init.headers || {});
-          headers.set("X-DP-Ayanamsa", cfg.ay);
-          headers.set("X-DP-House-System", cfg.hs);
-          nextInit = Object.assign({}, init, {
-            cache: "no-store",
-            headers: headers,
-            body: JSON.stringify(body)
-          });
+          nextInit = Object.assign({}, init, { cache: "no-store", body: JSON.stringify(body) });
         } catch(e){}
       }
-      var p = origFetch(input, nextInit);
-      if (/\/api\/chart\b/.test(url)){
-        p.then(function(r){ return r.clone().json().catch(function(){ return null; }); })
-         .then(function(data){ if (data) updateBadge(data, cfg); })
-         .catch(function(){});
-      }
-      return p;
+      return origFetch(input, nextInit);
     };
   }
 
-  function bindSettings(){
-    var ayEl = findSelect(["s-ay","b-ay"], /ayanamsa/i);
-    var ndEl = findSelect(["s-node","b-node"], /rahu|ketu|node/i);
-    var hsEl = findSelect(["s-hs","b-hs"], /bhava|house/i);
-    [ayEl, ndEl, hsEl].forEach(function(el){
-      if (!el || el.dataset.dpKpBound === "1") return;
-      el.dataset.dpKpBound = "1";
+  function bind(){
+    ["s-ay","b-ay","s-node","b-node","s-hs","b-hs"].forEach(function(id){
+      var el = document.getElementById(id);
+      if (!el || el.dataset.dpCleanBound === "1") return;
+      el.dataset.dpCleanBound = "1";
       el.addEventListener("change", function(){
-        var cfg = getCalcSettings();
+        var cfg = getSettings();
         try {
-          localStorage.setItem("dp_ay_forced", cfg.ay);
+          localStorage.setItem("dp_ay_key", cfg.ay);
           window.FULL = null;
         } catch(e){}
-        if (cfg.isKP && hsEl && (!hsEl.value || hsEl.value === "W")) {
-          var pOpt = Array.from(hsEl.options || []).find(function(o){ return /^(P|PLACIDUS)$/i.test(o.value); });
-          if (pOpt) hsEl.value = pOpt.value;
-        }
         var go = document.getElementById("go");
         if (go && !go.disabled) go.click();
       });
     });
   }
-
-  bindSettings();
-  document.addEventListener("DOMContentLoaded", bindSettings);
-  window.addEventListener("load", function(){ setTimeout(bindSettings, 300); });
+  bind();
+  document.addEventListener("DOMContentLoaded", bind);
 })();
 </script>
-<!--KP-CHART-FIX-END-->
-
-<!--KP-VERIFY-START-->
-<script>
-(function(){
-  function isKPSelected(){
-    var sel = document.getElementById("s-ay") || document.getElementById("b-ay");
-    var v = sel ? (sel.value || (sel.options[sel.selectedIndex] && sel.options[sel.selectedIndex].text) || "") : "";
-    return /krishnamurti|kp/i.test(String(v));
-  }
-
-  function showStatus(msg, isErr){
-    var target = document.getElementById("p-kundli") || document.querySelector("main") || document.body;
-    if (!target) return;
-    var bar = document.getElementById("dp-kp-status");
-    if (!bar){
-      bar = document.createElement("div");
-      bar.id = "dp-kp-status";
-      bar.style.cssText = "margin:8px 0;padding:8px 12px;border-radius:8px;font-size:12.5px;font-weight:600;border:1px solid rgba(245,194,91,.5);background:rgba(20,24,48,.9);color:#ffe7a3;";
-      target.insertBefore(bar, target.firstChild);
-    }
-    bar.style.borderColor = isErr ? "rgba(224,83,68,.8)" : "rgba(245,194,91,.5)";
-    bar.style.color = isErr ? "#ffb4a8" : "#ffe7a3";
-    bar.textContent = msg;
-  }
-
-  if (typeof window.fetch === "function" && !window.__dpKpVerifyFetch){
-    window.__dpKpVerifyFetch = true;
-    var orig = window.fetch.bind(window);
-    window.fetch = function(input, init){
-      var url = typeof input === "string" ? input : (input && input.url) || "";
-      var kp = isKPSelected();
-      var nextInit = init;
-      if (init && typeof init.body === "string" && /\/api\/chart\b/.test(url) && kp){
-        try {
-          var body = JSON.parse(init.body);
-          body.ayanamsa = "krishnamurti";
-          body.house_system = "P";
-          body.kp_mode = true;
-          body._kp_ts = Date.now();
-          if (body.birth && typeof body.birth === "object"){
-            body.birth.ayanamsa = "krishnamurti";
-            body.birth.house_system = "P";
-          }
-          nextInit = Object.assign({}, init, { cache: "no-store", body: JSON.stringify(body) });
-        } catch(e){}
-      }
-      var p = orig(input, nextInit);
-      if (/\/api\/chart\b/.test(url)){
-        p.then(function(r){
-          return r.clone().text().then(function(txt){
-            if (!r.ok){ showStatus("KP /api/chart HTTP " + r.status + ": " + txt.slice(0, 180), true); return; }
-            try {
-              var d = JSON.parse(txt);
-              var ay = d.ayanamsa || (d.settings && d.settings.ayanamsa) || (d.chart && d.chart.ayanamsa) || "none";
-              var hs = d.house_system || (d.settings && d.settings.house_system) || "none";
-              var cusps = d.cusps || d.bhava_cusps || (d.chart && (d.chart.cusps || d.chart.bhava_cusps));
-              showStatus("API returned ayanamsa=" + ay + " | house_system=" + hs + " | cusps=" + (Array.isArray(cusps) ? cusps.length : "missing"), kp && !/krishnamurti|kp/i.test(String(ay)));
-            } catch(e){ showStatus("KP response parse error", true); }
-          });
-        }).catch(function(err){ showStatus("KP fetch failed: " + err, true); });
-      }
-      return p;
-    };
-  }
-})();
-</script>
-<!--KP-VERIFY-END-->
+<!--AYANAMSA-SYNC-END-->
 </body>
 </html>
 
