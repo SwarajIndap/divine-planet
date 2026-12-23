@@ -11256,205 +11256,77 @@ html body #tabs button {
 </script>
 <!--MR-COPY-FIX-END-->
 
-<!--SELECT-FIX-START-->
-<script>
-(function(){
-  function findSelectByLabel(textRegex){
-    var labels = document.querySelectorAll("label");
-    for (var i = 0; i < labels.length; i++) {
-      if (textRegex.test((labels[i].textContent || "").trim())) {
-        var forId = labels[i].getAttribute("for");
-        if (forId) {
-          var el = document.getElementById(forId);
-          if (el && el.tagName === "SELECT") return el;
-        }
-        var next = labels[i].parentElement && labels[i].parentElement.querySelector("select");
-        if (next) return next;
-      }
-    }
-    return null;
-  }
-
-  function getControls(){
-    return {
-      ay: document.getElementById("s-ay") || document.getElementById("b-ay") || findSelectByLabel(/ayanamsa/i),
-      hs: document.getElementById("s-hs") || document.getElementById("b-hs") || findSelectByLabel(/bhava|house/i),
-      st: document.getElementById("s-style") || document.getElementById("b-style") || findSelectByLabel(/chart\s*style/i)
-    };
-  }
-
-  function triggerRecalc(){
-    var goBtn = document.getElementById("go") || document.querySelector("[data-action='generate'], #btn-go");
-    if (goBtn && !goBtn.disabled) {
-      goBtn.click();
-    }
-    if (typeof window.renderAllVargas === "function") {
-      try { window.renderAllVargas(); } catch(e){}
-    }
-  }
-
-  function bindControls(){
-    var c = getControls();
-    var map = [
-      ["ay", "dp_ayanamsa"],
-      ["hs", "dp_house_system"],
-      ["st", "dp_chart_style"]
-    ];
-    map.forEach(function(pair){
-      var el = c[pair[0]];
-      if (!el || el.dataset.dpSelectBound === "1") return;
-      el.dataset.dpSelectBound = "1";
-      el.disabled = false;
-      el.style.pointerEvents = "auto";
-
-      try {
-        var saved = localStorage.getItem(pair[1]);
-        if (saved && Array.from(el.options).some(function(o){ return o.value === saved; })) {
-          el.value = saved;
-        }
-      } catch(e){}
-
-      el.addEventListener("change", function(){
-        try { localStorage.setItem(pair[1], el.value); } catch(e){}
-        setTimeout(triggerRecalc, 60);
-      }, false);
-    });
-  }
-
-  bindControls();
-  document.addEventListener("DOMContentLoaded", bindControls);
-  window.addEventListener("load", function(){ setTimeout(bindControls, 300); });
-})();
-</script>
-<!--SELECT-FIX-END-->
-
 
 <!--AYANAMSA-SYNC-START-->
 <script>
 (function(){
-  function normalizeAyanamsa(raw){
+  function normAy(raw){
     var s = String(raw || "").trim().toLowerCase();
     if (s.indexOf("raman") !== -1) return "raman";
-    if (s.indexOf("krishnamurti") !== -1 || s === "kp" || s.indexOf("(kp)") !== -1 || /\bkp\b/.test(s)) {
-      return "krishnamurti";
-    }
+    if (s.indexOf("krishnamurti") !== -1 || s === "kp" || /\bkp\b/.test(s)) return "krishnamurti";
     return "lahiri";
   }
-
-  function normalizeNode(raw){
-    var s = String(raw || "").trim().toLowerCase();
-    return s.indexOf("true") !== -1 ? "true" : "mean";
+  function normNode(raw){
+    return String(raw || "").toLowerCase().indexOf("true") !== -1 ? "true" : "mean";
+  }
+  function normHs(raw){
+    var s = String(raw || "").trim().toUpperCase();
+    if (s === "P" || s.indexOf("PLACIDUS") !== -1) return "P";
+    if (s === "S" || s.indexOf("SRIPATI") !== -1) return "S";
+    if (s === "E" || s.indexOf("EQUAL") !== -1) return "E";
+    return "W";
+  }
+  function selVal(id){
+    var el = document.getElementById(id);
+    if (!el) return "";
+    var opt = el.options && el.selectedIndex >= 0 ? el.options[el.selectedIndex] : null;
+    return el.value || (opt ? opt.text : "");
   }
 
-  function normalizeHouseSystem(raw){
-    var s = String(raw || "").trim().toLowerCase();
-    if (!s) return "W";
-    if (s.indexOf("whole") !== -1 || s === "w") return "W";
-    if (s.indexOf("equal") !== -1 || s === "e") return "E";
-    if (s.indexOf("placidus") !== -1 || s === "p") return "P";
-    if (s.indexOf("koch") !== -1 || s === "k") return "K";
-    if (s.indexOf("porphyry") !== -1 || s === "o") return "O";
-    if (s.indexOf("regiomontanus") !== -1 || s === "r") return "R";
-    if (s.indexOf("campanus") !== -1 || s === "c") return "C";
-    return raw;
-  }
-
-  function getSelect(ids, labelRx){
-    for (var i = 0; i < ids.length; i++) {
-      var el = document.getElementById(ids[i]);
-      if (el && el.tagName === "SELECT") return el;
-    }
-    var labels = document.querySelectorAll("label");
-    for (var j = 0; j < labels.length; j++) {
-      if (labelRx.test((labels[j].textContent || "").trim())) {
-        var forId = labels[j].getAttribute("for");
-        if (forId) {
-          var fEl = document.getElementById(forId);
-          if (fEl && fEl.tagName === "SELECT") return fEl;
-        }
-        var sel = labels[j].parentElement && labels[j].parentElement.querySelector("select");
-        if (sel) return sel;
-      }
-    }
-    return null;
-  }
-
-  function getAySelect(){ return getSelect(["s-ay", "b-ay"], /ayanamsa/i); }
-  function getNodeSelect(){ return getSelect(["s-node", "b-node"], /rahu|ketu|node/i); }
-  function getHsSelect(){ return getSelect(["s-hs", "b-hs"], /bhava|house/i); }
-  function getStyleSelect(){ return getSelect(["s-style", "b-style"], /chart\s*style/i); }
-
-  if (typeof window.fetch === "function" && !window.__dpAyFetchWrapped) {
-    window.__dpAyFetchWrapped = true;
+  if (typeof window.fetch === "function" && !window.__dpCleanCalcFetch) {
+    window.__dpCleanCalcFetch = true;
     var origFetch = window.fetch.bind(window);
     window.fetch = function(input, init){
       try {
         var url = typeof input === "string" ? input : (input && input.url) || "";
-        if (init && typeof init.body === "string" && (/\/api\/chart\b|\/api\/varga\b/.test(url))) {
-          var payload = JSON.parse(init.body);
-          var ayEl = getAySelect();
-          var nodeEl = getNodeSelect();
-          var hsEl = getHsSelect();
-          var stEl = getStyleSelect();
-
-          if (ayEl && (ayEl.value || (ayEl.options[ayEl.selectedIndex] && ayEl.options[ayEl.selectedIndex].text))) {
-            var ayRaw = ayEl.value || ayEl.options[ayEl.selectedIndex].text;
-            var normAy = normalizeAyanamsa(ayRaw);
-            payload.ayanamsa = normAy;
-            if (payload.birth && typeof payload.birth === "object") payload.birth.ayanamsa = normAy;
+        if (init && typeof init.body === "string" && /\/api\/(chart|varga)\b/.test(url)) {
+          var body = JSON.parse(init.body);
+          var ay = normAy(selVal("s-ay") || selVal("b-ay") || body.ayanamsa);
+          var nd = normNode(selVal("s-node") || selVal("b-node") || body.node);
+          var hs = normHs(selVal("s-hs") || selVal("b-hs") || body.house_system);
+          body.ayanamsa = ay;
+          body.node = nd;
+          body.house_system = hs;
+          if (body.birth && typeof body.birth === "object") {
+            body.birth.ayanamsa = ay;
+            body.birth.node = nd;
+            body.birth.house_system = hs;
           }
-          if (nodeEl && (nodeEl.value || (nodeEl.options[nodeEl.selectedIndex] && nodeEl.options[nodeEl.selectedIndex].text))) {
-            var nRaw = nodeEl.value || nodeEl.options[nodeEl.selectedIndex].text;
-            var normNode = normalizeNode(nRaw);
-            payload.node = normNode;
-            if (payload.birth && typeof payload.birth === "object") payload.birth.node = normNode;
-          }
-          if (hsEl && (hsEl.value || (hsEl.options[hsEl.selectedIndex] && hsEl.options[hsEl.selectedIndex].text))) {
-            var hsRaw = hsEl.value || hsEl.options[hsEl.selectedIndex].text;
-            var normHs = normalizeHouseSystem(hsRaw);
-            payload.house_system = normHs;
-            if (payload.birth && typeof payload.birth === "object") payload.birth.house_system = normHs;
-          }
-          if (stEl && (stEl.value || (stEl.options[stEl.selectedIndex] && stEl.options[stEl.selectedIndex].text))) {
-            payload.style = stEl.value || stEl.options[stEl.selectedIndex].text;
-          }
-          init = Object.assign({}, init, { body: JSON.stringify(payload) });
+          init = Object.assign({}, init, { body: JSON.stringify(body) });
         }
       } catch(e){}
       return origFetch(input, init);
     };
   }
 
-  function onCalcSettingChange(){
-    var ayEl = getAySelect();
-    var nodeEl = getNodeSelect();
-    var hsEl = getHsSelect();
-    var stEl = getStyleSelect();
-    try {
-      if (ayEl) localStorage.setItem("dp_ayanamsa_key", normalizeAyanamsa(ayEl.value || (ayEl.options[ayEl.selectedIndex] && ayEl.options[ayEl.selectedIndex].text)));
-      if (nodeEl) localStorage.setItem("dp_node_key", normalizeNode(nodeEl.value || (nodeEl.options[nodeEl.selectedIndex] && nodeEl.options[nodeEl.selectedIndex].text)));
-      if (hsEl) localStorage.setItem("dp_hs_key", normalizeHouseSystem(hsEl.value || (hsEl.options[hsEl.selectedIndex] && hsEl.options[hsEl.selectedIndex].text)));
-      if (stEl) localStorage.setItem("dp_chart_style", stEl.value || "");
-      window.FULL = null;
-    } catch(e){}
-
-    var goBtn = document.getElementById("go") || document.querySelector("[data-action='generate'], #btn-go");
-    if (goBtn && !goBtn.disabled) goBtn.click();
-  }
-
-  function attach(){
-    [getAySelect(), getNodeSelect(), getHsSelect(), getStyleSelect()].forEach(function(el){
-      if (!el || el.dataset.dpCalcBound === "1") return;
-      el.dataset.dpCalcBound = "1";
-      el.addEventListener("change", function(){
-        setTimeout(onCalcSettingChange, 30);
-      });
+  function invalidateAndRefresh(){
+    try { window.FULL = null; } catch(e){}
+    ["vargas-slot", "yogas-slot", "sadesati-slot"].forEach(function(id){
+      var slot = document.getElementById(id);
+      if (slot) slot.dataset.dpStale = "1";
     });
+    var go = document.getElementById("go");
+    if (go && !go.disabled) go.click();
   }
 
-  attach();
-  document.addEventListener("DOMContentLoaded", attach);
-  window.addEventListener("load", function(){ setTimeout(attach, 300); });
+  ["s-ay", "s-node", "s-hs", "b-ay", "b-node", "b-hs"].forEach(function(id){
+    var el = document.getElementById(id);
+    if (!el || el.dataset.dpCalcWired === "1") return;
+    el.dataset.dpCalcWired = "1";
+    el.addEventListener("change", function(){
+      setTimeout(invalidateAndRefresh, 40);
+    });
+  });
 })();
 </script>
 <!--AYANAMSA-SYNC-END-->
