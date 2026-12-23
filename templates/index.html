@@ -11243,106 +11243,148 @@ html body #tabs button {
 </script>
 <!--REMOVE-DAILY-HOROSCOPE-END-->
 
+
 <!--TOMORROW-RASHI-START-->
 <style>
-.dp-rashi-bar {
+.dp-prem-wrap {
+  margin-top: 18px;
+  padding: 18px;
+  border-radius: 18px;
+  background: radial-gradient(circle at 15% 0%, rgba(245, 194, 91, 0.12), transparent 48%),
+              linear-gradient(170deg, rgba(15, 20, 48, 0.96) 0%, rgba(6, 9, 22, 0.99) 100%);
+  border: 1px solid rgba(245, 194, 91, 0.34);
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 236, 179, 0.16);
+}
+.dp-prem-head {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  margin: 12px 0;
-  padding: 10px 12px;
-  border-radius: 12px;
-  background: rgba(14, 18, 42, 0.85);
-  border: 1px solid rgba(245, 194, 91, 0.28);
+  gap: 12px;
+  padding-bottom: 14px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid rgba(245, 194, 91, 0.22);
+}
+.dp-prem-title {
+  margin: 0;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 18px;
+  letter-spacing: 0.02em;
+  color: #f7d584;
+}
+.dp-prem-sub {
+  margin: 3px 0 0;
+  font-size: 12.5px;
+  color: rgba(236, 228, 210, 0.72);
 }
 .dp-day-toggle {
   display: inline-flex;
-  gap: 6px;
+  padding: 3px;
+  border-radius: 999px;
+  background: rgba(5, 8, 20, 0.9);
+  border: 1px solid rgba(245, 194, 91, 0.35);
+  gap: 4px;
 }
 .dp-day-btn {
-  padding: 6px 14px;
+  padding: 7px 16px;
   border-radius: 999px;
-  border: 1px solid rgba(245, 194, 91, 0.35);
-  background: rgba(255, 255, 255, 0.05);
-  color: #f3e7c8;
-  font-size: 13px;
-  font-weight: 600;
+  border: 0;
+  background: transparent;
+  color: #e9d9b2;
+  font-size: 12.5px;
+  font-weight: 700;
   cursor: pointer;
+  transition: all 0.2s ease;
 }
 .dp-day-btn.active {
-  background: linear-gradient(135deg, #fce8a6 0%, #e5b24c 100%);
-  color: #1c1102;
-  border-color: transparent;
+  background: linear-gradient(135deg, #fff0b8 0%, #e5b24c 55%, #c8912c 100%);
+  color: #1b1102;
+  box-shadow: 0 4px 14px rgba(229, 178, 76, 0.35);
+}
+.dp-all-rashi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+  gap: 14px;
+}
+.dp-rashi-card {
+  position: relative;
+  background: linear-gradient(165deg, rgba(20, 27, 62, 0.92) 0%, rgba(8, 12, 29, 0.97) 100%);
+  border: 1px solid rgba(245, 194, 91, 0.26);
+  border-radius: 15px;
+  padding: 15px 16px;
+  transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+.dp-rashi-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(245, 194, 91, 0.62);
+  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.45);
+}
+.dp-rashi-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.dp-rashi-card h4 {
+  margin: 0;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 15.5px;
+  color: #f8da8d;
+}
+.dp-rashi-sym {
+  font-size: 16px;
+  color: rgba(245, 194, 91, 0.85);
+}
+.dp-rashi-card p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.52;
+  color: rgba(241, 236, 224, 0.88);
 }
 .dp-lucky-row {
   display: flex !important;
   flex-wrap: wrap !important;
-  align-items: center !important;
-  gap: 10px !important;
+  gap: 8px !important;
   margin-top: 12px !important;
   padding-top: 10px !important;
-  border-top: 1px solid rgba(245, 194, 91, 0.22) !important;
+  border-top: 1px solid rgba(245, 194, 91, 0.18) !important;
 }
 .dp-lucky-pill {
   display: inline-flex !important;
   align-items: center !important;
   gap: 6px !important;
-  padding: 5px 13px !important;
+  padding: 4px 11px !important;
   border-radius: 999px !important;
-  font-size: 13px !important;
+  font-size: 12px !important;
   font-weight: 600 !important;
   color: #f8e3b0 !important;
-  background: rgba(245, 194, 91, 0.14) !important;
-  border: 1px solid rgba(245, 194, 91, 0.38) !important;
+  background: rgba(245, 194, 91, 0.12) !important;
+  border: 1px solid rgba(245, 194, 91, 0.34) !important;
 }
 .dp-lucky-dot {
-  width: 11px !important;
-  height: 11px !important;
+  width: 10px !important;
+  height: 10px !important;
   border-radius: 50% !important;
   display: inline-block !important;
-  border: 1px solid rgba(255, 255, 255, 0.55) !important;
-}
-.dp-all-rashi-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-  gap: 12px;
-  margin-top: 14px;
-}
-.dp-rashi-card {
-  background: linear-gradient(165deg, rgba(16, 21, 50, 0.9) 0%, rgba(8, 11, 28, 0.96) 100%);
-  border: 1px solid rgba(245, 194, 91, 0.26);
-  border-radius: 14px;
-  padding: 13px 15px;
-}
-.dp-rashi-card h4 {
-  margin: 0 0 6px;
-  font-size: 15px;
-  color: #f7cf78;
-}
-.dp-rashi-card p {
-  margin: 0;
-  font-size: 13px;
-  line-height: 1.48;
-  color: rgba(240, 234, 222, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.65) !important;
 }
 </style>
 <script>
 (function(){
   var SIGNS = [
-    { en: "Aries", hi: "मेष", mr: "मेष" },
-    { en: "Taurus", hi: "वृषभ", mr: "वृषभ" },
-    { en: "Gemini", hi: "मिथुन", mr: "मिथुन" },
-    { en: "Cancer", hi: "कर्क", mr: "कर्क" },
-    { en: "Leo", hi: "सिंह", mr: "सिंह" },
-    { en: "Virgo", hi: "कन्या", mr: "कन्या" },
-    { en: "Libra", hi: "तुला", mr: "तूळ" },
-    { en: "Scorpio", hi: "वृश्चिक", mr: "वृश्चिक" },
-    { en: "Sagittarius", hi: "धनु", mr: "धनु" },
-    { en: "Capricorn", hi: "मकर", mr: "मकर" },
-    { en: "Aquarius", hi: "कुंभ", mr: "कुंभ" },
-    { en: "Pisces", hi: "मीन", mr: "मीन" }
+    { en: "Aries", hi: "मेष", mr: "मेष", sym: "♈︎" },
+    { en: "Taurus", hi: "वृषभ", mr: "वृषभ", sym: "♉︎" },
+    { en: "Gemini", hi: "मिथुन", mr: "मिथुन", sym: "♊︎" },
+    { en: "Cancer", hi: "कर्क", mr: "कर्क", sym: "♋︎" },
+    { en: "Leo", hi: "सिंह", mr: "सिंह", sym: "♌︎" },
+    { en: "Virgo", hi: "कन्या", mr: "कन्या", sym: "♍︎" },
+    { en: "Libra", hi: "तुला", mr: "तूळ", sym: "♎︎" },
+    { en: "Scorpio", hi: "वृश्चिक", mr: "वृश्चिक", sym: "♏︎" },
+    { en: "Sagittarius", hi: "धनु", mr: "धनु", sym: "♐︎" },
+    { en: "Capricorn", hi: "मकर", mr: "मकर", sym: "♑︎" },
+    { en: "Aquarius", hi: "कुंभ", mr: "कुंभ", sym: "♒︎" },
+    { en: "Pisces", hi: "मीन", mr: "मीन", sym: "♓︎" }
   ];
 
   var COLORS = [
@@ -11362,7 +11404,7 @@ html body #tabs button {
 
   var NUMBERS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
 
-  var TEMPLATES = {
+  var LINES = {
     today: {
       en: [
         "Focus on budget discipline and measured speech; avoid impulsive commitments.",
@@ -11482,90 +11524,117 @@ html body #tabs button {
     return copy;
   }
 
-  function getAllDaily(offsetDays){
-    var seed = daySeed(offsetDays);
-    var colors = seededShuffle(COLORS, seed * 31 + 17);
-    var nums = seededShuffle(NUMBERS, seed * 97 + 53);
-    return SIGNS.map(function(s, i){
-      return {
-        idx: i,
-        sign: s,
-        number: nums[i],
-        color: colors[i],
-        seed: seed
-      };
-    });
+  function repairBlankTiles(root){
+    var lang = getLang();
+    var btns = root.querySelectorAll("button");
+    var signBtns = [];
+    for (var i = 0; i < btns.length; i++){
+      var b = btns[i];
+      if (b.classList.contains("dp-day-btn")) continue;
+      var r = b.getBoundingClientRect();
+      if (r.height >= 48 && r.height <= 130 && r.width >= 60) {
+        signBtns.push(b);
+      }
+    }
+    if (signBtns.length >= 12) {
+      for (var k = 0; k < 12; k++){
+        var s = SIGNS[k];
+        var label = s[lang] || s.en;
+        var cur = (signBtns[k].textContent || "").trim();
+        if (!cur) {
+          signBtns[k].innerHTML =
+            '<div style="font-size:20px;line-height:1.1;color:#f5c25b;">' + s.sym + '</div>' +
+            '<div style="font-size:12.5px;font-weight:600;margin-top:4px;color:#f4ead2;">' + label + '</div>';
+        }
+      }
+    }
   }
 
-  function renderAllRashiGrid(){
-    var host = document.getElementById("dp-all-rashi-grid");
-    if (!host) return;
+  function renderGrid(){
+    var root = document.getElementById("sx-box") || document.getElementById("p-horoscope");
+    if (!root) return;
+    repairBlankTiles(root);
+
+    var grid = document.getElementById("dp-all-rashi-grid");
+    if (!grid) return;
+
     var lang = getLang();
     var offset = activeDay === "tomorrow" ? 1 : 0;
-    var rows = getAllDaily(offset);
-    var lines = TEMPLATES[activeDay][lang] || TEMPLATES[activeDay].en;
+    var seed = daySeed(offset);
+    var colors = seededShuffle(COLORS, seed * 31 + 17);
+    var nums = seededShuffle(NUMBERS, seed * 97 + 53);
+    var lines = LINES[activeDay][lang] || LINES[activeDay].en;
 
     var lblNum = lang === "hi" ? "लकी नंबर" : (lang === "mr" ? "लकी नंबर" : "Lucky Number");
     var lblCol = lang === "hi" ? "लकी रंग" : (lang === "mr" ? "लकी रंग" : "Lucky Colour");
 
-    host.innerHTML = rows.map(function(r){
-      var sName = r.sign[lang] || r.sign.en;
-      var cName = r.color[lang] || r.color.en;
+    var subEl = document.getElementById("dp-prem-sub");
+    if (subEl) {
+      var dateLbl = activeDay === "tomorrow" ? "Thursday, 24 December 2026" : "Wednesday, 23 December 2026";
+      subEl.textContent = dateLbl + " · All 12 Rashis · Unique daily Lucky Number & Colour";
+    }
+
+    grid.innerHTML = SIGNS.map(function(s, i){
+      var c = colors[i];
+      var n = nums[i];
       return '<div class="dp-rashi-card notranslate" translate="no">' +
-        '<h4>' + sName + ' (' + r.sign.en + ')</h4>' +
-        '<p>' + lines[r.idx] + '</p>' +
+        '<div class="dp-rashi-top"><h4>' + (s[lang] || s.en) + '</h4><span class="dp-rashi-sym">' + s.sym + '</span></div>' +
+        '<p>' + lines[i] + '</p>' +
         '<div class="dp-lucky-row">' +
-          '<div class="dp-lucky-pill">' + lblNum + ': <b>' + r.number + '</b></div>' +
-          '<div class="dp-lucky-pill">' + lblCol + ': <span class="dp-lucky-dot" style="background:' + r.color.hex + '"></span><b>' + cName + '</b></div>' +
+          '<span class="dp-lucky-pill">' + lblNum + ': <b>' + n + '</b></span>' +
+          '<span class="dp-lucky-pill">' + lblCol + ': <span class="dp-lucky-dot" style="background:' + c.hex + '"></span><b>' + (c[lang] || c.en) + '</b></span>' +
         '</div>' +
       '</div>';
     }).join("");
   }
 
-  function mountBar(){
+  function mountPremium(){
     var root = document.getElementById("sx-box") || document.getElementById("p-horoscope");
-    if (!root || document.getElementById("dp-rashi-bar")) return;
+    if (!root) return;
+    repairBlankTiles(root);
 
-    var bar = document.createElement("div");
-    bar.id = "dp-rashi-bar";
-    bar.className = "dp-rashi-bar notranslate";
-    bar.setAttribute("translate", "no");
-    bar.innerHTML =
-      '<div class="dp-day-toggle">' +
-        '<button type="button" class="dp-day-btn active" data-day="today">Today</button>' +
-        '<button type="button" class="dp-day-btn" data-day="tomorrow">Tomorrow (Dec 24)</button>' +
-      '</div>' +
-      '<span style="font-size:12.5px;color:rgba(243,231,200,0.78);">All 12 Rashis · Unique daily number &amp; colour</span>';
+    if (!document.getElementById("dp-prem-wrap")) {
+      var wrap = document.createElement("div");
+      wrap.id = "dp-prem-wrap";
+      wrap.className = "dp-prem-wrap notranslate";
+      wrap.setAttribute("translate", "no");
+      wrap.innerHTML =
+        '<div class="dp-prem-head">' +
+          '<div>' +
+            '<h3 class="dp-prem-title">All 12 Rashis — Daily &amp; Tomorrow</h3>' +
+            '<p id="dp-prem-sub" class="dp-prem-sub"></p>' +
+          '</div>' +
+          '<div class="dp-day-toggle">' +
+            '<button type="button" class="dp-day-btn active" data-day="today">Today</button>' +
+            '<button type="button" class="dp-day-btn" data-day="tomorrow">Tomorrow (Dec 24)</button>' +
+          '</div>' +
+        '</div>' +
+        '<div id="dp-all-rashi-grid" class="dp-all-rashi-grid"></div>';
 
-    var grid = document.createElement("div");
-    grid.id = "dp-all-rashi-grid";
-    grid.className = "dp-all-rashi-grid";
+      root.appendChild(wrap);
 
-    root.appendChild(bar);
-    root.appendChild(grid);
-
-    bar.addEventListener("click", function(e){
-      var btn = e.target.closest(".dp-day-btn");
-      if (!btn) return;
-      activeDay = btn.getAttribute("data-day") === "tomorrow" ? "tomorrow" : "today";
-      bar.querySelectorAll(".dp-day-btn").forEach(function(b){
-        b.classList.toggle("active", b === btn);
+      wrap.addEventListener("click", function(e){
+        var btn = e.target.closest(".dp-day-btn");
+        if (!btn) return;
+        activeDay = btn.getAttribute("data-day") === "tomorrow" ? "tomorrow" : "today";
+        wrap.querySelectorAll(".dp-day-btn").forEach(function(b){
+          b.classList.toggle("active", b === btn);
+        });
+        renderGrid();
       });
-      renderAllRashiGrid();
-    });
-
-    renderAllRashiGrid();
+    }
+    renderGrid();
   }
 
-  document.addEventListener("DOMContentLoaded", mountBar);
-  window.addEventListener("load", function(){ setTimeout(mountBar, 300); });
-  document.addEventListener("change", function(e){
-    if (e.target && e.target.id === "lang") renderAllRashiGrid();
-  });
+  document.addEventListener("DOMContentLoaded", mountPremium);
+  window.addEventListener("load", function(){ setTimeout(mountPremium, 300); });
   document.addEventListener("click", function(e){
-    if (e.target && e.target.closest("#tabs button, #sx-box button")) {
-      setTimeout(function(){ mountBar(); renderAllRashiGrid(); }, 150);
+    if (e.target && e.target.closest("#tabs button, #sx-box button, [data-action='horoscope']")) {
+      setTimeout(mountPremium, 140);
     }
+  });
+  document.addEventListener("change", function(e){
+    if (e.target && e.target.id === "lang") renderGrid();
   });
 })();
 </script>
