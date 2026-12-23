@@ -11507,6 +11507,145 @@ html body #tabs button {
 })();
 </script>
 <!--TOMORROW-RASHI-END-->
+
+<!--BHAVA-PRED-TABLE-START-->
+<style>
+.dp-bhava-wrap {
+  margin-top: 16px;
+  border-radius: 14px;
+  border: 1px solid rgba(245, 194, 91, 0.28);
+  background: rgba(10, 14, 34, 0.86);
+  overflow-x: auto;
+}
+.dp-bhava-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.dp-bhava-table th,
+.dp-bhava-table td {
+  padding: 10px 12px;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid rgba(245, 194, 91, 0.14);
+}
+.dp-bhava-table th {
+  color: #f7cf78;
+  font-weight: 700;
+  background: rgba(245, 194, 91, 0.08);
+}
+.dp-bhava-table tr:last-child td {
+  border-bottom: 0;
+}
+.dp-bhava-lord {
+  display: block;
+  font-size: 11.5px;
+  color: rgba(245, 194, 91, 0.82);
+  margin-top: 3px;
+}
+</style>
+<script>
+(function(){
+  var BHAVA_ROWS = [
+    ["Ch.12", "1st — Tanu Bhāva", "Body, temperament", "Ascendant lord's sign, dignity, and aspects set vitality, self-image, and chart-wide resilience."],
+    ["Ch.13", "2nd — Dhana Bhāva", "Wealth, family, speech", "2nd lord and occupants show liquid savings, family conditioning, and speech impact."],
+    ["Ch.14", "3rd — Sahaja Bhāva", "Courage, siblings", "3rd lord and Mars/Mercury strength indicate initiative, short travel, media, and sibling ties."],
+    ["Ch.15", "4th — Sukha Bhāva", "Home, mother, comforts", "4th lord and Moon condition reflect housing/vehicle stability, domestic peace, and grounding."],
+    ["Ch.16", "5th — Putra/Panchama Bhāva", "Children, intelligence", "5th lord and Jupiter show creative output, speculative judgment, learning, and children."],
+    ["Ch.17", "6th — Ari/Shatru Bhāva", "Health, enemies, debts", "6th lord and malefics map recovery vs. strain, service roles, disputes, and loan pressure."],
+    ["Ch.18", "7th — Yuvati Bhāva", "Marriage, partnerships", "7th lord and Venus/aspects govern spouse dynamics, contracts, client work, and rivalry."],
+    ["Ch.19", "8th — Randhra/Ayur Bhāva", "Longevity, sudden events", "8th lord and Saturn/transits flag abrupt shifts, shared/tax/insurance funds, and research."],
+    ["Ch.20", "9th — Dharma Bhāva", "Fortune, father, guru", "9th lord and Jupiter/trikona links show higher study, long journeys, luck, and paternal ties."],
+    ["Ch.21", "10th — Karma Bhāva", "Career, public standing", "10th lord, dasha activation, and Saturn/Sun define profession, authority, and track record."],
+    ["Ch.22", "11th — Labha Bhāva", "Gains, income", "11th lord and benefics gauge net realized gains, networks, elder backing, and goals."],
+    ["Ch.23", "12th — Vyaya Bhāva", "Losses, foreign lands", "12th lord and outflow links indicate expenses, hospitals/isolation, sleep, and foreign stay."]
+  ];
+
+  var SIGN_ORDER = ["Aries","Taurus","Gemini","Cancer","Leo","Virgo","Libra","Scorpio","Sagittarius","Capricorn","Aquarius","Pisces"];
+  var SIGN_LORDS = ["Mars","Venus","Mercury","Moon","Sun","Mercury","Venus","Mars","Jupiter","Saturn","Saturn","Jupiter"];
+
+  function esc(s){
+    return String(s == null ? "" : s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  }
+
+  function getChartObj(){
+    var f = window.FULL || null;
+    return (f && (f.chart || f)) || null;
+  }
+
+  function getHouseMap(ch){
+    var map = {};
+    for (var h = 1; h <= 12; h++) map[h] = [];
+    if (!ch) return map;
+    var planets = ch.planets || ch.grahas || [];
+    if (!Array.isArray(planets) && typeof planets === "object") {
+      planets = Object.keys(planets).map(function(k){ return Object.assign({ name: k }, planets[k]); });
+    }
+    planets.forEach(function(p){
+      var h = parseInt(p.house || p.bhava, 10);
+      if (h >= 1 && h <= 12) map[h].push(p.name || p.planet || "");
+    });
+    return map;
+  }
+
+  function getAscIdx(ch){
+    if (!ch) return -1;
+    var raw = String(ch.ascendant_sign || ch.asc_sign || "");
+    for (var i = 0; i < SIGN_ORDER.length; i++){
+      if (new RegExp("\\b" + SIGN_ORDER[i] + "\\b", "i").test(raw)) return i;
+    }
+    return -1;
+  }
+
+  function renderBhavaTable(){
+    var panel = document.getElementById("p-predict");
+    if (!panel) return;
+    var host = document.getElementById("dp-bhava-table-wrap");
+    if (!host) {
+      host = document.createElement("div");
+      host.id = "dp-bhava-table-wrap";
+      host.className = "dp-bhava-wrap notranslate";
+      host.setAttribute("translate", "no");
+      panel.appendChild(host);
+    }
+
+    var ch = getChartObj();
+    var ascIdx = getAscIdx(ch);
+    var hMap = getHouseMap(ch);
+
+    var bodyRows = BHAVA_ROWS.map(function(r, idx){
+      var houseNum = idx + 1;
+      var meta = "";
+      if (ascIdx >= 0) {
+        var sIdx = (ascIdx + idx) % 12;
+        var occ = (hMap[houseNum] || []).filter(Boolean);
+        meta = SIGN_ORDER[sIdx] + " · Lord: " + SIGN_LORDS[sIdx] + (occ.length ? " · In house: " + occ.join(", ") : "");
+      }
+      return "<tr>" +
+        "<td><b>" + esc(r[0]) + "</b></td>" +
+        "<td>" + esc(r[1]) + (meta ? "<span class=\"dp-bhava-lord\">" + esc(meta) + "</span>" : "") + "</td>" +
+        "<td>" + esc(r[2]) + "</td>" +
+        "<td>" + esc(r[3]) + "</td>" +
+      "</tr>";
+    }).join("");
+
+    host.innerHTML =
+      '<table class="dp-bhava-table">' +
+        '<thead><tr><th>Chapter</th><th>House</th><th>Topic</th><th>Kundli Usefulness</th></tr></thead>' +
+        '<tbody>' + bodyRows + '</tbody>' +
+      '</table>';
+  }
+
+  document.addEventListener("click", function(e){
+    if (e.target && e.target.closest('[data-t="predict"], #go')) {
+      setTimeout(renderBhavaTable, 120);
+      setTimeout(renderBhavaTable, 700);
+    }
+  }, true);
+  window.addEventListener("load", function(){ setTimeout(renderBhavaTable, 400); });
+})();
+</script>
+<!--BHAVA-PRED-TABLE-END-->
 </body>
 </html>
 
