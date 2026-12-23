@@ -11255,6 +11255,78 @@ html body #tabs button {
 })();
 </script>
 <!--MR-COPY-FIX-END-->
+
+<!--SELECT-FIX-START-->
+<script>
+(function(){
+  function findSelectByLabel(textRegex){
+    var labels = document.querySelectorAll("label");
+    for (var i = 0; i < labels.length; i++) {
+      if (textRegex.test((labels[i].textContent || "").trim())) {
+        var forId = labels[i].getAttribute("for");
+        if (forId) {
+          var el = document.getElementById(forId);
+          if (el && el.tagName === "SELECT") return el;
+        }
+        var next = labels[i].parentElement && labels[i].parentElement.querySelector("select");
+        if (next) return next;
+      }
+    }
+    return null;
+  }
+
+  function getControls(){
+    return {
+      ay: document.getElementById("s-ay") || document.getElementById("b-ay") || findSelectByLabel(/ayanamsa/i),
+      hs: document.getElementById("s-hs") || document.getElementById("b-hs") || findSelectByLabel(/bhava|house/i),
+      st: document.getElementById("s-style") || document.getElementById("b-style") || findSelectByLabel(/chart\s*style/i)
+    };
+  }
+
+  function triggerRecalc(){
+    var goBtn = document.getElementById("go") || document.querySelector("[data-action='generate'], #btn-go");
+    if (goBtn && !goBtn.disabled) {
+      goBtn.click();
+    }
+    if (typeof window.renderAllVargas === "function") {
+      try { window.renderAllVargas(); } catch(e){}
+    }
+  }
+
+  function bindControls(){
+    var c = getControls();
+    var map = [
+      ["ay", "dp_ayanamsa"],
+      ["hs", "dp_house_system"],
+      ["st", "dp_chart_style"]
+    ];
+    map.forEach(function(pair){
+      var el = c[pair[0]];
+      if (!el || el.dataset.dpSelectBound === "1") return;
+      el.dataset.dpSelectBound = "1";
+      el.disabled = false;
+      el.style.pointerEvents = "auto";
+
+      try {
+        var saved = localStorage.getItem(pair[1]);
+        if (saved && Array.from(el.options).some(function(o){ return o.value === saved; })) {
+          el.value = saved;
+        }
+      } catch(e){}
+
+      el.addEventListener("change", function(){
+        try { localStorage.setItem(pair[1], el.value); } catch(e){}
+        setTimeout(triggerRecalc, 60);
+      }, false);
+    });
+  }
+
+  bindControls();
+  document.addEventListener("DOMContentLoaded", bindControls);
+  window.addEventListener("load", function(){ setTimeout(bindControls, 300); });
+})();
+</script>
+<!--SELECT-FIX-END-->
 </body>
 </html>
 
