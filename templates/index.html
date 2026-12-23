@@ -11249,6 +11249,7 @@ html body #tabs button {
 
 
 
+
 <!--TOMORROW-RASHI-START-->
 <style>
 .dp-card-extra {
@@ -11301,7 +11302,7 @@ html body #tabs button {
   gap: 4px;
 }
 .dp-day-btn {
-  padding: 4px 12px;
+  padding: 5px 14px;
   border-radius: 999px;
   border: 0;
   background: transparent;
@@ -11326,7 +11327,20 @@ html body #tabs button {
 </style>
 <script>
 (function(){
-  var SIGNS = ["Aries","Taurus","Gemini","Cancer","Leo","Virgo","Libra","Scorpio","Sagittarius","Capricorn","Aquarius","Pisces"];
+  var SIGNS = [
+    { en: "Aries",       hi: "मेष",    mr: "मेष",    sym: "♈" },
+    { en: "Taurus",      hi: "वृषभ",   mr: "वृषभ",   sym: "♉" },
+    { en: "Gemini",      hi: "मिथुन",  mr: "मिथुन",  sym: "♊" },
+    { en: "Cancer",      hi: "कर्क",   mr: "कर्क",   sym: "♋" },
+    { en: "Leo",         hi: "सिंह",   mr: "सिंह",   sym: "♌" },
+    { en: "Virgo",       hi: "कन्या",  mr: "कन्या",  sym: "♍" },
+    { en: "Libra",       hi: "तुला",   mr: "तूळ",    sym: "♎" },
+    { en: "Scorpio",     hi: "वृश्चिक",mr: "वृश्चिक",sym: "♏" },
+    { en: "Sagittarius", hi: "धनु",   mr: "धनु",   sym: "♐" },
+    { en: "Capricorn",   hi: "मकर",   mr: "मकर",   sym: "♑" },
+    { en: "Aquarius",    hi: "कुंभ",   mr: "कुंभ",   sym: "♒" },
+    { en: "Pisces",      hi: "मीन",   mr: "मीन",   sym: "♓" }
+  ];
   var COLORS = [
     { en: "Red", hi: "लाल", mr: "लाल", hex: "#e53935" },
     { en: "White", hi: "सफ़ेद", mr: "पांढरा", hex: "#f5f5f5" },
@@ -11386,7 +11400,9 @@ html body #tabs button {
       "उद्या: अंतर्ज्ञानातून योग्य निवड होईल; वेळापत्रक साधे ठेवा व पुरेसे पाणी प्या."
     ]
   };
+
   var activeDay = "today";
+  var selectedIdx = 0;
   var busy = false;
 
   function getLang(){
@@ -11403,33 +11419,45 @@ html body #tabs button {
     return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000);
   }
 
-  function detectSignIdx(box){
-    var btns = box.querySelectorAll("button");
-    for (var i = 0; i < btns.length; i++){
-      var b = btns[i];
-      var cls = (b.className || "") + " " + (b.getAttribute("aria-pressed") || "");
-      var bg = getComputedStyle(b).borderColor || "";
-      if (/\b(active|on|selected|is-active)\b/i.test(cls) || b.getAttribute("aria-pressed") === "true" || /245,\s*194,\s*91|251,\s*191,\s*36|245,\s*158,\s*11/.test(bg)){
-        var bt = (b.textContent || "");
-        for (var s = 0; s < SIGNS.length; s++){
-          if (new RegExp("\\b" + SIGNS[s] + "\\b", "i").test(bt)) return s;
-        }
+  function getSignTiles(box){
+    var all = Array.from(box.querySelectorAll("button")).filter(function(b){
+      return !b.classList.contains("dp-day-btn") && b.id !== "sx-close";
+    });
+    var tiles = all.filter(function(b){
+      var r = b.getBoundingClientRect();
+      return r.width >= 60 && r.height >= 45 && r.height <= 140;
+    });
+    return tiles.length >= 12 ? tiles.slice(0, 12) : all.slice(0, 12);
+  }
+
+  function repairTiles(box, lang){
+    var tiles = getSignTiles(box);
+    if (tiles.length < 12) return;
+    for (var i = 0; i < 12; i++){
+      var b = tiles[i];
+      var s = SIGNS[i];
+      var label = s[lang] || s.en;
+      b.setAttribute("translate", "no");
+      b.classList.add("notranslate");
+      b.dataset.dpSignIdx = String(i);
+      if ((b.textContent || "").trim().length < 2){
+        b.innerHTML =
+          '<div style="font-size:20px;line-height:1.15;color:#f5c25b;">' + s.sym + '</div>' +
+          '<div class="dp-sign-name" style="font-size:12.5px;font-weight:600;margin-top:4px;color:#f4ead2;">' + label + '</div>';
       }
+      var isSel = (i === selectedIdx);
+      b.style.borderColor = isSel ? "rgba(245, 194, 91, 0.9)" : "";
+      b.style.background = isSel ? "rgba(245, 194, 91, 0.14)" : "";
     }
-    var txt = box.textContent || "";
-    for (var k = 0; k < SIGNS.length; k++){
-      if (new RegExp("\\b" + SIGNS[k] + "\\b", "i").test(txt)) return k;
-    }
-    return 0;
   }
 
   function findReadingCard(box){
-    var kids = box.querySelectorAll("div, section, article");
-    for (var i = kids.length - 1; i >= 0; i--){
-      var el = kids[i];
+    var els = box.querySelectorAll("div, section, article");
+    for (var i = els.length - 1; i >= 0; i--){
+      var el = els[i];
       if (el.id === "sx-box" || el.classList.contains("dp-card-extra")) continue;
       var t = (el.textContent || "").trim();
-      if (t.length > 15 && t.length < 420 && /(house\s+\d+|Favourable|Mixed|Challenging)/i.test(t) && !/Choose your Moon sign/i.test(t)){
+      if (t.length > 15 && t.length < 480 && /(house\s+\d+|Favourable|Mixed|Challenging)/i.test(t) && !/Choose your Moon sign/i.test(t)){
         return el;
       }
     }
@@ -11442,15 +11470,16 @@ html body #tabs button {
     try {
       var box = document.getElementById("sx-box");
       if (!box) return;
+      var lang = getLang();
+      repairTiles(box, lang);
+
       var card = findReadingCard(box);
       if (!card) return;
 
-      var idx = detectSignIdx(box);
-      var lang = getLang();
       var dn = dayNum(activeDay === "tomorrow" ? 1 : 0);
-      var col = COLORS[(idx + dn) % 12];
-      var num = NUM_ORDER[(idx + dn) % 12];
-      var tmwLine = (TMW[lang] || TMW.en)[idx];
+      var col = COLORS[(selectedIdx + dn) % 12];
+      var num = NUM_ORDER[(selectedIdx + dn) % 12];
+      var tmwLine = (TMW[lang] || TMW.en)[selectedIdx];
       var lblNum = lang === "hi" ? "लकी नंबर" : (lang === "mr" ? "लकी नंबर" : "Lucky Number");
       var lblCol = lang === "hi" ? "लकी रंग" : (lang === "mr" ? "लकी रंग" : "Lucky Colour");
       var lblToday = lang === "hi" ? "आज" : (lang === "mr" ? "आज" : "Today");
@@ -11471,42 +11500,49 @@ html body #tabs button {
             '<span class="dp-lucky-pill">' + lblCol + ': <span class="dp-lucky-dot" style="background:' + col.hex + '"></span><b>' + (col[lang] || col.en) + '</b></span>' +
           '</div>' +
           '<div class="dp-day-toggle">' +
-            '<button type="button" class="dp-day-btn ' + (activeDay === "today" ? "active" : "") + '" data-day="today">' + lblToday + '</button>' +
-            '<button type="button" class="dp-day-btn ' + (activeDay === "tomorrow" ? "active" : "") + '" data-day="tomorrow">' + lblTmw + '</button>' +
+            '<button type="button" class="dp-day-btn ' + (activeDay === "today" ? "active" : "") + '" data-dp-day="today">' + lblToday + '</button>' +
+            '<button type="button" class="dp-day-btn ' + (activeDay === "tomorrow" ? "active" : "") + '" data-dp-day="tomorrow">' + lblTmw + '</button>' +
           '</div>' +
         '</div>' +
         (activeDay === "tomorrow" ? '<div class="dp-tmw-line">' + tmwLine + '</div>' : '');
-
-      extra.querySelectorAll(".dp-day-btn").forEach(function(btn){
-        btn.onclick = function(e){
-          e.stopPropagation();
-          activeDay = btn.getAttribute("data-day") === "tomorrow" ? "tomorrow" : "today";
-          render();
-        };
-      });
     } finally {
       busy = false;
     }
   }
 
   document.addEventListener("click", function(e){
-    if (e.target && e.target.closest("#sx-box button, [data-action='horoscope']")){
+    var dayBtn = e.target && e.target.closest("[data-dp-day]");
+    if (dayBtn){
+      e.preventDefault();
+      e.stopPropagation();
+      activeDay = dayBtn.getAttribute("data-dp-day") === "tomorrow" ? "tomorrow" : "today";
+      render();
+      return;
+    }
+    var box = document.getElementById("sx-box");
+    var signBtn = box && e.target && e.target.closest("#sx-box button");
+    if (signBtn && signBtn.dataset.dpSignIdx !== undefined){
+      selectedIdx = parseInt(signBtn.dataset.dpSignIdx, 10) || 0;
       setTimeout(render, 60);
       setTimeout(render, 240);
     }
   }, true);
 
+  document.addEventListener("change", function(e){
+    if (e.target && e.target.id === "lang") setTimeout(render, 120);
+  });
+
   function hookObserver(){
     var box = document.getElementById("sx-box");
-    if (!box || box.dataset.dpDirectObs) return;
-    box.dataset.dpDirectObs = "1";
-    new MutationObserver(function(){ setTimeout(render, 40); }).observe(box, { childList: true, subtree: true });
+    if (!box || box.dataset.dpFixedObs) return;
+    box.dataset.dpFixedObs = "1";
+    new MutationObserver(function(){ setTimeout(render, 80); }).observe(box, { childList: true, subtree: true });
     render();
   }
 
   document.addEventListener("DOMContentLoaded", hookObserver);
   window.addEventListener("load", function(){ hookObserver(); setTimeout(render, 300); });
-  setInterval(function(){ if (document.getElementById("sx-box")) hookObserver(); }, 800);
+  setInterval(function(){ if (document.getElementById("sx-box")) hookObserver(); }, 1000);
 })();
 </script>
 <!--TOMORROW-RASHI-END-->
