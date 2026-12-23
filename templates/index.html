@@ -11251,6 +11251,7 @@ html body #tabs button {
 
 
 
+
 <!--TOMORROW-RASHI-START-->
 <style>
 .dp-card-extra {
@@ -11316,32 +11317,27 @@ html body #tabs button {
   background: linear-gradient(135deg, #fff0b8 0%, #e5b24c 60%, #c8912c 100%);
   color: #1b1102;
 }
-.dp-tmw-line {
+.dp-tmw-box {
   font-size: 13px;
   line-height: 1.5;
   color: #fce8a6;
-  background: rgba(245, 194, 91, 0.08);
+  background: rgba(245, 194, 91, 0.09);
   border-left: 2px solid #e5b24c;
-  padding: 8px 11px;
+  padding: 9px 12px;
   border-radius: 6px;
+}
+.dp-tmw-date {
+  display: block;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: #f5c25b;
+  margin-bottom: 3px;
 }
 </style>
 <script>
 (function(){
-  var SIGNS = [
-    { en: "Aries",       hi: "मेष",    mr: "मेष",    sym: "♈" },
-    { en: "Taurus",      hi: "वृषभ",   mr: "वृषभ",   sym: "♉" },
-    { en: "Gemini",      hi: "मिथुन",  mr: "मिथुन",  sym: "♊" },
-    { en: "Cancer",      hi: "कर्क",   mr: "कर्क",   sym: "♋" },
-    { en: "Leo",         hi: "सिंह",   mr: "सिंह",   sym: "♌" },
-    { en: "Virgo",       hi: "कन्या",  mr: "कन्या",  sym: "♍" },
-    { en: "Libra",       hi: "तुला",   mr: "तूळ",    sym: "♎" },
-    { en: "Scorpio",     hi: "वृश्चिक",mr: "वृश्चिक",sym: "♏" },
-    { en: "Sagittarius", hi: "धनु",   mr: "धनु",   sym: "♐" },
-    { en: "Capricorn",   hi: "मकर",   mr: "मकर",   sym: "♑" },
-    { en: "Aquarius",    hi: "कुंभ",   mr: "कुंभ",   sym: "♒" },
-    { en: "Pisces",      hi: "मीन",   mr: "मीन",   sym: "♓" }
-  ];
+  var SIGNS = ["Aries","Taurus","Gemini","Cancer","Leo","Virgo","Libra","Scorpio","Sagittarius","Capricorn","Aquarius","Pisces"];
   var COLORS = [
     { en: "Red", hi: "लाल", mr: "लाल", hex: "#e53935" },
     { en: "White", hi: "सफ़ेद", mr: "पांढरा", hex: "#f5f5f5" },
@@ -11359,52 +11355,48 @@ html body #tabs button {
   var NUM_ORDER = [9, 6, 5, 2, 1, 4, 7, 8, 3, 11, 12, 10];
   var TMW = {
     en: [
-      "Tomorrow: Financial clarity improves; settle pending bills and speak concisely.",
-      "Tomorrow: Practical gains and supportive elders favor career and property checks.",
-      "Tomorrow: Short networking calls open useful leads; keep commitments realistic.",
-      "Tomorrow: Inner calm returns; prioritize home harmony and restorative sleep.",
-      "Tomorrow: Creative confidence rises; delegate secondary chores to stay sharp.",
-      "Tomorrow: Detail-oriented reviews catch errors early; stick to verified timelines.",
-      "Tomorrow: Balanced negotiations aid contracts; avoid overpromising on delivery.",
-      "Tomorrow: Strategic patience pays off; keep confidential plans private for now.",
-      "Tomorrow: Optimism lifts morale; confirm travel bookings and documents early.",
-      "Tomorrow: Disciplined execution earns recognition; avoid taking on others' stress.",
-      "Tomorrow: Collaborative tools speed up output; test ideas on a small scale first.",
-      "Tomorrow: Intuition guides good choices; simplify schedules and hydrate well."
+      "Financial clarity improves; settle pending bills and speak concisely.",
+      "Practical gains and supportive elders favor career and property checks.",
+      "Short networking calls open useful leads; keep commitments realistic.",
+      "Inner calm returns; prioritize home harmony and restorative sleep.",
+      "Creative confidence rises; delegate secondary chores to stay sharp.",
+      "Detail-oriented reviews catch errors early; stick to verified timelines.",
+      "Balanced negotiations aid contracts; avoid overpromising on delivery.",
+      "Strategic patience pays off; keep confidential plans private for now.",
+      "Optimism lifts morale; confirm travel bookings and documents early.",
+      "Disciplined execution earns recognition; avoid taking on others' stress.",
+      "Collaborative tools speed up output; test ideas on a small scale first.",
+      "Intuition guides good choices; simplify schedules and hydrate well."
     ],
     hi: [
-      "कल: आर्थिक स्पष्टता बढ़ेगी; बकाया भुगतान निपटाएं और संक्षेप में बोलें।",
-      "कल: व्यावहारिक लाभ और बड़ों का सहयोग करियर व कामकाज में मदद करेगा।",
-      "कल: छोटी बातचीत से उपयोगी सूत्र मिलेंगे; वादे यथार्थवादी रखें।",
-      "कल: भीतर की शांति लौटेगी; घर का तालमेल और पर्याप्त नींद प्राथमिकता दें।",
-      "कल: रचनात्मक आत्मविश्वास बढ़ेगा; सहायक काम सौंपकर मुख्य लक्ष्य साधें।",
-      "कल: बारीक जांच से गलतियां पहले पकड़ में आएंगी; तय समय पर चलें।",
-      "कल: संतुलित बातचीत से समझौते सुधरेंगे; अतिशयोक्तिपूर्ण वादे टालें।",
-      "कल: रणनीतिक धैर्य लाभ देगा; गोपनीय योजनाएं फिलहाल साझा न करें।",
-      "कल: सकारात्मकता से उत्साह बढ़ेगा; यात्रा बुकिंग और कागज़ात पहले जांचें।",
-      "कल: अनुशासित काम से पहचान मिलेगी; दूसरों का तनाव अपने सिर न लें।",
-      "कल: सहयोग से गति बढ़ेगी; नए विचार पहले छोटे स्तर पर आज़माएं।",
-      "कल: अंतर्ज्ञान सही चुनाव कराएगा; कार्यक्रम सरल रखें और पानी पर्याप्त पिएं।"
+      "आर्थिक स्पष्टता बढ़ेगी; बकाया भुगतान निपटाएं और संक्षेप में बोलें।",
+      "व्यावहारिक लाभ और बड़ों का सहयोग करियर व कामकाज में मदद करेगा।",
+      "छोटी बातचीत से उपयोगी सूत्र मिलेंगे; वादे यथार्थवादी रखें।",
+      "भीतर की शांति लौटेगी; घर का तालमेल और पर्याप्त नींद प्राथमिकता दें।",
+      "रचनात्मक आत्मविश्वास बढ़ेगा; सहायक काम सौंपकर मुख्य लक्ष्य साधें।",
+      "बारीक जांच से गलतियां पहले पकड़ में आएंगी; तय समय पर चलें।",
+      "संतुलित बातचीत से समझौते सुधरेंगे; अतिशयोक्तिपूर्ण वादे टालें।",
+      "रणनीतिक धैर्य लाभ देगा; गोपनीय योजनाएं फिलहाल साझा न करें।",
+      "सकारात्मकता से उत्साह बढ़ेगा; यात्रा बुकिंग और कागज़ात पहले जांचें।",
+      "अनुशासित काम से पहचान मिलेगी; दूसरों का तनाव अपने सिर न लें।",
+      "सहयोग से गति बढ़ेगी; नए विचार पहले छोटे स्तर पर आज़माएं।",
+      "अंतर्ज्ञान सही चुनाव कराएगा; कार्यक्रम सरल रखें और पानी पर्याप्त पिएं।"
     ],
     mr: [
-      "उद्या: आर्थिक स्पष्टता वाढेल; थकबाकी मिटवा आणि मोजके बोला.",
-      "उद्या: व्यावहारिक लाभ व ज्येष्ठांची साथ करिअर आणि कामास अनुकूल ठरेल.",
-      "उद्या: संवादातून उपयुक्त संधी मिळतील; आश्वासने वास्तववादी ठेवा.",
-      "उद्या: अंतर्गत शांतता परत येईल; घरातील सुसंवाद व झोपेला प्राधान्य द्या.",
-      "उद्या: सर्जनशील आत्मविश्वास वाढेल; दुय्यम कामे सोपवून मुख्य ध्येय साधा.",
-      "उद्या: बारकाईने तपासणी केल्यास चुका लवकर समजतील; वेळापत्रक पाळा.",
-      "उद्या: संतुलित बोलणी करारांना पूरक ठरेल; अवास्तव आश्वासने टाळा.",
-      "उद्या: रणनीतिक संयम फायदेशीर ठरेल; खाजगी योजना सध्या गुप्त ठेवा.",
-      "उद्या: आशावादामुळे उत्साह वाढेल; प्रवास बुकिंग व कागदपत्रे आधी तपासा.",
-      "उद्या: शिस्तबद्ध कामाची दखल घेतली जाईल; इतरांचा ताण अंगावर घेऊ नका.",
-      "उद्या: सहकार्याने वेग येईल; कल्पना आधी लहान स्तरावर तपासून पहा.",
-      "उद्या: अंतर्ज्ञानातून योग्य निवड होईल; वेळापत्रक साधे ठेवा व पुरेसे पाणी प्या."
+      "आर्थिक स्पष्टता वाढेल; थकबाकी मिटवा आणि मोजके बोला.",
+      "व्यावहारिक लाभ व ज्येष्ठांची साथ करिअर आणि कामास अनुकूल ठरेल.",
+      "संवादातून उपयुक्त संधी मिळतील; आश्वासने वास्तववादी ठेवा.",
+      "अंतर्गत शांतता परत येईल; घरातील सुसंवाद व झोपेला प्राधान्य द्या.",
+      "सर्जनशील आत्मविश्वास वाढेल; दुय्यम कामे सोपवून मुख्य ध्येय साधा.",
+      "बारकाईने तपासणी केल्यास चुका लवकर समजतील; वेळापत्रक पाळा.",
+      "संतुलित बोलणी करारांना पूरक ठरेल; अवास्तव आश्वासने टाळा.",
+      "रणनीतिक संयम फायदेशीर ठरेल; खाजगी योजना सध्या गुप्त ठेवा.",
+      "आशावादामुळे उत्साह वाढेल; प्रवास बुकिंग व कागदपत्रे आधी तपासा.",
+      "शिस्तबद्ध कामाची दखल घेतली जाईल; इतरांचा ताण अंगावर घेऊ नका.",
+      "सहकार्याने वेग येईल; कल्पना आधी लहान स्तरावर तपासून पहा.",
+      "अंतर्ज्ञानातून योग्य निवड होईल; वेळापत्रक साधे ठेवा व पुरेसे पाणी प्या."
     ]
   };
-
-  var activeDay = "today";
-  var selectedIdx = 0;
-  var busy = false;
 
   function getLang(){
     var el = document.getElementById("lang");
@@ -11414,136 +11406,104 @@ html body #tabs button {
     return "en";
   }
 
-  function dayNum(offset){
+  function dateInfo(offset){
     var d = new Date();
     d.setDate(d.getDate() + offset);
-    return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000);
+    var dayNum = Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000);
+    var label = d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
+    return { dayNum: dayNum, label: label };
   }
 
-  function getSignTiles(box){
-    var all = Array.from(box.querySelectorAll("button")).filter(function(b){
-      return !b.classList.contains("dp-day-btn") && b.id !== "sx-close";
-    });
-    var tiles = all.filter(function(b){
-      var r = b.getBoundingClientRect();
-      return r.width >= 60 && r.height >= 45 && r.height <= 140;
-    });
-    return tiles.length >= 12 ? tiles.slice(0, 12) : all.slice(0, 12);
-  }
-
-  function repairTiles(box, lang){
-    var tiles = getSignTiles(box);
-    if (tiles.length < 12) return;
-    for (var i = 0; i < 12; i++){
-      var b = tiles[i];
-      var s = SIGNS[i];
-      var label = s[lang] || s.en;
-      b.setAttribute("translate", "no");
-      b.classList.add("notranslate");
-      b.dataset.dpSignIdx = String(i);
-      if ((b.textContent || "").trim().length < 2){
-        b.innerHTML =
-          '<div style="font-size:20px;line-height:1.15;color:#f5c25b;">' + s.sym + '</div>' +
-          '<div class="dp-sign-name" style="font-size:12.5px;font-weight:600;margin-top:4px;color:#f4ead2;">' + label + '</div>';
-      }
-      var isSel = (i === selectedIdx);
-      b.style.borderColor = isSel ? "rgba(245, 194, 91, 0.9)" : "";
-      b.style.background = isSel ? "rgba(245, 194, 91, 0.14)" : "";
+  function detectSignIdx(box){
+    var txt = (box.textContent || "");
+    for (var i = 0; i < SIGNS.length; i++){
+      if (new RegExp("\\b" + SIGNS[i] + "\\b", "i").test(txt)) return i;
     }
+    return 0;
   }
 
-  function findReadingCard(box){
+  function findCard(box){
+    var hr = box.querySelector("#sx-hr");
+    if (hr && hr.parentElement) return hr.parentElement;
     var els = box.querySelectorAll("div, section, article");
     for (var i = els.length - 1; i >= 0; i--){
       var el = els[i];
       if (el.id === "sx-box" || el.classList.contains("dp-card-extra")) continue;
       var t = (el.textContent || "").trim();
-      if (t.length > 15 && t.length < 480 && /(house\s+\d+|Favourable|Mixed|Challenging)/i.test(t) && !/Choose your Moon sign/i.test(t)){
+      if (t.length > 15 && t.length < 520 && /(house\s+\d+|Favourable|Mixed|Challenging)/i.test(t) && !/Choose your Moon sign/i.test(t)){
         return el;
       }
     }
     return null;
   }
 
-  function render(){
-    if (busy) return;
-    busy = true;
-    try {
-      var box = document.getElementById("sx-box");
-      if (!box) return;
-      var lang = getLang();
-      repairTiles(box, lang);
+  function renderCard(){
+    var box = document.getElementById("sx-box");
+    if (!box) return;
+    var mode = box.getAttribute("data-dp-day-mode") === "tomorrow" ? "tomorrow" : "today";
+    var card = findCard(box);
+    if (!card) return;
 
-      var card = findReadingCard(box);
-      if (!card) return;
+    var idx = detectSignIdx(box);
+    var lang = getLang();
+    var info = dateInfo(mode === "tomorrow" ? 1 : 0);
+    var col = COLORS[(idx + info.dayNum) % 12];
+    var num = NUM_ORDER[(idx + info.dayNum) % 12];
 
-      var dn = dayNum(activeDay === "tomorrow" ? 1 : 0);
-      var col = COLORS[(selectedIdx + dn) % 12];
-      var num = NUM_ORDER[(selectedIdx + dn) % 12];
-      var tmwLine = (TMW[lang] || TMW.en)[selectedIdx];
-      var lblNum = lang === "hi" ? "लकी नंबर" : (lang === "mr" ? "लकी नंबर" : "Lucky Number");
-      var lblCol = lang === "hi" ? "लकी रंग" : (lang === "mr" ? "लकी रंग" : "Lucky Colour");
-      var lblToday = lang === "hi" ? "आज" : (lang === "mr" ? "आज" : "Today");
-      var lblTmw = lang === "hi" ? "कल" : (lang === "mr" ? "उद्या" : "Tomorrow");
+    var lblNum = lang === "hi" ? "लकी नंबर" : (lang === "mr" ? "लकी नंबर" : "Lucky Number");
+    var lblCol = lang === "hi" ? "लकी रंग" : (lang === "mr" ? "लकी रंग" : "Lucky Colour");
+    var lblToday = lang === "hi" ? "आज" : (lang === "mr" ? "आज" : "Today");
+    var lblTmw = lang === "hi" ? "कल" : (lang === "mr" ? "उद्या" : "Tomorrow");
+    var tmwHeading = lang === "hi" ? "कल का फलादेश" : (lang === "mr" ? "उद्याचे भविष्य" : "Tomorrow's Outlook");
+    var tmwText = (TMW[lang] || TMW.en)[idx];
 
-      var extra = card.querySelector(".dp-card-extra");
-      if (!extra){
-        extra = document.createElement("div");
-        extra.className = "dp-card-extra notranslate";
-        extra.setAttribute("translate", "no");
-        card.appendChild(extra);
-      }
-
-      extra.innerHTML =
-        '<div class="dp-card-top">' +
-          '<div class="dp-lucky-row">' +
-            '<span class="dp-lucky-pill">' + lblNum + ': <b>' + num + '</b></span>' +
-            '<span class="dp-lucky-pill">' + lblCol + ': <span class="dp-lucky-dot" style="background:' + col.hex + '"></span><b>' + (col[lang] || col.en) + '</b></span>' +
-          '</div>' +
-          '<div class="dp-day-toggle">' +
-            '<button type="button" class="dp-day-btn ' + (activeDay === "today" ? "active" : "") + '" data-dp-day="today">' + lblToday + '</button>' +
-            '<button type="button" class="dp-day-btn ' + (activeDay === "tomorrow" ? "active" : "") + '" data-dp-day="tomorrow">' + lblTmw + '</button>' +
-          '</div>' +
-        '</div>' +
-        (activeDay === "tomorrow" ? '<div class="dp-tmw-line">' + tmwLine + '</div>' : '');
-    } finally {
-      busy = false;
+    var extra = card.querySelector(".dp-card-extra");
+    if (!extra){
+      extra = document.createElement("div");
+      extra.className = "dp-card-extra notranslate";
+      extra.setAttribute("translate", "no");
+      card.appendChild(extra);
     }
+
+    extra.innerHTML =
+      '<div class="dp-card-top">' +
+        '<div class="dp-lucky-row">' +
+          '<span class="dp-lucky-pill">' + lblNum + ': <b>' + num + '</b></span>' +
+          '<span class="dp-lucky-pill">' + lblCol + ': <span class="dp-lucky-dot" style="background:' + col.hex + '"></span><b>' + (col[lang] || col.en) + '</b></span>' +
+        '</div>' +
+        '<div class="dp-day-toggle" role="group" aria-label="Forecast day">' +
+          '<button type="button" class="dp-day-btn ' + (mode === "today" ? "active" : "") + '" data-dp-mode="today">' + lblToday + '</button>' +
+          '<button type="button" class="dp-day-btn ' + (mode === "tomorrow" ? "active" : "") + '" data-dp-mode="tomorrow">' + lblTmw + '</button>' +
+        '</div>' +
+      '</div>' +
+      (mode === "tomorrow"
+        ? '<div class="dp-tmw-box"><span class="dp-tmw-date">' + tmwHeading + ' · ' + info.label + '</span>' + tmwText + '</div>'
+        : '');
   }
 
   document.addEventListener("click", function(e){
-    var dayBtn = e.target && e.target.closest("[data-dp-day]");
-    if (dayBtn){
-      e.preventDefault();
-      e.stopPropagation();
-      activeDay = dayBtn.getAttribute("data-dp-day") === "tomorrow" ? "tomorrow" : "today";
-      render();
-      return;
-    }
+    var btn = e.target && e.target.closest("[data-dp-mode]");
+    if (!btn) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
     var box = document.getElementById("sx-box");
-    var signBtn = box && e.target && e.target.closest("#sx-box button");
-    if (signBtn && signBtn.dataset.dpSignIdx !== undefined){
-      selectedIdx = parseInt(signBtn.dataset.dpSignIdx, 10) || 0;
-      setTimeout(render, 60);
-      setTimeout(render, 240);
+    if (!box) return;
+    box.setAttribute("data-dp-day-mode", btn.getAttribute("data-dp-mode") === "tomorrow" ? "tomorrow" : "today");
+    renderCard();
+  }, true);
+
+  document.addEventListener("click", function(e){
+    if (e.target && e.target.closest("#sx-box .sx-sign, #sx-box button, [data-action='horoscope']")){
+      setTimeout(renderCard, 50);
+      setTimeout(renderCard, 220);
     }
   }, true);
 
   document.addEventListener("change", function(e){
-    if (e.target && e.target.id === "lang") setTimeout(render, 120);
+    if (e.target && e.target.id === "lang") setTimeout(renderCard, 120);
   });
 
-  function hookObserver(){
-    var box = document.getElementById("sx-box");
-    if (!box || box.dataset.dpFixedObs) return;
-    box.dataset.dpFixedObs = "1";
-    new MutationObserver(function(){ setTimeout(render, 80); }).observe(box, { childList: true, subtree: true });
-    render();
-  }
-
-  document.addEventListener("DOMContentLoaded", hookObserver);
-  window.addEventListener("load", function(){ hookObserver(); setTimeout(render, 300); });
-  setInterval(function(){ if (document.getElementById("sx-box")) hookObserver(); }, 1000);
+  window.addEventListener("load", function(){ setTimeout(renderCard, 300); });
 })();
 </script>
 <!--TOMORROW-RASHI-END-->
