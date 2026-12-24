@@ -770,6 +770,33 @@ body {
 }
 </style>
 <!--VARGA-SCROLL-POLISH-END-->
+
+<!--VARGA-NO-SCROLL-START-->
+<style>
+#p-vargas,
+#p-vargas *,
+#vargas-slot,
+.varga-all-grid,
+.varga-card,
+.varga-card > *,
+.varga-card .v-svg,
+.varga-card .chart-box,
+.varga-card .scroll,
+.varga-card svg {
+  max-height: none !important;
+  overflow: visible !important;
+  overflow-x: visible !important;
+  overflow-y: visible !important;
+  scrollbar-width: none !important;
+}
+
+#p-vargas *::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+</style>
+<!--VARGA-NO-SCROLL-END-->
 </head>
 <body>
 <!--PREMI-START-->
