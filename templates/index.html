@@ -717,6 +717,59 @@ aside.dp-drawer {
 })();
 </script>
 <!--TR-VEIL-END-->
+
+<!--VARGA-SCROLL-POLISH-START-->
+<style>
+html {
+  scroll-behavior: smooth;
+  overscroll-behavior-y: none;
+}
+
+body {
+  -webkit-overflow-scrolling: touch;
+  overflow-x: clip;
+}
+
+/* Keep sticky 2-row tabs from clipping anchors when jumping */
+#tabs {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+/* Eliminate nested scrollbars inside Divisional Charts cards & SVG wrappers */
+#p-vargas,
+#vargas-slot,
+.varga-all-grid,
+.varga-card,
+.varga-card .v-svg,
+.varga-card svg {
+  overflow: visible !important;
+  max-height: none !important;
+}
+
+/* Premium GPU-only hover/settle without per-frame background re-blur */
+.varga-card {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 420px;
+  will-change: transform;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.22s ease;
+}
+
+.varga-card:hover {
+  transform: translateY(-2px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .varga-card { transition: none; content-visibility: visible; }
+}
+</style>
+<!--VARGA-SCROLL-POLISH-END-->
 </head>
 <body>
 <!--PREMI-START-->
