@@ -1,11 +1,38 @@
-﻿"""Extra Vedic calculations: planet table + Sade Sati. Needs pyswisseph + tzdata."""
+"""Extra Vedic calculations: planet table + Sade Sati. Needs pyswisseph + tzdata."""
 from datetime import datetime, timezone
 from zoneinfo import ZoneInfo
 
 import swisseph as swe
-from flask import Blueprint, jsonify, request
+from devserver import Blueprint, jsonify, request
 
 bp = Blueprint("astro_extra", __name__)
+
+import functools as _ft
+from divine import engine as _eng
+
+
+def _ay_key():
+    key = "lahiri"
+    try:
+        body = request.get_json(silent=True) or {}
+        key = body.get("ayanamsa") or request.args.get("ay") or "lahiri"
+    except Exception:
+        pass
+    key = str(key).lower()
+    return key if key in _eng.AYANAMSAS else "lahiri"
+
+
+def _ay_mode():
+    return _eng.AYANAMSAS[_ay_key()][0]
+
+
+def _locked(fn):
+    """swe.set_sid_mode is global: hold the engine lock so threads never mix ayanamsas."""
+    @_ft.wraps(fn)
+    def wrapper(*a, **k):
+        with _eng.LOCK:
+            return fn(*a, **k)
+    return wrapper
 
 FLAGS = swe.FLG_MOSEPH | swe.FLG_SIDEREAL | swe.FLG_SPEED
 SIGNS = ["Aries", "Taurus", "Gemini", "Cancer", "Leo", "Virgo", "Libra",
@@ -71,7 +98,7 @@ def _dignity(name, sign):
 
 
 def build_chart(jd, lat, lon):
-    swe.set_sid_mode(swe.SIDM_LAHIRI)
+    swe.set_sid_mode(_ay_mode())
     _, ascmc = swe.houses_ex(jd, lat, lon, b"W", swe.FLG_SIDEREAL)
     asc = ascmc[0] % 360
     asc_sign = int(asc // 30)
@@ -124,7 +151,7 @@ def _d(jd):
 
 
 def sade_sati(moon_sign, now_jd):
-    swe.set_sid_mode(swe.SIDM_LAHIRI)
+    swe.set_sid_mode(_ay_mode())
     start, end, step = now_jd - 365.25 * 35, now_jd + 365.25 * 35, 3.0
 
     samples, jd = [], start
@@ -193,13 +220,14 @@ def sade_sati(moon_sign, now_jd):
 
 
 @bp.route("/api/astro-extra", methods=["POST"])
+@_locked
 def astro_extra():
     try:
         d = request.get_json(force=True)
         dt = _parse_local(d["date"], d["time"], d.get("tz") or "Asia/Kolkata")
         chart = build_chart(_jd(dt), float(d["lat"]), float(d["lon"]))
         ss = sade_sati(chart["moon_sign"], _jd(datetime.now(timezone.utc)))
-        return jsonify(ok=True, chart=chart, sade_sati=ss, ayanamsa="Lahiri")
+        return jsonify(ok=True, chart=chart, sade_sati=ss, ayanamsa=_eng.AYANAMSAS[_ay_key()][1])
     except Exception as e:
         return jsonify(ok=False, error=str(e)), 400
 

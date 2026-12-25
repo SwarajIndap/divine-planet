@@ -1,9 +1,10 @@
-﻿from datetime import datetime, timedelta, timezone
+from datetime import datetime, timedelta, timezone
 
 import swisseph as swe
-from flask import Blueprint, jsonify
+from devserver import Blueprint, jsonify, request
 
 bp = Blueprint("horoscope_api", __name__)
+from astro_extra import _ay_mode, _locked
 IST = timezone(timedelta(hours=5, minutes=30))
 
 SIGNS = ["Aries", "Taurus", "Gemini", "Cancer", "Leo", "Virgo", "Libra",
@@ -31,9 +32,10 @@ COLOURS = ["White", "Red", "Green", "Yellow", "Pink or white", "Blue or black", 
 
 
 @bp.route("/api/daily-horoscope", methods=["GET"])
+@_locked
 def daily():
     try:
-        swe.set_sid_mode(swe.SIDM_LAHIRI)
+        swe.set_sid_mode(_ay_mode())
         now = datetime.now(IST)
         noon = now.replace(hour=12, minute=0, second=0, microsecond=0).astimezone(timezone.utc)
         jd = swe.julday(noon.year, noon.month, noon.day, noon.hour + noon.minute / 60.0)

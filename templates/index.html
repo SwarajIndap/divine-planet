@@ -1840,6 +1840,8 @@ loadProfiles();
                3: 'Setting phase (Saturn in 2nd from Moon)' };
 
   function ctrl(label, fallback) {
+    var __ids = {'latitude':'b-lat','longitude':'b-lon','time zone':'b-tz','date':'b-date','time':'b-time'};
+    if (__ids[label]) { var __e = document.getElementById(__ids[label]); if (__e) return __e; }
     for (const l of document.querySelectorAll('label')) {
       if (l.textContent.trim().toLowerCase().indexOf(label) === 0) {
         const el = l.control || l.querySelector('input,select') ||
@@ -1881,7 +1883,7 @@ loadProfiles();
         ' to ' + esc(c.end || 'later') + '</b>' + (c.current ? ' (current)' : '') + '<ul>' + ph + '</ul></div>';
     }).join('') || '<p>No Sade Sati in the next/previous 35 years.</p>';
 
-    show('<h3>Planet positions</h3><div>Lahiri sidereal, whole-sign houses. Moon sign: <b>' +
+    show('<h3>Planet positions</h3><div>' + esc(d.ayanamsa || 'Lahiri') + ' sidereal, whole-sign houses. Moon sign: <b>' +
       esc(ch.moon_sign_name) + '</b></div><div class="ax-wrap"><table><tr><th>Planet</th><th>Sign</th>' +
       '<th>Degree</th><th>Nakshatra (pada)</th><th>House</th><th>Status</th><th>Rules</th></tr>' + rows +
       '</table></div><h4>Sade Sati</h4><p>' + status + ' &nbsp; Saturn is now in ' + esc(ss.saturn_sign) +
@@ -1891,8 +1893,8 @@ loadProfiles();
   }
 
   document.getElementById('ax-btn').onclick = async () => {
-    const date = val(document.querySelector('input[type=date]'));
-    const time = val(document.querySelector('input[type=time]'));
+    const date = val((document.getElementById('b-date') || document.querySelector('input[type=date]')));
+    const time = val((document.getElementById('b-time') || document.querySelector('input[type=time]')));
     const tz = val(ctrl('time zone', 'input[value*="/"]')) || 'Asia/Kolkata';
     const lat = val(ctrl('latitude'), false), lon = val(ctrl('longitude'), false);
     if (!date || !time || !lat || !lon) { show('<h3>Birth details needed</h3><p>Fill in Date, Time and Place of birth first. Choose your city so Latitude and Longitude fill in.</p>'); return; }
@@ -3318,6 +3320,8 @@ loadProfiles();
 
   // ---------- form reading ----------
   function ctrl(label) {
+    var __ids = {'latitude':'b-lat','longitude':'b-lon','time zone':'b-tz','date':'b-date','time':'b-time'};
+    if (__ids[label]) { var __e = document.getElementById(__ids[label]); if (__e) return __e; }
     for (const l of document.querySelectorAll('label')) {
       if (l.textContent.trim().toLowerCase().indexOf(label) === 0) {
         const el = l.control || l.querySelector('input,select') || (l.parentElement && l.parentElement.querySelector('input,select'));
@@ -3382,7 +3386,7 @@ loadProfiles();
 
   // ---------- FAQ ----------
   const FAQ = [
-    ['How accurate is the Kundli?', 'Positions are calculated with the Swiss Ephemeris using the Lahiri ayanamsa. Accuracy depends on your birth date, exact time and place, so please double-check them. An error of a few minutes can change the Ascendant.'],
+    ['How accurate is the Kundli?', 'Positions are calculated with the Swiss Ephemeris using the ayanamsa you select (Lahiri, B. V. Raman or Krishnamurti KP). Accuracy depends on your birth date, exact time and place, so please double-check them. An error of a few minutes can change the Ascendant.'],
     ['What if I do not know my exact birth time?', 'You can still generate a chart, but the Ascendant, houses and divisional charts may be wrong. Planet signs are usually fine, and the Moon sign is reliable unless the Moon changed sign that day.'],
     ['Is my birth data private?', 'Yes. We use it only to calculate your chart and deliver your report. We do not sell or share it. See the Privacy page, and you can ask us to delete it at any time.'],
     ['How do I get a report after paying?', 'After payment you receive a payment reference. We then contact you to confirm birth details and send the report, usually within 24 to 48 hours.'],
@@ -5583,7 +5587,7 @@ html.dp-indic .dp-card{overflow:visible !important}
   const K = 'dp_form_v4';
   const isLang = s => !!s && s.tagName === 'SELECT' && Array.from(s.options).some(o => /english/i.test(o.text));
   const skip = e => ['button', 'submit', 'file', 'hidden'].includes(e.type) || /^(Hour|Minute|AM or PM)$/.test(e.getAttribute('aria-label') || '') || isLang(e);
-  const dateEl = () => document.querySelector('input[type=date]');
+  const dateEl = () => (document.getElementById('b-date') || document.querySelector('input[type=date]'));
   function form() { let c = dateEl(); while (c && c.querySelectorAll('input,select,textarea').length < 6) c = c.parentElement; return c; }
   function items() {
     const c = form(), cnt = {}, out = [];
@@ -10826,6 +10830,114 @@ html body #tabs button {
 
 
 
+<!--DP-PREMIUM-FIX-START-->
+<style id="dp-gold">
+:root{--accent:#e3b84d;--accent2:#b8860b;--text:#f6ebc4;--muted:#cdb87c;--line:rgba(227,184,77,.38);--card:#0f1426;--input:#141a2e;--inb:rgba(227,184,77,.5);--gold:#e3b84d;--gold-hi:#fff0b0}
+:root[data-theme="light"]{--accent:#9a6a00;--accent2:#7a5200;--text:#5b3f00;--muted:#8a6a1f;--line:rgba(154,106,0,.38);--card:#fffaf0;--input:#fffdf6;--inb:rgba(154,106,0,.5);--gold:#9a6a00;--gold-hi:#7a5200}
+body{color:var(--text)}
+h1,h2,h3,h4{color:var(--gold);letter-spacing:.01em}
+:root:not([data-theme="light"]) h1,:root:not([data-theme="light"]) h2{background:linear-gradient(90deg,var(--gold-hi),var(--gold) 45%,#b8860b);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
+label,th{color:var(--gold)}
+a{color:var(--gold)}
+::selection{background:var(--gold);color:#241800}
+select,input,textarea{border:1px solid var(--inb);color:var(--text);border-radius:10px}
+select:focus,input:focus,textarea:focus{outline:2px solid var(--gold);outline-offset:1px;box-shadow:0 0 0 4px rgba(227,184,77,.18)}
+select option{background:#0f1426;color:#f6e7a8}
+select option:checked,select option:hover{background:#3a2d0a linear-gradient(#3a2d0a,#3a2d0a);color:#ffe9a3}
+:root[data-theme="light"] select option{background:#fffaf0;color:#5b3f00}
+:root[data-theme="light"] select option:checked,:root[data-theme="light"] select option:hover{background:#f3dfa2 linear-gradient(#f3dfa2,#f3dfa2);color:#3d2a00}
+#go,button.primary,.btn.primary{background:linear-gradient(135deg,#fff0b0,#e3b84d 50%,#b8860b)!important;color:#2a1d00!important;border:0!important;font-weight:700;box-shadow:0 8px 26px rgba(227,184,77,.28);transition:transform .15s,box-shadow .15s}
+#go:hover,button.primary:hover,.btn.primary:hover{transform:translateY(-1px);box-shadow:0 12px 32px rgba(227,184,77,.4)}
+.card,.panel{border:1px solid var(--line);box-shadow:0 14px 44px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,236,160,.08)}
+</style>
+<script>
+/* One fetch wrapper: every calculation request carries the ayanamsa, node and house system chosen in the settings. */
+(function(){
+  window.__dpCleanSync = true;
+  var KEYS = {lahiri:1, raman:1, krishnamurti:1};
+  function norm(v){
+    var s = String(v || "").toLowerCase();
+    if (KEYS[s]) return s;
+    if (s.indexOf("raman") > -1 || s.indexOf("\u0930\u092e\u0928") > -1 || s.indexOf("\u0930\u092e\u0923") > -1) return "raman";
+    if (s.indexOf("krishnamurti") > -1 || /\bkp\b/.test(s) || s.indexOf("\u0915\u0943\u0937\u094d\u0923") > -1) return "krishnamurti";
+    return "lahiri";
+  }
+  function cur(){
+    var a = document.getElementById("s-ay"), n = document.getElementById("s-node"), h = document.getElementById("s-hs");
+    return {ay: a ? norm(a.value) : null, node: n && n.value ? n.value : null, hs: h && h.value ? h.value : null};
+  }
+  function put(o, c){
+    if (!o || typeof o !== "object") return;
+    if (c.ay) o.ayanamsa = c.ay;
+    if (c.node) o.node = c.node;
+    if (c.hs) o.house_system = c.hs;
+  }
+  var orig = window.fetch.bind(window);
+  window.fetch = function(input, init){
+    var url = typeof input === "string" ? input : (input && input.url) || "";
+    var m = /\/api\/(chart|varga|forecast|panchang|matching|ask|astro-extra|yogas|daily-horoscope|horoscope)(?:[?#]|$)/.exec(url);
+    if (!m) return orig(input, init);
+    var c = cur(), next = init;
+    try {
+      if (m[1] === "daily-horoscope" || m[1] === "horoscope"){
+        if (c.ay && typeof input === "string" && url.indexOf("ay=") < 0) input = url + (url.indexOf("?") < 0 ? "?" : "&") + "ay=" + c.ay;
+        next = Object.assign({}, init || {}, {cache: "no-store"});
+      } else if (init && typeof init.body === "string"){
+        var b = JSON.parse(init.body);
+        if (m[1] === "matching"){ put(b.groom, c); put(b.bride, c); put(b.person_a, c); put(b.person_b, c); }
+        else if (m[1] === "ask"){ put(b.birth, c); }
+        else { put(b, c); }
+        next = Object.assign({}, init, {cache: "no-store", body: JSON.stringify(b)});
+      }
+    } catch (e) {}
+    return orig(input, next);
+  };
+})();
+/* Ayanamsa select: translation-proof labels and instant recalculation when it changes. */
+(function(){
+  var L = {
+    en: ["Lahiri (Chitrapaksha)", "B. V. Raman", "Krishnamurti (KP)"],
+    hi: ["\u0932\u093e\u0939\u093f\u0930\u0940 (\u091a\u093f\u0924\u094d\u0930\u092a\u0915\u094d\u0937)", "\u092c\u0940. \u0935\u0940. \u0930\u092e\u0928", "\u0915\u0943\u0937\u094d\u0923\u092e\u0942\u0930\u094d\u0924\u093f (KP)"],
+    mr: ["\u0932\u093e\u0939\u093f\u0930\u0940 (\u091a\u093f\u0924\u094d\u0930\u092a\u0915\u094d\u0937)", "\u092c\u0940. \u0935\u094d\u0939\u0940. \u0930\u092e\u0923", "\u0915\u0943\u0937\u094d\u0923\u092e\u0942\u0930\u094d\u0924\u0940 (KP)"]
+  };
+  function lang(){
+    var l = "en";
+    try { l = localStorage.getItem("lang") || document.documentElement.lang || "en"; } catch (e) { l = document.documentElement.lang || "en"; }
+    l = String(l).slice(0, 2);
+    return L[l] ? l : "en";
+  }
+  function labels(){
+    var sel = document.getElementById("s-ay");
+    if (!sel) return;
+    sel.setAttribute("translate", "no"); sel.classList.add("notranslate");
+    var t = L[lang()], vals = ["lahiri", "raman", "krishnamurti"];
+    for (var i = 0; i < sel.options.length; i++){
+      var k = vals.indexOf(sel.options[i].value);
+      if (k > -1) sel.options[i].textContent = t[k];
+    }
+  }
+  var timer = null;
+  function recalc(){
+    clearTimeout(timer);
+    timer = setTimeout(function(){
+      try {
+        var go = document.getElementById("go");
+        if (go && !go.disabled && typeof FULL !== "undefined" && FULL) go.click();
+      } catch (e) {}
+    }, 120);
+  }
+  function init(){
+    labels();
+    ["s-ay", "s-node", "s-hs"].forEach(function(id){
+      var el = document.getElementById(id);
+      if (el) el.addEventListener("change", recalc);
+    });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
+  window.addEventListener("load", function(){ setTimeout(labels, 300); setTimeout(labels, 1500); });
+})();
+</script>
+<!--DP-PREMIUM-FIX-END-->
 <!--DP-CLEAN-SYNC-START-->
 <script>
 (function(){

@@ -14,7 +14,15 @@ MAX_BODY = 256 * 1024
 
 
 class _Request:
-    def get_json(self):
+    def get_json(self, force=False, silent=False):
+        try:
+            return self._get_json()
+        except ValueError:
+            if silent:
+                return None
+            raise
+
+    def _get_json(self):
         raw = getattr(_state, "body", b"")
         if not raw:
             return {}
@@ -39,7 +47,9 @@ class Response:
         self.body, self.status, self.content_type = body, status, content_type
 
 
-def jsonify(data, status=200):
+def jsonify(data=None, status=200, **kw):
+    if data is None:
+        data = kw
     return Response(json.dumps(data, ensure_ascii=False, allow_nan=False).encode("utf-8"), status)
 
 
@@ -47,9 +57,26 @@ def html(text: str, status=200):
     return Response(text.encode("utf-8"), status, "text/html; charset=utf-8")
 
 
+class Blueprint:
+    """Minimal Flask-style blueprint so the extra modules also work on this server."""
+    def __init__(self, name, import_name=None, **kw):
+        self.name, self.routes = name, []
+
+    def route(self, path, methods=None, **kw):
+        def deco(fn):
+            for m in (methods or ["GET"]):
+                self.routes.append((m.upper(), path, fn))
+            return fn
+        return deco
+
+
 class App:
     def __init__(self):
         self.routes = {}
+
+    def register_blueprint(self, bp):
+        for m, path, fn in bp.routes:
+            self.routes[(m, path)] = fn
 
     def get(self, path):
         return self._route(path, "GET")
@@ -92,6 +119,9 @@ class App:
                         _state.body = self.rfile.read(n) if self.command == "POST" else b""
                         _state.args = {k: v[0] for k, v in parse_qs(parts.query).items()}
                         res = fn()
+                        if isinstance(res, tuple):
+                            res, _st = res[0], res[1]
+                            res.status = _st
                     except Exception as exc:  # last-resort guard; routes handle their own errors
                         res = jsonify({"error": str(exc)}, 500)
                 self.send_response(res.status)

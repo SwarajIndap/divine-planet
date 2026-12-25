@@ -1,11 +1,11 @@
-﻿import re
+import re
 from datetime import datetime, timezone
 from zoneinfo import ZoneInfo
 
 import swisseph as swe
-from flask import Blueprint, jsonify, request
+from devserver import Blueprint, jsonify, request
 
-from astro_extra import SIGNS, _calc, _jd, _nak, _parse_local, build_chart
+from astro_extra import SIGNS, _calc, _jd, _nak, _parse_local, build_chart, _ay_mode, _locked
 
 bp = Blueprint("site_extra", __name__)
 
@@ -70,6 +70,7 @@ def analyse(rows):
 
 
 @bp.route("/api/yogas", methods=["POST"])
+@_locked
 def yogas():
     try:
         d = request.get_json(force=True)
@@ -98,9 +99,10 @@ COLOURS = ["White", "Red", "Green", "Yellow", "Pink or white", "Blue or black", 
 
 
 @bp.route("/api/horoscope", methods=["GET"])
+@_locked
 def horoscope():
     try:
-        swe.set_sid_mode(swe.SIDM_LAHIRI)
+        swe.set_sid_mode(_ay_mode())
         now = datetime.now(ZoneInfo("Asia/Kolkata"))
         noon = now.replace(hour=12, minute=0, second=0, microsecond=0).astimezone(timezone.utc)
         lon, _ = _calc(_jd(noon), swe.MOON)
