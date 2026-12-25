@@ -11226,6 +11226,49 @@ select option:checked,select option:hover{background:#3a2d0a linear-gradient(#3a
 })();
 </script>
 <!--KP-CUSP-VIEW-END-->
+
+<!--KP-NOSCROLL-START-->
+<style>
+  body.dp-kp-mode #p-kundli,
+  body.dp-kp-mode #p-kundli .charts,
+  body.dp-kp-mode #p-kundli .chart-box,
+  body.dp-kp-mode #p-kundli .scroll,
+  body.dp-kp-mode #dp-kp-cusp-view,
+  body.dp-kp-mode #dp-kp-cusp-view .scroll,
+  body.dp-kp-mode #dp-kp-cusp-view .dp-kp-panel,
+  body.dp-kp-mode #dp-kp-cusp-view .dp-kp-grid {
+    overflow: visible !important;
+    overflow-x: visible !important;
+    overflow-y: visible !important;
+    max-height: none !important;
+    height: auto !important;
+  }
+  body.dp-kp-mode #p-kundli svg,
+  body.dp-kp-mode #dp-kp-cusp-view svg {
+    max-height: none !important;
+    height: auto !important;
+    overflow: visible !important;
+  }
+</style>
+<script>
+(function(){
+  function unlockKpScroll(){
+    if (!document.body.classList.contains("dp-kp-mode")) return;
+    var root = document.getElementById("p-kundli");
+    if (!root) return;
+    root.querySelectorAll("*").forEach(function(el){
+      var s = el.style;
+      if (!s) return;
+      if (s.maxHeight && s.maxHeight !== "none") s.maxHeight = "none";
+      if (s.overflowY === "auto" || s.overflowY === "scroll" || s.overflowY === "hidden") s.overflowY = "visible";
+      if (s.overflow === "auto" || s.overflow === "scroll" || s.overflow === "hidden") s.overflow = "visible";
+    });
+  }
+  unlockKpScroll();
+  new MutationObserver(unlockKpScroll).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["style", "class"] });
+})();
+</script>
+<!--KP-NOSCROLL-END-->
 </body>
 </html>
 
