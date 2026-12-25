@@ -11092,6 +11092,140 @@ select option:checked,select option:hover{background:#3a2d0a linear-gradient(#3a
 })();
 </script>
 <!--DP-UNIFIED-GUARD-END-->
+
+
+<!--KP-CUSP-VIEW-START-->
+<style>
+  body.dp-kp-mode .dp-ephemeris-note,
+  body.dp-kp-mode [data-ephemeris-line] { display: none !important; }
+  .dp-kp-panel {
+    margin-top: 14px;
+    padding: 14px;
+    border-radius: 14px;
+    background: #fffdf7;
+    color: #1f2937;
+    border: 1px solid #e5d5a7;
+  }
+  .dp-kp-panel h3 {
+    margin: 0 0 10px;
+    font-size: 1rem;
+    color: #92400e;
+    letter-spacing: .02em;
+  }
+  .dp-kp-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 12px;
+  }
+  .dp-kp-table { width: 100%; border-collapse: collapse; font-size: .84rem; }
+  .dp-kp-table th, .dp-kp-table td {
+    padding: 6px 8px;
+    border-bottom: 1px solid #eadfc2;
+    text-align: left;
+  }
+  .dp-kp-table th { background: #fef3c7; color: #78350f; font-weight: 700; }
+  .dp-kp-banner {
+    display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between;
+    padding: 10px 14px; border-radius: 12px; margin-bottom: 10px;
+    background: linear-gradient(90deg, #fef3c7, #fffbeb); color: #78350f; border: 1px solid #f59e0b;
+    font-weight: 600;
+  }
+</style>
+<script>
+(function(){
+  function isKP(){
+    var ay = document.getElementById("s-ay") || document.getElementById("b-ay");
+    var v = ay ? String(ay.value || "").toLowerCase() : "";
+    if (!v && window.FULL && window.FULL.chart && window.FULL.chart.settings) {
+      v = String(window.FULL.chart.settings.ayanamsa || "").toLowerCase();
+    }
+    return v.indexOf("krishnamurti") !== -1 || v === "kp";
+  }
+
+  function esc(s){
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+    });
+  }
+
+  function renderKpView(){
+    var kp = isKP();
+    document.body.classList.toggle("dp-kp-mode", kp);
+    var host = document.getElementById("p-kundli");
+    if (!host) return;
+
+    var existing = document.getElementById("dp-kp-cusp-view");
+    if (!kp){
+      if (existing) existing.remove();
+      return;
+    }
+
+    // Relabel D1 heading to Cusp Chart inside KP mode
+    host.querySelectorAll("h3").forEach(function(h){
+      if (/rashi\s*\(d1\)/i.test(h.textContent || "")) {
+        h.dataset.origTitle = h.dataset.origTitle || h.textContent;
+        h.textContent = "Cusp Chart (KP)";
+      }
+    });
+
+    var data = window.FULL || {};
+    var chart = data.chart || data;
+    var cusps = chart.cusps || chart.bhava_cusps || data.cusps || [];
+    var planets = chart.planets || [];
+
+    var cuspRows = Array.isArray(cusps) && cusps.length ? cusps.map(function(c, i){
+      if (typeof c === "object" && c !== null){
+        return "<tr><td>" + (c.house || (i + 1)) + "</td><td>" + esc(c.degree_in_sign || c.deg || c.longitude || "") +
+          "</td><td>" + esc(c.sign || "") + "</td><td>" + esc(c.star_lord || c.nakshatra_lord || "—") +
+          "</td><td>" + esc(c.sub_lord || "—") + "</td></tr>";
+      }
+      return "<tr><td>" + (i + 1) + "</td><td>" + esc(c) + "</td><td>—</td><td>—</td><td>—</td></tr>";
+    }).join("") : '<tr><td colspan="5">Backend has not returned KP cusp sub-lords yet; showing chart settings.</td></tr>';
+
+    var planetRows = Array.isArray(planets) && planets.length ? planets.map(function(p){
+      return "<tr><td><b>" + esc(p.name) + "</b></td><td>" + esc(p.house || p.bhava || "—") +
+        "</td><td>" + esc(p.sign || "") + "</td><td>" + esc(p.nakshatra_lord || p.star_lord || "—") +
+        "</td><td>" + esc(p.sub_lord || "—") + "</td></tr>";
+    }).join("") : "";
+
+    var html =
+      '<div id="dp-kp-cusp-view" class="dp-kp-panel">' +
+        '<div class="dp-kp-banner">' +
+          '<span>KP System · Cusp Chart Mode</span>' +
+          '<span>Ayanamsa: Krishnamurti (KP) · Cusps: ' + esc((chart.settings && chart.settings.house_system) || "P") + '</span>' +
+        '</div>' +
+        '<div class="dp-kp-grid">' +
+          '<div><h3>KP Bhava Cusps</h3><div class="scroll"><table class="dp-kp-table"><thead><tr><th>Cusp</th><th>Deg</th><th>Sign</th><th>Star</th><th>Sub</th></tr></thead><tbody>' + cuspRows + '</tbody></table></div></div>' +
+          '<div><h3>KP System Planets</h3><div class="scroll"><table class="dp-kp-table"><thead><tr><th>Planet</th><th>H</th><th>Sign</th><th>Star</th><th>Sub</th></tr></thead><tbody>' + planetRows + '</tbody></table></div></div>' +
+        '</div>' +
+      '</div>';
+
+    if (existing) existing.outerHTML = html;
+    else host.insertAdjacentHTML("beforeend", html);
+  }
+
+  document.addEventListener("change", function(e){
+    if (e.target && (e.target.id === "s-ay" || e.target.id === "b-ay" || e.target.id === "s-hs")) {
+      setTimeout(renderKpView, 80);
+    }
+  }, true);
+
+  var origFetch = window.fetch;
+  if (typeof origFetch === "function" && !window.__dpKpViewFetch){
+    window.__dpKpViewFetch = true;
+    window.fetch = function(){
+      var url = arguments[0] && (typeof arguments[0] === "string" ? arguments[0] : arguments[0].url) || "";
+      return origFetch.apply(this, arguments).then(function(res){
+        if (/\/api\/chart\b/.test(url)) setTimeout(renderKpView, 120);
+        return res;
+      });
+    };
+  }
+
+  setTimeout(renderKpView, 400);
+})();
+</script>
+<!--KP-CUSP-VIEW-END-->
 </body>
 </html>
 
