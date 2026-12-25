@@ -10978,6 +10978,120 @@ select option:checked,select option:hover{background:#3a2d0a linear-gradient(#3a
 })();
 </script>
 <!--DP-CLEAN-SYNC-END-->
+
+<!--DP-UNIFIED-GUARD-START-->
+<script>
+(function(){
+  if (window.__dpUnifiedGuard) return;
+  window.__dpUnifiedGuard = true;
+
+  function normAy(raw){
+    var s = String(raw || "").trim().toLowerCase();
+    if (s.indexOf("raman") !== -1) return "raman";
+    if (s.indexOf("krishnamurti") !== -1 || s === "kp" || /\bkp\b/.test(s)) return "krishnamurti";
+    return "lahiri";
+  }
+  function normNode(raw){
+    return String(raw || "").toLowerCase().indexOf("true") !== -1 ? "true" : "mean";
+  }
+  function normHs(raw, ay){
+    var s = String(raw || "").trim().toUpperCase();
+    if (ay === "krishnamurti" && (!s || s === "W" || s === "WHOLE" || s === "WHOLE SIGN")) return "P";
+    if (["W","P","S","E","K","O","R","C"].indexOf(s) !== -1) return s;
+    return "W";
+  }
+  function getSel(id, rx){
+    var el = document.getElementById(id);
+    if (el && el.tagName === "SELECT") return el;
+    var labels = document.querySelectorAll("label");
+    for (var i = 0; i < labels.length; i++){
+      if (rx.test((labels[i].textContent || "").trim())){
+        var sel = labels[i].parentElement && labels[i].parentElement.querySelector("select");
+        if (sel) return sel;
+      }
+    }
+    return null;
+  }
+  function readCalc(){
+    var ayEl = getSel("s-ay", /ayanamsa/i);
+    var ndEl = getSel("s-node", /rahu|ketu|node/i);
+    var hsEl = getSel("s-hs", /bhava|house/i);
+    var ay = normAy(ayEl && ayEl.value);
+    var node = normNode(ndEl && ndEl.value);
+    var hs = normHs(hsEl && hsEl.value, ay);
+    return { ay: ay, node: node, hs: hs };
+  }
+
+  if (typeof window.fetch === "function"){
+    var origFetch = window.fetch.bind(window);
+    window.fetch = function(input, init){
+      var url = typeof input === "string" ? input : (input && input.url) || "";
+      var cfg = readCalc();
+      var nextInit = init;
+      if (init && typeof init.body === "string" && /\/api\/(chart|varga)\b/.test(url)){
+        try {
+          var body = JSON.parse(init.body);
+          body.ayanamsa = cfg.ay;
+          body.node = cfg.node;
+          body.house_system = cfg.hs;
+          body._cache_bust = Date.now();
+          if (body.birth && typeof body.birth === "object"){
+            body.birth.ayanamsa = cfg.ay;
+            body.birth.node = cfg.node;
+            body.birth.house_system = cfg.hs;
+          }
+          nextInit = Object.assign({}, init, { cache: "no-store", body: JSON.stringify(body) });
+        } catch(e){}
+      }
+      var p = origFetch(input, nextInit);
+      if (/\/api\/chart\b/.test(url)){
+        p.then(function(r){ return r.clone().json().catch(function(){ return null; }); })
+         .then(function(d){
+           if (!d) return;
+           var host = document.getElementById("p-kundli");
+           if (!host) return;
+           var tag = host.querySelector(".dp-api-verify");
+           if (!tag){
+             tag = document.createElement("div");
+             tag.className = "dp-api-verify notranslate";
+             tag.setAttribute("translate", "no");
+             tag.style.cssText = "margin:6px 0 10px;padding:5px 10px;border-radius:8px;font-size:12px;border:1px solid rgba(245,194,91,.4);background:rgba(15,20,42,.75);color:#fde68a;";
+             host.insertBefore(tag, host.firstChild);
+           }
+           var s = (d.chart && d.chart.settings) || d.settings || {};
+           var retAy = s.ayanamsa || d.ayanamsa || "unknown";
+           var retHs = s.house_system || d.house_system || "unknown";
+           var deg = (d.chart && typeof d.chart.ayanamsa_degrees === "number") ? d.chart.ayanamsa_degrees.toFixed(4) : "n/a";
+           tag.textContent = "Sent: " + cfg.ay + "/" + cfg.hs + " | Returned: " + retAy + "/" + retHs + " (" + deg + "°)";
+         })
+         .catch(function(){});
+      }
+      return p;
+    };
+  }
+
+  // Fix mistranslated "Para" button text once without fighting the user
+  function fixParaLabel(){
+    var langEl = document.getElementById("lang");
+    var lang = langEl ? String(langEl.value || "en").toLowerCase() : "en";
+    if (lang !== "hi" && lang !== "mr") return;
+    var want = lang === "mr" ? "पहा" : "देखें";
+    document.querySelectorAll("button, a").forEach(function(el){
+      var t = (el.textContent || "").trim();
+      if (t === "पारा" || /^para$/i.test(t)){
+        el.textContent = want;
+        el.setAttribute("translate", "no");
+        el.classList.add("notranslate");
+      }
+    });
+  }
+  document.addEventListener("change", function(e){
+    if (e.target && e.target.id === "lang") setTimeout(fixParaLabel, 120);
+  }, true);
+  setTimeout(fixParaLabel, 400);
+})();
+</script>
+<!--DP-UNIFIED-GUARD-END-->
 </body>
 </html>
 
