@@ -11493,6 +11493,119 @@ select option:checked,select option:hover{background:#3a2d0a linear-gradient(#3a
 #pk-box, .pk-box { display: none !important; }
 </style>
 <!--DP-PK-HIDE-END-->
+
+<!--DP-PREDICT-PERSONAL-START-->
+<style>
+#p-predict > #dp-personal{display:block!important}
+#p-predict > #dp-bhava-table-wrap{display:none!important}
+#dp-personal *{max-height:none!important}
+#dp-personal .dp-scroll,#dp-personal .dp-grid,#dp-personal .dp-tw{max-height:none!important;overflow-y:visible!important}
+#dp-personal .dp-tw{overflow-x:auto!important}
+#dp-personal h2{margin:22px 0 10px;font-size:1.5rem}
+#dp-personal h2:first-child{margin-top:4px}
+#dp-personal .dp-chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 4px}
+#dp-personal .dp-chip{padding:7px 14px;border:1px solid var(--line,rgba(227,184,77,.4));border-radius:999px;background:rgba(227,184,77,.08);font-size:.88rem}
+#dp-personal .dp-chip small{display:block;opacity:.7;font-size:.7rem;letter-spacing:.04em;text-transform:uppercase}
+#dp-personal .dp-chip b{font-weight:700}
+#dp-personal .dp-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+#dp-personal .dp-card{padding:14px 16px;border:1px solid var(--line,rgba(227,184,77,.35));border-radius:14px;background:rgba(255,255,255,.03)}
+#dp-personal .dp-card h3{margin:0 0 6px;font-size:1.08rem!important;line-height:1.3}
+#dp-personal .dp-card p{margin:6px 0;line-height:1.55}
+#dp-personal .dp-card ul{margin:6px 0 0;padding-left:18px}
+#dp-personal .dp-card li{margin:3px 0;line-height:1.5}
+#dp-personal .dp-basis{font-size:.78rem;opacity:.65}
+#dp-personal .dp-v{display:inline-block;padding:1px 10px;border-radius:999px;font-size:.76rem;font-weight:700;border:1px solid currentColor;white-space:nowrap}
+#dp-personal .dp-v.g{color:#2fb37a}#dp-personal .dp-v.m{color:#d9a21b}#dp-personal .dp-v.o{color:#e8772e}#dp-personal .dp-v.r{color:#e5484d}#dp-personal .dp-v.n{color:#8a93b8}
+#dp-personal table{width:100%;border-collapse:collapse;font-size:.9rem}
+#dp-personal th,#dp-personal td{padding:10px 8px;border-bottom:1px solid var(--line,rgba(227,184,77,.25));text-align:left;vertical-align:top}
+#dp-personal .dp-tw{overflow-x:auto}
+#dp-personal details{margin-top:6px}
+#dp-personal summary{cursor:pointer;font-size:.82rem;opacity:.85}
+#dp-personal .dp-note{margin-top:18px;padding:10px 14px;border-radius:12px;border:1px dashed var(--line,rgba(227,184,77,.4));font-size:.82rem;opacity:.8}
+</style>
+<script>
+/* Predictions tab: personal, chart-based readings first (from the server's rule-based analysis). */
+(function(){
+  var TOPIC = [
+    ["Ch.12","1st \u2014 Tanu Bh\u0101va","Body, temperament"],["Ch.13","2nd \u2014 Dhana Bh\u0101va","Wealth, family, speech"],
+    ["Ch.14","3rd \u2014 Sahaja Bh\u0101va","Courage, siblings"],["Ch.15","4th \u2014 Sukha Bh\u0101va","Home, mother, comforts"],
+    ["Ch.16","5th \u2014 Putra Bh\u0101va","Children, intelligence"],["Ch.17","6th \u2014 Ari Bh\u0101va","Health, enemies, debts"],
+    ["Ch.18","7th \u2014 Yuvati Bh\u0101va","Marriage, partnerships"],["Ch.19","8th \u2014 Randhra Bh\u0101va","Longevity, sudden events"],
+    ["Ch.20","9th \u2014 Dharma Bh\u0101va","Fortune, father, guru"],["Ch.21","10th \u2014 Karma Bh\u0101va","Career, public standing"],
+    ["Ch.22","11th \u2014 Labha Bh\u0101va","Gains, income"],["Ch.23","12th \u2014 Vyaya Bh\u0101va","Losses, foreign lands"]
+  ];
+  function esc(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
+  function pill(v){
+    var s = String(v || "").toLowerCase(), k = "n";
+    if (/strongly\s+(favour|favor|benef|supportive)/.test(s) || /^(favour|favor)/.test(s) || /supportive/.test(s)) k = "g";
+    else if (/strongly\s+(challeng|unfavour)/.test(s)) k = "r";
+    else if (/challeng|unfavour/.test(s)) k = "o";
+    else if (/mixed|moderate|average/.test(s)) k = "m";
+    return '<span class="dp-v ' + k + '">' + esc(v || "Neutral") + "</span>";
+  }
+  function card(title, text, basis, extra){
+    return '<div class="dp-card"><h3>' + esc(title) + "</h3>" + (text ? "<p>" + esc(text) + "</p>" : "") + (extra || "") + (basis ? '<p class="dp-basis">Basis: ' + esc(basis) + "</p>" : "") + "</div>";
+  }
+  function list(a){ return a && a.length ? "<ul>" + a.map(function(x){ return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>" : ""; }
+  function build(){
+    var c = FULL.chart, R = FULL.readings, cd = FULL.current_dasha || {}, h = "";
+    var sun = (c.planets || []).filter(function(p){ return p.name === "Sun"; })[0];
+    var who = c.input && c.input.name ? esc(c.input.name) + "\u2019s " : "Your ";
+    h += "<h2>" + who + "kundli reading</h2><div class=\"dp-chips\">" +
+      '<div class="dp-chip"><small>Lagna</small><b>' + esc(c.ascendant.sign) + "</b></div>" +
+      '<div class="dp-chip"><small>Moon sign</small><b>' + esc(c.moon.sign) + "</b></div>" +
+      (sun ? '<div class="dp-chip"><small>Sun sign</small><b>' + esc(sun.sign) + "</b></div>" : "") +
+      '<div class="dp-chip"><small>Birth star</small><b>' + esc(c.moon.nakshatra) + " (pada " + c.moon.pada + ")</b></div>" +
+      (cd.mahadasha ? '<div class="dp-chip"><small>Running dasha</small><b>' + esc(cd.mahadasha) + " / " + esc(cd.antardasha || "") + "</b></div>" : "") +
+      '<div class="dp-chip"><small>Ayanamsa</small><b>' + esc(c.settings.ayanamsa_name) + "</b></div></div>";
+    h += '<div class="dp-grid">' + [R.ascendant, R.moon, R.lagna_lord].filter(Boolean).map(function(x){ return card(x.title, x.text, x.basis); }).join("") + "</div>";
+    if (FULL.dasha_readings && FULL.dasha_readings.length){
+      h += "<h2>Running period</h2><div class=\"dp-grid\">" + FULL.dasha_readings.map(function(x){
+        return card(x.level + ": " + x.lord, x.text, x.basis, "<p>" + pill(x.verdict) + "</p>");
+      }).join("") + "</div>";
+    }
+    if (FULL.life_areas && FULL.life_areas.length){
+      h += "<h2>Life areas</h2><div class=\"dp-grid\">" + FULL.life_areas.map(function(a){
+        var ex = "<p>" + pill(a.natal_promise) + ' <span class="dp-basis">houses ' + esc((a.houses || []).join(", ")) + "</span></p>" + list(a.factors) +
+          (a.timing_now && a.timing_now.length ? "<p><b>Right now</b></p>" + list(a.timing_now) : "");
+        return card(a.area, "", "", ex);
+      }).join("") + "</div>";
+    }
+    var HL = R.house_lords || [], PL = R.planets || [];
+    h += '<h2>House by house</h2><div class="dp-tw"><table><thead><tr><th>Chapter</th><th>House</th><th>In your chart</th><th>What it means for you</th></tr></thead><tbody>';
+    for (var i = 1; i <= 12; i++){
+      var t = TOPIC[i - 1], hl = HL.filter(function(x){ return x.house === i; })[0], occ = PL.filter(function(p){ return p.house === i; });
+      var chart = hl ? "Lord <b>" + esc(hl.lord) + "</b> in the " + hl.placed_in + "th house<br>" + (occ.length ? "Occupied by <b>" + occ.map(function(p){ return esc(p.planet); }).join(", ") + "</b>" : "No planets in this house") : "";
+      var txt = hl ? "<p style=\"margin:0 0 6px\">" + pill(hl.verdict) + "</p><p style=\"margin:0\">" + esc(hl.text) + '</p><p class="dp-basis" style="margin:4px 0 0">Basis: ' + esc(hl.basis) + "</p>" : "";
+      if (occ.length) txt += "<details><summary>Planets in this house</summary>" + occ.map(function(p){ return "<p style=\"margin:6px 0\"><b>" + esc(p.planet) + "</b> " + pill(p.verdict) + "<br>" + esc(p.text) + "</p>"; }).join("") + "</details>";
+      h += "<tr><td><b>" + t[0] + "</b></td><td>" + esc(t[1]) + "<br><span class=\"dp-basis\">" + esc(t[2]) + "</span></td><td>" + chart + "</td><td>" + txt + "</td></tr>";
+    }
+    h += "</tbody></table></div>";
+    var yg = (c.yogas || []).map(function(y){ return card(y.name, y.rule + " " + y.effect, y.source); }).join("");
+    h += "<h2>Yogas</h2>" + (yg ? '<div class="dp-grid">' + yg + "</div>" : "<p>None of the checked yogas are formed in this chart.</p>");
+    h += "<h2>Doshas</h2><div class=\"dp-grid\">" + (c.doshas || []).map(function(d){ return card(d.name, d.detail, d.source, "<p>" + pill(d.severity === "None" || d.severity === "Cancelled" ? "Favourable" : "Challenging").replace(/>[^<]+</, ">" + esc(d.severity) + "<") + "</p>"); }).join("") + "</div>";
+    if (FULL.disclaimer) h += '<div class="dp-note">' + esc(FULL.disclaimer) + "</div>";
+    return h;
+  }
+  function render(){
+    var panel = document.getElementById("p-predict");
+    if (!panel || typeof FULL === "undefined" || !FULL || !FULL.readings || !FULL.chart) return;
+    var c = FULL.chart, sig = JSON.stringify([c.input.local_datetime, c.input.latitude, c.input.longitude, c.settings.ayanamsa, c.settings.house_system, c.settings.node, FULL.generated_utc]);
+    var host = document.getElementById("dp-personal");
+    if (host && host.getAttribute("data-sig") === sig && panel.firstElementChild === host) return;
+    try {
+      var html = build();
+      if (!host){ host = document.createElement("div"); host.id = "dp-personal"; }
+      host.setAttribute("data-sig", sig);
+      host.innerHTML = html;
+      panel.insertBefore(host, panel.firstChild);
+    } catch (e) {}
+  }
+  function start(){ render(); setInterval(render, 1200); }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
+})();
+</script>
+<!--DP-PREDICT-PERSONAL-END-->
 </body>
 </html>
 
