@@ -430,24 +430,6 @@ html.dp-ready body {
 <!--KP-NOSCROLL-END-->
 
 
-<!--REMOVE-KP-CARD-START-->
-<script>
-(function(){
-  function removeKpCard(){
-    document.querySelectorAll("section, div, article").forEach(function(el){
-      if (el.id === "p-kundli" || el.tagName === "MAIN" || el.tagName === "BODY") return;
-      var t = (el.textContent || "");
-      if (/KP Bhava Cusps/i.test(t) && /KP System Planets/i.test(t) && t.length < 2500) {
-        el.remove();
-      }
-    });
-  }
-  removeKpCard();
-  document.addEventListener("DOMContentLoaded", removeKpCard);
-  setTimeout(removeKpCard, 500);
-})();
-</script>
-<!--REMOVE-KP-CARD-END-->
 
 <!--KUNDLI-ONLY-PRED-START-->
 <style>
