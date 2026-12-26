@@ -11581,9 +11581,6 @@ select option:checked,select option:hover{background:#3a2d0a linear-gradient(#3a
       h += "<tr><td><b>" + t[0] + "</b></td><td>" + esc(t[1]) + "<br><span class=\"dp-basis\">" + esc(t[2]) + "</span></td><td>" + chart + "</td><td>" + txt + "</td></tr>";
     }
     h += "</tbody></table></div>";
-    var yg = (c.yogas || []).map(function(y){ return card(y.name, y.rule + " " + y.effect, y.source); }).join("");
-    h += "<h2>Yogas</h2>" + (yg ? '<div class="dp-grid">' + yg + "</div>" : "<p>None of the checked yogas are formed in this chart.</p>");
-    h += "<h2>Doshas</h2><div class=\"dp-grid\">" + (c.doshas || []).map(function(d){ return card(d.name, d.detail, d.source, "<p>" + pill(d.severity === "None" || d.severity === "Cancelled" ? "Favourable" : "Challenging").replace(/>[^<]+</, ">" + esc(d.severity) + "<") + "</p>"); }).join("") + "</div>";
     if (FULL.disclaimer) h += '<div class="dp-note">' + esc(FULL.disclaimer) + "</div>";
     return h;
   }
