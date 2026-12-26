@@ -11294,7 +11294,7 @@ select option:checked,select option:hover{background:#3a2d0a linear-gradient(#3a
 
 <!--DP-AY-PANEL-START-->
 <style>
-#dp-ay{margin:0 0 16px;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(135deg,rgba(227,184,77,.14),rgba(227,184,77,.03))}
+#dp-ay{margin:16px 0 0;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(135deg,rgba(227,184,77,.14),rgba(227,184,77,.03))}
 #dp-ay .dp-pill{display:inline-flex;gap:8px;align-items:center;font-weight:700;color:var(--gold)}
 #dp-ay .dp-dot{width:9px;height:9px;border-radius:50%;background:var(--gold);box-shadow:0 0 10px var(--gold)}
 #dp-ay .dp-sub{color:var(--muted);font-size:.85rem;margin:4px 0 10px}
@@ -11403,7 +11403,10 @@ select option:checked,select option:hover{background:#3a2d0a linear-gradient(#3a
       box.innerHTML = '<div class="dp-pill"><span class="dp-dot"></span>Calculated with ' + esc(c.settings.ayanamsa_name) + " \u00b7 ayanamsa " + dms(c.ayanamsa_degrees) + " \u00b7 " + esc(c.settings.house_system_name || c.settings.house_system) + " houses</div>" +
         '<div class="dp-sub">Change the ayanamsa in Calculation settings and the whole chart updates.</div><div class="dp-cmp"></div>' +
         (c.settings.ayanamsa === "krishnamurti" ? kpTable(c) : "");
-      host.insertBefore(box, host.firstChild);
+      var anchor = null, tbs = host.querySelectorAll("table");
+      for (var q = 0; q < tbs.length; q++){ if (tbs[q].closest("#dp-ay")) continue; if (/Nakshatra/i.test(tbs[q].textContent.slice(0, 400))){ anchor = tbs[q]; break; } }
+      if (anchor){ while (anchor.parentElement && anchor.parentElement !== host) anchor = anchor.parentElement; host.insertBefore(box, anchor.nextSibling); }
+      else host.appendChild(box);
       compare(box);
     } catch (e) {}
     busy = false;
