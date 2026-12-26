@@ -431,9 +431,10 @@ html.dp-ready body {
 
 
 
+
 <!--DP-KP-REMOVE-START-->
 <script>
-/* Removes the empty "KP System / KP Bhava Cusps / KP System Planets" panel (the server does not send its data). */
+/* Removes the empty "KP System / KP Bhava Cusps / KP System Planets" panel. */
 (function(){
   var KEYS = ["Cusp Chart Mode", "KP Bhava Cusps", "KP System Planets", "Backend has not returned KP"];
   function hit(t){ for (var i = 0; i < KEYS.length; i++) if (t.indexOf(KEYS[i]) > -1) return true; return false; }
