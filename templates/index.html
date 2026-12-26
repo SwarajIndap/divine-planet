@@ -615,6 +615,46 @@ html.dp-ready body {
 })();
 </script>
 <!--KUNDLI-ONLY-PRED-END-->
+
+<!--KP-GATE-START-->
+<style>
+  .dp-kp-hidden { display: none !important; }
+</style>
+<script>
+(function(){
+  function hasKpData(){
+    var f = window.FULL;
+    if (!f || typeof f !== "object") return false;
+    var ch = f.chart || f;
+    var cusps = f.cusps || f.bhava_cusps || ch.cusps || ch.bhava_cusps;
+    return Array.isArray(cusps) && cusps.length > 0;
+  }
+
+  function syncKpCard(){
+    var show = hasKpData();
+    var nodes = document.querySelectorAll("section, div, article");
+    for (var i = 0; i < nodes.length; i++){
+      var el = nodes[i];
+      if (el.id === "p-kundli" || el.tagName === "MAIN" || el.tagName === "BODY") continue;
+      var txt = el.textContent || "";
+      if (txt.indexOf("KP Bhava Cusps") !== -1 && txt.indexOf("KP System Planets") !== -1 && txt.length < 3000){
+        el.classList.toggle("dp-kp-hidden", !show);
+      }
+    }
+  }
+
+  syncKpCard();
+  document.addEventListener("DOMContentLoaded", syncKpCard);
+  window.addEventListener("load", function(){ setTimeout(syncKpCard, 250); });
+  document.addEventListener("click", function(e){
+    if (e.target && e.target.closest("#go, #tabs button")) {
+      setTimeout(syncKpCard, 200);
+      setTimeout(syncKpCard, 1200);
+    }
+  }, true);
+})();
+</script>
+<!--KP-GATE-END-->
 </body>
 </html>
 
