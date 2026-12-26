@@ -11291,6 +11291,54 @@ select option:checked,select option:hover{background:#3a2d0a linear-gradient(#3a
 })();
 </script>
 <!--KP-NOSCROLL-END-->
+
+<!--DP-KP-REMOVE-START-->
+<script>
+/* Hides (never deletes) the empty "KP System / KP Bhava Cusps / KP System Planets" panel, so other scripts that look it up keep working. */
+(function(){
+  var KEYS = ["Cusp Chart Mode", "KP Bhava Cusps", "KP System Planets", "Backend has not returned KP"];
+  function hit(t){ for (var i = 0; i < KEYS.length; i++) if (t.indexOf(KEYS[i]) > -1) return true; return false; }
+  function chain(e){ var a = []; while (e){ a.push(e); e = e.parentElement; } return a; }
+  function guarded(e){
+    if (!e || e === document.body || e === document.documentElement) return true;
+    if (/^(p-|app$|main$|dp-ay$)/.test(e.id || "")) return true;
+    if (e.querySelector("#dp-ay, nav, [role=tablist], #go")) return true;
+    return /Enter birth details/.test(e.textContent);
+  }
+  function hideEl(e){ e.setAttribute("data-dp-hidden", "1"); e.style.setProperty("display", "none", "important"); }
+  function kill(){
+    var w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null), n, hits = [];
+    while ((n = w.nextNode())){
+      if (n.nodeValue && hit(n.nodeValue) && n.parentElement && !/^(SCRIPT|STYLE)$/.test(n.parentElement.tagName)) hits.push(n.parentElement);
+    }
+    hits = hits.filter(function(h){ return !h.closest("[data-dp-hidden]"); });
+    if (!hits.length) return;
+    var lca = chain(hits[0]).filter(function(a){ return hits.every(function(h){ return a.contains(h); }); })[0];
+    if (lca && !guarded(lca)){ hideEl(lca); return; }
+    hits.forEach(function(h){
+      var top = h, p = h.parentElement;
+      while (p && !guarded(p) && p.textContent.length < 1500){ top = p; p = p.parentElement; }
+      hideEl(top);
+    });
+  }
+  var t = null;
+  function soon(){ clearTimeout(t); t = setTimeout(kill, 80); }
+  function start(){
+    kill();
+    new MutationObserver(function(ms){
+      for (var i = 0; i < ms.length; i++){
+        var a = ms[i].addedNodes;
+        for (var j = 0; j < a.length; j++){
+          var t2 = a[j].textContent;
+          if (t2 && hit(t2)) return soon();
+        }
+      }
+    }).observe(document.body, {childList: true, subtree: true});
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
+})();
+</script>
+<!--DP-KP-REMOVE-END-->
 </body>
 </html>
 
