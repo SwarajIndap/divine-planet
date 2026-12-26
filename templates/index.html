@@ -11292,201 +11292,6 @@ select option:checked,select option:hover{background:#3a2d0a linear-gradient(#3a
 </script>
 <!--KP-NOSCROLL-END-->
 
-<!--DP-AY-PANEL-START-->
-<style>
-#dp-ay{margin:16px 0 0;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(135deg,rgba(227,184,77,.14),rgba(227,184,77,.03))}
-#dp-ay .dp-pill{display:inline-flex;gap:8px;align-items:center;font-weight:700;color:var(--gold)}
-#dp-ay .dp-dot{width:9px;height:9px;border-radius:50%;background:var(--gold);box-shadow:0 0 10px var(--gold)}
-#dp-ay .dp-sub{color:var(--muted);font-size:.85rem;margin:4px 0 10px}
-#dp-ay table{width:100%;border-collapse:collapse;font-size:.88rem}
-#dp-ay th,#dp-ay td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left}
-#dp-ay td.cur,#dp-ay th.cur{background:rgba(227,184,77,.16);color:var(--gold-hi)}
-#dp-ay .dp-wrap{overflow-x:auto}
-#dp-ay h4{margin:14px 0 6px;font-size:1rem}
-</style>
-<script>
-/* Ayanamsa select: translation-proof labels, instant recalculation, visible proof of what was used. */
-(function(){
-  var L = {
-    en: ["Lahiri (Chitrapaksha)", "B. V. Raman", "Krishnamurti (KP)"],
-    hi: ["\u0932\u093e\u0939\u093f\u0930\u0940 (\u091a\u093f\u0924\u094d\u0930\u092a\u0915\u094d\u0937)", "\u092c\u0940. \u0935\u0940. \u0930\u092e\u0928", "\u0915\u0943\u0937\u094d\u0923\u092e\u0942\u0930\u094d\u0924\u093f (KP)"],
-    mr: ["\u0932\u093e\u0939\u093f\u0930\u0940 (\u091a\u093f\u0924\u094d\u0930\u092a\u0915\u094d\u0937)", "\u092c\u0940. \u0935\u094d\u0939\u0940. \u0930\u092e\u0923", "\u0915\u0943\u0937\u094d\u0923\u092e\u0942\u0930\u094d\u0924\u0940 (KP)"]
-  };
-  var KEYS = ["lahiri", "raman", "krishnamurti"];
-  var ORD = ["Ketu","Venus","Sun","Moon","Mars","Rahu","Jupiter","Saturn","Mercury"], YR = [7,20,6,10,7,18,16,19,17], NS = 360 / 27;
-  var SL = ["Mars","Venus","Mercury","Moon","Sun","Mercury","Venus","Mars","Jupiter","Saturn","Saturn","Jupiter"];
-  var SG = ["Aries","Taurus","Gemini","Cancer","Leo","Virgo","Libra","Scorpio","Sagittarius","Capricorn","Aquarius","Pisces"];
-  function esc(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
-  function lang(){
-    var l = "en";
-    try { l = localStorage.getItem("lang") || document.documentElement.lang || "en"; } catch (e) { l = document.documentElement.lang || "en"; }
-    l = String(l).slice(0, 2);
-    return L[l] ? l : "en";
-  }
-  function labels(){
-    var sel = document.getElementById("s-ay");
-    if (!sel) return;
-    sel.setAttribute("translate", "no"); sel.classList.add("notranslate");
-    var t = L[lang()];
-    for (var i = 0; i < sel.options.length; i++){
-      var k = KEYS.indexOf(sel.options[i].value);
-      if (k > -1) sel.options[i].textContent = t[k];
-    }
-  }
-  function dms(x){
-    var d = Math.floor(x), m = Math.floor((x - d) * 60), s = Math.round(((x - d) * 60 - m) * 60);
-    if (s === 60){ s = 0; m++; } if (m === 60){ m = 0; d++; }
-    return d + "\u00b0" + String(m).padStart(2, "0") + "\u2032" + String(s).padStart(2, "0") + "\u2033";
-  }
-  function inSign(lon){ return dms(((lon % 360) + 360) % 360 % 30); }
-  function kp(lon){
-    lon = ((lon % 360) + 360) % 360;
-    var n = Math.floor(lon / NS), off = lon - n * NS, si = n % 9, acc = 0, sub = 0, subStart = 0, subSpan = NS, k, j;
-    for (k = 0; k < 9; k++){ j = (si + k) % 9; var span = NS * YR[j] / 120; if (off < acc + span || k === 8){ sub = j; subStart = acc; subSpan = span; break; } acc += span; }
-    var off2 = off - subStart, acc2 = 0, ss = sub;
-    for (k = 0; k < 9; k++){ j = (sub + k) % 9; var sp2 = subSpan * YR[j] / 120; if (off2 < acc2 + sp2 || k === 8){ ss = j; break; } acc2 += sp2; }
-    return {sign: SL[Math.floor(lon / 30)], star: ORD[si], sub: ORD[sub], ss: ORD[ss]};
-  }
-  function kpTable(c){
-    var rows = [];
-    c.planets.forEach(function(p){ rows.push([p.name, p.longitude]); });
-    rows.push(["Ascendant", c.ascendant.longitude]);
-    if (c.bhava_cusps) c.bhava_cusps.forEach(function(b){ rows.push(["Cusp " + b.house, b.longitude]); });
-    var h = '<h4>KP significators: sign, star and sub lords</h4><div class="dp-wrap"><table><tr><th>Point</th><th>Position</th><th>Sign lord</th><th>Star lord</th><th>Sub lord</th><th>Sub-sub</th></tr>';
-    rows.forEach(function(r){
-      var q = kp(r[1]), sg = SG[Math.floor(((r[1] % 360) + 360) % 360 / 30)];
-      h += "<tr><td><b>" + esc(r[0]) + "</b></td><td>" + inSign(r[1]) + " " + sg.slice(0, 3) + "</td><td>" + q.sign + "</td><td>" + q.star + "</td><td>" + q.sub + "</td><td>" + q.ss + "</td></tr>";
-    });
-    return h + "</table></div>" + (c.bhava_cusps ? "" : '<p class="dp-sub">Choose Placidus in Calculation settings to see the 12 KP cusps.</p>');
-  }
-  var cmpCache = {};
-  function compare(box, key){
-    var b;
-    try { b = birth(); } catch (e) { return; }
-    var ck = JSON.stringify([b.local_datetime, b.latitude, b.longitude, b.timezone, b.node, b.house_system]);
-    function paint(res){
-      var cur = document.getElementById("s-ay") ? document.getElementById("s-ay").value : "lahiri";
-      var h = '<h4>Same birth, three ayanamsas</h4><div class="dp-wrap"><table><tr><th></th>';
-      KEYS.forEach(function(k, i){ h += '<th class="' + (k === cur ? "cur" : "") + '">' + esc(L.en[i]) + "</th>"; });
-      h += "</tr>";
-      function row(name, fn){ h += "<tr><td><b>" + name + "</b></td>"; KEYS.forEach(function(k){ var c = res[k]; h += '<td class="' + (k === cur ? "cur" : "") + '">' + (c ? fn(c) : "...") + "</td>"; }); h += "</tr>"; }
-      row("Ayanamsa", function(c){ return dms(c.ayanamsa_degrees); });
-      row("Lagna", function(c){ return esc(c.ascendant.sign) + " " + esc(c.ascendant.degree_in_sign); });
-      row("Sun", function(c){ var p = c.planets.filter(function(x){ return x.name === "Sun"; })[0]; return esc(p.sign) + " " + esc(p.degree_in_sign); });
-      row("Moon", function(c){ return esc(c.moon.sign) + " " + esc(c.moon.degree_in_sign); });
-      row("Moon nakshatra", function(c){ return esc(c.moon.nakshatra) + " pada " + c.moon.pada; });
-      h += '</table></div><p class="dp-sub">Signs usually stay the same because the ayanamsas differ by only 1 to 2 degrees. Degrees, nakshatra pada, dasha dates and KP sub lords change.</p>';
-      var el = box.querySelector(".dp-cmp"); if (el) el.innerHTML = h;
-    }
-    if (cmpCache[ck]){ paint(cmpCache[ck]); return; }
-    var res = {};
-    paint(res);
-    KEYS.forEach(function(k){
-      var body = Object.assign({}, b, {ayanamsa: k}), x = new XMLHttpRequest();
-      x.open("POST", "/api/chart");
-      x.setRequestHeader("Content-Type", "application/json");
-      x.onload = function(){ try { var j = JSON.parse(x.responseText); if (j && j.chart){ res[k] = j.chart; cmpCache[ck] = res; paint(res); } } catch (e) {} };
-      x.send(JSON.stringify(body));
-    });
-  }
-  var busy = false;
-  function banner(){
-    var host = document.getElementById("p-kundli");
-    if (busy || !host || typeof FULL === "undefined" || !FULL || !FULL.chart) return;
-    var c = FULL.chart, box = document.getElementById("dp-ay");
-    if (box && box.getAttribute("data-k") === JSON.stringify([c.settings.ayanamsa, c.settings.house_system, c.input.local_datetime, c.ayanamsa_degrees]) && host.contains(box)) return;
-    busy = true;
-    try {
-      if (box) box.remove();
-      box = document.createElement("div"); box.id = "dp-ay";
-      box.setAttribute("data-k", JSON.stringify([c.settings.ayanamsa, c.settings.house_system, c.input.local_datetime, c.ayanamsa_degrees]));
-      box.innerHTML = '<div class="dp-pill"><span class="dp-dot"></span>Calculated with ' + esc(c.settings.ayanamsa_name) + " \u00b7 ayanamsa " + dms(c.ayanamsa_degrees) + " \u00b7 " + esc(c.settings.house_system_name || c.settings.house_system) + " houses</div>" +
-        '<div class="dp-sub">Change the ayanamsa in Calculation settings and the whole chart updates.</div><div class="dp-cmp"></div>' +
-        (c.settings.ayanamsa === "krishnamurti" ? kpTable(c) : "");
-      var anchor = null, tbs = host.querySelectorAll("table");
-      for (var q = 0; q < tbs.length; q++){ if (tbs[q].closest("#dp-ay")) continue; if (/Nakshatra/i.test(tbs[q].textContent.slice(0, 400))){ anchor = tbs[q]; break; } }
-      if (anchor){ while (anchor.parentElement && anchor.parentElement !== host) anchor = anchor.parentElement; host.insertBefore(box, anchor.nextSibling); }
-      else host.appendChild(box);
-      compare(box);
-    } catch (e) {}
-    busy = false;
-  }
-  var tm = null;
-  function schedule(){ clearTimeout(tm); tm = setTimeout(banner, 150); }
-  function init(){
-    labels();
-    var ay = document.getElementById("s-ay"), hs = document.getElementById("s-hs");
-    ["s-ay", "s-node", "s-hs"].forEach(function(id){
-      var el = document.getElementById(id);
-      if (el) el.addEventListener("change", function(){
-        if (id === "s-ay" && ay && ay.value === "krishnamurti" && hs && hs.value === "W") hs.value = "P";
-        clearTimeout(timer); timer = setTimeout(recalc, 120);
-      });
-    });
-    var host = document.getElementById("p-kundli");
-    if (host) new MutationObserver(schedule).observe(host, {childList: true});
-    setInterval(banner, 900);
-  }
-  var timer = null;
-  function recalc(){
-    try {
-      var go = document.getElementById("go");
-      if (go && !go.disabled && typeof FULL !== "undefined" && FULL) go.click();
-    } catch (e) {}
-  }
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
-  window.addEventListener("load", function(){ setTimeout(labels, 300); setTimeout(labels, 1500); });
-})();
-</script>
-<!--DP-AY-PANEL-END-->
-<!--DP-KP-REMOVE-START-->
-<script>
-/* Hides (never deletes) the empty "KP System / KP Bhava Cusps / KP System Planets" panel, so other scripts that look it up keep working. */
-(function(){
-  var KEYS = ["Cusp Chart Mode", "KP Bhava Cusps", "KP System Planets", "Backend has not returned KP"];
-  function hit(t){ for (var i = 0; i < KEYS.length; i++) if (t.indexOf(KEYS[i]) > -1) return true; return false; }
-  function chain(e){ var a = []; while (e){ a.push(e); e = e.parentElement; } return a; }
-  function guarded(e){
-    if (!e || e === document.body || e === document.documentElement) return true;
-    if (/^(p-|app$|main$|dp-ay$)/.test(e.id || "")) return true;
-    if (e.querySelector("#dp-ay, nav, [role=tablist], #go")) return true;
-    return /Enter birth details/.test(e.textContent);
-  }
-  function hideEl(e){ e.setAttribute("data-dp-hidden", "1"); e.style.setProperty("display", "none", "important"); }
-  function kill(){
-    var w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null), n, hits = [];
-    while ((n = w.nextNode())){
-      if (n.nodeValue && hit(n.nodeValue) && n.parentElement && !/^(SCRIPT|STYLE)$/.test(n.parentElement.tagName)) hits.push(n.parentElement);
-    }
-    hits = hits.filter(function(h){ return !h.closest("[data-dp-hidden]"); });
-    if (!hits.length) return;
-    var lca = chain(hits[0]).filter(function(a){ return hits.every(function(h){ return a.contains(h); }); })[0];
-    if (lca && !guarded(lca)){ hideEl(lca); return; }
-    hits.forEach(function(h){
-      var top = h, p = h.parentElement;
-      while (p && !guarded(p) && p.textContent.length < 1500){ top = p; p = p.parentElement; }
-      hideEl(top);
-    });
-  }
-  var t = null;
-  function soon(){ clearTimeout(t); t = setTimeout(kill, 80); }
-  function start(){
-    kill();
-    new MutationObserver(function(ms){
-      for (var i = 0; i < ms.length; i++){
-        var a = ms[i].addedNodes;
-        for (var j = 0; j < a.length; j++){
-          var t2 = a[j].textContent;
-          if (t2 && hit(t2)) return soon();
-        }
-      }
-    }).observe(document.body, {childList: true, subtree: true});
-  }
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
-})();
-</script>
-<!--DP-KP-REMOVE-END-->
-
 <!--DP-PK-HIDE-START-->
 <style>
 /* Hides the "Planet diagram" box (chips, wheel, key). The element stays in the page so the site's own scripts keep working. */
@@ -11603,6 +11408,277 @@ select option:checked,select option:hover{background:#3a2d0a linear-gradient(#3a
 })();
 </script>
 <!--DP-PREDICT-PERSONAL-END-->
+
+<!--DP-AY-PANEL-START-->
+<style>
+#dp-ay{margin:0 0 16px;padding:14px 16px;border:1px solid var(--line,rgba(227,184,77,.38));border-radius:14px;background:linear-gradient(135deg,rgba(227,184,77,.14),rgba(227,184,77,.03))}
+#dp-ay .dp-pill{display:inline-flex;gap:8px;align-items:center;font-weight:700;color:var(--gold,#e3b84d)}
+#dp-ay .dp-dot{width:9px;height:9px;border-radius:50%;background:var(--gold,#e3b84d);box-shadow:0 0 10px var(--gold,#e3b84d)}
+#dp-ay .dp-sub{color:var(--muted,#aab2d8);font-size:.85rem;margin:4px 0 10px}
+#dp-ay table{width:100%;border-collapse:collapse;font-size:.88rem}
+#dp-ay th,#dp-ay td{padding:6px 8px;border-bottom:1px solid var(--line,rgba(227,184,77,.38));text-align:left}
+#dp-ay td.cur,#dp-ay th.cur{background:rgba(227,184,77,.16);color:var(--gold-hi,#ffe9a3)}
+#dp-ay .dp-wrap{overflow-x:auto}
+#dp-ay h4{margin:14px 0 6px;font-size:1rem}
+#dp-ay .dp-kpgrid{display:block}
+#dp-ay .dp-kpsvg{width:100%!important;max-width:440px!important;height:auto!important;aspect-ratio:1/1;display:block;margin:6px auto 14px}
+#dp-ay .dp-kpsvg rect,#dp-ay .dp-kpsvg polygon{fill:none!important;stroke:#e3b84d!important}
+#dp-ay .dp-scroll,#dp-ay .dp-kpgrid{max-height:none!important;overflow:visible!important}
+#dp-ay .dp-wrap{overflow-x:auto!important;max-height:none!important}
+#dp-ay .dp-kpsvg text{fill:inherit}
+#dp-ay .dp-kpsvg .hl{fill:#9aa3cf!important}
+#dp-ay .dp-kpsvg .pl{fill:#ffe9a3!important}
+#dp-ay .dp-kpsvg text{font-family:inherit}
+#dp-ay .dp-big{margin:0 0 4px;font-size:1.35rem;font-weight:700;color:var(--gold,#e3b84d)}
+#dp-ay td.num{text-align:center;font-weight:700}
+#dp-ay .dp-mini{font-size:.8rem;opacity:.8}
+</style>
+<script>
+/* Ayanamsa select: translation-proof labels, instant recalculation, visible proof of what was used. */
+(function(){
+  var L = {
+    en: ["Lahiri (Chitrapaksha)", "B. V. Raman", "Krishnamurti (KP)"],
+    hi: ["\u0932\u093e\u0939\u093f\u0930\u0940 (\u091a\u093f\u0924\u094d\u0930\u092a\u0915\u094d\u0937)", "\u092c\u0940. \u0935\u0940. \u0930\u092e\u0928", "\u0915\u0943\u0937\u094d\u0923\u092e\u0942\u0930\u094d\u0924\u093f (KP)"],
+    mr: ["\u0932\u093e\u0939\u093f\u0930\u0940 (\u091a\u093f\u0924\u094d\u0930\u092a\u0915\u094d\u0937)", "\u092c\u0940. \u0935\u094d\u0939\u0940. \u0930\u092e\u0923", "\u0915\u0943\u0937\u094d\u0923\u092e\u0942\u0930\u094d\u0924\u0940 (KP)"]
+  };
+  var KEYS = ["lahiri", "raman", "krishnamurti"];
+  var ORD = ["Ketu","Venus","Sun","Moon","Mars","Rahu","Jupiter","Saturn","Mercury"], YR = [7,20,6,10,7,18,16,19,17], NS = 360 / 27;
+  var SL = ["Mars","Venus","Mercury","Moon","Sun","Mercury","Venus","Mars","Jupiter","Saturn","Saturn","Jupiter"];
+  var SG = ["Aries","Taurus","Gemini","Cancer","Leo","Virgo","Libra","Scorpio","Sagittarius","Capricorn","Aquarius","Pisces"];
+  function esc(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
+  function lang(){
+    var l = "en";
+    try { l = localStorage.getItem("lang") || document.documentElement.lang || "en"; } catch (e) { l = document.documentElement.lang || "en"; }
+    l = String(l).slice(0, 2);
+    return L[l] ? l : "en";
+  }
+  function labels(){
+    var sel = document.getElementById("s-ay");
+    if (!sel) return;
+    sel.setAttribute("translate", "no"); sel.classList.add("notranslate");
+    var t = L[lang()];
+    for (var i = 0; i < sel.options.length; i++){
+      var k = KEYS.indexOf(sel.options[i].value);
+      if (k > -1) sel.options[i].textContent = t[k];
+    }
+  }
+  function dms(x){
+    var d = Math.floor(x), m = Math.floor((x - d) * 60), s = Math.round(((x - d) * 60 - m) * 60);
+    if (s === 60){ s = 0; m++; } if (m === 60){ m = 0; d++; }
+    return d + "\u00b0" + String(m).padStart(2, "0") + "\u2032" + String(s).padStart(2, "0") + "\u2033";
+  }
+  function inSign(lon){ return dms(((lon % 360) + 360) % 360 % 30); }
+  function kp(lon){
+    lon = ((lon % 360) + 360) % 360;
+    var n = Math.floor(lon / NS), off = lon - n * NS, si = n % 9, acc = 0, sub = 0, subStart = 0, subSpan = NS, k, j;
+    for (k = 0; k < 9; k++){ j = (si + k) % 9; var span = NS * YR[j] / 120; if (off < acc + span || k === 8){ sub = j; subStart = acc; subSpan = span; break; } acc += span; }
+    var off2 = off - subStart, acc2 = 0, ss = sub;
+    for (k = 0; k < 9; k++){ j = (sub + k) % 9; var sp2 = subSpan * YR[j] / 120; if (off2 < acc2 + sp2 || k === 8){ ss = j; break; } acc2 += sp2; }
+    return {sign: SL[Math.floor(lon / 30)], star: ORD[si], sub: ORD[sub], ss: ORD[ss]};
+  }
+  var AB = {Sun:"Su",Moon:"Mo",Mars:"Ma",Mercury:"Me",Jupiter:"Ju",Venus:"Ve",Saturn:"Sa",Rahu:"Ra",Ketu:"Ke"};
+  var SN3 = ["Ari","Tau","Gem","Can","Leo","Vir","Lib","Sco","Sag","Cap","Aqu","Pis"];
+  function n360(x){ return ((x % 360) + 360) % 360; }
+  function kpModel(c){
+    var C = c.bhava_cusps.map(function(b){ return n360(b.longitude); });
+    function hs(l){ l = n360(l); for (var i = 0; i < 12; i++){ var a = C[i], b = C[(i + 1) % 12]; if (n360(b - a) > n360(l - a)) return i + 1; } return 1; }
+    var P = c.planets.map(function(p){ var l = n360(p.longitude); return {name: p.name, lon: l, house: hs(l), retro: p.retrograde, dignity: p.dignity, sg: Math.floor(l / 30), k: kp(l)}; });
+    var by = {}; P.forEach(function(p){ by[p.name] = p; });
+    var cu = C.map(function(l, i){ return {n: i + 1, lon: l, sg: Math.floor(l / 30), k: kp(l)}; });
+    var owns = {}; cu.forEach(function(x){ var o = SL[x.sg]; (owns[o] = owns[o] || []).push(x.n); });
+    return {C: C, P: P, by: by, cu: cu, owns: owns};
+  }
+  function uniq(a){ var r = []; a.forEach(function(x){ if (x != null && r.indexOf(x) < 0) r.push(x); }); return r; }
+  function sigPlanet(m, p){
+    var star = m.by[p.k.star], lordSign = m.by[SL[p.sg]], node = (p.name === "Rahu" || p.name === "Ketu");
+    var A = star ? [star.house] : [], B = [p.house], Cc = m.owns[p.k.star] || [], D = node ? (m.owns[SL[p.sg]] || []) : (m.owns[p.name] || []);
+    if (node && lordSign) B.push(lordSign.house);
+    return uniq([].concat(A, B, Cc, D)).sort(function(x, y){ return x - y; });
+  }
+  function sigHouse(m, h){
+    var occ = m.P.filter(function(p){ return p.house === h; }), lord = SL[m.cu[h - 1].sg];
+    var names = function(a){ return a.map(function(p){ return AB[p.name]; }); };
+    var L1 = m.P.filter(function(p){ return occ.some(function(o){ return o.name === p.k.star; }); });
+    var L3 = m.P.filter(function(p){ return p.k.star === lord; });
+    return {l1: names(L1), l2: names(occ), l3: names(L3), l4: [AB[lord]], lord: lord};
+  }
+  function kpSvg(m){
+    var H = [[200,100],[100,33],[33,100],[100,200],[33,300],[100,367],[200,305],[300,367],[367,300],[300,200],[367,100],[300,33]];
+    var PG = ["200,0 100,100 200,200 300,100","0,0 200,0 100,100","0,0 100,100 0,200","0,200 100,100 200,200 100,300","0,200 100,300 0,400","0,400 100,300 200,400","200,400 100,300 200,200 300,300","200,400 300,300 400,400","400,400 300,300 400,200","400,200 300,300 200,200 300,100","400,200 300,100 400,0","400,0 300,100 200,0"];
+    var s = '<svg class="dp-kpsvg" viewBox="0 0 400 400" role="img" aria-label="K.P. cusp chart"><rect width="400" height="400" stroke-width="2.5"/>';
+    PG.forEach(function(p){ s += '<polygon points="' + p + '" stroke-opacity=".75" stroke-width="1.3"/>'; });
+    for (var i = 0; i < 12; i++){
+      var x = H[i][0], y = H[i][1], pl = m.P.filter(function(p){ return p.house === i + 1; }), cu = m.cu[i], n = pl.length;
+      var y0 = y - 6 - (n - 1) * 7;
+      s += '<text x="' + x + '" y="' + (y0 - 12) + '" text-anchor="middle" font-size="10" class="hl">H' + (i + 1) + " \u00b7 " + SN3[cu.sg] + " " + Math.floor(cu.lon % 30) + "\u00b0</text>";
+      pl.forEach(function(p, j){ s += '<text x="' + x + '" y="' + (y0 + 4 + j * 14) + '" text-anchor="middle" font-size="13" font-weight="700" class="pl">' + AB[p.name] + " " + Math.floor(p.lon % 30) + "\u00b0" + (p.retro ? "\u211e" : "") + "</text>"; });
+    }
+    return s + "</svg>";
+  }
+  function kpSection(c){
+    var m = kpModel(c), h = "";
+    h += '<div class="dp-big">K.P. Nirayana chart</div><div class="dp-sub">Krishnamurti ayanamsa ' + dms(c.ayanamsa_degrees) + " \u00b7 Placidus cusps \u00b7 each planet is placed in the house whose cusps it falls between. Rashi charts place planets by sign instead.</div>";
+    h += '<div class="dp-kpgrid"><div>' + kpSvg(m) + '</div><div class="dp-wrap"><table><tr><th>Cusp</th><th>Degree</th><th>Sign lord</th><th>Star lord</th><th>Sub lord</th><th>Sub-sub</th></tr>';
+    m.cu.forEach(function(x){ h += '<tr><td class="num">' + x.n + "</td><td>" + inSign(x.lon) + " " + SN3[x.sg] + "</td><td>" + SL[x.sg] + "</td><td>" + x.k.star + "</td><td><b>" + x.k.sub + "</b></td><td>" + x.k.ss + "</td></tr>"; });
+    h += "</table></div></div>";
+    h += '<h4>Planets by KP</h4><div class="dp-wrap"><table><tr><th>Planet</th><th>Degree</th><th>House</th><th>Sign lord</th><th>Star lord</th><th>Sub lord</th><th>Sub-sub</th><th>Signifies houses</th></tr>';
+    m.P.forEach(function(p){ h += "<tr><td><b>" + esc(p.name) + (p.retro ? " \u211e" : "") + "</b></td><td>" + inSign(p.lon) + " " + SN3[p.sg] + '</td><td class="num">' + p.house + "</td><td>" + SL[p.sg] + "</td><td>" + p.k.star + "</td><td><b>" + p.k.sub + "</b></td><td>" + p.k.ss + "</td><td>" + sigPlanet(m, p).join(", ") + "</td></tr>"; });
+    h += '</table></div><p class="dp-sub dp-mini">Signifies = house held by its star lord, the house it occupies, houses owned by its star lord and houses it owns (Rahu and Ketu act through their sign lord).</p>';
+    h += '<h4>House significators (strongest first)</h4><div class="dp-wrap"><table><tr><th>House</th><th>1. Planets in star of occupants</th><th>2. Occupants</th><th>3. Planets in star of house lord</th><th>4. House lord</th></tr>';
+    for (var i = 1; i <= 12; i++){ var q = sigHouse(m, i); h += '<tr><td class="num">' + i + "</td><td>" + (q.l1.join(", ") || "\u2014") + "</td><td>" + (q.l2.join(", ") || "\u2014") + "</td><td>" + (q.l3.join(", ") || "\u2014") + "</td><td>" + q.l4.join(", ") + "</td></tr>"; }
+    return h + "</table></div>";
+  }
+  var cmpCache = {};
+  function compare(box, key){
+    var b;
+    try { b = birth(); } catch (e) { return; }
+    var ck = JSON.stringify([b.local_datetime, b.latitude, b.longitude, b.timezone, b.node, b.house_system]);
+    function paint(res){
+      var cur = document.getElementById("s-ay") ? document.getElementById("s-ay").value : "lahiri";
+      var h = '<h4>Same birth, three ayanamsas</h4><div class="dp-wrap"><table><tr><th></th>';
+      KEYS.forEach(function(k, i){ h += '<th class="' + (k === cur ? "cur" : "") + '">' + esc(L.en[i]) + "</th>"; });
+      h += "</tr>";
+      function row(name, fn){ h += "<tr><td><b>" + name + "</b></td>"; KEYS.forEach(function(k){ var c = res[k]; h += '<td class="' + (k === cur ? "cur" : "") + '">' + (c ? fn(c) : "...") + "</td>"; }); h += "</tr>"; }
+      row("Ayanamsa", function(c){ return dms(c.ayanamsa_degrees); });
+      row("Lagna", function(c){ return esc(c.ascendant.sign) + " " + esc(c.ascendant.degree_in_sign); });
+      row("Sun", function(c){ var p = c.planets.filter(function(x){ return x.name === "Sun"; })[0]; return esc(p.sign) + " " + esc(p.degree_in_sign); });
+      row("Moon", function(c){ return esc(c.moon.sign) + " " + esc(c.moon.degree_in_sign); });
+      row("Moon nakshatra", function(c){ return esc(c.moon.nakshatra) + " pada " + c.moon.pada; });
+      h += '</table></div><p class="dp-sub">Signs usually stay the same because the ayanamsas differ by only 1 to 2 degrees. Degrees, nakshatra pada, dasha dates and KP sub lords change.</p>';
+      var el = box.querySelector(".dp-cmp"); if (el) el.innerHTML = h;
+    }
+    if (cmpCache[ck]){ paint(cmpCache[ck]); return; }
+    var res = {};
+    paint(res);
+    KEYS.forEach(function(k){
+      var body = Object.assign({}, b, {ayanamsa: k}), x = new XMLHttpRequest();
+      x.open("POST", "/api/chart");
+      x.setRequestHeader("Content-Type", "application/json");
+      x.onload = function(){ try { var j = JSON.parse(x.responseText); if (j && j.chart){ res[k] = j.chart; cmpCache[ck] = res; paint(res); } } catch (e) {} };
+      x.send(JSON.stringify(body));
+    });
+  }
+  var busy = false;
+  function hideEl(e){ if (e && !e.getAttribute("data-dp-kphide")){ e.setAttribute("data-dp-kphide", "1"); e.style.setProperty("display", "none", "important"); } }
+  function kpFix(host, c, box){
+    var kids = Array.prototype.slice.call(host.children).filter(function(e){ return e !== box; });
+    var chart = kids.filter(function(e){ return e.querySelector("svg"); })[0];
+    var tbl = kids.filter(function(e){ return e.querySelector("table"); })[0];
+    hideEl(chart); hideEl(tbl);
+    if (tbl && tbl.previousElementSibling && /^H[1-6]$/.test(tbl.previousElementSibling.tagName)) hideEl(tbl.previousElementSibling);
+    var w = document.createTreeWalker(host, NodeFilter.SHOW_TEXT, null), n;
+    while ((n = w.nextNode())){
+      if (n.nodeValue.indexOf("Moshier") > -1 && !box.contains(n)){ n.nodeValue = n.nodeValue.replace(/Moshier[\s\S]*$/, "K.P. Krishnamurti Nirayana ephemeris"); }
+    }
+  }
+  function banner(){
+    var host = document.getElementById("p-kundli");
+    if (busy || !host || typeof FULL === "undefined" || !FULL || !FULL.chart) return;
+    var c = FULL.chart, box = document.getElementById("dp-ay");
+    var key = JSON.stringify([c.settings.ayanamsa, c.settings.house_system, c.input.local_datetime, c.ayanamsa_degrees]);
+    var isKP = c.settings.ayanamsa === "krishnamurti" && c.bhava_cusps && c.bhava_cusps.length === 12;
+    if (box && box.getAttribute("data-k") === key && host.contains(box)){ if (isKP) kpFix(host, c, box); return; }
+    busy = true;
+    try {
+      if (box) box.remove();
+      box = document.createElement("div"); box.id = "dp-ay";
+      box.setAttribute("data-k", key);
+      var warn = (c.settings.ayanamsa === "krishnamurti" && !isKP) ? '<div class="dp-sub">K.P. needs Placidus cusps. Choose Placidus under Bhava (house) cusps in Calculation settings.</div>' : "";
+      box.innerHTML = '<div class="dp-pill"><span class="dp-dot"></span>Calculated with ' + esc(c.settings.ayanamsa_name) + " \u00b7 ayanamsa " + dms(c.ayanamsa_degrees) + " \u00b7 " + esc(c.settings.house_system_name || c.settings.house_system) + " houses</div>" +
+        '<div class="dp-sub">Change the ayanamsa in Calculation settings and the whole chart updates.</div>' + warn + (isKP ? kpSection(c) : "") + '<div class="dp-cmp"></div>';
+      var kids = Array.prototype.slice.call(host.children), anchor = null;
+      if (isKP){
+        anchor = kids.filter(function(e){ return e.querySelector("svg"); })[0];
+        if (anchor) host.insertBefore(box, anchor); else host.appendChild(box);
+        kpFix(host, c, box);
+      } else {
+        var tbs = host.querySelectorAll("table");
+        for (var q = 0; q < tbs.length; q++){ if (tbs[q].closest("#dp-ay")) continue; if (/Nakshatra/i.test(tbs[q].textContent.slice(0, 400))){ anchor = tbs[q]; break; } }
+        if (anchor){ while (anchor.parentElement && anchor.parentElement !== host) anchor = anchor.parentElement; host.insertBefore(box, anchor.nextSibling); }
+        else host.appendChild(box);
+      }
+      compare(box);
+    } catch (e) {}
+    busy = false;
+  }
+  var tm = null;
+  function schedule(){ clearTimeout(tm); tm = setTimeout(banner, 150); }
+  function init(){
+    labels();
+    var ay = document.getElementById("s-ay"), hs = document.getElementById("s-hs");
+    ["s-ay", "s-node", "s-hs"].forEach(function(id){
+      var el = document.getElementById(id);
+      if (el) el.addEventListener("change", function(){
+        if (id === "s-ay" && ay && hs){
+          if (ay.value === "krishnamurti" && hs.value === "W"){ hs.value = "P"; autoP = true; }
+          else if (ay.value !== "krishnamurti" && autoP && hs.value === "P"){ hs.value = "W"; autoP = false; }
+        }
+        clearTimeout(timer); timer = setTimeout(recalc, 120);
+      });
+    });
+    var host = document.getElementById("p-kundli");
+    if (host) new MutationObserver(schedule).observe(host, {childList: true});
+    setInterval(banner, 900);
+  }
+  var timer = null, autoP = false;
+  function recalc(){
+    try {
+      var go = document.getElementById("go");
+      if (go && !go.disabled && typeof FULL !== "undefined" && FULL) go.click();
+    } catch (e) {}
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
+  window.addEventListener("load", function(){ setTimeout(labels, 300); setTimeout(labels, 1500); });
+})();
+</script>
+<!--DP-AY-PANEL-END-->
+<!--DP-KP-REMOVE-START-->
+<script>
+/* Hides (never deletes) the empty "KP System / KP Bhava Cusps / KP System Planets" panel, so other scripts that look it up keep working. */
+(function(){
+  var KEYS = ["Cusp Chart Mode", "KP Bhava Cusps", "KP System Planets", "Backend has not returned KP"];
+  function hit(t){ for (var i = 0; i < KEYS.length; i++) if (t.indexOf(KEYS[i]) > -1) return true; return false; }
+  function chain(e){ var a = []; while (e){ a.push(e); e = e.parentElement; } return a; }
+  function guarded(e){
+    if (!e || e === document.body || e === document.documentElement) return true;
+    if (/^(p-|app$|main$|dp-ay$)/.test(e.id || "")) return true;
+    if (e.querySelector("#dp-ay, nav, [role=tablist], #go")) return true;
+    return /Enter birth details/.test(e.textContent);
+  }
+  function hideEl(e){ e.setAttribute("data-dp-hidden", "1"); e.style.setProperty("display", "none", "important"); }
+  function kill(){
+    var w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null), n, hits = [];
+    while ((n = w.nextNode())){
+      if (n.nodeValue && hit(n.nodeValue) && n.parentElement && !/^(SCRIPT|STYLE)$/.test(n.parentElement.tagName)) hits.push(n.parentElement);
+    }
+    hits = hits.filter(function(h){ return !h.closest("[data-dp-hidden]"); });
+    if (!hits.length) return;
+    var lca = chain(hits[0]).filter(function(a){ return hits.every(function(h){ return a.contains(h); }); })[0];
+    if (lca && !guarded(lca)){ hideEl(lca); return; }
+    hits.forEach(function(h){
+      var top = h, p = h.parentElement;
+      while (p && !guarded(p) && p.textContent.length < 1500){ top = p; p = p.parentElement; }
+      hideEl(top);
+    });
+  }
+  var t = null;
+  function soon(){ clearTimeout(t); t = setTimeout(kill, 80); }
+  function start(){
+    kill();
+    new MutationObserver(function(ms){
+      for (var i = 0; i < ms.length; i++){
+        var a = ms[i].addedNodes;
+        for (var j = 0; j < a.length; j++){
+          var t2 = a[j].textContent;
+          if (t2 && hit(t2)) return soon();
+        }
+      }
+    }).observe(document.body, {childList: true, subtree: true});
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
+})();
+</script>
+<!--DP-KP-REMOVE-END-->
 </body>
 </html>
 
