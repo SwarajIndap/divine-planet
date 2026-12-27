@@ -11421,14 +11421,15 @@ select option:checked,select option:hover{background:#3a2d0a linear-gradient(#3a
 #dp-ay .dp-wrap{overflow-x:auto}
 #dp-ay h4{margin:14px 0 6px;font-size:1rem}
 #dp-ay .dp-kpgrid{display:block}
-#dp-ay .dp-kpsvg{width:100%!important;max-width:440px!important;height:auto!important;aspect-ratio:1/1;display:block;margin:6px auto 14px}
-#dp-ay .dp-kpsvg rect,#dp-ay .dp-kpsvg polygon{fill:none!important;stroke:#e3b84d!important}
+#p-kundli .chart-box svg,#dp-ay .dp-kpsvg{box-sizing:border-box;display:block;width:100%!important;max-width:440px!important;height:auto!important;aspect-ratio:1/1;margin:8px auto 16px!important;padding:8px;border:1px solid rgba(227,184,77,.6);border-radius:12px;background:radial-gradient(130% 110% at 50% 0%,rgba(60,66,140,.55),rgba(10,14,40,.95));box-shadow:0 0 0 5px rgba(227,184,77,.07),0 20px 54px rgba(0,0,0,.5),inset 0 0 46px rgba(227,184,77,.07)}
+#p-kundli .chart-box svg .ln,#dp-ay .dp-kpsvg rect,#dp-ay .dp-kpsvg polygon{fill:none!important;stroke:#e3b84d!important;stroke-width:1.5!important;opacity:.85!important;stroke-opacity:1!important}
+#p-kundli .chart-box svg .pl,#dp-ay .dp-kpsvg .pl{fill:#ffe9a3!important;font-weight:700!important}
+#p-kundli .chart-box svg .sg,#dp-ay .dp-kpsvg .hl{fill:#c9b57a!important;opacity:.9!important}
+#p-kundli .chart-box svg .as{fill:#ffcf6b!important}
 #dp-ay .dp-scroll,#dp-ay .dp-kpgrid{max-height:none!important;overflow:visible!important}
 #dp-ay .dp-wrap{overflow-x:auto!important;max-height:none!important}
 #dp-ay .dp-kpsvg text{fill:inherit}
-#dp-ay .dp-kpsvg .hl{fill:#9aa3cf!important}
-#dp-ay .dp-kpsvg .pl{fill:#ffe9a3!important}
-#dp-ay .dp-kpsvg text{font-family:inherit}
+#dp-ay .dp-kpsvg text{font-family:system-ui,sans-serif!important}
 #dp-ay .dp-big{margin:0 0 4px;font-size:1.35rem;font-weight:700;color:var(--gold,#e3b84d)}
 #dp-ay td.num{text-align:center;font-weight:700}
 #dp-ay .dp-mini{font-size:.8rem;opacity:.8}
@@ -11517,7 +11518,7 @@ select option:checked,select option:hover{background:#3a2d0a linear-gradient(#3a
   }
   function kpSection(c){
     var m = kpModel(c), h = "";
-    h += '<div class="dp-big">K.P. Nirayana chart</div><div class="dp-sub">Krishnamurti ayanamsa ' + dms(c.ayanamsa_degrees) + " \u00b7 Placidus cusps \u00b7 each planet is placed in the house whose cusps it falls between. Rashi charts place planets by sign instead.</div>";
+    h += '<h3 style="text-align:center;margin:6px 0 2px">K.P. Nirayana chart</h3><div class="dp-sub" style="text-align:center">Krishnamurti ayanamsa ' + dms(c.ayanamsa_degrees) + " \u00b7 Placidus cusps \u00b7 planets are placed by cusp, not by sign.</div>";
     h += '<div class="dp-kpgrid"><div>' + kpSvg(m) + '</div><div class="dp-wrap"><table><tr><th>Cusp</th><th>Degree</th><th>Sign lord</th><th>Star lord</th><th>Sub lord</th><th>Sub-sub</th></tr>';
     m.cu.forEach(function(x){ h += '<tr><td class="num">' + x.n + "</td><td>" + inSign(x.lon) + " " + SN3[x.sg] + "</td><td>" + SL[x.sg] + "</td><td>" + x.k.star + "</td><td><b>" + x.k.sub + "</b></td><td>" + x.k.ss + "</td></tr>"; });
     h += "</table></div></div>";
