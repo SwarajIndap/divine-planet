@@ -11430,7 +11430,15 @@ select option:checked,select option:hover{background:#3a2d0a linear-gradient(#3a
 #dp-ay .dp-wrap{overflow-x:auto!important;max-height:none!important}
 #dp-ay .dp-kpsvg text{fill:inherit}
 #dp-ay .dp-kpsvg text{font-family:system-ui,sans-serif!important}
-#dp-ay .dp-big{margin:0 0 4px;font-size:1.35rem;font-weight:700;color:var(--gold,#e3b84d)}
+#dp-ay .dp-pcs{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin:8px 0 6px}
+#dp-ay .dp-pc{padding:12px 14px;border:1px solid var(--line,rgba(227,184,77,.38));border-radius:14px;background:rgba(10,14,40,.78);backdrop-filter:blur(4px)}
+#dp-ay .dp-pc h5{margin:0 0 4px;font-size:1.02rem;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#dp-ay .dp-pc p{margin:5px 0;font-size:.86rem;line-height:1.5}
+#dp-ay .dp-pc .role{opacity:.7;font-size:.78rem;margin:0}
+#dp-ay .dp-v{display:inline-block;padding:1px 10px;border-radius:999px;font-size:.74rem;font-weight:700;border:1px solid currentColor;white-space:nowrap}
+#dp-ay .dp-v.g{color:#2fb37a}#dp-ay .dp-v.m{color:#d9a21b}#dp-ay .dp-v.o{color:#e8772e}#dp-ay .dp-v.r{color:#e5484d}#dp-ay .dp-v.n{color:#8a93b8}
+#dp-ay .dp-now{border-color:#e3b84d;box-shadow:0 0 0 1px #e3b84d,0 8px 26px rgba(227,184,77,.18);background:rgba(227,184,77,.08)}
+#dp-ay .dp-hl{color:var(--gold-hi,#ffe9a3);font-weight:600}#dp-ay .dp-big{margin:0 0 4px;font-size:1.35rem;font-weight:700;color:var(--gold,#e3b84d)}
 #dp-ay td.num{text-align:center;font-weight:700}
 #dp-ay .dp-mini{font-size:.8rem;opacity:.8}
 </style>
@@ -11516,6 +11524,63 @@ select option:checked,select option:hover{background:#3a2d0a linear-gradient(#3a
     }
     return s + "</svg>";
   }
+  var ROLE = {Sun:"authority, vitality, father, government", Moon:"mind, mother, public life", Mars:"energy, property, courage", Mercury:"intellect, trade, communication", Jupiter:"wisdom, wealth, children, teachers", Venus:"love, comforts, arts, vehicles", Saturn:"discipline, service, long effort", Rahu:"ambition, foreign links, sudden change", Ketu:"detachment, research, spiritual insight"};
+  var AREAS = [
+    {k:"Career and job", cusp:10, need:[2,6,10,11], deny:[]},
+    {k:"Business", cusp:7, need:[3,7,10,11], deny:[]},
+    {k:"Wealth and income", cusp:2, need:[2,6,11], deny:[]},
+    {k:"Marriage", cusp:7, need:[2,7,11], deny:[1,6,10,12]},
+    {k:"Children", cusp:5, need:[2,5,11], deny:[1,4,10]},
+    {k:"Education", cusp:4, need:[4,9,11], deny:[]},
+    {k:"Property and vehicles", cusp:4, need:[4,11,12], deny:[]},
+    {k:"Foreign travel", cusp:12, need:[3,9,12], deny:[]},
+    {k:"Health and recovery", cusp:1, need:[1,5,11], deny:[6,8,12]}
+  ];
+  function inter(a, b){ return a.filter(function(x){ return b.indexOf(x) > -1; }); }
+  function vpill(label, cls){ return '<span class="dp-v ' + cls + '">' + label + "</span>"; }
+  function planetVerdict(sig){
+    var gain = inter(sig, [2,6,10,11]), loss = inter(sig, [8,12]), net = gain.length - loss.length;
+    var v = (!gain.length && !loss.length) ? ["Neutral", "n"] : net >= 2 ? ["Very helpful", "g"] : net === 1 ? ["Helpful", "g"] : net === 0 ? ["Mixed", "m"] : ["Needs care", "o"];
+    return {label: v[0], cls: v[1], gain: gain, loss: loss};
+  }
+  function promise(m, a){
+    var sub = m.cu[a.cusp - 1].k.sub, p = m.by[sub], sig = p ? sigPlanet(m, p) : [];
+    var hit = inter(a.need, sig), bad = inter(a.deny, sig), key = a.need.indexOf(11) > -1 ? 11 : a.need[0], keyOK = sig.indexOf(key) > -1;
+    var lvl = (hit.length >= 2 && keyOK) ? (bad.length ? ["Promised, with delays", "m"] : ["Strongly promised", "g"]) : hit.length >= 1 ? ["Partly promised", "m"] : ["Weak promise", "o"];
+    return {sub: sub, sig: sig, hit: hit, bad: bad, lvl: lvl};
+  }
+  function periodOf(c, lord){
+    var md = (c.dasha && c.dasha.mahadashas || []).filter(function(x){ return x.lord === lord; }), now = Date.now(), by = +String(c.input.local_datetime).slice(0, 4);
+    return md.map(function(x){
+      var s = Date.parse(x.start), e = Date.parse(x.end), tag = now >= s && now < e ? "running now" : now >= e ? "past" : "later";
+      return x.start.slice(0, 4) + " to " + x.end.slice(0, 4) + " (age " + (+x.start.slice(0, 4) - by) + " to " + (+x.end.slice(0, 4) - by) + ", " + tag + ")";
+    }).join("; ");
+  }
+  function kpHelp(m, c){
+    var cd = (typeof FULL !== "undefined" && FULL && FULL.current_dasha) || {}, h = '<h4>How each planet helps you</h4>';
+    if (cd.mahadasha) h += '<p class="dp-sub">Running now: <b>' + esc(cd.mahadasha) + "</b> Mahadasha (" + String(cd.mahadasha_start).slice(0, 4) + " to " + String(cd.mahadasha_end).slice(0, 4) + "), <b>" + esc(cd.antardasha) + "</b> Antardasha (until " + esc(cd.antardasha_end) + "). These two planets set the main themes today.</p>";
+    h += '<div class="dp-pcs">';
+    m.P.forEach(function(p){
+      var sig = sigPlanet(m, p), v = planetVerdict(sig);
+      var sup = AREAS.map(function(a){ return {k: a.k, n: inter(a.need, sig).length}; }).filter(function(x){ return x.n >= 2; }).sort(function(x, y){ return y.n - x.n; }).slice(0, 4).map(function(x){ return x.k; });
+      var care = [];
+      if (v.loss.length) care.push((v.loss.length > 1 ? "houses " : "house ") + v.loss.join(" and ") + " bring expenses, delays or obstacles");
+      if (sig.indexOf(6) > -1) care.push("house 6 adds work pressure and a need to look after health");
+      var nowTag = (p.name === cd.mahadasha || p.name === cd.antardasha) ? ' <span class="dp-v g">' + (p.name === cd.mahadasha ? "Running dasha" : "Running antardasha") + "</span>" : "";
+      h += '<div class="dp-pc' + (nowTag ? " dp-now" : "") + '" data-p="' + esc(p.name) + '" data-v="' + esc(v.label) + '"><h5>' + esc(p.name) + (p.retro ? " \u211e" : "") + " " + vpill(v.label, v.cls) + nowTag + '</h5><p class="role">' + ROLE[p.name] + "</p>" +
+        "<p>Signifies houses <b>" + sig.join(", ") + "</b>.</p>" +
+        "<p>" + (sup.length ? 'Helps with: <span class="dp-hl">' + sup.join(", ") + "</span>." : "No single life area is strongly supported by this planet.") + "</p>" +
+        (care.length ? "<p>Care: " + care.join("; ") + ".</p>" : "") +
+        "<p>Mahadasha: " + periodOf(c, p.name) + ".</p></div>";
+    });
+    h += '</div><p class="dp-sub dp-mini">A planet gives its results mainly in its own dasha and antardasha. Helpful means it signifies the gain houses 2, 6, 10 and 11; houses 8 and 12 count against it.</p>';
+    h += '<h4>What K.P. promises for each life area</h4><div class="dp-wrap"><table><tr><th>Life area</th><th>Cusp</th><th>Sub lord</th><th>Sub lord signifies</th><th>Needed houses</th><th>Promise</th></tr>';
+    AREAS.forEach(function(a){
+      var r = promise(m, a);
+      h += '<tr data-a="' + esc(a.k) + '"><td><b>' + a.k + '</b></td><td class="num">' + a.cusp + "</td><td>" + r.sub + "</td><td>" + r.sig.join(", ") + "</td><td>" + a.need.join(", ") + (r.hit.length ? " (met: " + r.hit.join(", ") + ")" : "") + "</td><td>" + vpill(r.lvl[0], r.lvl[1]) + (r.bad.length ? ' <span class="dp-mini">also ' + r.bad.join(", ") + "</span>" : "") + "</td></tr>";
+    });
+    return h + "</table></div>";
+  }
   function kpSection(c){
     var m = kpModel(c), h = "";
     h += '<h3 style="text-align:center;margin:6px 0 2px">K.P. Nirayana chart</h3><div class="dp-sub" style="text-align:center">Krishnamurti ayanamsa ' + dms(c.ayanamsa_degrees) + " \u00b7 Placidus cusps \u00b7 planets are placed by cusp, not by sign.</div>";
@@ -11525,6 +11590,7 @@ select option:checked,select option:hover{background:#3a2d0a linear-gradient(#3a
     h += '<h4>Planets by KP</h4><div class="dp-wrap"><table><tr><th>Planet</th><th>Degree</th><th>House</th><th>Sign lord</th><th>Star lord</th><th>Sub lord</th><th>Sub-sub</th><th>Signifies houses</th></tr>';
     m.P.forEach(function(p){ h += "<tr><td><b>" + esc(p.name) + (p.retro ? " \u211e" : "") + "</b></td><td>" + inSign(p.lon) + " " + SN3[p.sg] + '</td><td class="num">' + p.house + "</td><td>" + SL[p.sg] + "</td><td>" + p.k.star + "</td><td><b>" + p.k.sub + "</b></td><td>" + p.k.ss + "</td><td>" + sigPlanet(m, p).join(", ") + "</td></tr>"; });
     h += '</table></div><p class="dp-sub dp-mini">Signifies = house held by its star lord, the house it occupies, houses owned by its star lord and houses it owns (Rahu and Ketu act through their sign lord).</p>';
+    h += kpHelp(m, c);
     h += '<h4>House significators (strongest first)</h4><div class="dp-wrap"><table><tr><th>House</th><th>1. Planets in star of occupants</th><th>2. Occupants</th><th>3. Planets in star of house lord</th><th>4. House lord</th></tr>';
     for (var i = 1; i <= 12; i++){ var q = sigHouse(m, i); h += '<tr><td class="num">' + i + "</td><td>" + (q.l1.join(", ") || "\u2014") + "</td><td>" + (q.l2.join(", ") || "\u2014") + "</td><td>" + (q.l3.join(", ") || "\u2014") + "</td><td>" + q.l4.join(", ") + "</td></tr>"; }
     return h + "</table></div>";
