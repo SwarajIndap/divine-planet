@@ -1003,6 +1003,23 @@ html:root body #dp-shell main>.panel:not(:has(.dp-sky)){padding:13px!important}
 }
 @media screen{html:root body #dp-shell .layout>aside.card:has(#b-name),html:root body #dp-shell .layout>aside.card:hover{background:linear-gradient(155deg,#fff,#f6f4ff 55%,#eeeaff)!important}html:root body #dp-shell #tabs button{font-family:"Segoe UI",Arial,sans-serif!important}html:root body #dp-shell .layout>aside.card .dp-localities{--title:#221845;--region:#504668;--hover:#f0eaff;--pin:#7848cc;background:#fff!important;border-color:#c7bcf3!important;box-shadow:0 12px 32px #38266b35!important}html:root body #dp-shell #dp-ticket{background-color:#211d4e!important}html:root body #dp-shell main>.panel:has(.dp-sky){padding-bottom:22px!important}html:root body #dp-shell aside.card .dp-map-tools button{color:#522296!important;-webkit-text-fill-color:#522296!important}}
 </style>
+<style id="dp-birth-dark">
+@media screen {
+html:root:not([data-theme=light]) body #dp-shell .layout>aside.card:has(#b-name){
+ --surface:#191938;--deep:#10122b;--ink:#faf8ff;--gold:#ffdb92;--mut:#c4c3df;--edge:#595883;
+ color-scheme:dark!important;color:var(--ink)!important;background:linear-gradient(155deg,#272554f7,#171837fa 55%,#191535fa)!important;
+ border-color:#aaa1fa6e!important;box-shadow:0 14px 34px #04072447,inset 0 1px #ffffff12!important}
+html:root:not([data-theme=light]) body #dp-shell .layout>aside.card h2,html:root:not([data-theme=light]) body #dp-shell .layout>aside.card .dp-map-tools :is(a,button){color:#ffdf9e!important;-webkit-text-fill-color:#ffdf9e!important}
+html:root:not([data-theme=light]) body #dp-shell .layout>aside.card label{color:#eceafd!important;-webkit-text-fill-color:#eceafd!important}
+html:root:not([data-theme=light]) body #dp-shell .layout>aside.card :is(input,select,option,textarea){color-scheme:dark!important;background:#10122b!important;color:#fff!important;-webkit-text-fill-color:#fff!important;border-color:#5b5986!important;box-shadow:inset 0 2px 5px #06081635!important}
+html:root:not([data-theme=light]) body #dp-shell .layout>aside.card :is(input,select):focus{outline:3px solid #ac86ff45!important;border-color:#be9eff!important}
+html:root:not([data-theme=light]) body #dp-shell .layout>aside.card input:-webkit-autofill{box-shadow:inset 0 0 0 100px #10122b!important}
+html:root:not([data-theme=light]) body #dp-shell .layout>aside.card input::placeholder,html:root:not([data-theme=light]) body #dp-shell .layout>aside.card :is(.muted,.wd-hint,.dp-pin-help,details,summary){color:#c4c3df!important;-webkit-text-fill-color:#c4c3df!important}
+html:root:not([data-theme=light]) body #dp-shell .layout>aside.card #save{color:#f6eeff!important;-webkit-text-fill-color:#f6eeff!important;background:#392969!important;border-color:#9c82eb!important}
+html:root:not([data-theme=light]) body #dp-shell .layout>aside.card .err{background:#481834!important;color:#ffceda!important}
+html:root:not([data-theme=light]) body #dp-shell .layout>aside.card #b-sug.dp-localities{--title:#fff6e4;--region:#c8c6df;--pin:#ffda91;--hover:#333261;background:#151731!important;border-color:#7973ac!important;box-shadow:0 14px 32px #05071c88!important}
+}
+</style>
 </head>
 <body>
 <!--PREMI-START-->
