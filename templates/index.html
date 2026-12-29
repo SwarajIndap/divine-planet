@@ -905,6 +905,19 @@ html body .dp-localities p{padding:10px;margin:0}
 @media(max-width:620px){html body #p-panchang .row2:has(#pc-place){display:grid!important;grid-template-columns:minmax(0,1fr)!important}html body #p-panchang .dp-location{width:100%!important}}
 </style>
 
+
+<style id="dp-world-search">
+.dp-place-line{position:relative;width:100%;min-width:0}
+.dp-place-line[hidden],.dp-google-panel[hidden],.dp-map-tools button[hidden],.dp-pin-help[hidden]{display:none!important}
+.dp-google-panel gmp-place-autocomplete{display:block;width:100%;color-scheme:dark}
+html[data-theme=light] .dp-google-panel gmp-place-autocomplete{color-scheme:light}
+html body .dp-map-tools{display:flex;gap:5px 14px;align-items:center;flex-wrap:wrap;margin:7px 0 3px}
+html body .dp-map-tools :is(button,a){height:auto!important;min-height:0!important;display:inline-flex;font:500 12px/1.5 "Segoe UI",sans-serif!important;text-align:left;color:var(--gold,#eec67e)!important;box-shadow:none!important;background:none!important;border:0!important;padding:0!important;text-decoration:underline;text-underline-offset:3px}
+html body .dp-pin-help{display:block;color:var(--mut,#bec7d9)!important;font:12px/1.4 "Segoe UI",sans-serif!important}
+html body .dp-localities .dp-credit{font-size:11px!important;text-align:center;margin:0;padding:6px 0}
+html body .dp-credit a{color:inherit!important;font-size:inherit!important}
+</style>
+
 </head>
 <body>
 <!--PREMI-START-->
@@ -1447,6 +1460,23 @@ function fillBirth(p){
 }
 
 /* ---------------- place search ---------------- */
+/* DP worldwide place lookup */
+const dpBrowserKey=fetch("/api/maps-config",{cache:"no-store"})
+  .then(r=>r.ok?r.json():{}).then(d=>d.browser_key||"").catch(()=>"");
+let dpPlacesLoading;
+function dpLoadPlaces(key){
+  if(window.google?.maps?.importLibrary)return window.google.maps.importLibrary("places");
+  if(!dpPlacesLoading)dpPlacesLoading=new Promise((resolve,reject)=>{
+    const s=document.createElement("script");
+    const timer=setTimeout(()=>reject(Error("maps timeout")),12000);
+    window.dpPlacesReady=()=>{clearTimeout(timer);resolve()};
+    s.async=true;
+    s.src="https://maps.googleapis.com/maps/api/js?"+new URLSearchParams({key,loading:"async",libraries:"places",callback:"dpPlacesReady",v:"weekly"});
+    s.onerror=()=>{clearTimeout(timer);reject(Error("maps unavailable"))};
+    document.head.appendChild(s);
+  });
+  return dpPlacesLoading.then(()=>window.google.maps.importLibrary("places"));
+}
 /* Divine Planet locality picker */
 function placeSearch(prefix) {
   const el=k=>document.getElementById(prefix+"-"+k);
@@ -1457,7 +1487,7 @@ function placeSearch(prefix) {
   input.setAttribute("aria-autocomplete","list");
   input.setAttribute("aria-expanded","false");
   input.setAttribute("spellcheck","false");
-  input.placeholder=tr("Search city, town or village","शहर या गाँव खोजें","शहर किंवा गाव शोधा");
+  input.placeholder=tr("City, village, PIN, hospital or address","शहर, गाँव, अस्पताल या पता","शहर, गाव, रुग्णालय किंवा पत्ता");
   input.parentElement.classList.add("dp-location");
   box.className="dp-localities notranslate";
   box.setAttribute("role","listbox"); box.setAttribute("translate","no");
@@ -1470,11 +1500,11 @@ function placeSearch(prefix) {
   function close(){
     ++version;clearTimeout(timer);timer=null;controller?.abort();rows=[];active=-1;
     box.hidden=true;box.replaceChildren();input.removeAttribute("aria-activedescendant");
-    input.setAttribute("aria-expanded","false");input.parentElement.classList.remove("dp-open");
+    input.setAttribute("aria-expanded","false");shell.classList.remove("dp-open");
   }
   function open(){
     box.hidden=false;input.setAttribute("aria-expanded","true");
-    input.parentElement.classList.add("dp-open");
+    shell.classList.add("dp-open");
     const r=input.getBoundingClientRect(),below=(window.visualViewport?.height||innerHeight)+(window.visualViewport?.offsetTop||0)-r.bottom;
     const above=r.top-(window.visualViewport?.offsetTop||0);
     const up=below<Math.min(box.scrollHeight+18,235)&&above>below;
@@ -1493,46 +1523,54 @@ function placeSearch(prefix) {
     finally{clearTimeout(timeout);signal.removeEventListener("abort",abort)}
   }
   function rank(list,q){
-    const out=[],key=norm(q.split(",")[0]);
+    const query=norm(q),tokens=query.split(/[\s,]+/).filter(Boolean),key=norm(query.split(",")[0]);
+    const out=[];
     for(const x of list){
       if(!x.name||!Number.isFinite(x.lat)||!Number.isFinite(x.lon)||Math.abs(x.lat)>90||Math.abs(x.lon)>180)continue;
-      if(/\b(railway station|train station|bus stop|metro station|elevated link|highway|flyover|railroad|bus depot|railway bridge)\b/i.test(x.name))continue;
       const parts=join([x.name,...x.parts]);
       x.label=parts.join(", ");x.sub=parts.slice(1).join(", ");
-      const n=norm(x.name);
-      x.score=n===key?0:n.startsWith(key)?1:2;
+      const n=norm(x.name),full=norm(x.label),match=tokens.filter(t=>full.includes(t)).length;
+      x.score=100*(tokens.length-match)+(n===key||full===query?0:n.startsWith(key)?2:n.includes(key)?4:6)+(x.local?0:1);
       out.push(x);
     }
     const unique=[];
     for(const x of out.sort((a,b)=>a.score-b.score)){
-      if(!unique.some(y=>norm(y.name)===norm(x.name)&&Math.abs(y.lat-x.lat)<.025&&Math.abs(y.lon-x.lon)<.025))unique.push(x);
+      const dup=unique.find(y=>norm(y.name)===norm(x.name)&&Math.abs(y.lat-x.lat)<.00015&&Math.abs(y.lon-x.lon)<.00015);
+      if(dup){if(!dup.tz&&x.tz)dup.tz=x.tz;continue}
+      unique.push(x);
     }
-    return unique.slice(0,7);
+    return unique.slice(0,25);
   }
   async function lookup(q,id){
-    const key=norm(q);if(cache.has(key))return cache.get(key);
-    let list=[],failed=0;
-    try{
-      const data=await get("https://photon.komoot.io/api/?lang=en&limit=24&q="+encodeURIComponent(q));
-      for(const f of data.features||[]){
-        const p=f.properties||{}, [lon,lat]=f.geometry?.coordinates||[];
-        if(p.osm_key && !["place","boundary"].includes(p.osm_key))continue;
-        if(!/^(city|town|village|hamlet|suburb|neighbourhood|neighborhood|locality|quarter|district|borough|municipality|isolated_dwelling|administrative)$/.test(p.osm_value||p.type||""))continue;
-        if(p.osm_key==="boundary"&&/^(country|state|county|continent)$/.test(p.type))continue;
-        list.push({name:p.name,parts:[p.city,p.district,p.county,p.state,p.country],lat,lon,tz:p.countrycode?.toUpperCase()==="IN"?"Asia/Kolkata":""});
-      }
-    }catch(e){failed++}
-    if(id!==version)return [];
-    list=rank(list,q);
-    if(!list.length){
-      try{
-        const d=await get("https://geocoding-api.open-meteo.com/v1/search?count=15&language=en&name="+encodeURIComponent(q));
-        list=rank((d.results||[]).filter(x=>/^PPL/.test(x.feature_code||"")).map(x=>({name:x.name,parts:[x.admin2,x.admin1,x.country],lat:x.latitude,lon:x.longitude,tz:x.timezone})),q);
-      }catch(e){failed++}
+    const lang=["en","hi","mr"].includes($("#lang").value)?$("#lang").value:"en";
+    const key=lang+"|"+norm(q);if(cache.has(key))return cache.get(key);
+    const pair=q.match(/^\s*([+-]?\d+(?:\.\d+)?)\s*,\s*([+-]?\d+(?:\.\d+)?)\s*$/);
+    if(pair){
+      const lat=Number(pair[1]),lon=Number(pair[2]);
+      if(Math.abs(lat)>90||Math.abs(lon)>180)throw Error("range");
+      return [{name:tr("Use exact coordinates","निर्देशांक चुनें","निर्देशांक निवडा"),lat,lon,sub:lat+", "+lon,label:lat+", "+lon,pin:true}];
     }
-    if(failed===2)throw Error();
-    if(list.length){if(cache.size>40)cache.clear();cache.set(key,list)}
-    return list;
+    const found=await Promise.allSettled([
+      get("https://photon.komoot.io/api/?limit=30&lang=en&q="+encodeURIComponent(q)),
+      get("https://geocoding-api.open-meteo.com/v1/search?count=25&language="+lang+"&name="+encodeURIComponent(q.split(",")[0].trim()))
+    ]);
+    if(id!==version)return [];
+    if(found.every(x=>x.status==="rejected"))throw Error("offline");
+    const list=[];
+    for(const f of found[0].value?.features||[]){
+      const p=f.properties||{},[lon,lat]=f.geometry?.coordinates||[];
+      const address=join([p.housenumber,p.street]).join(" ");
+      const name=p.name||address||p.locality||p.city||p.postcode;
+      list.push({name,parts:[address,p.locality,p.suburb,p.city,p.district,p.county,p.state,p.postcode,p.country],lat,lon,
+        tz:p.countrycode?.toUpperCase()==="IN"?"Asia/Kolkata":"",local:["place","boundary"].includes(p.osm_key),source:"OpenStreetMap"});
+    }
+    for(const x of found[1].value?.results||[]){
+      list.push({name:x.name,parts:[x.admin4,x.admin3,x.admin2,x.admin1,x.country],lat:x.latitude,lon:x.longitude,
+        tz:x.timezone,local:/^PPL/.test(x.feature_code||""),source:"GeoNames"});
+    }
+    const ranked=rank(list,q);
+    if(ranked.length&&found.every(x=>x.status==="fulfilled")){if(cache.size>=40)cache.clear();cache.set(key,ranked)}
+    return ranked;
   }
   function select(i){
     if(i<0||!rows[i])return;
@@ -1540,12 +1578,14 @@ function placeSearch(prefix) {
     coords[0].value=x.lat.toFixed(5);coords[1].value=x.lon.toFixed(5);coords[2].value=x.tz||"";
     for(const target of [...coords,input])target.dispatchEvent(new Event("change",{bubbles:true}));
     showErr("#"+prefix+"-err","");
+    mapUrl();
+    if(x.google&&!x.tz){showErr("#"+prefix+"-err","Confirm the local time zone before continuing.");return}
     if(!x.tz){
       const id=version;
       controller=new AbortController();
       get("https://api.open-meteo.com/v1/forecast?timezone=auto&current=temperature_2m&latitude="+x.lat+"&longitude="+x.lon)
       .then(d=>{
-        if(version===id&&input.value===x.label&&!coords[2].value&&d.timezone){
+        if(version===id&&input.value===x.label&&coords[0].value===x.lat.toFixed(5)&&coords[1].value===x.lon.toFixed(5)&&!coords[2].value&&d.timezone){
           new Intl.DateTimeFormat("en",{timeZone:d.timezone});
           coords[2].value=x.tz=d.timezone;coords[2].dispatchEvent(new Event("change",{bubbles:true}));
         }
@@ -1554,7 +1594,7 @@ function placeSearch(prefix) {
   }
   function render(list){
     rows=list;active=-1;box.replaceChildren();
-    if(!list.length)return note(tr("No locality found. Try a nearby town or enter coordinates.","शहर या गाँव का नाम दोबारा जाँचें।","शहर किंवा गावाचे नाव पुन्हा तपासा."));
+    if(!list.length)return note(tr("Try a district, PIN code or paste coordinates.","शहर या गाँव का नाम दोबारा जाँचें।","शहर किंवा गावाचे नाव पुन्हा तपासा."));
     list.forEach((x,i)=>{
       const row=document.createElement("div");row.id=box.id+"-"+i;
       row.setAttribute("role","option");row.setAttribute("aria-selected","false");
@@ -1565,6 +1605,11 @@ function placeSearch(prefix) {
       row.addEventListener("mousedown",e=>e.preventDefault());
       row.addEventListener("click",()=>select(i));box.append(row);
     });
+    if(!list[0].pin){
+      const footer=document.createElement("p");footer.className="dp-credit";
+      footer.innerHTML='<a target="_blank" rel="noopener" href="https://www.openstreetmap.org/copyright">© OpenStreetMap</a> · <a target="_blank" rel="noopener" href="https://open-meteo.com/">Open-Meteo</a> / <a target="_blank" rel="noopener" href="https://www.geonames.org/">GeoNames</a>';
+      footer.onmousedown=e=>e.preventDefault();box.append(footer);
+    }
     box.scrollTop=0;open();
   }
   function search(){
@@ -1576,21 +1621,93 @@ function placeSearch(prefix) {
       try{
         const found=await lookup(q,id);
         if(id===version&&q===input.value.trim())render(found);
-      }catch(e){if(id===version)note(tr("Search unavailable. Try again or enter coordinates.","खोज उपलब्ध नहीं है।","शोध उपलब्ध नाही."))}
+      }catch(e){if(id===version&&e.message==="range")note("Latitude must be −90 to 90 and longitude −180 to 180.");else if(id===version)note(tr("Search unavailable. Try again or enter coordinates.","खोज उपलब्ध नहीं है।","शोध उपलब्ध नाही."))}
       finally{clearTimeout(wait)}
     },260);
   }
+  const actions=document.createElement("div"), link=document.createElement("a"), googleBtn=document.createElement("button");
+  actions.className="dp-map-tools notranslate";actions.setAttribute("translate","no");
+  link.textContent=tr("Find on Google Maps ↗","Google Maps पर खोजें ↗","Google Maps वर शोधा ↗");
+  link.target="_blank";link.rel="noopener noreferrer";
+  const mapUrl=()=>{link.href="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(input.value.trim()||"India")};
+  mapUrl();link.addEventListener("click",mapUrl);input.addEventListener("input",mapUrl);
+  googleBtn.type="button";googleBtn.textContent=tr("Search with Google","Google से खोजें","Google ने शोधा");googleBtn.hidden=true;
+  actions.append(googleBtn,link);
+  const help=document.createElement("small");
+  help.className="dp-pin-help";
+  help.textContent=tr("For an exact pin, paste latitude, longitude in Place.","सटीक स्थान के लिए अक्षांश, देशांतर पेस्ट करें।","अचूक स्थानासाठी अक्षांश, रेखांश पेस्ट करा.");
+  const shell=input.parentElement;
+  const line=document.createElement("div");line.className="dp-place-line";
+  shell.insertBefore(line,input);line.append(input,box);shell.append(actions,help);
+  const panel=document.createElement("div");panel.className="dp-google-panel notranslate";panel.hidden=true;
+  panel.setAttribute("translate","no");shell.insertBefore(panel,actions);
+  let googleSession=0;
+  function exitGoogle(){
+    googleSession++;panel.hidden=true;panel.replaceChildren();line.hidden=false;help.hidden=false;
+    googleBtn.textContent=tr("Search with Google","Google से खोजें","Google ने शोधा");
+  }
+  dpBrowserKey.then(key=>{
+    if(!key)return;
+    googleBtn.hidden=false;
+    googleBtn.onclick=async()=>{
+      if(!panel.hidden){exitGoogle();input.focus();return}
+      close();
+      const session=++googleSession;
+      line.hidden=true;panel.hidden=false;help.hidden=true;
+      panel.textContent=tr("Loading Google…","Google लोड हो रहा है…","Google लोड होत आहे…");
+      googleBtn.textContent=tr("Back to standard search","सामान्य खोज","सामान्य शोध");
+      const fail=()=>{
+        if(session!==googleSession)return;
+        exitGoogle();
+        showErr("#"+prefix+"-err",tr("Google search unavailable. Use standard search or paste coordinates.","सामान्य खोज या निर्देशांक का उपयोग करें।","सामान्य शोध किंवा निर्देशांक वापरा."));
+      };
+      try{
+        const {PlaceAutocompleteElement}=await dpLoadPlaces(key);
+        if(session!==googleSession)return;
+        const widget=new PlaceAutocompleteElement();
+        widget.placeholder=tr("Search any address or place","पता या स्थान खोजें","पत्ता किंवा ठिकाण शोधा");
+        widget.addEventListener("gmp-error",fail);
+        widget.addEventListener("gmp-select",async e=>{
+          if(session!==googleSession)return;
+          const stamp=++version;
+          try{
+            const place=e.placePrediction.toPlace();
+            await place.fetchFields({fields:["location","formattedAddress","timeZone"]});
+            if(stamp!==version||session!==googleSession)return;
+            const lat=place.location.lat(),lon=place.location.lng();
+            if(!Number.isFinite(lat)||!Number.isFinite(lon))throw Error();
+            const label=e.placePrediction.text?.toString()||place.formattedAddress;
+            if(!label)throw Error();
+            exitGoogle();rows=[{label,lat,lon,tz:place.timeZone?.id||"",google:true}];select(0);
+          }catch(err){if(stamp===version)fail()}
+        });
+        panel.replaceChildren(widget);widget.focus();
+      }catch(err){fail()}
+    };
+  });
+  document.addEventListener("click",e=>{
+    if(panel.hidden||shell.contains(e.target))return;
+    if(e.target.closest("#go,#pc-go,#save")){
+      e.preventDefault();e.stopImmediatePropagation();
+      showErr("#"+prefix+"-err","Choose a Google result or return to standard search.");
+    }else if(e.target.closest("#tabs, #profileSel, [data-load]"))exitGoogle();
+  },true);
   input.addEventListener("input",e=>{
+    if(!panel.hidden)exitGoogle();
     if(!e.isTrusted&&document.activeElement!==input){close();return}
     coords.forEach(f=>f.value="");showErr("#"+prefix+"-err","");
-    if(!e.isComposing)search();else close();
+    if(e.isComposing){close();return}
+    if(/^\s*[+-]?\d+(?:\.\d+)?\s*,\s*[+-]?\d+(?:\.\d+)?\s*$/.test(input.value)){
+      close();const id=version;
+      lookup(input.value.trim(),id).then(v=>{if(version===id)render(v)}).catch(()=>{if(version===id)note("Check latitude and longitude.")});
+    }else search();
   });
   input.addEventListener("focus",()=>{if(!coords[0].value&&input.value.trim().length>1)search()});
   input.addEventListener("keydown",e=>{
     if(e.key==="Escape"){close();return}
     if(e.key==="ArrowDown"&&box.hidden){e.preventDefault();search();return}
     if(!rows.length)return;
-    if(e.key==="Enter"){e.preventDefault();select(active<0?0:active);return}
+    if(e.key==="Enter"){e.preventDefault();if(active>=0||rows.length===1)select(active<0?0:active);else{active=0;box.children[0].setAttribute("aria-selected","true");input.setAttribute("aria-activedescendant",box.children[0].id);}return}
     if(!["ArrowDown","ArrowUp"].includes(e.key))return;
     e.preventDefault();active=(active<0?(e.key==="ArrowDown"?0:rows.length-1):(active+(e.key==="ArrowDown"?1:-1)+rows.length)%rows.length);
     [...box.children].forEach((row,i)=>row.setAttribute("aria-selected",String(i===active)));

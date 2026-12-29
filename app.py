@@ -98,6 +98,12 @@ def astro_status_post():
     return jsonify({"ok": True, "status": st})
 # --- ASTRO STATUS END ---
 
+@app.get("/api/maps-config")
+def dp_browser_maps_config():
+    # Public browser key only. Restrict by HTTPS referrer and API in Cloud Console.
+    return jsonify({"browser_key": os.getenv("DP_MAPS_BROWSER_KEY", "").strip()})
+
+
 @app.get("/api/places")
 def places_api():
     return jsonify({"results": places.search(request.args.get("q", ""))})
