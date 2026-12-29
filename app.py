@@ -103,6 +103,12 @@ def places_api():
     return jsonify({"results": places.search(request.args.get("q", ""))})
 
 
+@app.post("/api/personal")
+def personal_api():
+    from divine.personal import report
+    return _api(lambda: report(request.get_json()))
+
+
 @app.post("/api/chart")
 def chart_api():
     return _api(lambda: service.full_chart(request.get_json()))

@@ -929,7 +929,7 @@ body {
   <label data-i="time">Time of birth</label>
   <div class="birth-time-controls">
   <select id="b-hour" aria-label="Hour">
-    <option value="">HH</option><option value="0">00</option><option value="1">01</option><option value="2">02</option><option value="3">03</option><option value="4">04</option><option value="5">05</option><option value="6">06</option><option value="7">07</option><option value="8">08</option><option value="9">09</option><option value="10">10</option><option value="11">11</option><option value="12">12</option>
+    <option value="">HH</option><option value="1">01</option><option value="2">02</option><option value="3">03</option><option value="4">04</option><option value="5">05</option><option value="6">06</option><option value="7">07</option><option value="8">08</option><option value="9">09</option><option value="10">10</option><option value="11">11</option><option value="12">12</option>
   </select>
   <select id="b-minute" aria-label="Minute">
     <option value="">MM</option><option value="00">00</option><option value="01">01</option><option value="02">02</option><option value="03">03</option><option value="04">04</option><option value="05">05</option><option value="06">06</option><option value="07">07</option><option value="08">08</option><option value="09">09</option><option value="10">10</option><option value="11">11</option><option value="12">12</option><option value="13">13</option><option value="14">14</option><option value="15">15</option><option value="16">16</option><option value="17">17</option><option value="18">18</option><option value="19">19</option><option value="20">20</option><option value="21">21</option><option value="22">22</option><option value="23">23</option><option value="24">24</option><option value="25">25</option><option value="26">26</option><option value="27">27</option><option value="28">28</option><option value="29">29</option><option value="30">30</option><option value="31">31</option><option value="32">32</option><option value="33">33</option><option value="34">34</option><option value="35">35</option><option value="36">36</option><option value="37">37</option><option value="38">38</option><option value="39">39</option><option value="40">40</option><option value="41">41</option><option value="42">42</option><option value="43">43</option><option value="44">44</option><option value="45">45</option><option value="46">46</option><option value="47">47</option><option value="48">48</option><option value="49">49</option><option value="50">50</option><option value="51">51</option><option value="52">52</option><option value="53">53</option><option value="54">54</option><option value="55">55</option><option value="56">56</option><option value="57">57</option><option value="58">58</option><option value="59">59</option>
@@ -1422,6 +1422,37 @@ $("#s-style").onchange = () => { store.set("style", $("#s-style").value); if (FU
 
 function renderAll(){ renderKundli(); renderPredict(); renderDasha(); renderTransit(); $("#fc-out").innerHTML = ""; }
 
+function mountPersonal(c){
+  const host=document.getElementById("dp-kp-book");
+  const root=host.attachShadow({mode:"open"});
+  root.innerHTML='<style>:host{display:block;margin:12px 0}details{background:#fff8eb;color:#30233b;border:1px solid #c5a36e;border-radius:12px;padding:14px}summary{font:bold 17px Georgia;cursor:pointer}form{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0}input,button{padding:9px;border:1px solid #ad8752;border-radius:7px;font:14px system-ui}button{background:#42263e;color:white;cursor:pointer}iframe{width:100%;height:75vh;border:0}output{display:block;font:14px system-ui}</style><details><summary>Personal Kundli · के.पी. कुंडली, पंचांग, साडेसाती, दशा</summary><form><label>Reading date <input type="date" required></label><button>Show reading</button><button type="button" hidden>Print / PDF</button></form><output aria-live="polite"></output><iframe hidden title="Personal Kundli"></iframe></details>';
+  const q=s=>root.querySelector(s), box=q("details"), field=q("input"), msg=q("output"), frame=q("iframe"), print=q('[type=button]');
+  const parts=new Intl.DateTimeFormat("en-GB",{timeZone:c.input.timezone,year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());
+  field.min=c.input.local_datetime.slice(0,10);
+  const now=["year","month","day"].map(k=>parts.find(p=>p.type===k).value).join("-");
+  field.value=now<field.min?field.min:now;
+  let seq=0;
+  function clear(){seq++;frame.hidden=print.hidden=true;msg.textContent="";}
+  field.oninput=clear;
+  print.onclick=()=>frame.contentWindow.print();
+  async function show(){
+    clear();
+    if(!field.reportValidity())return;
+    const ticket=seq;
+    msg.textContent="Calculating for "+(c.input.name||"this birth chart")+"…";
+    try{
+      const res=await api("/api/personal",{...c.input,ayanamsa:c.settings.ayanamsa,node:c.settings.node,house_system:c.settings.house_system,reading_date:field.value});
+      if(ticket!==seq)return;
+      frame.onload=()=>{if(ticket===seq)print.hidden=false};
+      frame.srcdoc='<!doctype html><meta charset="utf-8"><title>Divine Planet · Kundli</title>'+res.html;
+      frame.hidden=false;msg.textContent="";
+    }catch(e){if(ticket===seq)msg.textContent=e.message}
+  }
+  box.ontoggle=()=>{if(box.open&&frame.hidden&&!msg.textContent)show()};
+  q("form").onsubmit=e=>{e.preventDefault();show()};
+  field.onchange=show;
+}
+
 function renderKundli(){
   const c = FULL.chart, style = $("#s-style").value;
   const planets = c.planets.map(p => `<tr><td><b>${p.name}</b></td><td>${esc(p.sign)}</td><td>${p.degree_in_sign}</td><td>${p.house}${c.settings.house_system!=="W" && p.bhava!==p.house ? ` <span class="muted">(bhava ${p.bhava})</span>`:""}</td><td>${p.nakshatra} ${p.pada} <span class="muted">(${p.nakshatra_lord})</span></td><td>${p.dignity}</td><td>${p.retrograde && !["Rahu","Ketu"].includes(p.name) ? "℞" : ""}${p.combust ? " Combust" : ""}</td></tr>`).join("");
@@ -1430,7 +1461,7 @@ function renderKundli(){
   $("#p-kundli").innerHTML = `
     <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;align-items:center">
       <h2>${esc(c.input.name || "Kundli")}</h2>
-      <button id="rep">Printable report / PDF</button></div>
+      <button id="rep">Printable report / PDF</button></div><div id="dp-kp-book"></div>
     <p class="muted">${esc(c.input.local_datetime.replace("T"," "))} ${esc(c.input.timezone)} · ${esc(c.input.place)} (${c.input.latitude}, ${c.input.longitude}) · ${esc(c.settings.ayanamsa_name)} ${c.ayanamsa_degrees.toFixed(4)}° · ${esc(c.ephemeris_source)}</p>
     <div class="charts" style="margin-top:12px">
       <div class="chart-box"><h3>Rashi (D1)</h3>${FULL.svg[style]}</div>
@@ -1441,6 +1472,7 @@ function renderKundli(){
     <h3>Birth Panchang</h3><div class="kv"><b>Tithi</b><span>${pc.tithi}</span><b>Nakshatra</b><span>${pc.nakshatra} pada ${pc.pada}</span><b>Yoga</b><span>${pc.yoga}</span><b>Karana</b><span>${pc.karana}</span><b>Vara</b><span>${pc.vara} (lord ${pc.vara_lord})</span></div>
     <p class="muted" style="margin-top:6px">${esc(pc.note)}</p>`;
   $("#vsel").value = "D9"; loadVarga("D9"); $("#vsel").onchange = e => loadVarga(e.target.value);
+  mountPersonal(c);
   $("#rep").onclick = () => { const p = new URLSearchParams(birth()); window.open("/report?" + p.toString(), "_blank"); };
 }
 async function loadVarga(code){
@@ -1914,7 +1946,7 @@ loadProfiles();
       'Planet positions use the Moshier ephemeris.</p>');
   }
 
-  document.getElementById('ax-btn').onclick = async () => {
+  if (document.getElementById('ax-btn')) document.getElementById('ax-btn').onclick = async () => {
     const date = val((document.getElementById('b-date') || document.querySelector('input[type=date]')));
     const time = val((document.getElementById('b-time') || document.querySelector('input[type=time]')));
     const tz = val(ctrl('time zone', 'input[value*="/"]')) || 'Asia/Kolkata';
