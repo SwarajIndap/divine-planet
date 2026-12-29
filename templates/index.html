@@ -918,6 +918,91 @@ html body .dp-localities .dp-credit{font-size:11px!important;text-align:center;m
 html body .dp-credit a{color:inherit!important;font-size:inherit!important}
 </style>
 
+<style id="dp-aurora">
+@media screen {
+html:root:not([data-theme=light]){--surface:#201e52;--deep:#13153a;--gold:#ffdd94;--mut:#e5e6ff;--ink:#fff;--edge:#b6b2f450;--glint:#ffd58a}
+html:root:not([data-theme=light]) #night{
+background:url('/static/sky-stars.webp') repeat,radial-gradient(ellipse at 94% 73%,#b734a9a6,transparent 50%),radial-gradient(ellipse at 10% 45%,#166ab8 0%,transparent 46%),radial-gradient(ellipse at 55% 50%,#8240d4 0%,transparent 64%),linear-gradient(119deg,#111842,#39217c 65%,#171a50)!important}
+html:root #night:before{opacity:.67!important}
+html:root[data-theme=light] #night{opacity:1;background:radial-gradient(ellipse at 100% 30%,#ffe6d2,transparent 60%),linear-gradient(135deg,#e6e4ff,#fff9f6 55%,#ecd9fe)}
+html:root[data-theme=light]{--ink:#261d45;--mut:#4e4963;--gold:#7242a9;--deep:#fff;--surface:#fff;--edge:#c7bde5}
+html:root body #dp-shell{max-width:1440px!important;padding-inline:clamp(18px,4.3vw,64px)!important}
+html:root body #dp-shell header{min-height:80px!important;border-bottom:1px solid #cdbeff5c!important}
+html:root body #dp-shell header .brand{gap:14px!important}
+html:root body #dp-shell header h1{font:normal clamp(30px,3vw,44px)/1.08 Georgia,serif!important;letter-spacing:-1.2px!important}
+html:root:not([data-theme=light]) body #dp-shell header h1{background:linear-gradient(120deg,#fffbee,#ffd986 55%,#fff7d6)!important;background-clip:text!important;-webkit-text-fill-color:transparent!important}
+html:root body #dp-shell header .logo{background:radial-gradient(circle at 32% 24%,#ffed95,#ef9232 61%,#b25414)!important;border:1px solid #ffe99a!important;box-shadow:inset 0 0 0 3px #c07124,0 0 17px #ffbe365e!important}
+html:root:not([data-theme=light]) body #dp-shell header :is(#theme,#lang,#dp-ticket,#dp-burger-btn),html:root:not([data-theme=light]) body #dp-shell #dp-actions :is(.dp-shop-btn,#sx-fab,.dp-printbtn){
+border:1px solid #ffffff45!important;background:#ffffff12!important;color:#fffbf5!important;box-shadow:inset 0 1px #ffffff08!important}
+html:root body #dp-shell #dp-actions :is(.dp-shop-btn,#sx-fab,.dp-printbtn){font:600 13px/1.2 "Segoe UI",Arial,sans-serif!important;padding:8px 17px!important}
+html:root body #dp-shell header #lang option{background:var(--deep)!important;color:var(--ink)!important}
+html:root body #dp-shell #dp-actions #dp-astro-badge{color:var(--ink)!important;letter-spacing:.05px}
+html:root body #dp-astro-dot{outline:4px solid #ffffff19;width:8px;height:8px}
+html:root body #dp-shell .layout{grid-template-columns:minmax(320px,29%) minmax(0,1fr)!important;gap:24px!important}
+html:root body #dp-shell .layout>aside.card:has(#b-name),html:root body #dp-shell .layout>aside.card:hover{
+ --surface:linear-gradient(155deg,#fff,#f6f4ff 55%,#eeeaff);--ink:#242045;--mut:#564d70;--gold:#562aa7;--edge:#d7d2ec;--deep:white;
+ color-scheme:light!important;color:#241d43!important;background:linear-gradient(153deg,#fff 0%,#f7f5ff 45%,#efebff 100%)!important;
+ border:1px solid #fffbff!important;box-shadow:0 12px 35px #130b5026,inset 0 0 0 1px #fff!important;
+ border-radius:22px!important;padding:22px 23px!important}
+html:root body #dp-shell .layout>aside.card h2{font:normal 29px/1.25 Georgia,serif!important;letter-spacing:-.7px!important;color:#29214c!important;-webkit-text-fill-color:#29214c!important}
+html:root body #dp-shell .layout>aside.card h2::after{height:22px;background:linear-gradient(90deg,#b19ada80,transparent) left center/100% 1px no-repeat!important;content:"✦";color:#8953cc!important;-webkit-text-fill-color:#8953cc!important;font:18px Georgia!important;text-align:right}
+html:root body #dp-shell .layout>aside.card .field{margin-bottom:13px!important}
+html:root body #dp-shell .layout>aside.card label{font:600 13px/1.4 "Segoe UI",Arial,sans-serif!important;color:#464060!important;-webkit-text-fill-color:#464060!important}
+html:root body #dp-shell .layout>aside.card :is(input,select){color-scheme:light!important;height:42px!important;background-color:white!important;border:1px solid #d6d1e9!important;color:#221945!important;-webkit-text-fill-color:#221945!important;box-shadow:0 2px 3px #6449a008!important;border-radius:10px!important}
+html:root body #dp-shell .layout>aside.card :is(input,select):focus{outline:3px solid #9364ff33!important;border-color:#8053e2!important}
+html:root body #dp-shell .layout>aside.card input::placeholder{color:#746f89!important;-webkit-text-fill-color:#746f89!important;opacity:1}
+html:root body #dp-shell .layout>aside.card :is(.muted,.wd-hint,.dp-pin-help,details,summary){color:#564e70!important;-webkit-text-fill-color:#564e70!important}
+html:root body #dp-shell .layout>aside.card .err{color:#a31840!important;background:#fee9ef!important}
+html:root body #dp-shell .layout>aside.card #save{color:#5423a7!important;-webkit-text-fill-color:#5423a7!important;border-color:#cbb9f8!important;background:#f2ecff!important;font-weight:600!important;height:46px!important}
+html:root body #dp-shell .layout>aside.card #go{background:linear-gradient(110deg,#4d31c6,#7f37e2 58%,#a52cc7)!important;border:1px solid #6935cb!important;color:white!important;-webkit-text-fill-color:white!important;box-shadow:0 6px 13px #6e37c535,inset 0 1px #ffffff45!important;height:46px!important;font:600 15px "Segoe UI",sans-serif!important}
+html:root body #dp-shell .layout>aside.card #go::after{content:"→"!important;display:inline!important;position:static!important;margin-left:9px!important;background:none!important;opacity:1!important;font-size:17px!important}
+html:root body #dp-shell #tabs{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:6px!important;padding:10px!important;margin-bottom:18px!important}
+html:root:not([data-theme=light]) body #dp-shell #tabs,html:root:not([data-theme=light]) body #dp-shell #tabs:hover{background:linear-gradient(113deg,#19194cec,#362375ed 66%,#401f66e6)!important;border:1px solid #fff5!important;box-shadow:0 9px 24px #120d4824,inset 0 1px #ffffff26!important}
+html:root body #dp-shell #tabs button{color:var(--ink)!important;font:500 13px/1.29 "Segoe UI",Arial,sans-serif!important;min-height:66px!important;border-radius:13px!important;border:1px solid transparent!important;padding:5px 3px!important}
+html:root body #dp-shell #tabs button:nth-child(3n+1){--spark:#ffd884}
+html:root body #dp-shell #tabs button:nth-child(3n+2){--spark:#78edff}
+html:root body #dp-shell #tabs button:nth-child(3n){--spark:#ffaced}
+html:root body #dp-shell #tabs button::before{width:23px!important;height:23px!important;background:var(--spark)!important;margin-bottom:5px!important}
+html:root[data-theme=light] body #dp-shell #tabs button::before{background:#6a38be!important}
+html:root body #dp-shell #tabs button.on,html:root body #dp-shell #tabs button.on:hover{background:linear-gradient(115deg,#fff1b4,#ffcb5f 72%,#ffb24a)!important;border:1px solid #fff2bf!important;box-shadow:0 5px 16px #ffb63d33,inset 0 1px #fff8d6!important;color:#321b22!important;-webkit-text-fill-color:#321b22!important;font-weight:700!important}
+html:root body #dp-shell #tabs button.on::before{background:#462235!important}
+html:root body #dp-shell #p-kundli:has(.dp-sky),html:root body #dp-shell #p-kundli:has(.dp-sky):hover{
+background:url('/static/sky-stars.webp') center/740px auto,radial-gradient(ellipse at 20% 45%,#1e89e355,transparent 52%),radial-gradient(ellipse at 85% 30%,#dc39e555,transparent 56%),linear-gradient(164deg,#131957d9 0%,#4936a5e6 46%,#171343f5 90%)!important;
+border:1px solid #ffffff69!important;box-shadow:inset 0 1px #ffffff21,0 12px 45px #190f6524!important;border-radius:23px!important;padding:18px 16px 34px!important}
+html:root body #dp-shell #p-kundli .dp-sky{height:clamp(230px,min(33vw,36vh),408px)}
+html:root body #dp-shell #p-kundli .dp-sky:after{filter:brightness(1.38) saturate(1.38)}
+html:root body #dp-shell #p-kundli .dp-sky+.empty{color:#eeeaff!important;-webkit-text-fill-color:#eeeaff!important;font:15px/1.6 "Segoe UI",sans-serif!important}
+html:root body #dp-shell #p-kundli .dp-sky+.empty:before{color:#fff3ca!important;-webkit-text-fill-color:#fff3ca!important;font:normal clamp(34px,3.2vw,48px)/1.19 Georgia,serif!important;letter-spacing:-1px!important;margin:5px 0 10px!important;text-shadow:0 2px 22px #ffbc6638!important}
+html:root body #dp-shell .dp-sky+.empty:after{content:"✦";display:block;width:136px;margin:14px auto 0;color:#ffe392;-webkit-text-fill-color:#ffe392;background:linear-gradient(90deg,transparent,#ffdc8d 40%,transparent 41% 59%,#ffdc8d 60%,transparent) center/100% 1px no-repeat}
+html:root body #dp-shell main>.panel:not(:has(.dp-sky)){border:1px solid var(--edge)!important;background:var(--surface)!important;padding:22px!important}
+html:root body #dp-shell #rep{border-radius:12px!important;color:var(--gold)!important;background:var(--deep)!important}
+html:root body #dp-shell #dp-ticket{color:#fff!important}
+html:root body :is(button,summary,a.btn,[role=button],.dp-shop-btn):focus-visible{outline:3px solid #4ddcff!important;outline-offset:3px!important}
+html:root body :is(button,a.btn,.dp-shop-btn){touch-action:manipulation}
+@media(hover:hover){
+html:root body #dp-shell #tabs button:hover:not(.on){background:#b8b6ff33!important;border-color:#cfcfff59!important}
+html:root body #dp-shell #dp-actions :is(button,.dp-shop-btn):hover,html:root body #dp-shell header button:hover{background:#af9dff52!important}
+html:root body #dp-shell .layout>aside.card #go:hover{box-shadow:0 8px 21px #7038d663!important}
+}
+@media(prefers-reduced-motion:no-preference){
+html:root body #dp-shell :is(button,summary,a.btn,.dp-shop-btn,select,input),html:root body :is(#sx-menu,#dp-left-drawer,#dp-sr-overlay) button{transition:background-color 170ms ease,border-color 170ms ease,box-shadow 175ms ease,translate 175ms ease!important}
+@media(hover:hover){html:root body #dp-shell :is(#tabs button,#go,#save,#dp-actions button,.dp-shop-btn):enabled:hover{translate:0 -1.5px}}
+}
+@media(max-width:1100px){html:root body #dp-shell #tabs{grid-template-columns:repeat(4,minmax(0,1fr))!important}}
+@media(max-width:860px){
+html:root body #dp-shell .layout{grid-template-columns:minmax(0,1fr)!important;gap:16px!important}
+html:root body #dp-shell #tabs{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:3px!important;padding:7px!important}
+html:root body #dp-shell #tabs button{font-size:12px!important}
+html:root body #dp-shell .layout>aside.card{padding:19px!important}
+html:root body #dp-shell header h1{font-size:28px!important}
+html:root body #dp-shell #dp-actions :is(.dp-shop-btn,#sx-fab,.dp-printbtn){font-size:12px!important;padding:7px 10px!important}
+html:root body #dp-shell #p-kundli .dp-sky{height:clamp(170px,49vw,280px)}
+html:root body #dp-shell #p-kundli .dp-sky+.empty:before{font-size:30px!important}
+html:root body #dp-shell main>.panel:not(:has(.dp-sky)){padding:13px!important}
+}
+}
+@media screen{html:root body #dp-shell .layout>aside.card:has(#b-name),html:root body #dp-shell .layout>aside.card:hover{background:linear-gradient(155deg,#fff,#f6f4ff 55%,#eeeaff)!important}html:root body #dp-shell #tabs button{font-family:"Segoe UI",Arial,sans-serif!important}html:root body #dp-shell .layout>aside.card .dp-localities{--title:#221845;--region:#504668;--hover:#f0eaff;--pin:#7848cc;background:#fff!important;border-color:#c7bcf3!important;box-shadow:0 12px 32px #38266b35!important}html:root body #dp-shell #dp-ticket{background-color:#211d4e!important}html:root body #dp-shell main>.panel:has(.dp-sky){padding-bottom:22px!important}html:root body #dp-shell aside.card .dp-map-tools button{color:#522296!important;-webkit-text-fill-color:#522296!important}}
+</style>
 </head>
 <body>
 <!--PREMI-START-->
@@ -10805,6 +10890,57 @@ html.gx-light .dp-hx th,html.gx-light .dp-hx td{border-color:rgba(70,70,140,.18)
 </script>
 <!--DP-HORO-PREMIUM-END-->
 
+<script id="dp-press">
+(()=>{
+  const reduced=matchMedia("(prefers-reduced-motion: reduce)");
+  const motion=new WeakMap();
+  const curve="cubic-bezier(.2,.78,.27,1)";
+  function play(node,frames,duration){
+    if(!node||!node.animate||reduced.matches||!node.isConnected)return;
+    motion.get(node)?.cancel();
+    const anim=node.animate(frames,{duration,easing:curve});
+    motion.set(node,anim);
+  }
+  function show(node){
+    play(node,[{opacity:.55,translate:"0 7px"},{opacity:1,translate:"0 0"}],245);
+  }
+  function onClick(e){
+    const button=e.composedPath().find(n=>n instanceof Element&&n.matches('button,summary,a.btn,.dp-shop-btn,[role="button"],[role="option"],input[type="submit"],input[type="button"]'));
+    if(!button||button.disabled||button.getAttribute("aria-disabled")==="true"||reduced.matches)return;
+    play(button,[{scale:"1"},{scale:".953",offset:.27},{scale:"1.013",offset:.74},{scale:"1"}],275);
+    const rect=button.getBoundingClientRect();
+    if(rect.width>5&&rect.height>4&&button.animate){
+      const at=e.detail?Math.min(100,Math.max(0,100*(e.clientX-rect.x)/rect.width)):50;
+      const light=document.createElement("div");
+      light.setAttribute("aria-hidden","true");
+      light.style.cssText="position:fixed;pointer-events:none;overflow:hidden;z-index:2147483000;contain:strict;";
+      Object.assign(light.style,{left:rect.left+"px",top:rect.top+"px",width:rect.width+"px",height:rect.height+"px",borderRadius:getComputedStyle(button).borderRadius||"10px",background:"radial-gradient(ellipse at "+at+"% 50%,#fffdea9c,#f2cef63a 55%,transparent 95%)"});
+      document.body.appendChild(light);
+      const wave=light.animate([{clipPath:"circle(0% at "+at+"% 50%)",opacity:.88},{clipPath:"circle(145% at "+at+"% 50%)",opacity:0}],{duration:370,easing:curve});
+      wave.onfinish=wave.oncancel=()=>light.remove();
+    }
+    if(button.matches("#tabs [data-t],.dp-drawer-item")){
+      requestAnimationFrame(()=>{
+        const panel=document.querySelector("main .panel.on");
+        if(panel&&panel.getClientRects().length)show(panel);
+      });
+    }
+    if(button.id==="sx-fab")requestAnimationFrame(()=>show(document.querySelector("#sx-menu.open")));
+    if(button.id==="theme")requestAnimationFrame(()=>play(document.querySelector("#dp-shell"),[{opacity:.84},{opacity:1}],230));
+  }
+  document.addEventListener("click",onClick,true);
+  document.addEventListener("dp-chart",()=>requestAnimationFrame(()=>show(document.getElementById("p-kundli"))));
+  document.addEventListener("toggle",e=>{if(e.target.matches?.("details[open]"))show(e.target)},true);
+  const tabs=document.getElementById("tabs");
+  if(tabs){
+    const sync=()=>tabs.querySelectorAll("button[data-t]").forEach(b=>{
+      const active=b.classList.contains("on")?"true":"false";
+      if(b.getAttribute("aria-pressed")!==active)b.setAttribute("aria-pressed",active);
+    });
+    sync();new MutationObserver(sync).observe(tabs,{subtree:true,attributes:true,attributeFilter:["class"]});
+  }
+})();
+</script>
 </body>
 </html>
 
