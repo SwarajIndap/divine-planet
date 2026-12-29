@@ -879,7 +879,33 @@ body:has(#p-kundli.on .dp-sky) #night:before{mask-image:radial-gradient(ellipse 
 }
 @media(max-width:860px){#dp-shell #p-kundli .dp-sky{height:clamp(175px,47vw,296px)}}
 }
-</style></head>
+</style><style id="dp-place-design">
+html body .field.dp-location{position:relative!important;overflow:visible!important;min-width:0}
+html body .field.dp-location.dp-open{z-index:120!important}
+html body #b-sug.dp-localities,html body #pc-sug.dp-localities{
+ --pin:#f1c67e;--title:#fff6e4;--region:#bcc5df;--hover:#252842;
+ position:absolute!important;inset:calc(100% + 6px) 0 auto!important;display:block!important;
+ width:100%!important;box-sizing:border-box;z-index:9999!important;
+ border:1px solid #ad905c9c!important;border-radius:13px!important;overflow-y:auto!important;
+ background:#10142b!important;box-shadow:0 14px 30px #0007!important;padding:4px!important;
+ overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#968064 transparent;
+ text-align:left!important;animation:none!important;transition:none!important}
+html[data-theme=light] body #b-sug.dp-localities,html[data-theme=light] body #pc-sug.dp-localities{
+ --pin:#966122;--title:#241e34;--region:#514d64;--hover:#f6efdf;background:#fffdf9!important}
+html body #b-sug.dp-localities[hidden],html body #pc-sug.dp-localities[hidden]{display:none!important}
+html body #b-sug.dp-localities.dp-above,html body #pc-sug.dp-localities.dp-above{inset:auto 0 calc(100% + 6px)!important}
+html body .dp-localities [role=option]{display:grid!important;grid-template-columns:19px minmax(0,1fr) 14px;align-items:center;gap:10px;cursor:pointer;padding:12px 10px!important;border-radius:9px;min-height:52px;animation:none!important}
+html body .dp-localities [role=option]+[role=option]{border-top:1px solid #9b94aa2b}
+html body .dp-localities [role=option]:is(:hover,[aria-selected=true]){background:var(--hover)!important}
+html body .dp-localities [role=option]::before{content:"";width:19px;height:21px;background:var(--pin);mask:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='black' stroke-width='1.8' fill='none'%3E%3Cpath d='M12 22S4 14 4 9a8 8 0 1 1 16 0c0 5-8 13-8 13Z'/%3E%3Ccircle cx='12' cy='9' r='2.7'/%3E%3C/svg%3E")}
+html body .dp-localities [role=option]::after{content:"";width:6px;height:6px;transform:rotate(45deg);border:solid var(--pin);border-width:1.4px 1.4px 0 0}
+html body .dp-localities :is(strong,small,p){display:block!important;white-space:normal!important;overflow-wrap:anywhere;letter-spacing:0!important;text-transform:none!important;font:13px/1.42 "Segoe UI",Arial,sans-serif!important;color:var(--region)!important;-webkit-text-fill-color:currentColor!important}
+html body .dp-localities strong{font-weight:600!important;font-size:15px!important;color:var(--title)!important;margin-bottom:2px}
+html body .dp-localities p{padding:10px;margin:0}
+@media(max-width:620px){html body #p-panchang .row2:has(#pc-place){display:grid!important;grid-template-columns:minmax(0,1fr)!important}html body #p-panchang .dp-location{width:100%!important}}
+</style>
+
+</head>
 <body>
 <!--PREMI-START-->
 <style>
@@ -1421,19 +1447,160 @@ function fillBirth(p){
 }
 
 /* ---------------- place search ---------------- */
-function placeSearch(inp, sug, onPick){
-  let timer;
-  inp.addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(async () => {
-    const q = inp.value.trim(); if (q.length < 2){ sug.style.display = "none"; return; }
-    try { const {results} = await api("/api/places?q=" + encodeURIComponent(q));
-      sug.innerHTML = results.map((r,i) => `<div data-i="${i}">${esc(r.name)} <span class="muted">${esc(r.region)}</span></div>`).join("");
-      sug.style.display = results.length ? "block" : "none";
-      sug.querySelectorAll("div").forEach(el => el.onclick = () => { const r = results[+el.dataset.i]; inp.value = `${r.name}, ${r.region}`; sug.style.display = "none"; onPick(r); });
-    } catch(e){ sug.style.display = "none"; } }, 200); });
-  inp.addEventListener("blur", () => setTimeout(() => sug.style.display = "none", 200));
+/* Divine Planet locality picker */
+function placeSearch(prefix) {
+  const el=k=>document.getElementById(prefix+"-"+k);
+  const input=el("place"), box=el("sug"), coords=[el("lat"),el("lon"),el("tz")];
+  const tr=(en,hi,mr)=>({hi,mr}[$("#lang").value]||en);
+  input.setAttribute("role","combobox");
+  input.setAttribute("aria-controls",box.id);
+  input.setAttribute("aria-autocomplete","list");
+  input.setAttribute("aria-expanded","false");
+  input.setAttribute("spellcheck","false");
+  input.placeholder=tr("Search city, town or village","शहर या गाँव खोजें","शहर किंवा गाव शोधा");
+  input.parentElement.classList.add("dp-location");
+  box.className="dp-localities notranslate";
+  box.setAttribute("role","listbox"); box.setAttribute("translate","no");
+  box.setAttribute("aria-label",tr("Places","स्थान","ठिकाणे"));
+  box.hidden=true;
+  let version=0,timer,controller,rows=[],active=-1;
+  const cache=new Map();
+  const norm=s=>String(s||"").normalize("NFKC").trim().replace(/\s+/g," ").toLowerCase();
+  const join=bits=>{const set=new Set();return bits.map(x=>String(x||"").trim()).filter(x=>x&&!set.has(norm(x))&&set.add(norm(x)))};
+  function close(){
+    ++version;clearTimeout(timer);timer=null;controller?.abort();rows=[];active=-1;
+    box.hidden=true;box.replaceChildren();input.removeAttribute("aria-activedescendant");
+    input.setAttribute("aria-expanded","false");input.parentElement.classList.remove("dp-open");
+  }
+  function open(){
+    box.hidden=false;input.setAttribute("aria-expanded","true");
+    input.parentElement.classList.add("dp-open");
+    const r=input.getBoundingClientRect(),below=(window.visualViewport?.height||innerHeight)+(window.visualViewport?.offsetTop||0)-r.bottom;
+    const above=r.top-(window.visualViewport?.offsetTop||0);
+    const up=below<Math.min(box.scrollHeight+18,235)&&above>below;
+    box.classList.toggle("dp-above",up);
+    box.style.maxHeight=Math.max(80,Math.min(270,(up?above:below)-14))+"px";
+  }
+  function note(text){
+    const m=document.createElement("p");m.setAttribute("role","status");m.textContent=text;
+    box.replaceChildren(m);open();
+  }
+  async function get(url){
+    const call=new AbortController(),signal=controller.signal;
+    const abort=()=>call.abort();signal.addEventListener("abort",abort,{once:true});
+    const timeout=setTimeout(abort,4200);
+    try{const r=await fetch(url,{signal:call.signal});if(!r.ok)throw Error();return await r.json()}
+    finally{clearTimeout(timeout);signal.removeEventListener("abort",abort)}
+  }
+  function rank(list,q){
+    const out=[],key=norm(q.split(",")[0]);
+    for(const x of list){
+      if(!x.name||!Number.isFinite(x.lat)||!Number.isFinite(x.lon)||Math.abs(x.lat)>90||Math.abs(x.lon)>180)continue;
+      if(/\b(railway station|train station|bus stop|metro station|elevated link|highway|flyover|railroad|bus depot|railway bridge)\b/i.test(x.name))continue;
+      const parts=join([x.name,...x.parts]);
+      x.label=parts.join(", ");x.sub=parts.slice(1).join(", ");
+      const n=norm(x.name);
+      x.score=n===key?0:n.startsWith(key)?1:2;
+      out.push(x);
+    }
+    const unique=[];
+    for(const x of out.sort((a,b)=>a.score-b.score)){
+      if(!unique.some(y=>norm(y.name)===norm(x.name)&&Math.abs(y.lat-x.lat)<.025&&Math.abs(y.lon-x.lon)<.025))unique.push(x);
+    }
+    return unique.slice(0,7);
+  }
+  async function lookup(q,id){
+    const key=norm(q);if(cache.has(key))return cache.get(key);
+    let list=[],failed=0;
+    try{
+      const data=await get("https://photon.komoot.io/api/?lang=en&limit=24&q="+encodeURIComponent(q));
+      for(const f of data.features||[]){
+        const p=f.properties||{}, [lon,lat]=f.geometry?.coordinates||[];
+        if(p.osm_key && !["place","boundary"].includes(p.osm_key))continue;
+        if(!/^(city|town|village|hamlet|suburb|neighbourhood|neighborhood|locality|quarter|district|borough|municipality|isolated_dwelling|administrative)$/.test(p.osm_value||p.type||""))continue;
+        if(p.osm_key==="boundary"&&/^(country|state|county|continent)$/.test(p.type))continue;
+        list.push({name:p.name,parts:[p.city,p.district,p.county,p.state,p.country],lat,lon,tz:p.countrycode?.toUpperCase()==="IN"?"Asia/Kolkata":""});
+      }
+    }catch(e){failed++}
+    if(id!==version)return [];
+    list=rank(list,q);
+    if(!list.length){
+      try{
+        const d=await get("https://geocoding-api.open-meteo.com/v1/search?count=15&language=en&name="+encodeURIComponent(q));
+        list=rank((d.results||[]).filter(x=>/^PPL/.test(x.feature_code||"")).map(x=>({name:x.name,parts:[x.admin2,x.admin1,x.country],lat:x.latitude,lon:x.longitude,tz:x.timezone})),q);
+      }catch(e){failed++}
+    }
+    if(failed===2)throw Error();
+    if(list.length){if(cache.size>40)cache.clear();cache.set(key,list)}
+    return list;
+  }
+  function select(i){
+    if(i<0||!rows[i])return;
+    const x=rows[i];close();input.value=x.label;
+    coords[0].value=x.lat.toFixed(5);coords[1].value=x.lon.toFixed(5);coords[2].value=x.tz||"";
+    for(const target of [...coords,input])target.dispatchEvent(new Event("change",{bubbles:true}));
+    showErr("#"+prefix+"-err","");
+    if(!x.tz){
+      const id=version;
+      controller=new AbortController();
+      get("https://api.open-meteo.com/v1/forecast?timezone=auto&current=temperature_2m&latitude="+x.lat+"&longitude="+x.lon)
+      .then(d=>{
+        if(version===id&&input.value===x.label&&!coords[2].value&&d.timezone){
+          new Intl.DateTimeFormat("en",{timeZone:d.timezone});
+          coords[2].value=x.tz=d.timezone;coords[2].dispatchEvent(new Event("change",{bubbles:true}));
+        }
+      }).catch(()=>{if(version===id&&!coords[2].value)showErr("#"+prefix+"-err",tr("Enter the local time zone manually.","समय क्षेत्र भरें।","वेळ क्षेत्र भरा."))});
+    }
+  }
+  function render(list){
+    rows=list;active=-1;box.replaceChildren();
+    if(!list.length)return note(tr("No locality found. Try a nearby town or enter coordinates.","शहर या गाँव का नाम दोबारा जाँचें।","शहर किंवा गावाचे नाव पुन्हा तपासा."));
+    list.forEach((x,i)=>{
+      const row=document.createElement("div");row.id=box.id+"-"+i;
+      row.setAttribute("role","option");row.setAttribute("aria-selected","false");
+      const label=document.createElement("span"),name=document.createElement("strong"),detail=document.createElement("small");
+      name.textContent=x.name;
+      detail.textContent=x.sub+(list.some(y=>y!==x&&norm(y.label)===norm(x.label))?" · "+x.lat.toFixed(3)+", "+x.lon.toFixed(3):"");
+      label.append(name,detail);row.append(label);
+      row.addEventListener("mousedown",e=>e.preventDefault());
+      row.addEventListener("click",()=>select(i));box.append(row);
+    });
+    box.scrollTop=0;open();
+  }
+  function search(){
+    close();const q=input.value.trim();if(q.length<2)return;
+    const id=version;controller=new AbortController();
+    timer=setTimeout(async()=>{
+      if(id!==version||document.activeElement!==input)return;
+      const wait=setTimeout(()=>{if(id===version)note(tr("Searching…","खोज रहे हैं…","शोधत आहे…"))},300);
+      try{
+        const found=await lookup(q,id);
+        if(id===version&&q===input.value.trim())render(found);
+      }catch(e){if(id===version)note(tr("Search unavailable. Try again or enter coordinates.","खोज उपलब्ध नहीं है।","शोध उपलब्ध नाही."))}
+      finally{clearTimeout(wait)}
+    },260);
+  }
+  input.addEventListener("input",e=>{
+    if(!e.isTrusted&&document.activeElement!==input){close();return}
+    coords.forEach(f=>f.value="");showErr("#"+prefix+"-err","");
+    if(!e.isComposing)search();else close();
+  });
+  input.addEventListener("focus",()=>{if(!coords[0].value&&input.value.trim().length>1)search()});
+  input.addEventListener("keydown",e=>{
+    if(e.key==="Escape"){close();return}
+    if(e.key==="ArrowDown"&&box.hidden){e.preventDefault();search();return}
+    if(!rows.length)return;
+    if(e.key==="Enter"){e.preventDefault();select(active<0?0:active);return}
+    if(!["ArrowDown","ArrowUp"].includes(e.key))return;
+    e.preventDefault();active=(active<0?(e.key==="ArrowDown"?0:rows.length-1):(active+(e.key==="ArrowDown"?1:-1)+rows.length)%rows.length);
+    [...box.children].forEach((row,i)=>row.setAttribute("aria-selected",String(i===active)));
+    const chosen=box.children[active];input.setAttribute("aria-activedescendant",chosen.id);chosen.scrollIntoView({block:"nearest"});
+  });
+  input.addEventListener("blur",()=>{if(!box.hidden||timer)close()});
+  document.addEventListener("pointerdown",e=>{if(!box.hidden&&e.target!==input&&!box.contains(e.target))close()});
+  window.visualViewport?.addEventListener("resize",()=>{if(!box.hidden)open()});
 }
-placeSearch($("#b-place"), $("#b-sug"), r => { $("#b-lat").value = r.latitude; $("#b-lon").value = r.longitude; $("#b-tz").value = r.timezone; });
-placeSearch($("#pc-place"), $("#pc-sug"), r => { $("#pc-lat").value = r.latitude; $("#pc-lon").value = r.longitude; $("#pc-tz").value = r.timezone; });
+placeSearch("b");placeSearch("pc");
 
 /* ---------------- tabs ---------------- */
 $("#tabs").onclick = e => { const b = e.target.closest("button"); if (!b) return;
@@ -1448,24 +1615,9 @@ $("#go").onclick = async () => {
   showErr("#b-err"); const b = birth();
 
   if ((!b.latitude || !b.longitude) && b.place) {
-    try {
-      const data = await api("/api/places?q=" + encodeURIComponent(b.place));
-      const results = data.results || [];
-      if (results.length) {
-        const r = results[0];
-        $("#b-lat").value = r.latitude;
-        $("#b-lon").value = r.longitude;
-        $("#b-tz").value = r.timezone || "Asia/Kolkata";
-        b.latitude = r.latitude;
-        b.longitude = r.longitude;
-        b.timezone = r.timezone || "Asia/Kolkata";
-      }
-    } catch(e) {
-      showErr("#b-err", "Could not find your city. Please select it from the suggestions.");
-      return;
-    }
+    showErr("#b-err", "Choose your place from the suggestions or enter the coordinates manually.");
+    $("#b-place").focus(); return;
   }
-
   const missing = []; if (!$("#b-date").value) missing.push("date"); if (!$("#b-time").value) missing.push("time"); if (!b.latitude) missing.push("latitude"); if (!b.longitude) missing.push("longitude"); if (!b.timezone) missing.push("time zone"); if (missing.length){ showErr("#b-err", "Missing: " + missing.join(", ") + ". Please complete these fields."); return; }
   $("#go").disabled = true; $("#go").textContent = "Calculating…";
   try { const result = await api("/api/chart", b); if(taskId!==dpRequest)return; FULL=result; renderAll(); $("#pc-lat").value = b.latitude; $("#pc-lon").value = b.longitude; $("#pc-tz").value = b.timezone; $("#pc-place").value = b.place; }
@@ -1606,6 +1758,9 @@ function renderForecast(f){
 
 /* ---------------- panchang ---------------- */
 $("#pc-go").onclick = async () => {
+  if (!$("#pc-lat").value || !$("#pc-lon").value || !$("#pc-tz").value) {
+    showErr("#pc-err","Select a locality or enter coordinates and time zone."); return;
+  }
   showErr("#pc-err"); $("#pc-go").disabled = true;
   try { const p = await api("/api/panchang", {date:$("#pc-date").value || today(), timezone:$("#pc-tz").value, latitude:$("#pc-lat").value, longitude:$("#pc-lon").value, ayanamsa:$("#s-ay").value});
     const s = p.panchang_at_sunrise;
@@ -4576,67 +4731,7 @@ html.dp-indic .dp-card{overflow:visible !important}
 })();
 </script>
 <!--CHARTTR-END-->
-<!--GEO-START-->
-<script>
-/* Worldwide place search: any city, town or village, with latitude, longitude and time zone */
-(function(){
-  if (typeof api !== "function") return;
-  var orig = api, cache = {};
-  function fmt(n){ return Number(Number(n).toFixed(4)); }
-  async function J(url, ms){
-    var c = new AbortController(), t = setTimeout(function(){ c.abort(); }, ms || 6000);
-    try { var r = await fetch(url, {signal: c.signal}); if (!r.ok) throw new Error("bad"); return await r.json(); }
-    finally { clearTimeout(t); }
-  }
-  function join(){ var a = [].slice.call(arguments).filter(Boolean); return a.filter(function(v,i){ return a.indexOf(v) === i; }).join(", "); }
-  async function meteo(q){
-    var d = await J("https://geocoding-api.open-meteo.com/v1/search?name=" + encodeURIComponent(q) + "&count=10&language=en&format=json");
-    var rows = (d.results || []).map(function(x){ return {name:x.name, a1:x.admin1, a2:x.admin2, c:x.country,
-      latitude:fmt(x.latitude), longitude:fmt(x.longitude), timezone:x.timezone || ""}; });
-    var seen = {}; rows.forEach(function(r){ var k = r.name + "|" + r.a1; seen[k] = (seen[k] || 0) + 1; });
-    return rows.filter(function(r){ return r.timezone; }).map(function(r){
-      var dup = seen[r.name + "|" + r.a1] > 1;
-      return {name:r.name, region: dup ? join(r.a2, r.a1, r.c) : join(r.a1, r.c),
-              latitude:r.latitude, longitude:r.longitude, timezone:r.timezone};
-    });
-  }
-  async function photon(q){
-    var d = await J("https://photon.komoot.io/api/?q=" + encodeURIComponent(q) + "&limit=8&lang=en");
-    var out = (d.features || []).filter(function(f){ return f.geometry && f.properties && (f.properties.name || f.properties.city); }).map(function(f){
-      var p = f.properties, nm = p.name || p.city;
-      return {name:nm, region: join(p.city !== nm ? p.city : "", p.state, p.country),
-              latitude:fmt(f.geometry.coordinates[1]), longitude:fmt(f.geometry.coordinates[0]), timezone:""};
-    }).slice(0, 5);
-    await Promise.all(out.map(async function(r){
-      try { var t = await J("https://api.open-meteo.com/v1/forecast?latitude=" + r.latitude + "&longitude=" + r.longitude + "&current=temperature_2m&timezone=auto", 5000); r.timezone = t.timezone || ""; } catch(e){}
-    }));
-    return out.filter(function(r){ return r.timezone; });
-  }
-  api = async function(path, body){
-    var s = String(path);
-    if (!body && s.indexOf("/api/places?q=") === 0){
-      var q = decodeURIComponent(s.split("q=")[1] || "").trim();
-      if (cache[q]) return {results: cache[q]};
-      try {
-        var res = await meteo(q).catch(function(){ return []; });
-        if (res.length < 4){
-          var more = await photon(q).catch(function(){ return []; });
-          more.forEach(function(m){
-            var dupe = res.some(function(r){ return r.name.toLowerCase() === m.name.toLowerCase() && Math.abs(r.latitude - m.latitude) < 0.1 && Math.abs(r.longitude - m.longitude) < 0.1; });
-            if (!dupe) res.push(m);
-          });
-        }
-        if (res.length){ res = res.slice(0, 8); cache[q] = res; return {results: res}; }
-      } catch(e){}
-      return orig.apply(this, arguments);
-    }
-    return orig.apply(this, arguments);
-  };
-  ["b-place","pc-place"].forEach(function(id){ var el = document.getElementById(id); if (el) el.placeholder = "Type any city, town or village"; });
-  ["b-sug","pc-sug"].forEach(function(id){ var el = document.getElementById(id); if (el){ el.setAttribute("translate","no"); el.classList.add("notranslate"); } });
-})();
-</script>
-<!--GEO-END-->
+
 
 <!--PK-START-->
 <style>
@@ -5509,77 +5604,7 @@ html[data-theme="light"] .dp-gold, body.light .dp-gold{
 </style>
 
 <!--TIMEFIX-END-->
-<!--PLACEFIX-START-->
-<script>
-/* Place search: every city, town, village and taluka (OpenStreetMap via Photon) */
-(function(){
-  var prev = window.fetch.bind(window);
-  var tpl = null;
-  prev("/api/places?q=Mumbai").then(function(r){ return r.json(); })
-    .then(function(d){ if(d && d.results && d.results[0]) tpl = d.results[0]; }).catch(function(){});
 
-  function timeout(ms){ var c=new AbortController(); setTimeout(function(){ c.abort(); }, ms); return c.signal; }
-
-  function tzFor(p, lat, lon){
-    if(p.countrycode === "IN") return Promise.resolve("Asia/Kolkata");
-    return prev("https://api.open-meteo.com/v1/forecast?latitude="+lat+"&longitude="+lon+"&current=temperature_2m&timezone=auto", {signal: timeout(3500)})
-      .then(function(r){ return r.json(); }).then(function(d){ return d.timezone || ""; }).catch(function(){ return ""; });
-  }
-
-  function mapOne(f, tz){
-    var p=f.properties||{}, c=f.geometry.coordinates, lon=c[0], lat=c[1];
-    var name=p.name||p.street||"", seen={}, parts=[];
-    [p.district, p.county, p.state, p.country].forEach(function(x){
-      if(x && x!==name && !seen[x]){ seen[x]=1; parts.push(x); }
-    });
-    var rest=parts.join(", ");
-    var o={ name:name, label:name, display:name+(rest?", "+rest:""), lat:lat, lon:lon, lng:lon, latitude:lat, longitude:lon,
-            tz:tz, timezone:tz, admin:rest, admin1:p.state||"", country:p.country||"", state:p.state||"" };
-    if(tpl){
-      Object.keys(tpl).forEach(function(k){
-        var v=tpl[k];
-        if(typeof v==="number"){
-          if(/lat/i.test(k)) o[k]=lat; else if(/lon|lng/i.test(k)) o[k]=lon; else o[k]=v;
-        } else if(typeof v==="string"){
-          if(/tz|zone/i.test(k)) o[k]=tz;
-          else if(/country/i.test(k)) o[k]=p.country||"";
-          else if(/state|admin1|region|province/i.test(k)) o[k]=p.state||"";
-          else if(/district|county|admin2/i.test(k)) o[k]=[p.district,p.county].filter(Boolean).join(", ");
-          else if(/name|city|title|label/i.test(k)) o[k]=name;
-          else if(/display|full|desc|sub|detail|text|rest|admin/i.test(k)) o[k]=rest;
-          else o[k]="";
-        }
-      });
-    }
-    return o;
-  }
-
-  window.fetch = function(u, o){
-    var url = typeof u==="string" ? u : ((u && u.url) || "");
-    if(/\/api\/places\?/.test(url)){
-      var q = "";
-      try{ q = new URL(url, location.href).searchParams.get("q") || ""; }catch(e){}
-      if(q.trim().length >= 2){
-        return prev("https://photon.komoot.io/api/?lang=en&limit=8&q="+encodeURIComponent(q), {signal: timeout(4500)})
-          .then(function(r){ return r.json(); })
-          .then(function(d){
-            var feats=(d.features||[]).filter(function(f){ return f.geometry && f.geometry.coordinates; });
-            if(!feats.length) return prev(u,o);
-            return Promise.all(feats.map(function(f){
-              var c=f.geometry.coordinates;
-              return tzFor(f.properties||{}, c[1], c[0]).then(function(tz){ return mapOne(f, tz); });
-            })).then(function(list){
-              return new Response(JSON.stringify({results:list}), {status:200, headers:{"Content-Type":"application/json"}});
-            });
-          })
-          .catch(function(){ return prev(u,o); });
-      }
-    }
-    return prev(u,o);
-  };
-})();
-</script>
-<!--PLACEFIX-END-->
 <!--PLACESCROLL-START-->
 <style>
 .dp-scroll{
@@ -6238,115 +6263,8 @@ html body #c-vid-buy{background:linear-gradient(135deg,#fff0b0,#f0b73a)!importan
     }
   }
 
-  // 2. Google Maps-style Place Autocomplete for Birth Place input
-  function initGoogleStylePlaceSearch(){
-    var placeInput = document.getElementById("place") ||
-                     document.querySelector('input[placeholder*="town" i], input[placeholder*="city" i], input[placeholder*="place" i]');
-    if(!placeInput || placeInput.dataset.dpGmapsInit === "1") return;
-    placeInput.dataset.dpGmapsInit = "1";
-    placeInput.setAttribute("autocomplete", "off");
-
-    var parent = placeInput.parentElement;
-    if(parent && getComputedStyle(parent).position === "static"){
-      parent.style.position = "relative";
-    }
-
-    var drop = document.createElement("div");
-    drop.id = "dp-gmaps-drop";
-    parent.appendChild(drop);
-
-    var timer = null;
-    var items = [];
-    var activeIdx = -1;
-
-    function closeDrop(){
-      drop.style.display = "none";
-      activeIdx = -1;
-    }
-
-    function selectPlace(item){
-      placeInput.value = item.name || item.label || "";
-      var latEl = document.getElementById("lat") || document.querySelector('input[name="latitude"], input[id*="lat" i]');
-      var lonEl = document.getElementById("lon") || document.querySelector('input[name="longitude"], input[id*="lon" i]');
-      var tzEl  = document.getElementById("tz")  || document.querySelector('input[name="timezone"], select[name="timezone"], input[id*="tz" i]');
-      if(latEl && item.lat != null){ latEl.value = item.lat; latEl.dispatchEvent(new Event("change", {bubbles:true})); }
-      if(lonEl && item.lon != null){ lonEl.value = item.lon; lonEl.dispatchEvent(new Event("change", {bubbles:true})); }
-      if(tzEl && (item.tz || item.timezone)){ tzEl.value = item.tz || item.timezone; tzEl.dispatchEvent(new Event("change", {bubbles:true})); }
-      placeInput.dispatchEvent(new Event("change", {bubbles:true}));
-      closeDrop();
-    }
-
-    function renderDrop(list){
-      items = list || [];
-      activeIdx = -1;
-      if(!items.length){ closeDrop(); return; }
-      drop.innerHTML = "";
-      items.forEach(function(item, idx){
-        var row = document.createElement("div");
-        row.className = "dp-gmaps-item";
-        var fullName = item.name || item.label || "";
-        var title = item.title || fullName.split(",")[0];
-        var sub = item.subtitle || fullName.split(",").slice(1).join(",").trim();
-        row.innerHTML =
-          '<span class="dp-gmaps-pin">\uD83D\uDCCD</span>' +
-          '<div><div class="dp-gmaps-main"></div>' +
-          (sub ? '<div class="dp-gmaps-sub"></div>' : '') +
-          '</div>';
-        row.querySelector(".dp-gmaps-main").textContent = title;
-        if(sub) row.querySelector(".dp-gmaps-sub").textContent = sub;
-        row.addEventListener("mousedown", function(e){
-          e.preventDefault();
-          selectPlace(item);
-        });
-        drop.appendChild(row);
-      });
-      drop.style.display = "block";
-    }
-
-    placeInput.addEventListener("input", function(){
-      var q = (placeInput.value || "").trim();
-      clearTimeout(timer);
-      if(q.length < 2){ closeDrop(); return; }
-      timer = setTimeout(function(){
-        fetch("/api/places?q=" + encodeURIComponent(q))
-          .then(function(r){ return r.json(); })
-          .then(function(d){
-            var list = Array.isArray(d) ? d : (d.places || d.results || []);
-            renderDrop(list);
-          })
-          .catch(function(){});
-      }, 220);
-    });
-
-    placeInput.addEventListener("keydown", function(e){
-      if(drop.style.display !== "block" || !items.length) return;
-      var rows = drop.querySelectorAll(".dp-gmaps-item");
-      if(e.key === "ArrowDown"){
-        e.preventDefault();
-        activeIdx = (activeIdx + 1) % rows.length;
-      } else if(e.key === "ArrowUp"){
-        e.preventDefault();
-        activeIdx = (activeIdx - 1 + rows.length) % rows.length;
-      } else if(e.key === "Enter" && activeIdx >= 0){
-        e.preventDefault();
-        selectPlace(items[activeIdx]);
-        return;
-      } else if(e.key === "Escape"){
-        closeDrop();
-        return;
-      } else {
-        return;
-      }
-      rows.forEach(function(r, i){ r.classList.toggle("active", i === activeIdx); });
-    });
-
-    document.addEventListener("click", function(e){
-      if(e.target !== placeInput && !drop.contains(e.target)) closeDrop();
-    });
-  }
-
   window.addEventListener("load", function(){
-    initGoogleStylePlaceSearch();
+
     applyTextFixes();
     setTimeout(applyTextFixes, 500);
     setTimeout(applyTextFixes, 1400);
@@ -6580,7 +6498,7 @@ header h1 {
     if(/^(Divine Planet|HH|MM|AM|PM|IST|UTC)$/i.test(text)) return true;
     if(/@/.test(text)) return true;
     if(el && el.closest(".notranslate,#profileSel,#p-profiles,[data-no-tr],#dp-kp-book"))return true;
-    if(el && el.closest("#lang, header h1, #dp-astro-badge, #dp-gmaps-drop, script, style, code, pre, textarea")) return true;
+    if(el && el.closest("#lang, header h1, #dp-astro-badge, #dp-gmaps-drop, .dp-localities, script, style, code, pre, textarea")) return true;
     return false;
   }
 
@@ -7306,41 +7224,7 @@ html body #tabs button[data-dp]::after { font-size: 14px !important; font-weight
 </script>
 <!--NO-PROFILE-TR-END-->
 
-<!--SINGLE-PLACE-AC-START-->
-<style>
-/* Clean unified luxury styling for the single Place dropdown */
-#place-dd, .place-dd, .ac-list {
-  background: rgba(11, 15, 36, 0.96) !important;
-  border: 1px solid rgba(245, 194, 91, 0.42) !important;
-  border-radius: 12px !important;
-  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55) !important;
-  backdrop-filter: blur(10px) !important;
-  z-index: 9999 !important;
-}
-</style>
-<script>
-(function(){
-  function hideDuplicatePinDropdown(){
-    document.querySelectorAll("div, ul").forEach(function(el){
-      if (el.children.length === 0) return;
-      // Detect the secondary local dropdown whose items start with the 📍 emoji
-      var firstTxt = (el.firstElementChild && el.firstElementChild.textContent || "").trim();
-      if (firstTxt.indexOf("📍") === 0 && !el.closest("#tabs") && !el.closest("main")) {
-        el.style.display = "none";
-      }
-    });
-  }
 
-  hideDuplicatePinDropdown();
-  new MutationObserver(hideDuplicatePinDropdown).observe(document.body, {
-    childList: true,
-    subtree: true,
-    attributes: true,
-    attributeFilter: ["style", "class"]
-  });
-})();
-</script>
-<!--SINGLE-PLACE-AC-END-->
 
 <!--REMOVE-DIAGRAM-START-->
 <style>
