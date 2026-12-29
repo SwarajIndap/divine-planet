@@ -109,6 +109,11 @@ def personal_api():
     return _api(lambda: report(request.get_json()))
 
 
+@app.post("/api/positions")
+def positions_api():
+    return _api(lambda: {"chart": engine.calculate_chart(request.get_json())})
+
+
 @app.post("/api/chart")
 def chart_api():
     return _api(lambda: service.full_chart(request.get_json()))

@@ -6,81 +6,13 @@
 <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<script>
-(function(){
-  try{
-    var changed=false, tasks=[];
-    if("serviceWorker" in navigator){
-      tasks.push(navigator.serviceWorker.getRegistrations().then(function(rs){
-        rs.forEach(function(r){ r.unregister(); changed=true; });
-      }));
-    }
-    if(window.caches){
-      tasks.push(caches.keys().then(function(ks){
-        ks.forEach(function(k){ caches.delete(k); changed=true; });
-      }));
-    }
-    Promise.all(tasks).then(function(){
-      if(changed && !sessionStorage.getItem("dp_nc")){
-        sessionStorage.setItem("dp_nc","1"); location.reload();
-      }
-    });
-  }catch(e){}
-})();
-</script>
+
 <!--NOCACHE-END-->
 <!--PERF-HEAD-START-->
-<script>
-/* Smoothness: cap background animation at ~30fps and limit canvas pixel density (runs before the animations start) */
-(function(){
-  try{
-    var real=window.devicePixelRatio||1, cap=Math.min(real,1.5);
-    if(cap<real) Object.defineProperty(window,"devicePixelRatio",{get:function(){return cap;},configurable:true});
-  }catch(e){}
-  try{
-    var raf=window.requestAnimationFrame.bind(window), caf=window.cancelAnimationFrame.bind(window);
-    var seen=new WeakMap(), live={}, n=0;
-    window.requestAnimationFrame=function(cb){
-      var id=1000000000+(++n);
-      function run(t){
-        var l=seen.get(cb);
-        if(l!==undefined && t-l<24){ live[id]=raf(run); return; }
-        delete live[id]; seen.set(cb,t); cb(t);
-      }
-      live[id]=raf(run);
-      return id;
-    };
-    window.cancelAnimationFrame=function(id){
-      if(live[id]!==undefined){ caf(live[id]); delete live[id]; } else { caf(id); }
-    };
-  }catch(e){}
-})();
-</script>
+
 <!--PERF-HEAD-END-->
 
-<script>/* HQ-WELCOME-FIX: welcome bar always shows the plain text, no emoji, no time greeting */
-(function(){
-  var TARGET = "Namaste! Welcome to Divine Planet.";
-  var RX = /^(?:[\u{1F300}-\u{1FAFF}\u2600-\u27BF\uFE0F\s]*)Namaste!?\s*(?:,?\s*(?:good\s+(?:morning|afternoon|evening|night)),?\s*(?:and\s+)?)?welcome\s+to\s+Divine\s+Planet\.?\s*$/iu;
-  var busy = false;
-  function fix(){
-    if (busy) return; busy = true;
-    try{
-      var els = document.querySelectorAll("h1,h2,h3,h4,h5,p,div,span,strong,b");
-      for (var i = 0; i < els.length; i++){
-        var el = els[i];
-        if (el.children.length > 3) continue;
-        var t = (el.textContent || "").replace(/\s+/g, " ").trim();
-        if (t.length > 140 || t.length < 20) continue;
-        if (t !== TARGET && RX.test(t)) el.textContent = TARGET;
-      }
-    } finally { busy = false; }
-  }
-  fix();
-  new MutationObserver(fix).observe(document.documentElement, {childList:true, subtree:true, characterData:true});
-  document.addEventListener("DOMContentLoaded", fix); addEventListener("load", fix);
-})();
-</script>
+
 
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -333,7 +265,7 @@ html.dp-ready body {
 <script>
 (function(){
   var root = document.documentElement;
-  root.classList.add("dp-booting");
+  
   var revealed = false;
 
   var navCtx = null;
@@ -687,35 +619,7 @@ aside.dp-drawer {
     transition: opacity 0.32s ease;
   }
 </style>
-<script>
-(function(){
-  var lang = "en";
-  try { lang = (localStorage.getItem("lang") || "en").toLowerCase(); } catch(e){}
-  if (lang !== "hi" && lang !== "mr") return;
 
-  var root = document.documentElement;
-  root.classList.add("dp-tr-wait");
-
-  var done = false;
-  function reveal(){
-    if (done) return;
-    done = true;
-    root.classList.remove("dp-tr-wait");
-  }
-
-  // Wait until Google Translate adds translated-ltr/rtl or finishes initial pass
-  var obs = new MutationObserver(function(){
-    if (root.classList.contains("translated-ltr") || root.classList.contains("translated-rtl")) {
-      setTimeout(reveal, 180);
-      obs.disconnect();
-    }
-  });
-  obs.observe(root, { attributes: true, attributeFilter: ["class"] });
-
-  // Safety fallback so the page always reveals even on slow mobile networks
-  setTimeout(reveal, 1800);
-})();
-</script>
 <!--TR-VEIL-END-->
 
 <!--VARGA-SCROLL-POLISH-START-->
@@ -819,7 +723,96 @@ body {
 }
 </style>
 <!--PREDICT-SCROLL-FIX-END-->
-</head>
+<style>@media screen{
+html:root{--surface:#101d32;--ink:#f6f2e9;--mut:#b6c4d9;--gold:#f3d29a;--edge:#314259;--deep:#091426;--glint:#ddad63;background:#081326!important}
+html:root[data-theme=light]{--surface:#fffdfa;--ink:#18263a;--mut:#44546e;--gold:#885624;--edge:#d9d5ca;--deep:#f5f2ed;--glint:#ae743f;background:#f3f1ea!important}
+html body{background:radial-gradient(ellipse at 70% 15%,#41699426,transparent 57%),var(--deep)!important;color:var(--ink)!important;font:15px/1.48 "Segoe UI",Arial,sans-serif!important;opacity:1!important;transition:none!important}
+html{scrollbar-gutter:stable;scroll-behavior:auto!important}
+#dp-shell{max-width:1340px!important;padding:0 clamp(14px,3.8vw,55px) 54px!important}
+#dp-shell header{background:none!important;padding:18px 0!important;margin:0!important;gap:14px!important;flex-wrap:wrap!important;border-bottom:1px solid var(--edge)!important}
+#dp-shell header h1,#dp-shell aside h2,#dp-shell .panel h2{font:normal 32px/1.18 Georgia,serif!important;letter-spacing:-.5px!important;background:none!important;color:var(--gold)!important;-webkit-text-fill-color:var(--gold)!important;text-shadow:none!important}
+#dp-shell .logo{background:#ac7630!important;border:1px solid #edc981!important;box-shadow:none!important}
+#dp-shell .layout{grid-template-columns:minmax(310px,29%) minmax(0,1fr)!important;gap:22px!important}
+#dp-shell :is(aside.card,main>.panel,#tabs),#dp-shell :is(aside.card,main>.panel,#tabs):hover{
+background:var(--surface)!important;border:1px solid var(--edge)!important;border-radius:18px!important;box-shadow:0 8px 24px #03071012!important;backdrop-filter:none!important;transform:none!important;color:var(--ink)!important}
+#dp-shell :is(header,aside,.panel,#tabs,.brand,.logo,h1,h2,button,select,input,.card,.tools),#dp-shell :is(button,.card,.logo)::before,#dp-shell :is(button,.card,.logo)::after{animation:none!important;transition:none!important;text-shadow:none!important;backdrop-filter:none!important}
+#dp-shell :is(button,select,input):hover{transform:none!important;filter:none!important}
+#dp-shell aside.card{padding:21px!important;position:static!important}
+#dp-shell aside h2{font-size:27px!important;margin:0 0 17px!important}
+#dp-shell aside .field{margin:0 0 12px!important;min-width:0!important}
+#dp-shell aside label{font:500 13px/1.45 "Segoe UI",Arial,sans-serif!important;color:var(--mut)!important;margin-bottom:5px!important}
+#dp-shell aside .row2:has(#b-date){display:block!important}
+#dp-shell aside .birth-time-controls{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important}
+#dp-shell aside :is(input,select),#dp-shell header :is(button,select),#dp-shell #save{
+min-width:0!important;height:41px!important;box-sizing:border-box!important;padding:0 11px!important;box-shadow:none!important;border-radius:9px!important;background:var(--deep)!important;border:1px solid var(--edge)!important;color:var(--ink)!important;font:14px "Segoe UI",Arial,sans-serif!important}
+#dp-shell aside :is(input,select){width:100%!important}
+#dp-shell :is(input,select,button):focus-visible{outline:2px solid var(--glint)!important;outline-offset:2px}
+#dp-shell #tabs{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;padding:9px!important;gap:5px!important;margin:0 0 16px!important}
+#dp-shell #tabs button,#dp-shell #dp-actions :is(button,a.dp-shop-btn){
+position:static!important;inset:auto!important;transform:none!important;box-shadow:none!important;background:transparent!important;border:1px solid transparent!important;border-radius:9px!important;color:var(--mut)!important;-webkit-text-fill-color:currentColor!important;letter-spacing:0!important;font:500 14px/1.25 "Segoe UI",Arial,sans-serif!important;padding:7px 5px!important;min-height:40px!important;white-space:normal!important;width:auto!important;min-width:0!important;text-transform:none!important;text-align:center!important;justify-content:center!important}
+#dp-shell #tabs button:hover,#dp-shell #dp-actions :is(button,a):hover{background:#8495ad22!important;color:var(--ink)!important}
+#dp-shell #tabs button.on,#dp-shell #go{background:linear-gradient(110deg,#fae1ac,#deb16d)!important;color:#231d16!important;-webkit-text-fill-color:#231d16!important;font-weight:650!important;box-shadow:none!important;border-color:transparent!important}
+#dp-shell #dp-actions{display:flex;align-items:center;gap:12px;min-height:64px;flex-wrap:wrap;padding:9px 0}
+#dp-shell #dp-actions #dp-astro-wrap{order:-1;margin:0 auto 0 0!important;width:auto!important;justify-content:start!important}
+#dp-shell #dp-actions :is(#dp-astro-badge,#dp-printbar){background:none!important;box-shadow:none!important;border:none!important;padding:0!important;margin:0!important;color:var(--mut)!important;backdrop-filter:none!important}
+#dp-shell #dp-actions :is(button,a.dp-shop-btn){display:inline-flex!important;align-items:center!important;padding:7px 13px!important;min-height:34px!important;color:var(--gold)!important;border-color:var(--edge)!important;text-decoration:none!important}
+#dp-shell #dp-actions #dp-astro-dot{animation:none!important}
+#dp-shell #p-kundli:has(.dp-sky){background:radial-gradient(ellipse at 50% 44%,#26436a99,transparent 67%),var(--surface)!important;padding:46px 12px!important}
+#dp-shell .dp-sky{height:clamp(210px,32vh,325px);background:center/contain no-repeat url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%22-170%20-170%20340%20340%22%20fill%3D%22none%22%20stroke%3D%22%23e9c58a%22%3E%3Ccircle%20r%3D%22160%22%20stroke-width%3D%220.5%22/%3E%3Ccircle%20r%3D%22149%22%20stroke-width%3D%221%22/%3E%3Ccircle%20r%3D%22119%22%20stroke-width%3D%220.65%22/%3E%3Ccircle%20r%3D%22114%22%20stroke-width%3D%220.4%22/%3E%3Ccircle%20r%3D%2280%22%20stroke-width%3D%220.5%22/%3E%3Ccircle%20r%3D%2249%22%20stroke-width%3D%220.6%22/%3E%3Ccircle%20r%3D%2243%22%20stroke-width%3D%221%22/%3E%3Cpath%20transform%3D%22rotate%280%29%22%20stroke-width%3D%22.8%22%20d%3D%22M0%20-149v-9%22/%3E%3Cpath%20transform%3D%22rotate%283%29%22%20stroke-width%3D%22.8%22%20d%3D%22M0%20-149v-4%22/%3E%3Cpath%20transform%3D%22rotate%286%29%22%20stroke-width%3D%22.8%22%20d%3D%22M0%20-149v-4%22/%3E%3Cpath%20transform%3D%22rotate%289%29%22%20stroke-width%3D%22.8%22%20d%3D%22M0%20-149v-4%22/%3E%3Cpath%20transform%3D%22rotate%2812%29%22%20stroke-width%3D%22.8%22%20d%3D%22M0%20-149v-4%22/%3E%3Cpath%20transform%3D%22rotate%2815%29%22%20stroke-width%3D%22.8%22%20d%3D%22M0%20-149v-9%22/%3E%3Cpath%20transform%3D%22rotate%2818%29%22%20stroke-width%3D%22.8%22%20d%3D%22M0%20-149v-4%22/%3E%3Cpath%20transform%3D%22rotate%2821%29%22%20stroke-width%3D%22.8%22%20d%3D%22M0%20-149v-4%22/%3E%3Cpath%20transform%3D%22rotate%2824%29%22%20stroke-width%3D%22.8%22%20d%3D%22M0%20-149v-4%22/%3E%3Cpath%20transform%3D%22rotate%2827%29%22%20stroke-width%3D%22.8%22%20d%3D%22M0%20-149v-4%22/%3E%3Cpath%20transform%3D%22rotate%2830%29%22%20stroke-width%3D%22.8%22%20d%3D%22M0%20-149v-9%22/%3E%3Cpath%20transform%3D%22rotate%2833%29%22%20stroke-width%3D%22.8%22%20d%3D%22M0%20-149v-4%22/%3E%3Cpath%20transform%3D%22rotate%2836%29%22%20stroke-width%3D%22.8%22%20d%3D%22M0%20-149v-4%22/%3E%3Cpath%20transform%3D%22rotate%2839%29%22%20stroke-width%3D%22.8%22%20d%3D%22M0%20-149v-4%22/%3E%3Cpath%20transform%3D%22rotate%2842%29%22%20stroke-width%3D%22.8%22%20d%3D%22M0%20-149v-4%22/%3E%3Cpath%20transform%3D%22rotate%2845%29%22%20stroke-width%3D%22.8%22%20d%3D%22M0%20-149v-9%22/%3E%3Cpath%20transform%3D%22rotate%2848%29%22%20stroke-width%3D%22.8%22%20d%3D%22M0%20-149v-4%22/%3E%3Cpath%20transform%3D%22rotate%2851%29%22%20stroke-width%3D%22.8%22%20d%3D%22M0%20-149v-4%22/%3E%3Cpath%20transform%3D%22rotate%2854%29%22%20stroke-width%3D%22.8%22%20d%3D%22M0%20-149v-4%22/%3E%3Cpath%20transform%3D%22rotate%2857%29%22%20stroke-width%3D%22.8%22%20d%3D%22M0%20-149v-4%22/%3E%3Cpath%20transform%3D%22rotate%2860%29%22%20stroke-width%3D%22.8%22%20d%3D%22M0%20-149v-9%22/%3E%3Cpath%20transform%3D%22rotate%2863%29%22%20stroke-width%3D%22.8%22%20d%3D%22M0%20-149v-4%22/%3E%3Cpath%20transform%3D%22rotate%2866%29%22%20stroke-width%3D%22.8%22%20d%3D%22M0%20-149v-4%22/%3E%3Cpath%20transform%3D%22rotate%2869%29%22%20stroke-width%3D%22.8%22%20d%3D%22M0%20-149v-4%22/%3E%3Cpath%20transform%3D%22rotate%2872%29%22%20stroke-width%3D%22.8%22%20d%3D%22M0%20-149v-4%22/%3E%3Cpath%20transform%3D%22rotate%2875%29%22%20stroke-width%3D%22.8%22%20d%3D%22M0%20-149v-9%22/%3E%3Cpath%20transform%3D%22rotate%2878%29%22%20stroke-width%3D%22.8%22%20d%3D%22M0%20-149v-4%22/%3E%3Cpath%20transform%3D%22rotate%2881%29%22%20stroke-width%3D%22.8%22%20d%3D%22M0%20-149v-4%22/%3E%3Cpath%20transform%3D%22rotate%2884%29%22%20stroke-width%3D%22.8%22%20d%3D%22M0%20-149v-4%22/%3E%3Cpath%20transform%3D%22rotate%2887%29%22%20stroke-width%3D%22.8%22%20d%3D%22M0%20-149v-4%22/%3E%3Cpath%20transform%3D%22rotate%2890%29%22%20stroke-width%3D%22.8%22%20d%3D%22M0%20-149v-9%22/%3E%3Cpath%20transform%3D%22rotate%2893%29%22%20stroke-width%3D%22.8%22%20d%3D%22M0%20-149v-4%22/%3E%3Cpath%20transform%3D%22rotate%2896%29%22%20stroke-width%3D%22.8%22%20d%3D%22M0%20-149v-4%22/%3E%3Cpath%20transform%3D%22rotate%2899%29%22%20stroke-width%3D%22.8%22%20d%3D%22M0%20-149v-4%22/%3E%3Cpath%20transform%3D%22rotate%28102%29%22%20stroke-width%3D%22.8%22%20d%3D%22M0%20-149v-4%22/%3E%3Cpath%20transform%3D%22rotate%28105%29%22%20stroke-width%3D%22.8%22%20d%3D%22M0%20-149v-9%22/%3E%3Cpath%20transform%3D%22rotate%28108%29%22%20stroke-width%3D%22.8%22%20d%3D%22M0%20-149v-4%22/%3E%3Cpath%20transform%3D%22rotate%28111%29%22%20stroke-width%3D%22.8%22%20d%3D%22M0%20-149v-4%22/%3E%3Cpath%20transform%3D%22rotate%28114%29%22%20stroke-width%3D%22.8%22%20d%3D%22M0%20-149v-4%22/%3E%3Cpath%20transform%3D%22rotate%28117%29%22%20stroke-width%3D%22.8%22%20d%3D%22M0%20-149v-4%22/%3E%3Cpath%20transform%3D%22rotate%28120%29%22%20stroke-width%3D%22.8%22%20d%3D%22M0%20-149v-9%22/%3E%3Cpath%20transform%3D%22rotate%28123%29%22%20stroke-width%3D%22.8%22%20d%3D%22M0%20-149v-4%22/%3E%3Cpath%20transform%3D%22rotate%28126%29%22%20stroke-width%3D%22.8%22%20d%3D%22M0%20-149v-4%22/%3E%3Cpath%20transform%3D%22rotate%28129%29%22%20stroke-width%3D%22.8%22%20d%3D%22M0%20-149v-4%22/%3E%3Cpath%20transform%3D%22rotate%28132%29%22%20stroke-width%3D%22.8%22%20d%3D%22M0%20-149v-4%22/%3E%3Cpath%20transform%3D%22rotate%28135%29%22%20stroke-width%3D%22.8%22%20d%3D%22M0%20-149v-9%22/%3E%3Cpath%20transform%3D%22rotate%28138%29%22%20stroke-width%3D%22.8%22%20d%3D%22M0%20-149v-4%22/%3E%3Cpath%20transform%3D%22rotate%28141%29%22%20stroke-width%3D%22.8%22%20d%3D%22M0%20-149v-4%22/%3E%3Cpath%20transform%3D%22rotate%28144%29%22%20stroke-width%3D%22.8%22%20d%3D%22M0%20-149v-4%22/%3E%3Cpath%20transform%3D%22rotate%28147%29%22%20stroke-width%3D%22.8%22%20d%3D%22M0%20-149v-4%22/%3E%3Cpath%20transform%3D%22rotate%28150%29%22%20stroke-width%3D%22.8%22%20d%3D%22M0%20-149v-9%22/%3E%3Cpath%20transform%3D%22rotate%28153%29%22%20stroke-width%3D%22.8%22%20d%3D%22M0%20-149v-4%22/%3E%3Cpath%20transform%3D%22rotate%28156%29%22%20stroke-width%3D%22.8%22%20d%3D%22M0%20-149v-4%22/%3E%3Cpath%20transform%3D%22rotate%28159%29%22%20stroke-width%3D%22.8%22%20d%3D%22M0%20-149v-4%22/%3E%3Cpath%20transform%3D%22rotate%28162%29%22%20stroke-width%3D%22.8%22%20d%3D%22M0%20-149v-4%22/%3E%3Cpath%20transform%3D%22rotate%28165%29%22%20stroke-width%3D%22.8%22%20d%3D%22M0%20-149v-9%22/%3E%3Cpath%20transform%3D%22rotate%28168%29%22%20stroke-width%3D%22.8%22%20d%3D%22M0%20-149v-4%22/%3E%3Cpath%20transform%3D%22rotate%28171%29%22%20stroke-width%3D%22.8%22%20d%3D%22M0%20-149v-4%22/%3E%3Cpath%20transform%3D%22rotate%28174%29%22%20stroke-width%3D%22.8%22%20d%3D%22M0%20-149v-4%22/%3E%3Cpath%20transform%3D%22rotate%28177%29%22%20stroke-width%3D%22.8%22%20d%3D%22M0%20-149v-4%22/%3E%3Cpath%20transform%3D%22rotate%28180%29%22%20stroke-width%3D%22.8%22%20d%3D%22M0%20-149v-9%22/%3E%3Cpath%20transform%3D%22rotate%28183%29%22%20stroke-width%3D%22.8%22%20d%3D%22M0%20-149v-4%22/%3E%3Cpath%20transform%3D%22rotate%28186%29%22%20stroke-width%3D%22.8%22%20d%3D%22M0%20-149v-4%22/%3E%3Cpath%20transform%3D%22rotate%28189%29%22%20stroke-width%3D%22.8%22%20d%3D%22M0%20-149v-4%22/%3E%3Cpath%20transform%3D%22rotate%28192%29%22%20stroke-width%3D%22.8%22%20d%3D%22M0%20-149v-4%22/%3E%3Cpath%20transform%3D%22rotate%28195%29%22%20stroke-width%3D%22.8%22%20d%3D%22M0%20-149v-9%22/%3E%3Cpath%20transform%3D%22rotate%28198%29%22%20stroke-width%3D%22.8%22%20d%3D%22M0%20-149v-4%22/%3E%3Cpath%20transform%3D%22rotate%28201%29%22%20stroke-width%3D%22.8%22%20d%3D%22M0%20-149v-4%22/%3E%3Cpath%20transform%3D%22rotate%28204%29%22%20stroke-width%3D%22.8%22%20d%3D%22M0%20-149v-4%22/%3E%3Cpath%20transform%3D%22rotate%28207%29%22%20stroke-width%3D%22.8%22%20d%3D%22M0%20-149v-4%22/%3E%3Cpath%20transform%3D%22rotate%28210%29%22%20stroke-width%3D%22.8%22%20d%3D%22M0%20-149v-9%22/%3E%3Cpath%20transform%3D%22rotate%28213%29%22%20stroke-width%3D%22.8%22%20d%3D%22M0%20-149v-4%22/%3E%3Cpath%20transform%3D%22rotate%28216%29%22%20stroke-width%3D%22.8%22%20d%3D%22M0%20-149v-4%22/%3E%3Cpath%20transform%3D%22rotate%28219%29%22%20stroke-width%3D%22.8%22%20d%3D%22M0%20-149v-4%22/%3E%3Cpath%20transform%3D%22rotate%28222%29%22%20stroke-width%3D%22.8%22%20d%3D%22M0%20-149v-4%22/%3E%3Cpath%20transform%3D%22rotate%28225%29%22%20stroke-width%3D%22.8%22%20d%3D%22M0%20-149v-9%22/%3E%3Cpath%20transform%3D%22rotate%28228%29%22%20stroke-width%3D%22.8%22%20d%3D%22M0%20-149v-4%22/%3E%3Cpath%20transform%3D%22rotate%28231%29%22%20stroke-width%3D%22.8%22%20d%3D%22M0%20-149v-4%22/%3E%3Cpath%20transform%3D%22rotate%28234%29%22%20stroke-width%3D%22.8%22%20d%3D%22M0%20-149v-4%22/%3E%3Cpath%20transform%3D%22rotate%28237%29%22%20stroke-width%3D%22.8%22%20d%3D%22M0%20-149v-4%22/%3E%3Cpath%20transform%3D%22rotate%28240%29%22%20stroke-width%3D%22.8%22%20d%3D%22M0%20-149v-9%22/%3E%3Cpath%20transform%3D%22rotate%28243%29%22%20stroke-width%3D%22.8%22%20d%3D%22M0%20-149v-4%22/%3E%3Cpath%20transform%3D%22rotate%28246%29%22%20stroke-width%3D%22.8%22%20d%3D%22M0%20-149v-4%22/%3E%3Cpath%20transform%3D%22rotate%28249%29%22%20stroke-width%3D%22.8%22%20d%3D%22M0%20-149v-4%22/%3E%3Cpath%20transform%3D%22rotate%28252%29%22%20stroke-width%3D%22.8%22%20d%3D%22M0%20-149v-4%22/%3E%3Cpath%20transform%3D%22rotate%28255%29%22%20stroke-width%3D%22.8%22%20d%3D%22M0%20-149v-9%22/%3E%3Cpath%20transform%3D%22rotate%28258%29%22%20stroke-width%3D%22.8%22%20d%3D%22M0%20-149v-4%22/%3E%3Cpath%20transform%3D%22rotate%28261%29%22%20stroke-width%3D%22.8%22%20d%3D%22M0%20-149v-4%22/%3E%3Cpath%20transform%3D%22rotate%28264%29%22%20stroke-width%3D%22.8%22%20d%3D%22M0%20-149v-4%22/%3E%3Cpath%20transform%3D%22rotate%28267%29%22%20stroke-width%3D%22.8%22%20d%3D%22M0%20-149v-4%22/%3E%3Cpath%20transform%3D%22rotate%28270%29%22%20stroke-width%3D%22.8%22%20d%3D%22M0%20-149v-9%22/%3E%3Cpath%20transform%3D%22rotate%28273%29%22%20stroke-width%3D%22.8%22%20d%3D%22M0%20-149v-4%22/%3E%3Cpath%20transform%3D%22rotate%28276%29%22%20stroke-width%3D%22.8%22%20d%3D%22M0%20-149v-4%22/%3E%3Cpath%20transform%3D%22rotate%28279%29%22%20stroke-width%3D%22.8%22%20d%3D%22M0%20-149v-4%22/%3E%3Cpath%20transform%3D%22rotate%28282%29%22%20stroke-width%3D%22.8%22%20d%3D%22M0%20-149v-4%22/%3E%3Cpath%20transform%3D%22rotate%28285%29%22%20stroke-width%3D%22.8%22%20d%3D%22M0%20-149v-9%22/%3E%3Cpath%20transform%3D%22rotate%28288%29%22%20stroke-width%3D%22.8%22%20d%3D%22M0%20-149v-4%22/%3E%3Cpath%20transform%3D%22rotate%28291%29%22%20stroke-width%3D%22.8%22%20d%3D%22M0%20-149v-4%22/%3E%3Cpath%20transform%3D%22rotate%28294%29%22%20stroke-width%3D%22.8%22%20d%3D%22M0%20-149v-4%22/%3E%3Cpath%20transform%3D%22rotate%28297%29%22%20stroke-width%3D%22.8%22%20d%3D%22M0%20-149v-4%22/%3E%3Cpath%20transform%3D%22rotate%28300%29%22%20stroke-width%3D%22.8%22%20d%3D%22M0%20-149v-9%22/%3E%3Cpath%20transform%3D%22rotate%28303%29%22%20stroke-width%3D%22.8%22%20d%3D%22M0%20-149v-4%22/%3E%3Cpath%20transform%3D%22rotate%28306%29%22%20stroke-width%3D%22.8%22%20d%3D%22M0%20-149v-4%22/%3E%3Cpath%20transform%3D%22rotate%28309%29%22%20stroke-width%3D%22.8%22%20d%3D%22M0%20-149v-4%22/%3E%3Cpath%20transform%3D%22rotate%28312%29%22%20stroke-width%3D%22.8%22%20d%3D%22M0%20-149v-4%22/%3E%3Cpath%20transform%3D%22rotate%28315%29%22%20stroke-width%3D%22.8%22%20d%3D%22M0%20-149v-9%22/%3E%3Cpath%20transform%3D%22rotate%28318%29%22%20stroke-width%3D%22.8%22%20d%3D%22M0%20-149v-4%22/%3E%3Cpath%20transform%3D%22rotate%28321%29%22%20stroke-width%3D%22.8%22%20d%3D%22M0%20-149v-4%22/%3E%3Cpath%20transform%3D%22rotate%28324%29%22%20stroke-width%3D%22.8%22%20d%3D%22M0%20-149v-4%22/%3E%3Cpath%20transform%3D%22rotate%28327%29%22%20stroke-width%3D%22.8%22%20d%3D%22M0%20-149v-4%22/%3E%3Cpath%20transform%3D%22rotate%28330%29%22%20stroke-width%3D%22.8%22%20d%3D%22M0%20-149v-9%22/%3E%3Cpath%20transform%3D%22rotate%28333%29%22%20stroke-width%3D%22.8%22%20d%3D%22M0%20-149v-4%22/%3E%3Cpath%20transform%3D%22rotate%28336%29%22%20stroke-width%3D%22.8%22%20d%3D%22M0%20-149v-4%22/%3E%3Cpath%20transform%3D%22rotate%28339%29%22%20stroke-width%3D%22.8%22%20d%3D%22M0%20-149v-4%22/%3E%3Cpath%20transform%3D%22rotate%28342%29%22%20stroke-width%3D%22.8%22%20d%3D%22M0%20-149v-4%22/%3E%3Cpath%20transform%3D%22rotate%28345%29%22%20stroke-width%3D%22.8%22%20d%3D%22M0%20-149v-9%22/%3E%3Cpath%20transform%3D%22rotate%28348%29%22%20stroke-width%3D%22.8%22%20d%3D%22M0%20-149v-4%22/%3E%3Cpath%20transform%3D%22rotate%28351%29%22%20stroke-width%3D%22.8%22%20d%3D%22M0%20-149v-4%22/%3E%3Cpath%20transform%3D%22rotate%28354%29%22%20stroke-width%3D%22.8%22%20d%3D%22M0%20-149v-4%22/%3E%3Cpath%20transform%3D%22rotate%28357%29%22%20stroke-width%3D%22.8%22%20d%3D%22M0%20-149v-4%22/%3E%3Cg%20transform%3D%22rotate%280%29%22%3E%3Cpath%20stroke-width%3D%22.65%22%20d%3D%22M0%20-149V-119%20M0%20-113L40%20-69%20-40%20-69Z%20M0%20-113L-40%20-69%200%20-49%2040%20-69Z%22/%3E%3Ccircle%20cy%3D%22-114%22%20r%3D%222.3%22%20fill%3D%22%23ffe5ae%22/%3E%3Ctext%20y%3D%22-126%22%20transform%3D%22rotate%2815%29%22%20stroke%3D%22none%22%20fill%3D%22%23ffd99c%22%20font-size%3D%2214%22%20text-anchor%3D%22middle%22%3EAr%EF%B8%8E%3C/text%3E%3C/g%3E%3Cg%20transform%3D%22rotate%2830%29%22%3E%3Cpath%20stroke-width%3D%22.65%22%20d%3D%22M0%20-149V-119%20M0%20-113L40%20-69%20-40%20-69Z%20M0%20-113L-40%20-69%200%20-49%2040%20-69Z%22/%3E%3Ccircle%20cy%3D%22-114%22%20r%3D%222.3%22%20fill%3D%22%23ffe5ae%22/%3E%3Ctext%20y%3D%22-126%22%20transform%3D%22rotate%2815%29%22%20stroke%3D%22none%22%20fill%3D%22%23ffd99c%22%20font-size%3D%2214%22%20text-anchor%3D%22middle%22%3ETa%EF%B8%8E%3C/text%3E%3C/g%3E%3Cg%20transform%3D%22rotate%2860%29%22%3E%3Cpath%20stroke-width%3D%22.65%22%20d%3D%22M0%20-149V-119%20M0%20-113L40%20-69%20-40%20-69Z%20M0%20-113L-40%20-69%200%20-49%2040%20-69Z%22/%3E%3Ccircle%20cy%3D%22-114%22%20r%3D%222.3%22%20fill%3D%22%23ffe5ae%22/%3E%3Ctext%20y%3D%22-126%22%20transform%3D%22rotate%2815%29%22%20stroke%3D%22none%22%20fill%3D%22%23ffd99c%22%20font-size%3D%2214%22%20text-anchor%3D%22middle%22%3EGe%EF%B8%8E%3C/text%3E%3C/g%3E%3Cg%20transform%3D%22rotate%2890%29%22%3E%3Cpath%20stroke-width%3D%22.65%22%20d%3D%22M0%20-149V-119%20M0%20-113L40%20-69%20-40%20-69Z%20M0%20-113L-40%20-69%200%20-49%2040%20-69Z%22/%3E%3Ccircle%20cy%3D%22-114%22%20r%3D%222.3%22%20fill%3D%22%23ffe5ae%22/%3E%3Ctext%20y%3D%22-126%22%20transform%3D%22rotate%2815%29%22%20stroke%3D%22none%22%20fill%3D%22%23ffd99c%22%20font-size%3D%2214%22%20text-anchor%3D%22middle%22%3ECn%EF%B8%8E%3C/text%3E%3C/g%3E%3Cg%20transform%3D%22rotate%28120%29%22%3E%3Cpath%20stroke-width%3D%22.65%22%20d%3D%22M0%20-149V-119%20M0%20-113L40%20-69%20-40%20-69Z%20M0%20-113L-40%20-69%200%20-49%2040%20-69Z%22/%3E%3Ccircle%20cy%3D%22-114%22%20r%3D%222.3%22%20fill%3D%22%23ffe5ae%22/%3E%3Ctext%20y%3D%22-126%22%20transform%3D%22rotate%2815%29%22%20stroke%3D%22none%22%20fill%3D%22%23ffd99c%22%20font-size%3D%2214%22%20text-anchor%3D%22middle%22%3ELe%EF%B8%8E%3C/text%3E%3C/g%3E%3Cg%20transform%3D%22rotate%28150%29%22%3E%3Cpath%20stroke-width%3D%22.65%22%20d%3D%22M0%20-149V-119%20M0%20-113L40%20-69%20-40%20-69Z%20M0%20-113L-40%20-69%200%20-49%2040%20-69Z%22/%3E%3Ccircle%20cy%3D%22-114%22%20r%3D%222.3%22%20fill%3D%22%23ffe5ae%22/%3E%3Ctext%20y%3D%22-126%22%20transform%3D%22rotate%2815%29%22%20stroke%3D%22none%22%20fill%3D%22%23ffd99c%22%20font-size%3D%2214%22%20text-anchor%3D%22middle%22%3EVi%EF%B8%8E%3C/text%3E%3C/g%3E%3Cg%20transform%3D%22rotate%28180%29%22%3E%3Cpath%20stroke-width%3D%22.65%22%20d%3D%22M0%20-149V-119%20M0%20-113L40%20-69%20-40%20-69Z%20M0%20-113L-40%20-69%200%20-49%2040%20-69Z%22/%3E%3Ccircle%20cy%3D%22-114%22%20r%3D%222.3%22%20fill%3D%22%23ffe5ae%22/%3E%3Ctext%20y%3D%22-126%22%20transform%3D%22rotate%2815%29%22%20stroke%3D%22none%22%20fill%3D%22%23ffd99c%22%20font-size%3D%2214%22%20text-anchor%3D%22middle%22%3ELi%EF%B8%8E%3C/text%3E%3C/g%3E%3Cg%20transform%3D%22rotate%28210%29%22%3E%3Cpath%20stroke-width%3D%22.65%22%20d%3D%22M0%20-149V-119%20M0%20-113L40%20-69%20-40%20-69Z%20M0%20-113L-40%20-69%200%20-49%2040%20-69Z%22/%3E%3Ccircle%20cy%3D%22-114%22%20r%3D%222.3%22%20fill%3D%22%23ffe5ae%22/%3E%3Ctext%20y%3D%22-126%22%20transform%3D%22rotate%2815%29%22%20stroke%3D%22none%22%20fill%3D%22%23ffd99c%22%20font-size%3D%2214%22%20text-anchor%3D%22middle%22%3ESc%EF%B8%8E%3C/text%3E%3C/g%3E%3Cg%20transform%3D%22rotate%28240%29%22%3E%3Cpath%20stroke-width%3D%22.65%22%20d%3D%22M0%20-149V-119%20M0%20-113L40%20-69%20-40%20-69Z%20M0%20-113L-40%20-69%200%20-49%2040%20-69Z%22/%3E%3Ccircle%20cy%3D%22-114%22%20r%3D%222.3%22%20fill%3D%22%23ffe5ae%22/%3E%3Ctext%20y%3D%22-126%22%20transform%3D%22rotate%2815%29%22%20stroke%3D%22none%22%20fill%3D%22%23ffd99c%22%20font-size%3D%2214%22%20text-anchor%3D%22middle%22%3ESg%EF%B8%8E%3C/text%3E%3C/g%3E%3Cg%20transform%3D%22rotate%28270%29%22%3E%3Cpath%20stroke-width%3D%22.65%22%20d%3D%22M0%20-149V-119%20M0%20-113L40%20-69%20-40%20-69Z%20M0%20-113L-40%20-69%200%20-49%2040%20-69Z%22/%3E%3Ccircle%20cy%3D%22-114%22%20r%3D%222.3%22%20fill%3D%22%23ffe5ae%22/%3E%3Ctext%20y%3D%22-126%22%20transform%3D%22rotate%2815%29%22%20stroke%3D%22none%22%20fill%3D%22%23ffd99c%22%20font-size%3D%2214%22%20text-anchor%3D%22middle%22%3ECp%EF%B8%8E%3C/text%3E%3C/g%3E%3Cg%20transform%3D%22rotate%28300%29%22%3E%3Cpath%20stroke-width%3D%22.65%22%20d%3D%22M0%20-149V-119%20M0%20-113L40%20-69%20-40%20-69Z%20M0%20-113L-40%20-69%200%20-49%2040%20-69Z%22/%3E%3Ccircle%20cy%3D%22-114%22%20r%3D%222.3%22%20fill%3D%22%23ffe5ae%22/%3E%3Ctext%20y%3D%22-126%22%20transform%3D%22rotate%2815%29%22%20stroke%3D%22none%22%20fill%3D%22%23ffd99c%22%20font-size%3D%2214%22%20text-anchor%3D%22middle%22%3EAq%EF%B8%8E%3C/text%3E%3C/g%3E%3Cg%20transform%3D%22rotate%28330%29%22%3E%3Cpath%20stroke-width%3D%22.65%22%20d%3D%22M0%20-149V-119%20M0%20-113L40%20-69%20-40%20-69Z%20M0%20-113L-40%20-69%200%20-49%2040%20-69Z%22/%3E%3Ccircle%20cy%3D%22-114%22%20r%3D%222.3%22%20fill%3D%22%23ffe5ae%22/%3E%3Ctext%20y%3D%22-126%22%20transform%3D%22rotate%2815%29%22%20stroke%3D%22none%22%20fill%3D%22%23ffd99c%22%20font-size%3D%2214%22%20text-anchor%3D%22middle%22%3EPi%EF%B8%8E%3C/text%3E%3C/g%3E%3Cpath%20fill%3D%22%23f7d397%22%20stroke%3D%22none%22%20d%3D%22M10%20-30A32%2032%200%201%200%2030%2014A31%2031%200%200%201%2010%20-30Z%20M17%20-17Q18%20-7%2027%20-6Q18%20-5%2017%205Q16%20-5%207%20-6Q16%20-7%2017%20-17Z%22/%3E%3C/svg%3E");margin:0 auto 25px}
+html[data-theme=light] .dp-sky{filter:brightness(.55)}
+#dp-shell #p-kundli .empty{padding:5px!important;color:var(--mut)!important}
+#dp-shell .dp-sky:after{content:""}
+#dp-shell #p-kundli .dp-sky+.empty:before{content:"Your birth chart";display:block;color:var(--gold);font:normal 30px/1.35 Georgia,serif;margin-bottom:7px}
+html[lang=mr] #dp-shell #p-kundli .dp-sky+.empty:before{content:"तुमची जन्मकुंडली"}
+html[lang=hi] #dp-shell #p-kundli .dp-sky+.empty:before{content:"आपकी जन्म कुंडली"}
+#dp-shell .muted{color:var(--mut)!important}
+#dp-shell main{min-width:0}
+#dp-shell #dp-printbar:has(button){width:auto!important}
+#dp-shell #dp-ticket{box-shadow:none!important;border-color:var(--edge)!important}
+#dp-shell #dp-actions #sx-fab::before,#dp-shell #dp-actions #sx-fab::after{display:none!important}
+#px-load,#px-glow,#px-prog{display:none!important}
+@media(max-width:1050px){#dp-shell #tabs{grid-template-columns:repeat(4,minmax(0,1fr))!important}}
+@media(max-width:860px){#dp-shell .layout{grid-template-columns:minmax(0,1fr)!important;gap:14px!important}#dp-shell #tabs{grid-template-columns:repeat(3,minmax(0,1fr))!important}#dp-shell header h1{font-size:25px!important}#dp-shell header{gap:10px!important;padding:13px 0!important}#dp-shell header .tools{flex-wrap:wrap!important;gap:7px!important}#dp-shell #dp-actions{gap:6px;justify-content:space-between}#dp-shell #dp-actions :is(button,a.dp-shop-btn){font-size:12px!important;padding:7px 9px!important}#dp-shell aside.card{padding:16px!important}}
+}
+@media screen{
+#dp-shell #tabs button::after,#dp-shell #tabs button::before{display:none!important;content:none!important}
+#dp-shell #tabs button{height:auto!important;line-height:1.35!important;min-height:44px!important;overflow-wrap:anywhere!important}
+#dp-shell #dp-actions #sx-fab{height:35px!important;min-width:70px!important}
+#dp-shell #dp-actions #dp-printbar{order:2}
+#dp-shell #dp-actions{min-height:62px!important}
+#dp-shell #dp-actions #dp-printbar{flex:0 0 auto!important;min-width:0!important}
+#dp-shell #dp-actions #dp-printbar button{height:35px!important}
+#dp-shell #p-kundli:has(.dp-sky){height:auto!important;max-height:none!important}
+#dp-shell #b-sug{max-height:240px!important;overflow:auto!important}
+#dp-shell #theme{min-width:40px!important}
+#dp-shell header{min-height:84px}
+#dp-shell .panel.on *:not(.spinner){animation:none!important}
+#dp-shell .layout,#dp-shell .layout>*{animation:none!important;transition:none!important}
+#sx-menu{top:134px!important;bottom:auto!important;right:4vw!important;max-height:65vh;overflow-y:auto}
+#sx-menu:not(.open){visibility:hidden}
+@media(max-width:750px){#dp-shell #dp-actions #dp-astro-wrap{width:100%!important}#dp-shell #dp-actions{min-height:84px!important}#dp-shell header{min-height:124px}#sx-menu{top:206px!important;max-height:calc(100vh - 220px)}}
+}
+@media screen{
+#dp-shell #go{min-height:43px!important;border-radius:9px!important}
+#dp-shell #theme{font-size:21px!important;padding:0 8px!important}
+#dp-shell header .brand:not(:has(#dp-burger-btn)){padding-left:59px!important}
+#dp-shell #dp-actions:not(:has(#dp-astro-wrap)){justify-content:flex-end}
+#dp-shell #dp-actions:not(:has(#dp-printbar)){padding-right:127px}
+#dp-shell #p-kundli:has(.dp-sky){position:relative;isolation:isolate}
+#dp-shell .dp-sky{position:relative}
+#dp-shell .dp-sky::before,#dp-shell .dp-sky::after{content:"";position:absolute;left:13%;top:40%;width:3px;height:3px;border-radius:50%;background:#fee5aa;box-shadow:30px 38px #dbc692,-57px 81px #ddb87a,25px -42px #fff8de,71px 91px #e4d0a5,-16px -71px #fff5df,18px 16px 1px #cfaa7688,65px -9px #fff9eb90;opacity:.64}
+#dp-shell .dp-sky::after{left:87%;top:56%;transform:rotate(160deg)}
+#dp-shell #dp-actions :is(.dp-shop-btn,#sx-fab,.dp-printbtn):hover{border-color:var(--glint)!important}
+#dp-shell #tabs button:hover:not(.on){border-color:var(--edge)!important}
+@media(max-width:900px){#dp-shell .dp-sky::before,#dp-shell .dp-sky::after{display:none!important}#dp-shell #dp-actions:not(:has(#dp-printbar)){padding-right:0}}
+}
+@media screen{
+html[data-theme=light] #dp-shell .panel h3,html[data-theme=light] #dp-shell .panel h4{color:#71451d!important;-webkit-text-fill-color:#71451d!important;text-shadow:none!important;background-image:none!important}
+html[data-theme=light] #dp-shell #dp-burger-btn span span{background:#63411f!important}
+#dp-shell #dp-kp-book{margin:12px 0}
+#dp-shell #tabs button.on:hover{background:linear-gradient(110deg,#fae1ac,#deb16d)!important;color:#231d16!important}
+}
+</style></head>
 <body>
 <!--PREMI-START-->
 <style>
@@ -902,22 +895,23 @@ body {
 }
 
 </style>
-<script>try{var __i=document.getElementById('px-intro');if(sessionStorage.getItem('pxi')){__i.remove()}else{sessionStorage.setItem('pxi','1')}}catch(e){}</script>
+
 <!--PREMI-END-->
-<div id="galaxy" aria-hidden="true"><canvas id="galaxy-canvas"></canvas></div>
-<div class="wrap">
+
+<div class="wrap" id="dp-shell">
 <header>
 <meta name="theme-color" content="#090c1e">
-  <div class="brand"><span class="logo" aria-label="Divine Planet emblem"><svg viewBox="0 0 64 64" width="30" height="30" fill="none" aria-hidden="true">
+  <div class="brand notranslate" translate="no"><span class="logo" aria-label="Divine Planet emblem"><svg viewBox="0 0 64 64" width="30" height="30" fill="none" aria-hidden="true">
     <circle cx="32" cy="32" r="27" stroke="#fffbeb" stroke-width="1.5" stroke-dasharray="3 3"/><circle cx="32" cy="32" r="14" stroke="#fffbeb" stroke-width="1.6"/>
     <path d="M36 21A12 12 0 1 0 36 43A9.5 9.5 0 1 1 36 21Z" fill="#fffbeb"/>
     <path d="M32 6V12M32 52V58M6 32H12M52 32H58M13.6 13.6L17.8 17.8M46.2 46.2L50.4 50.4M50.4 13.6L46.2 17.8M17.8 46.2L13.6 50.4" stroke="#fef3c7" stroke-width="1.8" stroke-linecap="round"/></svg></span><div><h1>Divine Planet</h1></div></div>
   <div class="tools">
     <select id="lang" aria-label="Language" style="width:auto"><option value="en">English</option><option value="hi">हिन्दी</option><option value="mr">मराठी</option></select>
-    <button id="theme" aria-label="Toggle theme">◐</button>
+    <button id="theme" aria-label="Toggle theme">☼</button>
   </div>
 </header>
 
+<div id="dp-actions"></div>
 <div class="layout">
 <aside class="card">
   <h2 data-i="birth">Birth details</h2>
@@ -943,6 +937,11 @@ body {
 </div>
   </div>
   <div class="field"><label data-i="place">Place of birth</label><input id="b-place" autocomplete="off" placeholder="Type a city…"><div class="suggest" id="b-sug"></div></div>
+  <div class="err" id="b-err"></div>
+  <div style="display:flex;gap:8px;margin:16px 0 18px">
+    <button class="primary" id="go" style="flex:1" data-i="generate">Generate Kundli</button>
+    <button id="save" title="Save profile" data-i="save">Save</button>
+  </div>
   <div class="row2">
     <div class="field"><label data-i="lat">Latitude</label><input id="b-lat" type="number" step="any" placeholder="18.5204"></div>
     <div class="field"><label data-i="lon">Longitude</label><input id="b-lon" type="number" step="any" placeholder="73.8567"></div>
@@ -954,11 +953,6 @@ body {
     <div class="field"><label>Bhava (house) cusps</label><select id="s-hs"><option value="W">Whole sign</option><option value="P">Placidus</option><option value="S">Sripati</option><option value="E">Equal</option></select></div>
     <div class="field"><label data-i="style">Chart style</label><select id="s-style"><option value="north">North Indian</option><option value="south">South Indian</option></select></div>
   </details>
-  <div class="err" id="b-err"></div>
-  <div style="display:flex;gap:8px;margin-top:6px">
-    <button class="primary" id="go" style="flex:1" data-i="generate">Generate Kundli</button>
-    <button id="save" title="Save profile" data-i="save">Save</button>
-  </div>
   <p class="muted" style="margin-top:10px" data-i="coordnote">Coordinates set the Ascendant. City search fills them in; check them for small towns.</p>
 </aside>
 
@@ -978,7 +972,7 @@ body {
     <button data-t="ask" data-i="t_ask">Ask</button>
   </nav>
 
-  <section class="panel on card" id="p-kundli"><div class="empty" data-i="empty">Enter birth details and press Generate Kundli.</div></section>
+  <section class="panel on card" id="p-kundli"><div class="dp-sky" aria-hidden="true"></div><div class="empty" data-i="empty">Enter birth details and press Generate Kundli.</div></section>
   <section class="panel card" id="p-predict"><div class="empty" data-i="empty">Enter birth details and press Generate Kundli.</div></section>
   <section class="panel card" id="p-vargas"><div id="vargas-slot"><p class="empty" data-i="empty">Enter birth details and press Generate Kundli.</p></div></section>
   <section class="panel card" id="p-yogas"><div id="yogas-slot"><p class="empty">Enter birth details and press Generate Kundli.</p></div></section>
@@ -1107,15 +1101,6 @@ function schedulePageTranslation() {
   translationTimer = setTimeout(translatePageContent, 400);
 }
 
-document.addEventListener("DOMContentLoaded", () => {
-  const selector = document.querySelector("#lang");
-  if (selector) selector.addEventListener("change", schedulePageTranslation);
-
-  new MutationObserver(schedulePageTranslation).observe(document.body, {
-    childList: true,
-    subtree: true
-  });
-});
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const store = {get(k){try{return localStorage.getItem(k)}catch(e){return null}}, set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
@@ -1305,7 +1290,7 @@ try {
     if (lang !== "en") translateStatic(lang);
   }).observe(document.body, {childList:true, subtree:true});
 } catch(e) {}
-function setTheme(t){ document.documentElement.dataset.theme = t; store.set("theme", t); }
+function setTheme(t){ document.documentElement.dataset.theme = t; document.documentElement.classList.toggle("gx-light", t==="light"); store.set("theme", t); }
 $("#theme").onclick = () => setTheme(document.documentElement.dataset.theme === "light" ? "dark" : "light");
 
 /* ---------------- helpers ---------------- */
@@ -1390,7 +1375,9 @@ $("#tabs").onclick = e => { const b = e.target.closest("button"); if (!b) return
   if (b.dataset.t === "profiles") loadProfiles(); };
 
 /* ---------------- generate ---------------- */
+let dpRequest=0;
 $("#go").onclick = async () => {
+  const taskId=++dpRequest;
   showErr("#b-err"); const b = birth();
 
   if ((!b.latitude || !b.longitude) && b.place) {
@@ -1414,18 +1401,18 @@ $("#go").onclick = async () => {
 
   const missing = []; if (!$("#b-date").value) missing.push("date"); if (!$("#b-time").value) missing.push("time"); if (!b.latitude) missing.push("latitude"); if (!b.longitude) missing.push("longitude"); if (!b.timezone) missing.push("time zone"); if (missing.length){ showErr("#b-err", "Missing: " + missing.join(", ") + ". Please complete these fields."); return; }
   $("#go").disabled = true; $("#go").textContent = "Calculating…";
-  try { FULL = await api("/api/chart", b); renderAll(); $("#pc-lat").value = b.latitude; $("#pc-lon").value = b.longitude; $("#pc-tz").value = b.timezone; $("#pc-place").value = b.place; }
+  try { const result = await api("/api/chart", b); if(taskId!==dpRequest)return; FULL=result; renderAll(); $("#pc-lat").value = b.latitude; $("#pc-lon").value = b.longitude; $("#pc-tz").value = b.timezone; $("#pc-place").value = b.place; }
   catch(e){ showErr("#b-err", e.message); }
-  finally { $("#go").disabled = false; setLang($("#lang").value); }
+  finally { if(taskId===dpRequest){ $("#go").disabled = false; setLang($("#lang").value); } }
 };
 $("#s-style").onchange = () => { store.set("style", $("#s-style").value); if (FULL) renderKundli(); };
 
-function renderAll(){ renderKundli(); renderPredict(); renderDasha(); renderTransit(); $("#fc-out").innerHTML = ""; }
+function renderAll(){ renderKundli(); renderPredict(); renderDasha(); renderTransit(); document.dispatchEvent(new Event("dp-chart")); $("#fc-out").innerHTML = ""; }
 
 function mountPersonal(c){
   const host=document.getElementById("dp-kp-book");
   const root=host.attachShadow({mode:"open"});
-  root.innerHTML='<style>:host{display:block;margin:12px 0}details{background:#fff8eb;color:#30233b;border:1px solid #c5a36e;border-radius:12px;padding:14px}summary{font:bold 17px Georgia;cursor:pointer}form{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0}input,button{padding:9px;border:1px solid #ad8752;border-radius:7px;font:14px system-ui}button{background:#42263e;color:white;cursor:pointer}iframe{width:100%;height:75vh;border:0}output{display:block;font:14px system-ui}</style><details><summary>Personal Kundli · के.पी. कुंडली, पंचांग, साडेसाती, दशा</summary><form><label>Reading date <input type="date" required></label><button>Show reading</button><button type="button" hidden>Print / PDF</button></form><output aria-live="polite"></output><iframe hidden title="Personal Kundli"></iframe></details>';
+  root.innerHTML='<style>:host{display:block;margin:12px 0}details{background:#182942;color:#f7d499;border:1px solid #937548;border-radius:12px;padding:14px}summary{font:bold 17px Georgia;cursor:pointer}form{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0}input,button{padding:9px;border:1px solid #ad8752;border-radius:7px;font:14px system-ui}button{background:#f0c784;color:#181e2a;cursor:pointer}iframe{width:100%;height:75vh;border:0}output{display:block;font:14px system-ui}</style><details><summary>Personal Kundli · के.पी. कुंडली, पंचांग, साडेसाती, दशा</summary><form><label>Reading date <input type="date" required></label><button>Show reading</button><button type="button" hidden>Print / PDF</button></form><output aria-live="polite"></output><iframe hidden title="Personal Kundli"></iframe></details>';
   const q=s=>root.querySelector(s), box=q("details"), field=q("input"), msg=q("output"), frame=q("iframe"), print=q('[type=button]');
   const parts=new Intl.DateTimeFormat("en-GB",{timeZone:c.input.timezone,year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());
   field.min=c.input.local_datetime.slice(0,10);
@@ -1712,75 +1699,6 @@ setInterval(async () => {
   } catch(e){}
 }, 30000);
 
-/* ---------------- galaxy HQ-GALAXY-V3: pre-rendered layers, 60 fps ---------------- */
-(function(){
-  const cv = $("#galaxy-canvas"), ctx = cv.getContext("2d");
-  if (!ctx || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  const SIGNS = [..."\u2648\u2649\u264A\u264B\u264C\u264D\u264E\u264F\u2650\u2651\u2652\u2653"].map(c => c + "\uFE0E");
-  const PL = [["\u2609",.30,"#fde68a"],["\u263D",.38,"#e5e7eb"],["\u2642",.47,"#f87171"],["\u263F",.56,"#7dd3fc"],["\u2643",.66,"#fbbf24"],["\u2640",.76,"#f9a8d4"],["\u2644",.86,"#a78bfa"]].map(x => [x[0] + "\uFE0E", x[1], x[2]]);
-  const FONT = "'Segoe UI Symbol','DejaVu Sans','Noto Sans Symbols',serif", FLAT = .55, TAU = 6.283;
-  let w = 0, h = 0, R = 0, S = 0, Z = 0, zr = 0, dpr = 1, bgS = null, galS = null, ringS = null, signS = [], plS = [], tw = [], last = performance.now(), t = 0;
-  const gauss = () => (Math.random() + Math.random() + Math.random() - 1.5) / 1.5;
-  const mk = (W, H) => { const c = document.createElement("canvas"); c.width = Math.ceil(W * dpr); c.height = Math.ceil(H * dpr); const g = c.getContext("2d"); g.scale(dpr, dpr); return [c, g]; };
-  function glyph(ch, px, col, glow){
-    const pad = glow ? 18 : 3, sz = Math.ceil(px + pad * 2), [c, g] = mk(sz, sz);
-    g.font = px + "px " + FONT; g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = col;
-    if (glow){ g.shadowColor = col; g.shadowBlur = glow; } g.fillText(ch, sz / 2, sz / 2); return {c, sz};
-  }
-  function build(){
-    const m = Math.min(w, h), phone = innerWidth < 900; R = Math.max(w, h) * .6; S = Math.ceil(R * 2); zr = m * .5; Z = Math.ceil(zr + 4);
-    let [c, g] = mk(w, h); g.fillStyle = "#fff";
-    for (let i = 0; i < (phone ? 70 : 150); i++){ g.globalAlpha = .2 + Math.random() * .6; const s = .4 + Math.random() * 1.1; g.fillRect(Math.random() * w, Math.random() * h, s, s); }
-    bgS = c;
-    [c, g] = mk(S, S); g.globalCompositeOperation = "lighter";
-    for (let i = 0; i < 90; i++){ const u = Math.pow(Math.random(), .8), a = (i % 2) * Math.PI + u * 5.4 + gauss() * .25, rr = u * R * .95;
-      const x = S / 2 + Math.cos(a) * rr, y = S / 2 + Math.sin(a) * rr, rad = R * (.10 + Math.random() * .16);
-      const col = Math.random() < .5 ? "130,80,220" : (Math.random() < .5 ? "60,140,230" : "230,150,70");
-      const gr = g.createRadialGradient(x, y, 0, x, y, rad); gr.addColorStop(0, "rgba(" + col + ",.085)"); gr.addColorStop(1, "rgba(" + col + ",0)");
-      g.fillStyle = gr; g.beginPath(); g.arc(x, y, rad, 0, TAU); g.fill(); }
-    const n = Math.min(1300, Math.max(600, Math.floor(w * h / 1500)));
-    for (let i = 0; i < n; i++){ const u = Math.pow(Math.random(), .62), a = (i % 2) * Math.PI + u * 5.4 + gauss() * (.22 + u * .5), r = u * R;
-      const warm = Math.random() < (1 - u) * .8 + .1, col = warm ? "255,226,150" : (Math.random() < .5 ? "150,205,255" : "245,247,255");
-      g.fillStyle = "rgba(" + col + "," + (.35 + Math.random() * .65).toFixed(2) + ")"; g.beginPath();
-      g.arc(S / 2 + Math.cos(a) * r, S / 2 + Math.sin(a) * r, .5 + Math.random() * 1.6 + (1 - u) * .9, 0, TAU); g.fill(); }
-    const cr = m * .34, core = g.createRadialGradient(S / 2, S / 2, 0, S / 2, S / 2, cr);
-    core.addColorStop(0, "rgba(255,244,214,.55)"); core.addColorStop(.12, "rgba(255,206,120,.34)"); core.addColorStop(.4, "rgba(190,110,230,.12)"); core.addColorStop(1, "rgba(3,6,16,0)");
-    g.fillStyle = core; g.beginPath(); g.arc(S / 2, S / 2, cr, 0, TAU); g.fill();
-    galS = c;
-    [c, g] = mk(Z * 2, Z * 2); g.translate(Z, Z); g.strokeStyle = "rgba(251,191,36,.34)"; g.lineWidth = 1.2;
-    g.beginPath(); g.arc(0, 0, zr, 0, TAU); g.stroke(); g.beginPath(); g.arc(0, 0, zr * .88, 0, TAU); g.stroke();
-    g.strokeStyle = "rgba(148,163,184,.12)"; g.lineWidth = 1;
-    PL.forEach(p => { g.beginPath(); g.arc(0, 0, zr * p[1], 0, TAU); g.stroke(); });
-    ringS = c;
-    signS = SIGNS.map(ch => glyph(ch, Math.round(m * .045), "rgba(253,230,138,.75)", 0));
-    plS = PL.map(p => glyph(p[0], Math.round(m * .04), p[2], 14));
-    tw = Array.from({length: phone ? 25 : 45}, () => ({x: Math.random() * w, y: Math.random() * h, s: .8 + Math.random() * 1.4, tw: 1 + Math.random() * 3, ph: Math.random() * 6.28}));
-  }
-  function resize(){
-    if (w && Math.abs(innerWidth - w) < 2 && Math.abs(innerHeight - h) < 160) return;
-    dpr = Math.min(devicePixelRatio || 1, innerWidth < 900 ? 1.5 : 2); w = innerWidth; h = innerHeight;
-    cv.width = Math.ceil(w * dpr); cv.height = Math.ceil(h * dpr); cv.style.width = w + "px"; cv.style.height = h + "px"; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); build();
-  }
-  function frame(now){
-    const dt = Math.min(now - last, 50) / 1000; last = now;
-    if (document.documentElement.dataset.theme !== "light" && !document.hidden){
-      t += dt; const cx = w / 2, cy = h * .48, rot = t * .035;
-      ctx.clearRect(0, 0, w, h); ctx.drawImage(bgS, 0, 0, w, h);
-      ctx.fillStyle = "#fff";
-      for (const b of tw){ ctx.globalAlpha = .25 + .6 * (.5 + .5 * Math.sin(t * b.tw + b.ph)); ctx.fillRect(b.x, b.y, b.s, b.s); }
-      ctx.globalAlpha = 1;
-      ctx.save(); ctx.translate(cx, cy); ctx.scale(1, FLAT); ctx.rotate(rot); ctx.drawImage(galS, -R, -R, S, S);
-      ctx.rotate(-rot); ctx.drawImage(ringS, -Z, -Z, Z * 2, Z * 2); ctx.restore();
-      for (let i = 0; i < 12; i++){ const an = t * .03 + i * Math.PI / 6, sp = signS[i];
-        ctx.drawImage(sp.c, cx + Math.cos(an) * zr * .94 - sp.sz / 2, cy + Math.sin(an) * zr * .94 * FLAT - sp.sz / 2, sp.sz, sp.sz); }
-      for (let i = 0; i < 7; i++){ const an = t * (.22 / (i + 1.6)) + i * 1.1, rr = PL[i][1], sp = plS[i];
-        ctx.drawImage(sp.c, cx + Math.cos(an) * zr * rr - sp.sz / 2, cy + Math.sin(an) * zr * rr * FLAT - sp.sz / 2, sp.sz, sp.sz); }
-    }
-    requestAnimationFrame(frame);
-  }
-  resize(); addEventListener("resize", resize, {passive:true}); requestAnimationFrame(frame);
-})();
-
 /* ---------------- init ---------------- */
 initConsult();
 setTheme(store.get("theme") || "dark");
@@ -2038,7 +1956,7 @@ loadProfiles();
     document.querySelectorAll('input[type=time]').forEach(i => { if (!i.dataset.ampm) setup(i); });
   }
   init();
-  setInterval(init, 700);
+  document.addEventListener("dp-chart",init);
 })();
 </script>
 <!--AMPM-END-->
@@ -2152,191 +2070,8 @@ loadProfiles();
 }
 
 </style>
-<canvas id="gx"></canvas>
-<script>
-(() => {
-  const c = document.getElementById('gx'), ctx = c.getContext('2d');
-  const small = innerWidth < 700;
-  const gauss = () => (Math.random() + Math.random() + Math.random() + Math.random() - 2) * 0.9;
-  const SIGNS = ['\u2648','\u2649','\u264A','\u264B','\u264C','\u264D','\u264E','\u264F','\u2650','\u2651','\u2652','\u2653'].map(s => s + '\uFE0E');
-  const COL_D = ['#ff8a6b','#9be37a','#ffd86b','#8fd0ff','#ffb347','#b6e38a','#ff9ad5','#c79bff','#ff9e5e','#a9b8ff','#6fd8ff','#c3a2ff'];
-  const COL_L = ['#c2410c','#15803d','#a16207','#0369a1','#b45309','#4d7c0f','#be185d','#6d28d9','#c2410c','#4338ca','#0e7490','#7e22ce'];
-  const STAR_D = ['255,255,255','200,215,255','255,230,200'];
-  const STAR_L = ['80,80,170','110,90,200','160,100,150'];
-  const PLANETS = [
-    { k: 0.55, sp: 1.6, ph: 0.4, col: '255,190,90',  r: 3.2 },
-    { k: 0.72, sp: 1.1, ph: 2.1, col: '255,120,150', r: 2.6 },
-    { k: 0.88, sp: 0.8, ph: 3.8, col: '110,190,255', r: 3.0 },
-    { k: 1.00, sp: 0.5, ph: 5.2, col: '190,150,255', r: 2.4 }
-  ];
-  let LIGHT = false, galaxy = null;
 
-  // ---- galaxy cloud, rendered once per theme ----
-  function buildGalaxy(light) {
-    const S = 1200, h = S / 2;
-    const o = document.createElement('canvas'); o.width = o.height = S;
-    const x = o.getContext('2d');
-    x.globalCompositeOperation = light ? 'source-over' : 'lighter';
-    const blob = (px, py, r, rgb, a) => {
-      const g = x.createRadialGradient(px, py, 0, px, py, r);
-      g.addColorStop(0, 'rgba(' + rgb + ',' + a + ')');
-      g.addColorStop(1, 'rgba(' + rgb + ',0)');
-      x.fillStyle = g; x.fillRect(px - r, py - r, r * 2, r * 2);
-    };
-    if (light) {
-      blob(h, h, h * 0.98, '150,130,235', 0.20);
-      blob(h, h, h * 0.70, '120,160,240', 0.16);
-      blob(h, h, h * 0.42, '205,140,235', 0.20);
-    } else {
-      blob(h, h, h * 0.98, '90,70,210', 0.30);
-      blob(h, h, h * 0.70, '60,110,235', 0.20);
-      blob(h, h, h * 0.42, '150,90,230', 0.28);
-    }
-    const puff = light ? ['170,130,240','120,170,250','250,150,200','250,190,130']
-                       : ['150,90,240','70,130,255','255,120,190','255,170,110'];
-    for (let i = 0; i < 70; i++) {
-      const a = Math.random() * 6.28, r = Math.pow(Math.random(), 0.8) * h * 0.8;
-      blob(h + Math.cos(a) * r, h + Math.sin(a) * r * 0.9, h * (0.08 + Math.random() * 0.16),
-           puff[(Math.random() * 4) | 0], (light ? 0.05 : 0.04) + Math.random() * 0.05);
-    }
-    const N = small ? 6000 : 14000;
-    for (let i = 0; i < N; i++) {
-      const arm = i % 2, r = Math.pow(Math.random(), 1.2);
-      const th = arm * Math.PI + r * 3.2 + gauss() * 0.55 * (0.3 + r);
-      const px = h + Math.cos(th) * r * h * 0.9 + gauss() * h * 0.05;
-      const py = h + Math.sin(th) * r * h * 0.9 + gauss() * h * 0.05;
-      const hue = r < 0.25 ? 30 : 215 + r * 90;
-      x.fillStyle = light
-        ? 'hsla(' + hue + ',65%,' + (38 + Math.random() * 20) + '%,' + (0.22 + Math.random() * 0.40) + ')'
-        : 'hsla(' + hue + ',80%,' + (76 + Math.random() * 16) + '%,' + (0.2 + Math.random() * 0.5) + ')';
-      x.beginPath(); x.arc(px, py, 0.4 + Math.pow(Math.random(), 3) * 1.5, 0, 6.2832); x.fill();
-    }
-    if (light) {
-      blob(h, h, h * 0.30, '250,170,110', 0.38);
-      blob(h, h, h * 0.15, '250,140,120', 0.45);
-      blob(h, h, h * 0.06, '250,110,130', 0.55);
-    } else {
-      blob(h, h, h * 0.30, '255,170,120', 0.45);
-      blob(h, h, h * 0.15, '255,225,190', 0.75);
-      blob(h, h, h * 0.06, '255,250,235', 1.0);
-    }
-    return o;
-  }
 
-  // ---- theme detection ----
-  const rgb = css => { const m = (css || '').match(/[\d.]+/g); if (!m || m.length < 3) return null;
-    if (m.length >= 4 && +m[3] === 0) return null; return [+m[0], +m[1], +m[2]]; };
-  const TABS = /^(kundli|predictions|forecast|dasha|transits|panchang|matching|profiles|कुंडली|भविष्यफल|पूर्वानुमान|अंदाज|दशा|गोचर|पंचांग|गुणमिलन|प्रोफ़ाइल|प्रोफाइल)$/i;
-  function detect() {
-    for (const e of [document.documentElement, document.body]) {
-      const a = ((e.getAttribute('data-theme') || '') + ' ' + (e.getAttribute('data-bs-theme') || '') + ' ' +
-                 (e.getAttribute('data-color-scheme') || '') + ' ' +
-                 (e.getAttribute('class') || '').replace(/gx-(light|dark)/g, '')).toLowerCase();
-      const l = /\blight\b/.test(a), d = /\bdark\b/.test(a);
-      if (l && !d) return 'light';
-      if (d && !l) return 'dark';
-    }
-    for (const b of document.querySelectorAll('button')) {      // an inactive tab pill shows the theme
-      if (!TABS.test(b.textContent.trim())) continue;
-      const v = rgb(getComputedStyle(b).backgroundColor);
-      if (!v || Math.max.apply(null, v) - Math.min.apply(null, v) > 45) continue;
-      return (0.299 * v[0] + 0.587 * v[1] + 0.114 * v[2]) / 255 > 0.6 ? 'light' : 'dark';
-    }
-    const t = rgb(getComputedStyle(document.body).color);
-    return t && (0.299 * t[0] + 0.587 * t[1] + 0.114 * t[2]) / 255 < 0.45 ? 'light' : 'dark';
-  }
-  function apply() {
-    const light = detect() === 'light';
-    document.documentElement.classList.toggle('gx-light', light);
-    if (light !== LIGHT || !galaxy) { LIGHT = light; galaxy = buildGalaxy(light); }
-  }
-
-  // ---- stars ----
-  let W, H, D, stars = [];
-  function resize() {
-    D = window.devicePixelRatio || 1;
-    W = c.width = innerWidth * D; H = c.height = innerHeight * D;
-    stars = Array.from({ length: small ? 220 : 420 }, () => ({
-      x: Math.random() * W, y: Math.random() * H,
-      s: (0.4 + Math.pow(Math.random(), 3) * 1.6) * D,
-      t: Math.random() * 6.28, v: 0.0008 + Math.random() * 0.0025,
-      ci: (Math.random() * 3) | 0
-    }));
-  }
-  addEventListener('resize', resize); resize();
-
-  apply();
-  setInterval(apply, 400);
-  document.addEventListener('click', () => setTimeout(apply, 60), true);
-
-  function frame(t) {
-    ctx.globalCompositeOperation = 'source-over';
-    ctx.globalAlpha = 1;
-    ctx.clearRect(0, 0, W, H);
-
-    const sc = LIGHT ? STAR_L : STAR_D, k = LIGHT ? 0.55 : 1;
-    for (const s of stars) {
-      const a = (0.35 + 0.65 * (0.5 + 0.5 * Math.sin(t * s.v + s.t))) * k;
-      ctx.fillStyle = 'rgba(' + sc[s.ci] + ',' + a + ')';
-      ctx.beginPath(); ctx.arc(s.x, s.y, s.s, 0, 6.2832); ctx.fill();
-      if (!LIGHT && s.s > 1.5 * D) {
-        ctx.fillStyle = 'rgba(' + sc[s.ci] + ',' + a * 0.15 + ')';
-        ctx.beginPath(); ctx.arc(s.x, s.y, s.s * 3, 0, 6.2832); ctx.fill();
-      }
-    }
-
-    const cx = W * 0.56, cy = H * 0.50, tilt = -0.2;
-    const G = Math.min(W, H) * 1.35;
-    ctx.save();
-    ctx.translate(cx, cy);
-    ctx.rotate(-0.35 + t * 0.000012);
-    ctx.scale(1, 0.62);
-    ctx.globalAlpha = LIGHT ? 0.9 : 0.95;
-    ctx.drawImage(galaxy, -G / 2, -G / 2, G, G);
-    ctx.restore();
-    ctx.globalAlpha = 1;
-
-    const rx = Math.min(W * 0.36, H * 0.72), ry = rx * 0.62;
-    const ct = Math.cos(tilt), st = Math.sin(tilt);
-    const pt = (ex, ey) => [cx + ex * ct - ey * st, cy + ex * st + ey * ct];
-
-    ctx.lineWidth = D;
-    ctx.strokeStyle = LIGHT ? 'rgba(90,70,190,0.30)' : 'rgba(170,150,255,0.28)';
-    ctx.beginPath(); ctx.ellipse(cx, cy, rx, ry, tilt, 0, 6.2832); ctx.stroke();
-    ctx.strokeStyle = LIGHT ? 'rgba(70,100,200,0.20)' : 'rgba(140,170,255,0.14)';
-    ctx.setLineDash([4 * D, 8 * D]);
-    ctx.beginPath(); ctx.ellipse(cx, cy, rx * 1.1, ry * 1.1, tilt, 0, 6.2832); ctx.stroke();
-    ctx.setLineDash([]);
-
-    const cols = LIGHT ? COL_L : COL_D;
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.font = Math.round(22 * D) + 'px "Segoe UI Symbol","Noto Sans Symbols","Apple Symbols",serif';
-    for (let i = 0; i < 12; i++) {
-      const ang = i * Math.PI / 6 + t * 0.00004;
-      const p = pt(Math.cos(ang) * rx, Math.sin(ang) * ry);
-      const pulse = 0.65 + 0.35 * Math.sin(t * 0.0015 + i);
-      if (LIGHT) { ctx.shadowBlur = 0; } else { ctx.shadowColor = cols[i]; ctx.shadowBlur = 14 * D; }
-      ctx.fillStyle = cols[i]; ctx.globalAlpha = LIGHT ? 0.55 + 0.4 * pulse : pulse;
-      ctx.fillText(SIGNS[i], p[0], p[1]);
-    }
-    ctx.shadowBlur = 0; ctx.globalAlpha = 1;
-
-    ctx.globalCompositeOperation = LIGHT ? 'source-over' : 'lighter';
-    for (const p of PLANETS) {
-      const ang = p.ph + t * 0.00006 * p.sp;
-      const q = pt(Math.cos(ang) * rx * p.k, Math.sin(ang) * ry * p.k);
-      const g = ctx.createRadialGradient(q[0], q[1], 0, q[0], q[1], p.r * 5 * D);
-      g.addColorStop(0, 'rgba(' + p.col + ',' + (LIGHT ? 0.85 : 0.9) + ')');
-      g.addColorStop(0.3, 'rgba(' + p.col + ',' + (LIGHT ? 0.30 : 0.35) + ')');
-      g.addColorStop(1, 'rgba(' + p.col + ',0)');
-      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(q[0], q[1], p.r * 5 * D, 0, 6.2832); ctx.fill();
-    }
-    ctx.globalCompositeOperation = 'source-over';
-    requestAnimationFrame(frame);
-  }
-  requestAnimationFrame(frame);
-})();
-</script>
 <!--GX-END-->
 <!--FX-START-->
 <style>
@@ -2472,97 +2207,10 @@ loadProfiles();
 }
 
 </style>
-<script>
-(() => {
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const IGN = el => !!(el && el.closest && el.closest('#gx,#ax-modal,#pay-toast,script,style,select,option,.px-no'));
 
-  function pop(el, delay) {
-    if (!el || el.classList.contains('px-in')) return;
-    el.style.setProperty('--px-d', (delay || 0) + 'ms');
-    el.classList.add('px-in');
-    const clean = () => { el.classList.remove('px-in'); el.style.removeProperty('--px-d'); };
-    const done = e => { if (e.target !== el) return; el.removeEventListener('animationend', done); clean(); };
-    el.addEventListener('animationend', done);
-    setTimeout(clean, 1100);
-  }
-
-  // an existing element becoming visible (tab panels etc.)
-  const SHOWN = /^(active|show|shown|open|visible|current|selected|is-active)$/i;
-  const HIDE = /^(hidden|hide|d-none|is-hidden|collapsed)$/i;
-  const toks = s => (s || '').split(/\s+/).filter(Boolean);
-  function revealed(m) {
-    const t = m.target;
-    if (t === document.documentElement || t === document.body || t.tagName === 'BUTTON' || IGN(t)) return;
-    let show = false;
-    if (m.attributeName === 'hidden') {
-      show = m.oldValue !== null && !t.hasAttribute('hidden');
-    } else if (m.attributeName === 'style') {
-      show = /display\s*:\s*none/i.test(m.oldValue || '') && !/display\s*:\s*none/i.test(t.getAttribute('style') || '');
-    } else if (m.attributeName === 'class') {
-      const o = toks(m.oldValue), n = toks(t.getAttribute('class'));
-      const gained = n.some(x => !o.includes(x) && SHOWN.test(x));
-      const lostHide = o.some(x => !n.includes(x) && HIDE.test(x));
-      show = (gained && t.offsetHeight > 80) || lostHide;
-    }
-    if (show && t.getClientRects().length) pop(t, 0);
-  }
-
-  const mo = new MutationObserver(list => {
-    const added = [];
-    for (const m of list) {
-      if (m.type === 'childList') {
-        m.addedNodes.forEach(n => { if (n.nodeType === 1 && !IGN(n)) added.push(n); });
-      } else if (m.type === 'attributes') {
-        revealed(m);
-      }
-    }
-    const tops = added.filter(n => !added.some(o => o !== n && o.contains(n)));
-    tops.forEach((n, i) => {
-      if (n.isConnected && (n.offsetHeight > 28 || n.children.length)) pop(n, Math.min(i, 7) * 45);
-    });
-  });
-  mo.observe(document.body, { subtree: true, childList: true, attributes: true,
-                              attributeFilter: ['hidden', 'class', 'style'], attributeOldValue: true });
-
-  // staggered entrance on first load
-  requestAnimationFrame(() => {
-    const sel = Array.from(document.querySelectorAll('aside, [class*="card"], [class*="panel"]'))
-      .filter(e => !IGN(e));
-    const tops = sel.filter(e => !sel.some(o => o !== e && o.contains(e)));
-    tops.forEach((e, i) => pop(e, i * 70));
-  });
-
-  // theme toggle: cross-fade colours
-  document.addEventListener('click', e => {
-    const b = e.target.closest('button');
-    if (!b) return;
-    const sig = (b.textContent || '').trim() + ' ' + (b.getAttribute('aria-label') || '') + ' ' + (b.title || '');
-    if (/[\u25D0\u25D1\u25D2\u25D3\u2600\u263E\u{1F319}\u{1F31E}]|theme|dark|light/iu.test(sig)) {
-      const h = document.documentElement;
-      h.classList.add('px-theme');
-      clearTimeout(window.__pxT);
-      window.__pxT = setTimeout(() => h.classList.remove('px-theme'), 900);
-    }
-  }, true);
-})();
-</script>
 <!--FX-END-->
 <!--NOSUB-START-->
-<script>
-(() => {
-  const RE = /^\s*(Vedic astrology calculation suite|वैदिक ज्योतिष गणना सूट|वैदिक ज्योतिष गणना संच)\s*$/;
-  function hide() {
-    document.querySelectorAll('body *').forEach(el => {
-      if (el.children.length === 0 && RE.test(el.textContent) && el.style.display !== 'none') {
-        el.style.display = 'none';
-      }
-    });
-  }
-  hide();
-  new MutationObserver(hide).observe(document.body, { subtree: true, childList: true, characterData: true });
-})();
-</script>
+
 <!--NOSUB-END-->
 <!--FIRE-START-->
 <style>
@@ -2641,69 +2289,7 @@ loadProfiles();
 
 </style>
 <canvas id="fire-canvas"></canvas>
-<script>
-(function(){
-  var sels=['.logo','#logo','.navbar-brand','.brand','header img','nav img','img[alt*="ivine" i]','img[src*="logo" i]'];
-  var logo=null;
-  for(var i=0;i<sels.length&&!logo;i++){logo=document.querySelector(sels[i]);}
-  if(!logo)return;
-  logo.classList.add('fire-logo');
 
-  var cv=document.getElementById('fire-canvas'),ctx=cv.getContext('2d');
-  var dpr=Math.min(window.devicePixelRatio||1,2);
-  function resize(){cv.width=innerWidth*dpr;cv.height=innerHeight*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);}
-  resize();addEventListener('resize',resize);
-
-  var spr=document.createElement('canvas');spr.width=spr.height=64;
-  var sc=spr.getContext('2d'),g=sc.createRadialGradient(32,32,0,32,32,32);
-  g.addColorStop(0,'rgba(255,210,70,.95)');
-  g.addColorStop(.35,'rgba(255,110,0,.55)');
-  g.addColorStop(1,'rgba(255,30,0,0)');
-  sc.fillStyle=g;sc.fillRect(0,0,64,64);
-
-  var parts=[],hover=false,raf=null,t=0;
-
-  function emit(){
-    var r=logo.getBoundingClientRect();
-    for(var i=0;i<4;i++){
-      parts.push({
-        x:r.left+r.width*(0.05+0.9*Math.random()),
-        y:r.top+r.height*(0.55+0.45*Math.random()),
-        vx:(Math.random()-.5)*.5,
-        vy:-(1+Math.random()*1.8),
-        s:14+Math.random()*20,
-        life:1,
-        decay:.016+Math.random()*.02,
-        ph:Math.random()*6.28
-      });
-    }
-  }
-
-  function draw(){
-    t+=.05;
-    ctx.clearRect(0,0,innerWidth,innerHeight);
-    if(hover)emit();
-    ctx.globalCompositeOperation='lighter';
-    for(var i=parts.length-1;i>=0;i--){
-      var p=parts[i];
-      p.x+=p.vx+Math.sin(t*2+p.ph)*.4;
-      p.y+=p.vy;
-      p.life-=p.decay;
-      if(p.life<=0){parts.splice(i,1);continue;}
-      var size=p.s*(.4+p.life*.8);
-      ctx.globalAlpha=p.life*.65;
-      ctx.drawImage(spr,p.x-size/2,p.y-size/2,size,size);
-    }
-    ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
-    if(hover||parts.length)raf=requestAnimationFrame(draw);else raf=null;
-  }
-
-  function start(){hover=true;logo.classList.add('fire-on');if(!raf)raf=requestAnimationFrame(draw);}
-  function stop(){hover=false;logo.classList.remove('fire-on');}
-  logo.addEventListener('mouseenter',start);
-  logo.addEventListener('mouseleave',stop);
-})();
-</script>
 <!--FIRE-END-->
 <!--PREM-START-->
 <style>
@@ -2840,132 +2426,7 @@ loadProfiles();
 
 </style>
 <div id="px-prog"></div><div id="px-load"></div><div id="px-glow"></div>
-<script>
-(() => {
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const fine = matchMedia('(hover:hover)').matches;
 
-  // ---- gold title ----
-  function findTitle() {
-    for (const el of document.querySelectorAll('h1,h2,h3,div,span,a,p,b,strong')) {
-      if (el.children.length === 0 && /^\s*Divine Planet\s*$/i.test(el.textContent) && !el.closest('#px-intro')) return el;
-    }
-    return null;
-  }
-  const tt = findTitle(); if (tt) tt.classList.add('px-title');
-
-  // ---- orange buttons + card spotlight markers ----
-  function scan() {
-    document.querySelectorAll('button').forEach(b => {
-      const m = getComputedStyle(b).backgroundColor.match(/[\d.]+/g);
-      if (!m) return;
-      const r = +m[0], g = +m[1], bl = +m[2];
-      const cs = getComputedStyle(b);
-      const hot = r > 170 && g > 80 && g < 175 && bl < 70 && (r - bl) > 130 && cs.position === 'static' || b.classList.contains('px-primary') && cs.position === 'relative' && r > 170 && bl < 70;
-      b.classList.toggle('px-primary', !!hot);
-    });
-    document.querySelectorAll('aside, [class*="card"], [class*="panel"]').forEach(c => { c.classList.add('px-spot'); });
-  }
-  scan(); setInterval(scan, 1000);
-
-  // ---- spotlight + cursor glow ----
-  if (fine && !reduce) {
-    const glow = document.getElementById('px-glow');
-    let raf = 0, mx = 0, my = 0, tgt = null;
-    addEventListener('pointermove', e => {
-      mx = e.clientX; my = e.clientY; tgt = e.target;
-      if (!raf) raf = requestAnimationFrame(() => {
-        raf = 0;
-        glow.style.opacity = '1';
-        glow.style.transform = 'translate(' + mx + 'px,' + my + 'px)';
-        const c = tgt && tgt.closest && tgt.closest('.px-spot');
-        if (c) { const r = c.getBoundingClientRect(); c.style.setProperty('--mx', (mx - r.left) + 'px'); c.style.setProperty('--my', (my - r.top) + 'px'); }
-      });
-    }, { passive: true });
-    document.addEventListener('pointerleave', () => { glow.style.opacity = '0'; });
-  }
-
-  // ---- ripple ----
-  if (!reduce) {
-    document.addEventListener('pointerdown', e => {
-      const b = e.target.closest && e.target.closest('button');
-      if (!b || b.disabled) return;
-      const cs = getComputedStyle(b);
-      if (cs.position !== 'static' && cs.position !== 'relative') return;
-      if (cs.position === 'static') b.style.position = 'relative';
-      b.style.overflow = 'hidden';
-      const r = b.getBoundingClientRect(), s = Math.max(r.width, r.height);
-      const d = document.createElement('span');
-      d.className = 'px-ripple';
-      d.style.cssText = 'width:' + s + 'px;height:' + s + 'px;left:' + (e.clientX - r.left - s / 2) + 'px;top:' + (e.clientY - r.top - s / 2) + 'px';
-      b.appendChild(d);
-      setTimeout(() => d.remove(), 700);
-    }, true);
-  }
-
-  // ---- scroll progress ----
-  const prog = document.getElementById('px-prog');
-  function sp() {
-    const de = document.documentElement, mx = de.scrollHeight - de.clientHeight;
-    prog.style.transform = 'scaleX(' + (mx > 4 ? Math.min(1, de.scrollTop / mx) : 0) + ')';
-  }
-  addEventListener('scroll', sp, { passive: true }); addEventListener('resize', sp); sp();
-
-  // ---- loading bar for every request ----
-  const bar = document.getElementById('px-load');
-  let n = 0;
-  const of = window.fetch;
-  if (of) window.fetch = function () {
-    n++; bar.classList.add('on');
-    const done = () => { n = Math.max(0, n - 1); if (!n) bar.classList.remove('on'); };
-    let p;
-    try { p = of.apply(this, arguments); } catch (e) { done(); throw e; }
-    p.then(done, done);
-    return p;
-  };
-
-  // ---- charts draw themselves ----
-  if (!reduce) {
-    function drawSvg(svg) {
-      const now = Date.now();
-      if (svg.__pxT && now - svg.__pxT < 1800) return;
-      const r = svg.getBoundingClientRect();
-      if (r.width < 200 || svg.closest('#gx,#fxl-cv,#px-intro')) return;
-      svg.__pxT = now;
-      const touched = [];
-      svg.querySelectorAll('line,path,polyline,rect,polygon').forEach((el, i) => {
-        try {
-          const L = el.getTotalLength ? el.getTotalLength() : 0;
-          if (!L || L > 20000) return;
-          el.style.strokeDasharray = L; el.style.strokeDashoffset = L;
-          el.getBoundingClientRect();
-          el.style.transition = 'stroke-dashoffset 1.1s cubic-bezier(.16,1,.3,1) ' + Math.min(i, 40) * 18 + 'ms';
-          requestAnimationFrame(() => { el.style.strokeDashoffset = 0; });
-          touched.push(el);
-        } catch (e) {}
-      });
-      svg.querySelectorAll('text').forEach(t => {
-        t.style.opacity = 0; t.style.transition = 'opacity .6s ease .55s';
-        requestAnimationFrame(() => { t.style.opacity = 1; });
-        touched.push(t);
-      });
-      setTimeout(() => touched.forEach(el => {
-        el.style.strokeDasharray = ''; el.style.strokeDashoffset = ''; el.style.transition = ''; el.style.opacity = '';
-      }), 2000);
-    }
-    new MutationObserver(list => {
-      const set = new Set();
-      for (const m of list) m.addedNodes.forEach(n => {
-        if (n.nodeType !== 1) return;
-        const own = n.closest && n.closest('svg');
-        if (own) set.add(own);
-        else if (n.querySelectorAll) n.querySelectorAll('svg').forEach(s => set.add(s));
-      });
-      set.forEach(drawSvg);
-    }).observe(document.body, { subtree: true, childList: true });
-  }
-})();
-</script>
 <!--PREM-END-->
 <!--MAIL-START-->
 <script>
@@ -3095,132 +2556,7 @@ loadProfiles();
 
 </style>
 <canvas id="sb-cv"></canvas>
-<script>
-(() => {
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const ANYWHERE = true;            // false = only buttons, tabs and links burst
-  const cv = document.getElementById('sb-cv'), ctx = cv.getContext('2d');
-  const PAL_D = ['255,214,102', '255,170,60', '255,244,214', '255,130,70'];
-  const PAL_L = ['217,119,6', '245,158,11', '180,83,9', '124,58,237'];
-  let D = 1, fx = [], raf = 0, last = 0;
 
-  function size() { D = window.devicePixelRatio || 1; cv.width = innerWidth * D; cv.height = innerHeight * D; }
-  addEventListener('resize', size); size();
-
-  const R = (a, b) => a + Math.random() * (b - a);
-  const ease = p => 1 - Math.pow(1 - p, 3);
-
-  function burst(x, y, big) { return; /* HQ-NOBURST: click stars disabled */
-    x *= D; y *= D;
-    const s = big ? 1 : 0.62;
-    fx.push({ k: 'flash', x, y, age: 0, dur: 16, r: 54 * s * D, delay: 0 });
-    fx.push({ k: 'ring', x, y, age: 0, dur: 40, r: 50 * s * D, w: 2.4, delay: 0 });
-    fx.push({ k: 'ring', x, y, age: 0, dur: 46, r: 80 * s * D, w: 1.2, delay: 6 });
-    const rays = big ? 12 : 8, off = R(0, 6.28);
-    for (let i = 0; i < rays; i++) {
-      fx.push({ k: 'ray', x, y, age: 0, dur: R(26, 34), a: off + i * 6.2832 / rays,
-        r0: 12 * s * D, len: R(24, 40) * s * D, delay: 0 });
-    }
-    const stars = big ? 9 : 5;
-    for (let i = 0; i < stars; i++) {
-      const a = R(0, 6.2832), sp = R(1.6, 4.2) * s * D;
-      fx.push({ k: 'star', x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 0.4 * D,
-        age: 0, dur: R(34, 56), size: R(4, 9) * s * D, rot: R(0, 6.28), vr: R(-0.12, 0.12),
-        c: (Math.random() * 4) | 0, delay: R(0, 4) });
-    }
-    for (let i = 0; i < (big ? 14 : 8); i++) {
-      const a = R(0, 6.2832), sp = R(0.8, 3) * s * D;
-      fx.push({ k: 'dot', x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
-        age: 0, dur: R(24, 44), size: R(0.9, 2.2) * D, c: (Math.random() * 4) | 0, delay: 0 });
-    }
-    if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); }
-  }
-
-  function star(x, y, r, rot) {
-    ctx.beginPath();
-    for (let i = 0; i < 8; i++) {
-      const a = rot + i * Math.PI / 4, rr = i % 2 ? r * 0.26 : r;
-      const px = x + Math.cos(a) * rr, py = y + Math.sin(a) * rr;
-      i ? ctx.lineTo(px, py) : ctx.moveTo(px, py);
-    }
-    ctx.closePath(); ctx.fill();
-  }
-
-  function frame(now) {
-    raf = 0;
-    const dt = Math.min(2.4, (now - last) / 16.667 || 1); last = now;
-    const light = document.documentElement.classList.contains('gx-light');
-    const pal = light ? PAL_L : PAL_D;
-    ctx.clearRect(0, 0, cv.width, cv.height);
-    ctx.globalCompositeOperation = light ? 'source-over' : 'lighter';
-    ctx.lineCap = 'round';
-
-    for (let i = fx.length - 1; i >= 0; i--) {
-      const f = fx[i];
-      if (f.delay > 0) { f.delay -= dt; continue; }
-      f.age += dt;
-      const p = f.age / f.dur;
-      if (p >= 1) { fx.splice(i, 1); continue; }
-
-      if (f.k === 'flash') {
-        const r = f.r * (0.5 + ease(p) * 0.9);
-        const g = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, r);
-        g.addColorStop(0, 'rgba(' + pal[2] + ',' + (0.85 * (1 - p)) + ')');
-        g.addColorStop(0.4, 'rgba(' + pal[0] + ',' + (0.40 * (1 - p)) + ')');
-        g.addColorStop(1, 'rgba(' + pal[1] + ',0)');
-        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(f.x, f.y, r, 0, 6.2832); ctx.fill();
-      } else if (f.k === 'ring') {
-        ctx.strokeStyle = 'rgba(' + pal[0] + ',' + (0.85 * (1 - p)) + ')';
-        ctx.lineWidth = Math.max(0.4, f.w * D * (1 - p));
-        ctx.beginPath(); ctx.arc(f.x, f.y, f.r * ease(p), 0, 6.2832); ctx.stroke();
-      } else if (f.k === 'ray') {
-        const e = ease(p), a0 = f.r0 + f.len * e * 0.9, a1 = a0 + f.len * (1 - p) * 0.9;
-        const x0 = f.x + Math.cos(f.a) * a0, y0 = f.y + Math.sin(f.a) * a0;
-        const x1 = f.x + Math.cos(f.a) * a1, y1 = f.y + Math.sin(f.a) * a1;
-        const g = ctx.createLinearGradient(x0, y0, x1, y1);
-        g.addColorStop(0, 'rgba(' + pal[1] + ',' + (0.9 * (1 - p)) + ')');
-        g.addColorStop(1, 'rgba(' + pal[0] + ',0)');
-        ctx.strokeStyle = g; ctx.lineWidth = 1.6 * D * (1 - p * 0.5);
-        ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
-      } else if (f.k === 'star') {
-        f.x += f.vx * dt; f.y += f.vy * dt; f.vx *= Math.pow(0.955, dt); f.vy *= Math.pow(0.955, dt);
-        f.vy += 0.035 * D * dt; f.rot += f.vr * dt;
-        const tw = 0.75 + 0.25 * Math.sin(f.age * 0.7);
-        const sz = f.size * (1 - p * 0.65) * tw;
-        ctx.fillStyle = 'rgba(' + pal[f.c] + ',' + (0.95 * (1 - p)) + ')';
-        star(f.x, f.y, sz, f.rot);
-        if (!light) {
-          const g = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, sz * 2.4);
-          g.addColorStop(0, 'rgba(' + pal[f.c] + ',' + (0.30 * (1 - p)) + ')');
-          g.addColorStop(1, 'rgba(' + pal[f.c] + ',0)');
-          ctx.fillStyle = g; ctx.beginPath(); ctx.arc(f.x, f.y, sz * 2.4, 0, 6.2832); ctx.fill();
-        }
-      } else {
-        f.x += f.vx * dt; f.y += f.vy * dt; f.vx *= Math.pow(0.95, dt); f.vy *= Math.pow(0.95, dt);
-        ctx.fillStyle = 'rgba(' + pal[f.c] + ',' + (0.9 * (1 - p)) + ')';
-        ctx.beginPath(); ctx.arc(f.x, f.y, f.size * (1 - p * 0.5), 0, 6.2832); ctx.fill();
-      }
-    }
-    ctx.globalCompositeOperation = 'source-over';
-    if (fx.length) raf = requestAnimationFrame(frame);
-  }
-
-  const TEXTY = 'input:not([type=button]):not([type=submit]):not([type=checkbox]):not([type=radio]):not([type=range]),textarea,select,option';
-  document.addEventListener('pointerdown', e => {
-    if (e.pointerType === 'mouse' && e.button !== 0) return;
-    const t = e.target;
-    if (!t || !t.closest) return;
-    if (t.closest(TEXTY)) return;
-    const hit = t.closest('button, [role="button"], a, summary, [class*="tab"], [class*="pill"]');
-    if (!hit && !ANYWHERE) return;
-    burst(e.clientX, e.clientY, !!hit);
-    if (hit && hit.tagName !== 'A') {
-      hit.classList.remove('sb-pulse'); void hit.offsetWidth; hit.classList.add('sb-pulse');
-      setTimeout(() => hit.classList.remove('sb-pulse'), 750);
-    }
-  }, true);
-})();
-</script>
 <!--STAR-END-->
 <!--SX-START-->
 <style>
@@ -3590,7 +2926,7 @@ loadProfiles();
     src.insertAdjacentElement('afterend', b);
   }
   add();
-  setInterval(add, 1000);
+  document.addEventListener("dp-chart",add);
   new MutationObserver(add).observe(document.body, { childList: true, subtree: true });
 })();
 </script>
@@ -3712,7 +3048,7 @@ loadProfiles();
   let t;
   const later = () => { clearTimeout(t); t = setTimeout(scan, 120); };
   scan();
-  setInterval(scan, 1500);
+  document.addEventListener("dp-chart",scan);
   new MutationObserver(later).observe(document.body, { childList: true, subtree: true });
 })();
 </script>
@@ -3810,28 +3146,6 @@ loadProfiles();
       return new Date().toLocaleTimeString('en-IN', o).toUpperCase();
     } catch (e) { return ''; }
   };
-
-  if (!dismissed) {
-    const bar = document.createElement('div');
-    bar.id = 'wd-bar';
-    bar.innerHTML = '<button type="button" class="wd-x" aria-label="Close">&times;</button><div class="wd-l1"></div><div class="wd-l2"></div><div class="wd-l3"></div>';
-    document.body.insertBefore(bar, document.body.firstChild);
-    const l1 = bar.querySelector('.wd-l1'), l2 = bar.querySelector('.wd-l2'), l3 = bar.querySelector('.wd-l3');
-    const update = () => {
-      l1.textContent = '\uD83D\uDE4F Namaste! ' + greet() + ', and welcome to Divine Planet.';
-      l2.textContent = india
-        ? 'Free Kundli, Panchang and daily horoscope for everyone. Reports and consultations are available too.'
-        : 'Welcome from around the world! Our astrologer is on India time (IST): it is ' + tm('Asia/Kolkata') +
-          ' IST there now and ' + tm() + ' for you. Use your birthplace time zone when making your chart.';
-      l3.textContent = 'Secure payments by Razorpay \u00B7 Your birth data stays private \u00B7 Helping people in India and worldwide';
-    };
-    update();
-    setInterval(update, 30000);
-    bar.querySelector('.wd-x').onclick = () => {
-      bar.remove();
-      try { sessionStorage.setItem('wdx', '1'); } catch (e) {}
-    };
-  }
 
   // searchable time zone list + hint
   function tzHelp() {
@@ -4136,28 +3450,7 @@ loadProfiles();
 }
 
 </style>
-<script>
-(function(){
-  function has(e,t){return e.textContent.toLowerCase().indexOf(t)>-1;}
-  function smallest(t,root){
-    var best=null,all=(root||document.body).querySelectorAll('*');
-    for(var i=0;i<all.length;i++){var e=all[i];
-      if(/^(SCRIPT|STYLE|LINK)$/.test(e.tagName))continue;
-      if(has(e,t)&&(!best||e.textContent.length<best.textContent.length))best=e;}
-    return best;
-  }
-  var all=document.body.querySelectorAll('*'),bar=null;
-  for(var i=0;i<all.length;i++){var e=all[i];
-    if(/^(SCRIPT|STYLE|LINK|BODY)$/.test(e.tagName))continue;
-    if(has(e,'welcome to divine planet')&&has(e,'secure payments by razorpay')){
-      if(!bar||e.textContent.length<bar.textContent.length)bar=e;}}
-  if(!bar)return;
-  bar.classList.add('dp-welcome');
-  var t=smallest('namaste',bar),f=smallest('secure payments',bar);
-  if(t&&t!==bar)t.classList.add('dp-welcome-title');
-  if(f&&f!==bar)f.classList.add('dp-welcome-fine');
-})();
-</script>
+
 <!--WELCOME-END-->
 <!--FONTS-START-->
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -4268,44 +3561,7 @@ h3{font-size:clamp(23px,3vw,30px) !important}
 </script>
 <!--FONTS-END-->
 <!--CLEANWELCOME-START-->
-<script>
-(function(){
-  function bar(){
-    var all=document.body.querySelectorAll('*'),best=null;
-    for(var i=0;i<all.length;i++){var e=all[i];
-      if(/^(SCRIPT|STYLE|LINK|BODY)$/.test(e.tagName))continue;
-      var t=e.textContent.toLowerCase();
-      if(t.indexOf('welcome to divine planet')>-1&&t.indexOf('razorpay')>-1){
-        if(!best||e.textContent.length<best.textContent.length)best=e;}}
-    return best;
-  }
-  function clean(root){
-    var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null),n,list=[];
-    while(n=w.nextNode())list.push(n);
-    list.forEach(function(n){
-      var s=n.nodeValue;
-      var o=s.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu,'')
-             .replace(/Good\s+(morning|afternoon|evening|night),?\s*and\s+welcome/i,'Welcome')
-             .replace(/Good\s+(morning|afternoon|evening|night),?\s*/i,'');
-      if(o!==s)n.nodeValue=o.replace(/^\s+/,'');
-    });
-    root.querySelectorAll('span,i,em').forEach(function(x){
-      if(!x.textContent.trim()&&!x.children.length&&x.parentElement)x.parentElement.removeChild(x);
-    });
-  }
-  var b=bar();
-  if(!b)return;
-  clean(b);
-  var busy=false;
-  var mo=new MutationObserver(function(){
-    if(busy)return;busy=true;
-    clean(b);
-    setTimeout(function(){busy=false;},50);
-  });
-  mo.observe(b,{childList:true,subtree:true,characterData:true});
-  setTimeout(function(){mo.disconnect();},8000);
-})();
-</script>
+
 <!--CLEANWELCOME-END-->
 <!--BRIGHT-START-->
 <style>
@@ -4488,7 +3744,7 @@ h3{font-size:clamp(23px,3vw,30px) !important}
 }
 
 </style>
-<a class="dp-shop-btn" href="/shop">&#10022; Shop</a>
+<a class="dp-shop-btn" href="/shop">&#10022; Showroom</a>
 <!--SHOPBTN-END-->
 <script>/* HQ-FIREBASE-V1: Google sign-in and synced profiles */
 (function(){
@@ -4636,26 +3892,7 @@ h3{font-size:clamp(23px,3vw,30px) !important}
 }
 
 </style>
-<script>
-(() => {
-  const RE = /shop\s+gemstones/i;
-  function fix() {
-    const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, { acceptNode: function(n){ return (n.parentElement && n.parentElement.closest("svg")) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT; } });
-    let n;
-    while ((n = w.nextNode())) {
-      const p = n.parentElement;
-      if (p && !/^(SCRIPT|STYLE)$/.test(p.tagName) && RE.test(n.data)) n.data = n.data.replace(RE, 'SHOWROOM');
-    }
-    document.querySelectorAll('[aria-label],[title]').forEach(el => ['aria-label', 'title'].forEach(a => {
-      const v = el.getAttribute(a);
-      if (v && RE.test(v)) el.setAttribute(a, v.replace(RE, 'SHOWROOM'));
-    }));
-  }
-  fix();
-  setInterval(fix, 1500);
-  new MutationObserver(fix).observe(document.body, { subtree: true, childList: true, characterData: true });
-})();
-</script>
+
 <!--TOOLS-END-->
 
 
@@ -5099,18 +4336,7 @@ h3{font-size:clamp(23px,3vw,30px) !important}
 </script>
 <!--ACC-END-->
 <!--AMFIX-START-->
-<script>
-(() => {
-  function fix() {
-    document.querySelectorAll('select[aria-label="AM or PM"]').forEach(s => {
-      const o = s.options[0];
-      if (o && o.value === '') { o.hidden = true; o.disabled = true; }
-    });
-  }
-  fix();
-  setInterval(fix, 700);
-})();
-</script>
+
 <!--AMFIX-END-->
 <!--GT-START-->
 <style>
@@ -5959,7 +5185,7 @@ canvas{pointer-events:none}
   }
   const later = () => { clearTimeout(timer); timer = setTimeout(run, 150); };
   run();
-  setInterval(run, 1200);
+  document.addEventListener("dp-chart",run);
   new MutationObserver(later).observe(document.body, { childList: true, subtree: true });
   document.addEventListener('change', later, true);
 })();
@@ -6009,7 +5235,7 @@ canvas{pointer-events:none}
   let timer;
   const later = () => { clearTimeout(timer); timer = setTimeout(run, 200); };
   run();
-  setInterval(run, 1500);
+  document.addEventListener("dp-chart",run);
   new MutationObserver(later).observe(document.body, { childList: true, subtree: true });
 })();
 </script>
@@ -6149,7 +5375,7 @@ canvas{pointer-events:none}
   let t;
   const later = () => { clearTimeout(t); t = setTimeout(run, 250); };
   run();
-  setInterval(run, 1500);
+  document.addEventListener("dp-chart",run);
   new MutationObserver(later).observe(document.body, { childList: true, subtree: true });
 })();
 </script>
@@ -6171,35 +5397,7 @@ html[data-theme="light"] .dp-gold, body.light .dp-gold{
   color:#8a5a00 !important; -webkit-text-fill-color:#8a5a00 !important; text-shadow:none !important;
 }
 </style>
-<script>
-/* Premium gold for logo and serif headings */
-(function(){
-  var FONT=/cormorant|garamond|playfair|cinzel|didot|georgia/i;
-  var SKIP=/^(BUTTON|SELECT|INPUT|TEXTAREA|OPTION|SCRIPT|STYLE|SVG|PATH|LABEL)$/;
-  var timer=null;
-  function apply(){
-    var all=document.body.querySelectorAll("*");
-    for(var i=0;i<all.length;i++){
-      var el=all[i];
-      if(SKIP.test(el.tagName.toUpperCase())) continue;
-      var own=false;
-      for(var n=el.firstChild;n;n=n.nextSibling){ if(n.nodeType===3 && n.nodeValue.trim()){ own=true; break; } }
-      if(!own) continue;
-      var cs=getComputedStyle(el);
-      var isHead=/^H[1-3]$/.test(el.tagName);
-      var cls=(el.className&&el.className.toString)?el.className.toString():"";
-      var isBrand=/brand|logo/i.test(cls);
-      var serif=FONT.test(cs.fontFamily);
-      if(isHead||isBrand||serif){ el.classList.add("dp-gold"); }
-    }
-  }
-  function schedule(){ clearTimeout(timer); timer=setTimeout(apply,120); }
-  window.addEventListener("load",function(){
-    apply(); setTimeout(apply,800); setTimeout(apply,2000);
-    document.addEventListener("click",function(){ setTimeout(schedule,600); setTimeout(schedule,2500); },true);
-  });
-})();
-</script>
+
 <!--GOLDFIX-END-->
 <!--GOLDBTN-START-->
 <style>
@@ -6220,38 +5418,7 @@ html[data-theme="light"] .dp-gold, body.light .dp-gold{
 .dp-btn-gold:hover{ filter:brightness(1.06) !important; }
 .dp-btn-gold svg, .dp-btn-gold svg *{ stroke:#2b1a00 !important; }
 </style>
-<script>
-/* Brighter, crisper gold buttons */
-(function(){
-  var timer=null;
-  function isGold(cs){
-    var bg=cs.backgroundImage||"";
-    if(bg.indexOf("gradient")<0) return false;
-    var m=bg.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/g)||[];
-    for(var i=0;i<m.length;i++){
-      var n=m[i].match(/\d+/g).map(Number);
-      if(n[0]>170 && n[1]>110 && n[2]<150 && n[0]>n[2]+60) return true;
-    }
-    return false;
-  }
-  function apply(){
-    var els=document.querySelectorAll("button, a");
-    for(var i=0;i<els.length;i++){
-      var el=els[i];
-      if(el.classList.contains("dp-btn-gold")) continue;
-      if(isGold(getComputedStyle(el))){
-        el.classList.add("dp-btn-gold");
-        el.querySelectorAll(".dp-gold").forEach(function(x){ x.classList.remove("dp-gold"); });
-      }
-    }
-  }
-  function schedule(){ clearTimeout(timer); timer=setTimeout(apply,150); }
-  window.addEventListener("load",function(){
-    apply(); setTimeout(apply,800); setTimeout(apply,2000);
-    document.addEventListener("click",function(){ setTimeout(schedule,600); setTimeout(schedule,2500); },true);
-  });
-})();
-</script>
+
 <!--GOLDBTN-END-->
 <!--TIMEFIX-START-->
 <style>
@@ -6273,38 +5440,7 @@ html[data-theme="light"] .dp-gold, body.light .dp-gold{
 }
 .dp-time-grp select option{ color:#fff !important; background:#14142a !important; }
 </style>
-<script>
-/* Time of birth: wide, readable dropdowns */
-(function(){
-  var timer=null;
-  function findGroup(){
-    var sels=document.querySelectorAll("select");
-    for(var i=0;i<sels.length;i++){
-      var s=sels[i], hasAmPm=false;
-      for(var j=0;j<s.options.length;j++){ if(/^\s*(am|pm)\s*$/i.test(s.options[j].text)){ hasAmPm=true; break; } }
-      if(hasAmPm) return s.parentElement;
-    }
-    return null;
-  }
-  function apply(){
-    var g=findGroup(); if(!g) return;
-    g.classList.add("dp-time-grp");
-    var row=g.parentElement;
-    if(row && row.querySelectorAll("select").length===3 && !row.querySelector("input")){ row=row.parentElement; }
-    var cell=g;
-    while(cell && cell.parentElement && cell.parentElement.children.length===1){ cell=cell.parentElement; }
-    var container=g.parentElement;
-    if(container){ container.classList.add("dp-time-row"); }
-    var grid=container && container.parentElement;
-    if(grid){ grid.style.gridTemplateColumns="1fr"; grid.style.display="grid"; grid.style.gap="10px"; }
-  }
-  function schedule(){ clearTimeout(timer); timer=setTimeout(apply,150); }
-  window.addEventListener("load",function(){
-    apply(); setTimeout(apply,600); setTimeout(apply,1800);
-    document.addEventListener("click",function(){ setTimeout(schedule,600); setTimeout(schedule,2500); },true);
-  });
-})();
-</script>
+
 <!--TIMEFIX-END-->
 <!--PLACEFIX-START-->
 <script>
@@ -6390,40 +5526,7 @@ html[data-theme="light"] .dp-gold, body.light .dp-gold{
 .dp-scroll::-webkit-scrollbar-track{ background:rgba(255,255,255,.06); border-radius:8px; }
 .dp-scroll::-webkit-scrollbar-thumb{ background:linear-gradient(#ffd978,#e0a93b); border-radius:8px; }
 </style>
-<script>
-/* Place results: scroll bar when there are many */
-(function(){
-  var timer=null;
-  function findInput(){
-    var ins=document.querySelectorAll("input");
-    for(var i=0;i<ins.length;i++){ if(/city, town or village/i.test(ins[i].placeholder||"")) return ins[i]; }
-    return null;
-  }
-  function apply(){
-    var inp=findInput(); if(!inp) return;
-    var root=inp.parentElement;
-    for(var up=0; up<3 && root; up++){
-      var all=root.querySelectorAll("*");
-      for(var i=0;i<all.length;i++){
-        var el=all[i];
-        if(el===inp || el.contains(inp) || el.tagName==="SELECT" || el.tagName==="LABEL") continue;
-        var kids=el.children;
-        if(kids.length>=2){
-          var tag=kids[0].tagName, same=true;
-          for(var k=1;k<kids.length;k++){ if(kids[k].tagName!==tag){ same=false; break; } }
-          if(same && /^(DIV|LI|BUTTON|A|P)$/.test(tag) && !el.classList.contains("dp-scroll")) el.classList.add("dp-scroll");
-        }
-      }
-      root=root.parentElement;
-    }
-  }
-  function schedule(){ clearTimeout(timer); timer=setTimeout(apply,80); }
-  window.addEventListener("load",function(){
-    apply();
-    document.addEventListener("click",function(){ setTimeout(schedule,600); setTimeout(schedule,2500); },true);
-  });
-})();
-</script>
+
 <!--PLACESCROLL-END-->
 <!--NOSCROLL-START-->
 <script>
@@ -6563,7 +5666,7 @@ html[data-theme="light"] .dp-gold, body.light .dp-gold{
     var tabs=document.getElementById("tabs"); if(!tabs || document.getElementById("dp-printbar")) return;
     var bar=document.createElement("div"); bar.id="dp-printbar"; bar.className="dp-printbar";
     bar.innerHTML='<button type="button" class="dp-printbtn">\uD83D\uDDA8 Print this tab</button>';
-    tabs.parentNode.insertBefore(bar,tabs);
+    document.querySelector('#dp-actions').appendChild(bar);
     bar.querySelector("button").addEventListener("click",doPrint);
   }
   /* Fix: only the selected tab may look gold */
@@ -6612,7 +5715,7 @@ html body #c-vid-buy{background:linear-gradient(135deg,#fff0b0,#f0b73a)!importan
     else{ box.style.cssText="position:fixed;right:12px;bottom:12px;z-index:50"; document.body.appendChild(box); }
   }
   [vid,end].forEach(function(el){ if(el) new MutationObserver(paint).observe(el,{attributes:true,attributeFilter:["class"]}); });
-  window.addEventListener("load",function(){ place(); paint(); setTimeout(place,1500); });
+  place(); paint();
 })();
 </script>
 <!--TICKETBOX-END-->
@@ -6781,133 +5884,16 @@ html body #c-vid-buy{background:linear-gradient(135deg,#fff0b0,#f0b73a)!importan
 </script>
 <!--SAVEFIX-END-->
 <!--SHOPFIX-START-->
-<script>
-(function(){
-  function fixAll(){
-    // Replace text nodes
-    var w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, { acceptNode: function(n){ return (n.parentElement && n.parentElement.closest("svg")) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT; } }, null), n;
-    while((n = w.nextNode())){
-      var p = n.parentElement;
-      if(!p || /^(SCRIPT|STYLE|TEXTAREA|INPUT)$/.test(p.tagName)) continue;
-      if(/shop/i.test(n.nodeValue)){
-        n.nodeValue = n.nodeValue.replace(/shop/gi, "SHOWROOM");
-      }
-    }
-    // Check elements whose entire visible label is SHOP (including pseudo-elements or aria-labels)
-    var btns = document.querySelectorAll("a, button, div, span");
-    for(var i = 0; i < btns.length; i++){
-      var el = btns[i];
-      if(el.children.length === 0 && /^\s*[✦★*]?\s*shop\s*$/i.test(el.textContent)){
-        el.textContent = el.textContent.replace(/shop/i, "SHOWROOM");
-      }
-      var after = window.getComputedStyle(el, "::after").content;
-      if(after && /shop/i.test(after)){
-        el.setAttribute("data-dp-showroom", "1");
-      }
-    }
-  }
-  fixAll();
-  setInterval(fixAll, 300);
-  window.addEventListener("load", fixAll);
-})();
-</script>
+
 <style>
 [data-dp-showroom="1"]::after { content: "✦ SHOWROOM" !important; }
 </style>
 <!--SHOPFIX-END-->
 <!--TITLEFONT-START-->
-<script>
-/* Keep the "Divine Planet" header font identical in English, Hindi, and Marathi */
-(function(){
-  var lockedFont = "";
 
-  function findTitle(){
-    var els = document.querySelectorAll("h1, h2, a, span, div");
-    for(var i = 0; i < els.length; i++){
-      var el = els[i];
-      if(el.children.length > 0) continue;
-      if(/^\s*Divine\s+Planet\s*$/i.test(el.textContent || "")){
-        return el;
-      }
-    }
-    return null;
-  }
-
-  function lockTitleFont(){
-    var el = findTitle();
-    if(!el) return;
-    var sel = document.getElementById("lang");
-    var lang = sel ? (sel.value || "").toLowerCase() : "en";
-
-    // Capture the English font family when in English, or use the page's primary display serif
-    if(!lockedFont && (!lang || lang === "en" || lang === "english")){
-      var cs = window.getComputedStyle(el);
-      if(cs && cs.fontFamily) lockedFont = cs.fontFamily;
-    }
-
-    var targetFont = lockedFont || "'Cinzel', 'Playfair Display', 'Cormorant Garamond', Georgia, serif";
-    el.style.setProperty("font-family", targetFont, "important");
-    el.style.setProperty("letter-spacing", "0.02em", "important");
-    el.style.setProperty("font-weight", "600", "important");
-  }
-
-  lockTitleFont();
-  setInterval(lockTitleFont, 400);
-  window.addEventListener("load", lockTitleFont);
-  document.addEventListener("change", function(e){
-    if(e.target && e.target.id === "lang") setTimeout(lockTitleFont, 150);
-  }, true);
-})();
-</script>
 <!--TITLEFONT-END-->
 <!--WELCOMEFIX-START-->
-<script>
-/* Accurate Hindi vs Marathi welcome banner text */
-(function(){
-  var HI_TEXT = "\u0928\u092E\u0938\u094D\u0924\u0947! Divine Planet \u092E\u0947\u0902 \u0906\u092A\u0915\u093E \u0938\u094D\u0935\u093E\u0917\u0924 \u0939\u0948\u0964";
-  var MR_TEXT = "\u0928\u092E\u0938\u094D\u0915\u093E\u0930! Divine Planet \u092E\u0927\u094D\u092F\u0947 \u0906\u092A\u0932\u0947 \u0938\u094D\u0935\u093E\u0917\u0924 \u0906\u0939\u0947.";
 
-  function detectLang(){
-    var sel = document.getElementById("lang");
-    if(sel){
-      var v = (sel.value || "").toLowerCase();
-      var opt = sel.options[sel.selectedIndex] ? sel.options[sel.selectedIndex].text : "";
-      if(v === "mr" || v === "marathi" || /\u092E\u0930\u093E\u0920\u0940/.test(opt)) return "mr";
-      if(v === "hi" || v === "hindi" || /\u0939\u093F\u0928\u094D\u0926\u0940|\u0939\u093F\u0902\u0926\u0940/.test(opt)) return "hi";
-      if(v === "en" || v === "english") return "en";
-    }
-    var bodyTxt = document.body ? document.body.textContent : "";
-    if(/\u0938\u093E\u0907\u0928 \u0906\u0909\u091F \u0915\u0930\u0947\u0902|\u0909\u092A\u0932\u092C\u094D\u0927 \u0939\u0948\u0902/.test(bodyTxt)) return "hi";
-    if(/\u0906\u0939\u0947|\u0915\u0930\u093E|\u0924\u0941\u092E\u091A\u0947/.test(bodyTxt)) return "mr";
-    return "en";
-  }
-
-  function fixWelcome(){
-    var lang = detectLang();
-    if(lang === "en") return;
-    var target = (lang === "mr") ? MR_TEXT : HI_TEXT;
-    var els = document.querySelectorAll("h1, h2, h3, p, div, span");
-    for(var i = 0; i < els.length; i++){
-      var el = els[i];
-      if(el.querySelector("input, select, button, table, svg")) continue;
-      var txt = (el.textContent || "").trim();
-      if(txt.length > 80) continue;
-      if(/(\u0906\u092A\u0915\u093E\s*\u0938\u094D\u0935\u093E\u0917\u0924|\u0906\u092A\u0932\u0947\s*\u0938\u094D\u0935\u093E\u0917\u0924).*Divine\s*Planet|Divine\s*Planet.*(\u0906\u092A\u0915\u093E\s*\u0938\u094D\u0935\u093E\u0917\u0924|\u0906\u092A\u0932\u0947\s*\u0938\u094D\u0935\u093E\u0917\u0924)/i.test(txt)){
-        if(el.textContent !== target){
-          el.textContent = target;
-        }
-      }
-    }
-  }
-
-  fixWelcome();
-  setInterval(fixWelcome, 300);
-  window.addEventListener("load", fixWelcome);
-  document.addEventListener("change", function(e){
-    if(e.target && e.target.id === "lang") setTimeout(fixWelcome, 150);
-  }, true);
-})();
-</script>
 <!--WELCOMEFIX-END-->
 
 
@@ -7034,7 +6020,7 @@ html body #c-vid-buy{background:linear-gradient(135deg,#fff0b0,#f0b73a)!importan
 
       var anchor = document.querySelector("header") || document.body.firstElementChild;
       if(anchor && anchor.parentNode){
-        anchor.parentNode.insertBefore(wrap, anchor.nextSibling);
+        document.querySelector('#dp-actions').prepend(wrap);
       } else {
         document.body.insertBefore(wrap, document.body.firstChild);
       }
@@ -7051,7 +6037,7 @@ html body #c-vid-buy{background:linear-gradient(135deg,#fff0b0,#f0b73a)!importan
     }
     var lang = getLang();
     b.setAttribute("data-state", currentState);
-    document.getElementById("dp-astro-text").textContent = (LABELS[lang] || LABELS.en)[currentState];
+    var text=document.getElementById("dp-astro-text"), next=(LABELS[lang] || LABELS.en)[currentState]; if(text.textContent!==next) text.textContent=next;
   }
 
   function fetchStatus(){
@@ -7351,52 +6337,7 @@ html body #c-vid-buy{background:linear-gradient(135deg,#fff0b0,#f0b73a)!importan
   margin: 0 auto !important;
 }
 </style>
-<script>
-(function(){
-  function unifyWelcomeBanner(){
-    var candidates = document.querySelectorAll("div, section, aside");
-    for(var i = 0; i < candidates.length; i++){
-      var el = candidates[i];
-      if(el.closest("header, main, #dp-astro-wrap")) continue;
-      var txt = (el.textContent || "").trim();
-      if(txt.length > 40 && txt.length < 360 &&
-         /Welcome to Divine Planet|Divine Planet में आपका स्वागत|Divine Planet मध्ये आपले स्वागत|दिव्य ग्रह में आपका स्वागत|दिव्य ग्रह मध्ये आपले स्वागत/i.test(txt) &&
-         /Razorpay|रेझरपे|सुरक्षित पेमेंट|SECURE PAYMENTS/i.test(txt)){
-        if(el.querySelector("header")) continue;
-        el.classList.add("dp-welcome-unified");
 
-        var children = Array.prototype.filter.call(el.children, function(c){
-          return c.tagName !== "BUTTON" && !/^[×✕x]$/.test((c.textContent || "").trim());
-        });
-        if(children.length >= 3){
-          children[0].classList.add("dp-w-title");
-          children[1].classList.add("dp-w-sub");
-          var last = children[children.length - 1];
-          last.classList.add("dp-w-trust");
-          if(!el.querySelector(".dp-w-rule")){
-            var hr = document.createElement("hr");
-            hr.className = "dp-w-rule";
-            el.insertBefore(hr, last);
-          }
-        }
-        break;
-      }
-    }
-  }
-
-  window.addEventListener("load", function(){
-    unifyWelcomeBanner();
-    setTimeout(unifyWelcomeBanner, 400);
-    setTimeout(unifyWelcomeBanner, 1200);
-  });
-  document.addEventListener("change", function(e){
-    if(e.target && e.target.id === "lang"){
-      setTimeout(unifyWelcomeBanner, 150);
-      setTimeout(unifyWelcomeBanner, 700);
-    }
-  }, true);
-})();
-</script>
 <!--DP-BANNER-STYLE-END-->
 <!--DP-KILL-GOOGTRANS-START-->
 <style>
@@ -7571,7 +6512,7 @@ header h1 {
     if(/^[0-9\s.,:/\-+()%₹•·✦★☆✓✕×]+$/.test(text)) return true;
     if(/^(Divine Planet|HH|MM|AM|PM|IST|UTC)$/i.test(text)) return true;
     if(/@/.test(text)) return true;
-    if(el && el.parentElement && /@/.test(el.parentElement.textContent || "")) return true;
+    if(el && el.closest(".notranslate,#profileSel,#p-profiles,[data-no-tr],#dp-kp-book"))return true;
     if(el && el.closest("#lang, header h1, #dp-astro-badge, #dp-gmaps-drop, script, style, code, pre, textarea")) return true;
     return false;
   }
@@ -7610,7 +6551,7 @@ header h1 {
   }
 
   function applySafe(){
-    if(isApplying) return;
+    if(isApplying || getLang()==="en") return;
     isApplying = true;
     try {
       var lang = getLang();
@@ -7711,7 +6652,7 @@ header h1 {
   }
 
   function scheduleRun(delay){
-    if(isApplying) return;
+    if(isApplying || getLang()==="en") return;
     clearTimeout(debTimer);
     debTimer = setTimeout(applySafe, delay || 180);
   }
@@ -7729,7 +6670,7 @@ header h1 {
   }, true);
 
   new MutationObserver(function(mutations){
-    if(isApplying) return;
+    if(isApplying || getLang()==="en") return;
     for(var i = 0; i < mutations.length; i++){
       if(mutations[i].addedNodes && mutations[i].addedNodes.length > 0){
         scheduleRun(220);
@@ -8231,7 +7172,7 @@ html body #tabs button[data-dp]::after { font-size: 14px !important; font-weight
     }
   });
 
-  setInterval(translateVargaGallery, 2500);
+  document.addEventListener("dp-chart",translateVargaGallery);
 })();
 </script>
 <!--VARGA-I18N-END-->
@@ -8285,32 +7226,6 @@ html body #tabs button[data-dp]::after { font-size: 14px !important; font-weight
 <!--NO-PROFILE-TR-START-->
 <script>
 (function(){
-  var origWalker = Document.prototype.createTreeWalker;
-  Document.prototype.createTreeWalker = function(root, whatToShow, filter, expand){
-    var wrappedFilter = {
-      acceptNode: function(node){
-        var el = node.nodeType === 1 ? node : node.parentElement;
-        if (el && el.closest && (
-          el.closest("#prof-sel") ||
-          el.closest("#p-profiles") ||
-          el.closest("#prof-list") ||
-          el.closest("[data-no-tr]") ||
-          el.closest(".notranslate")
-        )) {
-          return NodeFilter.FILTER_REJECT;
-        }
-        var txt = (node.nodeValue || "").trim();
-        if (txt && /\s*·\s*\d{4}-\d{2}-\d{2}/.test(txt)) {
-          return NodeFilter.FILTER_REJECT;
-        }
-        if (typeof filter === "function") return filter(node);
-        if (filter && typeof filter.acceptNode === "function") return filter.acceptNode(node);
-        return NodeFilter.FILTER_ACCEPT;
-      }
-    };
-    return origWalker.call(this, root, whatToShow, wrappedFilter, expand);
-  };
-
   function markProfileNodes(){
     document.querySelectorAll("#prof-sel, #p-profiles, #prof-list, select[id*='prof']").forEach(function(el){
       el.classList.add("notranslate");
@@ -8320,10 +7235,6 @@ html body #tabs button[data-dp]::after { font-size: 14px !important; font-weight
   }
 
   markProfileNodes();
-  new MutationObserver(markProfileNodes).observe(document.documentElement, {
-    childList: true,
-    subtree: true
-  });
 })();
 </script>
 <!--NO-PROFILE-TR-END-->
@@ -8370,62 +7281,7 @@ html body #tabs button[data-dp]::after { font-size: 14px !important; font-weight
   display: none !important;
 }
 </style>
-<script>
-(function(){
-  function nukePlanetDiagram(){
-    var panel = document.getElementById("p-kundli");
-    if (!panel) return;
 
-    // 1. Find any element inside #p-kundli containing "Planet diagram" or "Tap a planet to see its details"
-    var all = panel.querySelectorAll("*");
-    for (var i = 0; i < all.length; i++) {
-      var el = all[i];
-      if (el.children.length > 0) continue;
-      var txt = (el.textContent || "").trim();
-      if (
-        txt === "Planet diagram" ||
-        txt === "ग्रह आरेख" ||
-        txt === "ग्रह चक्र" ||
-        txt.indexOf("Tap a planet to see its details") !== -1 ||
-        txt.indexOf("Rising sign (Lagna)") !== -1
-      ) {
-        // Walk up to the direct child card/section inside #p-kundli (without hiding #p-kundli itself)
-        var target = el;
-        while (target && target.parentElement && target.parentElement !== panel) {
-          if (target.classList.contains("card") || target.tagName === "SECTION" || target.parentElement === panel) {
-            break;
-          }
-          target = target.parentElement;
-        }
-        if (target && target !== panel && !target.querySelector(".charts") && !target.querySelector("table")) {
-          target.remove();
-        }
-      }
-    }
-
-    // 2. Also remove any circular SVG wheel (whose viewBox/content has "Lagna" + "Mrigashira" / zodiac wheel)
-    panel.querySelectorAll("svg").forEach(function(svg){
-      var sTxt = svg.textContent || "";
-      if (sTxt.indexOf("Lagna") !== -1 && sTxt.indexOf("Asc") !== -1) {
-        var card = svg.closest(".card, section") || svg.parentElement;
-        while (card && card.parentElement && card.parentElement !== panel && !card.querySelector(".charts") && !card.querySelector("table")) {
-          card = card.parentElement;
-        }
-        if (card && card !== panel && !card.querySelector(".charts") && !card.querySelector("table")) {
-          card.remove();
-        } else {
-          svg.remove();
-        }
-      }
-    });
-  }
-
-  nukePlanetDiagram();
-  document.addEventListener("DOMContentLoaded", nukePlanetDiagram);
-  new MutationObserver(nukePlanetDiagram).observe(document.body, { childList: true, subtree: true });
-  setInterval(nukePlanetDiagram, 500);
-})();
-</script>
 <!--REMOVE-DIAGRAM-END-->
 
 <!--LEFT-DRAWER-MENU-START-->
@@ -8769,51 +7625,7 @@ html body #dp-left-drawer .dp-drawer-close svg {
 <!--LEFT-DRAWER-MENU-END-->
 
 <!--REMOVE-TOOLS-YOGAS-START-->
-<script>
-(function(){
-  var YOGA_RE = /^(?:Yogas\s*(?:&|and)\s*Doshas|योग\s*(?:और|एवं|व)\s*दोष|योग\s*आणि\s*दोष)$/i;
 
-  function removeYogasFromTools(){
-    var all = document.body ? document.body.querySelectorAll("*") : [];
-    for (var i = 0; i < all.length; i++) {
-      var el = all[i];
-      if (!el.isConnected) continue;
-      if (/^(SCRIPT|STYLE|HEAD|HTML|BODY|MAIN|SECTION)$/.test(el.tagName)) continue;
-
-      // Keep the dedicated top navigation tab (#tabs) and left drawer item (#dp-left-drawer)
-      if (el.closest("#tabs") || el.closest("#dp-left-drawer")) continue;
-
-      var txt = (el.textContent || "").replace(/\s+/g, " ").trim();
-      if (!txt || !YOGA_RE.test(txt)) continue;
-
-      var pill = el;
-      while (
-        pill.parentElement &&
-        pill.parentElement !== document.body &&
-        !pill.parentElement.closest("#tabs") &&
-        !pill.parentElement.closest("#dp-left-drawer") &&
-        (pill.parentElement.textContent || "").replace(/\s+/g, " ").trim() === txt &&
-        pill.parentElement.children.length === 1
-      ) {
-        pill = pill.parentElement;
-      }
-
-      pill.style.setProperty("display", "none", "important");
-      pill.remove();
-    }
-  }
-
-  removeYogasFromTools();
-  document.addEventListener("DOMContentLoaded", removeYogasFromTools);
-  window.addEventListener("load", removeYogasFromTools);
-  document.addEventListener("click", function(){ setTimeout(removeYogasFromTools, 0); }, true);
-  new MutationObserver(removeYogasFromTools).observe(document.documentElement, {
-    childList: true,
-    subtree: true,
-    characterData: true
-  });
-})();
-</script>
 <!--REMOVE-TOOLS-YOGAS-END-->
 
 <!--DAILY-HOROSCOPE-TAB-START-->
@@ -9804,40 +8616,7 @@ body:not(.dp-sr-unlocked) .dp-sr-fab::before {
 <!--SVG-NOFLICKER-END-->
 
 <!--REMOVE-ASTRO-NAME-START-->
-<script>
-(function(){
-  var RX_HI = /ज्योतिषी\s+संतोष\s+(?:इंडप|इंदप|इंडैप)\s*:/g;
-  var RX_EN = /Astrologer\s+Santosh\s+Indap\s*:/gi;
-  var RX_PLAIN = /\s*संतोष\s+(?:इंडप|इंदप|इंडैप)\s*/g;
-  var RX_PLAIN_EN = /\s*Santosh\s+Indap\s*/gi;
 
-  function cleanStatusBadge(){
-    var w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null), n;
-    while ((n = w.nextNode())) {
-      var v = n.nodeValue;
-      if (!v) continue;
-      if (RX_HI.test(v) || RX_EN.test(v) || RX_PLAIN.test(v) || RX_PLAIN_EN.test(v)) {
-        var next = v
-          .replace(RX_HI, "ज्योतिषी:")
-          .replace(RX_EN, "Astrologer:")
-          .replace(RX_PLAIN, " ")
-          .replace(RX_PLAIN_EN, " ")
-          .replace(/\s+:/g, ":");
-        if (next !== v) n.nodeValue = next;
-      }
-    }
-  }
-
-  cleanStatusBadge();
-  document.addEventListener("DOMContentLoaded", cleanStatusBadge);
-  window.addEventListener("load", cleanStatusBadge);
-  new MutationObserver(cleanStatusBadge).observe(document.documentElement, {
-    childList: true,
-    subtree: true,
-    characterData: true
-  });
-})();
-</script>
 <!--REMOVE-ASTRO-NAME-END-->
 
 
@@ -11116,7 +9895,7 @@ select option:checked,select option:hover{background:#3a2d0a linear-gradient(#3a
            var retAy = s.ayanamsa || d.ayanamsa || "unknown";
            var retHs = s.house_system || d.house_system || "unknown";
            var deg = (d.chart && typeof d.chart.ayanamsa_degrees === "number") ? d.chart.ayanamsa_degrees.toFixed(4) : "n/a";
-           tag.textContent = "Sent: " + cfg.ay + "/" + cfg.hs + " | Returned: " + retAy + "/" + retHs + " (" + deg + "°)";
+           tag.hidden = retAy === cfg.ay && retHs === cfg.hs; tag.textContent = "Sent: " + cfg.ay + "/" + cfg.hs + " | Returned: " + retAy + "/" + retHs + " (" + deg + "°)";
          })
          .catch(function(){});
       }
@@ -11304,24 +10083,7 @@ select option:checked,select option:hover{background:#3a2d0a linear-gradient(#3a
     overflow: visible !important;
   }
 </style>
-<script>
-(function(){
-  function unlockKpScroll(){
-    if (!document.body.classList.contains("dp-kp-mode")) return;
-    var root = document.getElementById("p-kundli");
-    if (!root) return;
-    root.querySelectorAll("*").forEach(function(el){
-      var s = el.style;
-      if (!s) return;
-      if (s.maxHeight && s.maxHeight !== "none") s.maxHeight = "none";
-      if (s.overflowY === "auto" || s.overflowY === "scroll" || s.overflowY === "hidden") s.overflowY = "visible";
-      if (s.overflow === "auto" || s.overflow === "scroll" || s.overflow === "hidden") s.overflow = "visible";
-    });
-  }
-  unlockKpScroll();
-  new MutationObserver(unlockKpScroll).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["style", "class"] });
-})();
-</script>
+
 <!--KP-NOSCROLL-END-->
 
 <!--DP-PK-HIDE-START-->
@@ -11435,7 +10197,7 @@ select option:checked,select option:hover{background:#3a2d0a linear-gradient(#3a
       panel.insertBefore(host, panel.firstChild);
     } catch (e) {}
   }
-  function start(){ render(); setInterval(render, 1200); }
+  function start(){ render(); document.addEventListener("dp-chart",render); }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
 })();
 </script>
@@ -11630,7 +10392,7 @@ select option:checked,select option:hover{background:#3a2d0a linear-gradient(#3a
   var cmpCache = {};
   function compare(box, key){
     var b;
-    try { b = birth(); } catch (e) { return; }
+    try { b = Object.assign({}, FULL.chart.input, FULL.chart.settings); } catch (e) { return; }
     var ck = JSON.stringify([b.local_datetime, b.latitude, b.longitude, b.timezone, b.node, b.house_system]);
     function paint(res){
       var cur = document.getElementById("s-ay") ? document.getElementById("s-ay").value : "lahiri";
@@ -11651,7 +10413,7 @@ select option:checked,select option:hover{background:#3a2d0a linear-gradient(#3a
     paint(res);
     KEYS.forEach(function(k){
       var body = Object.assign({}, b, {ayanamsa: k}), x = new XMLHttpRequest();
-      x.open("POST", "/api/chart");
+      x.open("POST", "/api/positions");
       x.setRequestHeader("Content-Type", "application/json");
       x.onload = function(){ try { var j = JSON.parse(x.responseText); if (j && j.chart){ res[k] = j.chart; cmpCache[ck] = res; paint(res); } } catch (e) {} };
       x.send(JSON.stringify(body));
@@ -11696,7 +10458,12 @@ select option:checked,select option:hover{background:#3a2d0a linear-gradient(#3a
         if (anchor){ while (anchor.parentElement && anchor.parentElement !== host) anchor = anchor.parentElement; host.insertBefore(box, anchor.nextSibling); }
         else host.appendChild(box);
       }
-      compare(box);
+      var cmp=box.querySelector(".dp-cmp");
+      if(cmp){
+        var action=document.createElement("button");
+        action.type="button";action.textContent="Compare ayanamsas";
+        action.onclick=function(){compare(box)};cmp.replaceChildren(action);
+      }
     } catch (e) {}
     busy = false;
   }
@@ -11717,7 +10484,7 @@ select option:checked,select option:hover{background:#3a2d0a linear-gradient(#3a
     });
     var host = document.getElementById("p-kundli");
     if (host) new MutationObserver(schedule).observe(host, {childList: true});
-    setInterval(banner, 900);
+    document.addEventListener("dp-chart",banner);
   }
   var timer = null, autoP = false;
   function recalc(){
@@ -11890,7 +10657,7 @@ html.gx-light .dp-hx th,html.gx-light .dp-hx td{border-color:rgba(70,70,140,.18)
   }
   function moonFor(ymd, cb){
     var x = new XMLHttpRequest();
-    x.open("POST", "/api/chart");
+    x.open("POST", "/api/positions");
     x.setRequestHeader("Content-Type", "application/json");
     x.onload = function(){
       try {
@@ -12015,3 +10782,15 @@ html.gx-light .dp-hx th,html.gx-light .dp-hx td{border-color:rgba(70,70,140,.18)
 
 
 
+
+<script>
+(function(){
+ const bar=document.querySelector('#dp-actions');
+ function dock(){
+  const children=['.dp-shop-btn','#dp-astro-wrap','#dp-printbar','#sx-fab'].map(x=>document.querySelector(x));
+  for(const child of children)if(child&&child.parentNode!==bar)bar.appendChild(child);
+ }
+ dock();window.addEventListener('load',dock);
+ document.querySelectorAll('aside .field').forEach(f=>{const label=f.querySelector('label'),el=f.querySelector('input,select');if(label&&el)label.htmlFor=el.id});
+})();
+</script>
