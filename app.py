@@ -109,6 +109,24 @@ def personal_api():
     return _api(lambda: report(request.get_json()))
 
 
+@app.get("/static/sky-spiral.webp")
+def sky_spiral():
+    from devserver import Response
+    return Response((ROOT / "static/sky-spiral.webp").read_bytes(), content_type="image/webp")
+
+
+@app.get("/static/sky-orbits.webp")
+def sky_orbits():
+    from devserver import Response
+    return Response((ROOT / "static/sky-orbits.webp").read_bytes(), content_type="image/webp")
+
+
+@app.get("/static/sky-stars.webp")
+def sky_stars():
+    from devserver import Response
+    return Response((ROOT / "static/sky-stars.webp").read_bytes(), content_type="image/webp")
+
+
 @app.post("/api/positions")
 def positions_api():
     return _api(lambda: {"chart": engine.calculate_chart(request.get_json())})
