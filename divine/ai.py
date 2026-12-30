@@ -38,11 +38,100 @@ def ask(full: dict, question: str) -> dict:
         raise ValueError("Please type a question.")
     key = os.environ.get("ANTHROPIC_API_KEY")
     ctx = build_context(full)
+
+    # DP-KUNDLI-ANSWERS
     if not key:
-        return {"enabled": False,
-                "answer": "AI answers are off. Set the ANTHROPIC_API_KEY environment variable before starting the "
-                          "app to enable them. The rule-based readings in the other tabs work without it.",
-                "context_preview": ctx}
+        import re
+
+        groups = {
+            "Education": "education study studies studying school college university exam exams degree learning intellect engineering marks result शिक्षा पढ़ाई परीक्षा शिक्षण अभ्यास",
+            "Career": "career job jobs work business promotion employment profession नौकरी करियर नोकरी व्यवसाय",
+            "Wealth": "wealth money finance income salary financial धन पैसा उत्पन्न",
+            "Marriage": "marriage marry married relationship partnership love wedding शादी विवाह लग्न प्रेम",
+            "Health": "health vitality fitness सेहत स्वास्थ्य आरोग्य",
+            "Children": "children child kids संतान मुले",
+            "Home": "home house property land flat घर जमीन",
+            "Fortune": "fortune travel abroad foreign विदेश प्रवास परदेश"
+        }
+
+        tokens = set(
+            re.findall(
+                r"[a-z]+|[\u0900-\u097f]+",
+                question.lower()
+            )
+        )
+
+        lines = []
+
+        for item in ctx["life_areas"]:
+
+            title = item["area"]
+
+            match = any(
+                title.startswith(k)
+                and tokens.intersection(v.split())
+                for k,v in groups.items()
+            )
+
+            if match:
+
+                lines.append(
+                    "✦ " + title.upper()
+                )
+
+                lines.append(
+                    "\nOverall indication: "
+                    + item["natal_promise"]
+                )
+
+                lines.append(
+                    "\nYour birth chart analysis"
+                )
+
+                for factor in item["factors"]:
+                    lines.append("• " + factor)
+
+                lines.append(
+                    "\nCurrent Dasha and planetary transits"
+                )
+
+                for timing in item["timing_now"]:
+                    lines.append("• " + timing)
+
+                lines.append("")
+
+        if lines:
+
+            answer = (
+                "DIVINE PLANET\n"
+                "Personal Kundli Reading\n\n"
+                + "\n".join(lines)
+                + "\nTraditional rule-based interpretation. "
+                "Future events are not guaranteed."
+            )
+
+        else:
+
+            answer = (
+                "✦ Ask about your Kundli\n\n"
+                "Please select a topic:\n\n"
+                "• Education and examinations\n"
+                "• Career and business\n"
+                "• Marriage and relationships\n"
+                "• Wealth and income\n"
+                "• Health\n"
+                "• Children\n"
+                "• Home and property\n"
+                "• Foreign travel\n\n"
+                "Example: How is my education?"
+            )
+
+        return {
+            "enabled": False,
+            "answer": answer,
+            "context_preview": ctx
+        }
+
     body = {"model": os.environ.get("DIVINE_AI_MODEL", "claude-sonnet-5-5"), "max_tokens": 700, "system": SYSTEM,
             "messages": [{"role": "user", "content": f"Chart context (JSON):\n{json.dumps(ctx, ensure_ascii=False)}"
                                                      f"\n\nQuestion: {question[:1000]}"}]}
