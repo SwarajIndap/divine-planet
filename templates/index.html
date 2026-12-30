@@ -2094,7 +2094,7 @@ function renderKundli(){
   $("#p-kundli").innerHTML = `
     <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;align-items:center">
       <h2>${esc(c.input.name || "Kundli")}</h2>
-      <button id="rep">Printable report / PDF</button></div><div id="dp-kp-book"></div>
+      </div><div id="dp-kp-book"></div>
     <p class="muted">${esc(c.input.local_datetime.replace("T"," "))} ${esc(c.input.timezone)} · ${esc(c.input.place)} (${c.input.latitude}, ${c.input.longitude}) · ${esc(c.settings.ayanamsa_name)} ${c.ayanamsa_degrees.toFixed(4)}° · ${esc(c.ephemeris_source)}</p>
     <div class="charts" style="margin-top:12px">
       <div class="chart-box"><h3>Rashi (D1)</h3>${FULL.svg[style]}</div>
@@ -2106,7 +2106,7 @@ function renderKundli(){
     <p class="muted" style="margin-top:6px">${esc(pc.note)}</p>`;
   $("#vsel").value = "D9"; loadVarga("D9"); $("#vsel").onchange = e => loadVarga(e.target.value);
   mountPersonal(c);
-  $("#rep").onclick = () => { const p = new URLSearchParams(birth()); window.open("/report?" + p.toString(), "_blank"); };
+
 }
 async function loadVarga(code){
   try { const v = await api("/api/varga", {...birth(), varga: code});
