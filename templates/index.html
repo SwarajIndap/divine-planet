@@ -11951,7 +11951,273 @@ html:root body #dp-shell #dp-actions #sx-fab[aria-expanded=true]::after{transfor
     sync();
 })();
 </script>
-</body>
+<style id="dp-duo">
+
+@media screen {
+
+/* DARK MODE */
+
+html:root body :is(#dp-left-drawer,.consult){
+ --paper:#141731;
+ --txt:#faf7ff;
+ --soft:#d6d9ef;
+ --title:#ffda89;
+ --rule:#514e76;
+ --tint:#28294b;
+ --shade:#04062040;
+}
+
+/* LIGHT MODE */
+
+html:root[data-theme=light] body :is(#dp-left-drawer,.consult){
+ --paper:#fffeff;
+ --txt:#241b40;
+ --soft:#49445f;
+ --title:#542e8d;
+ --rule:#d9d1e9;
+ --tint:#f2edfc;
+ --shade:#43256916;
+}
+
+/* PREMIUM SIDEBAR */
+
+html:root body>#dp-left-drawer{
+ background:linear-gradient(
+  165deg,var(--tint),var(--paper) 35%
+ )!important;
+ border-right:1px solid var(--rule)!important;
+ color:var(--txt)!important;
+}
+
+html:root body>#dp-left-drawer.open{
+ box-shadow:10px 0 36px var(--shade)!important;
+}
+
+html:root[data-theme=light] body>#dp-drawer-backdrop{
+ background:#22183d55!important;
+}
+
+#dp-left-drawer .dp-drawer-top{
+ border-color:var(--rule)!important;
+}
+
+#dp-left-drawer .dp-drawer-title{
+ color:var(--title)!important;
+ font:600 20px Georgia;
+}
+
+#dp-left-drawer .dp-drawer-nav{
+ gap:4px;
+ scrollbar-color:var(--rule) transparent!important;
+ scrollbar-width:thin;
+}
+
+html:root body #dp-left-drawer
+:is(.dp-drawer-close,.dp-drawer-item){
+ background:transparent!important;
+ color:var(--txt)!important;
+ -webkit-text-fill-color:currentColor!important;
+ box-shadow:none!important;
+ text-shadow:none!important;
+}
+
+html:root body #dp-left-drawer .dp-drawer-close{
+ border-color:var(--rule)!important;
+}
+
+html:root body #dp-left-drawer .dp-drawer-item{
+ min-height:44px;
+ padding:10px 12px!important;
+ border:0!important;
+ border-radius:13px!important;
+ font:600 14px/1.4 "Segoe UI",sans-serif!important;
+}
+
+html:root body #dp-left-drawer button:hover{
+ background:var(--tint)!important;
+}
+
+html:root body #dp-left-drawer button.active{
+ background:linear-gradient(
+  110deg,#fff0b6,#ffc65c
+ )!important;
+ color:#361e09!important;
+}
+
+#dp-left-drawer .dp-drawer-sep{
+ background:var(--rule);
+ margin:3px;
+}
+
+/* CONSULTATION SECTION */
+
+html:root body .consult .grid2{
+ grid-template-columns:
+ repeat(auto-fit,minmax(min(100%,350px),1fr))!important;
+ gap:18px!important;
+}
+
+html:root body .consult .grid2>.card{
+ background:var(--paper)!important;
+ color:var(--txt)!important;
+ padding:clamp(18px,2vw,28px)!important;
+ min-width:0;
+ border-radius:20px!important;
+ border:1px solid var(--rule)!important;
+ box-shadow:0 8px 28px var(--shade)!important;
+ transform:none!important;
+}
+
+html:root body #dp-shell .consult .card
+:is(h2,.tag,.muted,.btn,button){
+ -webkit-text-fill-color:currentColor!important;
+ text-shadow:none!important;
+ opacity:1!important;
+}
+
+html:root body #dp-shell .consult .card h2{
+ color:var(--txt)!important;
+ background:none!important;
+ font:600 25px/1.3 Georgia,serif!important;
+ margin:10px 0!important;
+}
+
+html:root body #dp-shell .consult .card .tag{
+ color:var(--title)!important;
+ font:700 12px/1.4 "Segoe UI",sans-serif!important;
+ letter-spacing:.1em!important;
+}
+
+html:root body #dp-shell .consult .card .muted{
+ color:var(--soft)!important;
+ font:400 15px/1.6 "Segoe UI",sans-serif!important;
+}
+
+/* READABLE FORM FIELDS */
+
+html:root body #dp-shell .consult
+:is(input,select,textarea){
+ background:var(--paper)!important;
+ color:var(--txt)!important;
+ -webkit-text-fill-color:currentColor!important;
+ border:1px solid var(--rule)!important;
+ border-radius:12px!important;
+}
+
+html:root body #dp-shell .consult input::placeholder{
+ color:var(--soft)!important;
+ -webkit-text-fill-color:var(--soft)!important;
+ opacity:1!important;
+}
+
+html:root body #dp-shell .consult select option{
+ background:var(--paper)!important;
+ color:var(--txt)!important;
+}
+
+/* GOLD BUTTONS */
+
+html:root body #dp-shell .consult .btnrow{
+ flex-wrap:wrap!important;
+ gap:10px!important;
+ margin-top:18px!important;
+}
+
+html:root body #dp-shell .consult .btnrow
+:is(button,.btn){
+ flex:1 1 155px!important;
+ min-height:44px;
+ padding:10px!important;
+ border-radius:12px!important;
+ background:var(--tint)!important;
+ color:var(--txt)!important;
+ border:1px solid var(--rule)!important;
+ box-shadow:none!important;
+ font:600 14px/1.4 "Segoe UI",sans-serif!important;
+ text-align:center;
+}
+
+html:root body #dp-shell .consult .btnrow .primary{
+ background:linear-gradient(
+  115deg,#fff0b1,#ffc04e
+ )!important;
+ color:#301b06!important;
+ border-color:#e9b447!important;
+}
+
+/* LOCKED WHATSAPP */
+
+html:root body #dp-shell .consult #c-wa[data-tk=lock]{
+ background:var(--tint)!important;
+ color:var(--soft)!important;
+ filter:none!important;
+ opacity:1!important;
+ border:1px dashed var(--rule)!important;
+ pointer-events:none!important;
+}
+
+#dp-shell .consult #c-wa[data-tk=lock]::after{
+ content:"\1F512";
+ margin-left:6px;
+ font-size:12px;
+}
+
+html:root body #dp-shell .consult #c-locknote{
+ padding:14px 16px;
+ background:var(--tint);
+ color:var(--soft)!important;
+ border-radius:12px;
+ border-left:3px solid #d49d3b;
+}
+
+/* SMOOTH INTERACTIONS */
+
+@media (prefers-reduced-motion:no-preference){
+
+ #dp-left-drawer .dp-drawer-item,
+ #dp-shell .consult .btnrow :is(button,.btn){
+  transition:
+  transform .16s ease,
+  background-color .18s ease,
+  color .18s ease!important;
+ }
+
+ #dp-left-drawer .dp-drawer-item:active,
+ #dp-shell .consult .btnrow button:enabled:active{
+  transform:scale(.975)!important;
+ }
+
+}
+
+#dp-left-drawer button:focus-visible,
+#dp-shell .consult :is(button,a,input,select):focus-visible{
+ outline:3px solid var(--title)!important;
+ outline-offset:3px;
+}
+
+@media(max-width:600px){
+
+ html:root body .consult .grid2{
+  grid-template-columns:1fr!important;
+  gap:14px!important;
+ }
+
+ html:root body #dp-shell .consult .card h2{
+  font-size:23px!important;
+ }
+
+ html:root body #dp-shell .consult .btnrow
+ :is(button,.btn){
+  flex-basis:100%!important;
+  width:100%!important;
+  min-height:48px!important;
+ }
+
+}
+
+}
+
+</style></body>
 </html>
 
 
