@@ -214,159 +214,7 @@ html{scroll-behavior:auto} #galaxy,#galaxy canvas{will-change:transform;transfor
 
 
 
-<!--SMOOTH-TRANSLATE-START-->
-<style id="dp-smooth-translate-css">
-html.dp-booting {
-  background: #030610 !important;
-}
-html.dp-booting body {
-  opacity: 0 !important;
-  visibility: hidden !important;
-}
-html.dp-ready body {
-  opacity: 1 !important;
-  visibility: visible !important;
-  transition: opacity 0.28s cubic-bezier(0.22, 0.8, 0.24, 1) !important;
-}
-#dp-lang-curtain {
-  position: fixed !important;
-  inset: 0 !important;
-  z-index: 2147483640 !important;
-  display: flex !important;
-  flex-direction: column !important;
-  align-items: center !important;
-  justify-content: center !important;
-  gap: 14px !important;
-  background: radial-gradient(circle at 50% 45%, rgba(28, 34, 74, 0.96), rgba(3, 6, 16, 0.99)) !important;
-  color: #f7cf78 !important;
-  font-family: "Noto Sans Devanagari", Georgia, serif !important;
-  font-size: 16px !important;
-  letter-spacing: 0.04em !important;
-  opacity: 0 !important;
-  visibility: hidden !important;
-  pointer-events: none !important;
-  transition: opacity 0.2s ease, visibility 0.2s ease !important;
-}
-#dp-lang-curtain.on {
-  opacity: 1 !important;
-  visibility: visible !important;
-  pointer-events: auto !important;
-}
-.dp-lang-ring {
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  border: 2.5px solid rgba(245, 194, 91, 0.22);
-  border-top-color: #f7cf78;
-  animation: dpLangSpin 0.75s linear infinite;
-}
-@keyframes dpLangSpin { to { transform: rotate(360deg); } }
-</style>
-<script>
-(function(){
-  var root = document.documentElement;
-  
-  var revealed = false;
 
-  var navCtx = null;
-  try {
-    var raw = sessionStorage.getItem("dp_lang_nav");
-    if (raw) {
-      var parsed = JSON.parse(raw);
-      if (parsed && (Date.now() - parsed.ts < 15000)) navCtx = parsed;
-      sessionStorage.removeItem("dp_lang_nav");
-    }
-  } catch(e){}
-
-  function showCurtain(langCode){
-    var c = document.getElementById("dp-lang-curtain");
-    if (!c && document.body) {
-      c = document.createElement("div");
-      c.id = "dp-lang-curtain";
-      c.className = "notranslate";
-      c.setAttribute("translate", "no");
-      var msg = langCode === "hi" ? "भाषा बदल रही है..." : (langCode === "mr" ? "भाषा बदलत आहे..." : "Updating language...");
-      c.innerHTML = '<div class="dp-lang-ring"></div><div>' + msg + '</div>';
-      document.body.appendChild(c);
-    }
-    if (c) c.classList.add("on");
-  }
-
-  function restoreTabAndScroll(){
-    if (!navCtx) return;
-    if (navCtx.tab && navCtx.tab !== "kundli") {
-      var btn = document.querySelector('#tabs button[data-t="' + navCtx.tab + '"]');
-      if (btn && !btn.classList.contains("on")) btn.click();
-    }
-    if (typeof navCtx.scrollY === "number" && navCtx.scrollY > 0) {
-      window.scrollTo(0, navCtx.scrollY);
-    }
-  }
-
-  function revealPage(){
-    if (revealed) return;
-    revealed = true;
-    restoreTabAndScroll();
-    requestAnimationFrame(function(){
-      restoreTabAndScroll();
-      root.classList.remove("dp-booting");
-      root.classList.add("dp-ready");
-      var c = document.getElementById("dp-lang-curtain");
-      if (c) c.classList.remove("on");
-    });
-  }
-
-  // Capture active tab + scroll position the instant the user picks a language
-  document.addEventListener("change", function(e){
-    if (e.target && e.target.id === "lang") {
-      var activeBtn = document.querySelector("#tabs button.on");
-      var tab = activeBtn ? activeBtn.getAttribute("data-t") : "kundli";
-      try {
-        sessionStorage.setItem("dp_lang_nav", JSON.stringify({
-          tab: tab,
-          scrollY: window.scrollY || window.pageYOffset || 0,
-          ts: Date.now()
-        }));
-      } catch(err){}
-      showCurtain(e.target.value);
-    }
-  }, true);
-
-  function waitForTranslationAndReveal(){
-    var want = "en";
-    try { want = localStorage.getItem("lang") || "en"; } catch(e){}
-
-    // English needs no translation pass—settle layout & scroll and reveal quickly
-    if (want !== "hi" && want !== "mr") {
-      setTimeout(revealPage, 160);
-      return;
-    }
-
-    // For Hindi / Marathi, wait until translated class or Devanagari text appears (max 1100ms)
-    var start = Date.now();
-    var poll = setInterval(function(){
-      restoreTabAndScroll();
-      var translated = root.classList.contains("translated-ltr") ||
-                       root.classList.contains("translated-rtl") ||
-                       /[\u0900-\u097F]{4,}/.test((document.querySelector("main") || {}).textContent || "");
-      if (translated || (Date.now() - start) >= 1100) {
-        clearInterval(poll);
-        setTimeout(revealPage, 140);
-      }
-    }, 60);
-  }
-
-  if (document.readyState === "complete" || document.readyState === "interactive") {
-    waitForTranslationAndReveal();
-  } else {
-    document.addEventListener("DOMContentLoaded", waitForTranslationAndReveal, { once: true });
-  }
-
-  // Hard 1500ms failsafe so page always reveals smoothly
-  setTimeout(revealPage, 1500);
-})();
-</script>
-<!--SMOOTH-TRANSLATE-END-->
 
 
 
@@ -1464,6 +1312,7 @@ mr: {
 }
 };
 
+const undoLang=[];
 function translateStatic(lang) {
   const dict = EXTRA_I18N[lang];
   if (!dict) return;
@@ -1475,20 +1324,78 @@ function translateStatic(lang) {
     const original = node.nodeValue;
     const trimmed = original.trim();
     if (dict[trimmed]) {
-      node.nodeValue = original.replace(trimmed, dict[trimmed]);
+      const n=node,v=original.replace(trimmed,dict[trimmed]);
+    n.nodeValue=v;
+    undoLang.push(()=>{
+        if(n.nodeValue===v)n.nodeValue=original;
+    });
     }
   }
 
   document.querySelectorAll("[placeholder], [title], [aria-label]").forEach(el => {
     ["placeholder", "title", "aria-label"].forEach(attr => {
       const value = el.getAttribute(attr);
-      if (value && dict[value]) el.setAttribute(attr, dict[value]);
+      if(value && dict[value]){
+        el.setAttribute(attr,dict[value]);
+        undoLang.push(()=>{
+            if(el.getAttribute(attr)===dict[value])
+                el.setAttribute(attr,value);
+        });
+    }
     });
   });
 }
-function setLang(l){ document.documentElement.lang = l; const d = I18N[l] || {};
+function setLang(l){
+    if(document.documentElement.lang!==l){
+        while(undoLang.length)undoLang.pop()();
+    }
+    document.documentElement.classList.toggle(
+        "dp-indic",l!=="en"
+    );
+ document.documentElement.lang = l; const d = I18N[l] || {};
   document.querySelectorAll("[data-i]").forEach(el => el.textContent = d[el.dataset.i] || EN[el.dataset.i]); translateStatic(l); store.set("lang", l); }
-$("#lang").onchange = e => setLang(e.target.value);
+let dpLangMotion;
+
+$("#lang").onchange = e => {
+    const lang=e.target.value;
+
+    setLang(lang);
+
+    const tools=document.getElementById("sx-fab");
+
+    if(tools){
+        tools.textContent={
+            en:"Tools",
+            hi:"\u0938\u093e\u0927\u0928",
+            mr:"\u0938\u093e\u0927\u0928\u0947"
+        }[lang] || "Tools";
+    }
+
+    if(lang==="en"){
+        const shop=document.querySelector(".dp-shop-btn");
+        if(shop&&!shop.children.length)
+            shop.textContent="\u2726 Showroom";
+    }
+
+    const shell=document.querySelector("#dp-shell");
+
+    if(shell && shell.animate &&
+       !matchMedia("(prefers-reduced-motion: reduce)").matches){
+
+        if(dpLangMotion)dpLangMotion.cancel();
+
+        dpLangMotion=shell.animate(
+            [
+                {opacity:.86},
+                {opacity:1}
+            ],
+            {
+                duration:220,
+                easing:"cubic-bezier(.2,.8,.2,1)"
+            }
+        );
+    }
+};
 
 /* ---------------- theme ---------------- */
 
@@ -4779,71 +4686,7 @@ h3{font-size:clamp(23px,3vw,30px) !important}
 <!--AMFIX-START-->
 
 <!--AMFIX-END-->
-<!--GT-START-->
-<style>
-.goog-te-banner-frame,.goog-te-balloon-frame,#goog-gt-tt,.goog-tooltip,iframe.skiptranslate{display:none !important}
-body{top:0 !important;position:static !important}
-#google_translate_element{position:absolute;left:-9999px;top:0;height:0;overflow:hidden}
-.goog-text-highlight{background:none !important;box-shadow:none !important}
-</style>
-<script>
-(function(){
-  var lang='en';
-  try{lang=localStorage.getItem('lang')||'en';}catch(e){}
-  var TITLE='Divine Planet | Vedic Astrology';
-  document.title=TITLE;
-  try{
-    new MutationObserver(function(){ if(document.title!==TITLE) document.title=TITLE; })
-      .observe(document.querySelector('title'),{childList:true,characterData:true,subtree:true});
-  }catch(e){}
 
-  function setCk(v){
-    var h=location.hostname,val=v?'/en/'+v:'',exp=v?'':';expires=Thu, 01 Jan 1970 00:00:00 GMT';
-    document.cookie='googtrans='+val+';path=/'+exp;
-    document.cookie='googtrans='+val+';path=/;domain='+h+exp;
-    document.cookie='googtrans='+val+';path=/;domain=.'+h+exp;
-  }
-
-  function protect(){
-    var w=document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, { acceptNode: function(n){ return (n.parentElement && n.parentElement.closest("svg")) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT; } },null),n,list=[];
-    while(n=w.nextNode()){ if(/Divine\s+Planet/i.test(n.nodeValue)) list.push(n); }
-    list.forEach(function(n){
-      var p=n.parentElement;
-      if(!p||/^(SCRIPT|STYLE|TEXTAREA|TITLE)$/.test(p.tagName)||p.closest('.notranslate'))return;
-      if(/^\s*Divine\s+Planet\s*$/i.test(n.nodeValue)){p.setAttribute('translate','no');p.classList.add('notranslate');return;}
-      var frag=document.createDocumentFragment(),parts=n.nodeValue.split(/(Divine\s+Planet)/i);
-      parts.forEach(function(s){
-        if(/^Divine\s+Planet$/i.test(s)){var sp=document.createElement('span');sp.className='notranslate';sp.setAttribute('translate','no');sp.textContent=s;frag.appendChild(sp);}
-        else if(s){frag.appendChild(document.createTextNode(s));}
-      });
-      p.replaceChild(frag,n);
-    });
-  }
-
-  var sel=document.getElementById('lang');
-  if(sel){
-    sel.setAttribute('translate','no');sel.classList.add('notranslate');
-    sel.addEventListener('change',function(){
-      var v=sel.value;
-      try{localStorage.setItem('lang',v);}catch(e){}
-      setCk(v==='en'?'':v);
-      location.reload();
-    });
-  }
-
-  if(lang==='hi'||lang==='mr'){
-    setCk(lang);
-    protect();
-    window.googleTranslateElementInit=function(){
-      new google.translate.TranslateElement({pageLanguage:'en',includedLanguages:'hi,mr',autoDisplay:false},'google_translate_element');
-    };
-    var s=document.createElement('script');
-    s.src='https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit';
-    document.head.appendChild(s);
-  } else { setCk(''); }
-})();
-</script>
-<!--GT-END-->
 <!--SIGNS-START-->
 <style>
 .sx-grid{grid-template-columns:repeat(6,minmax(0,1fr)) !important;gap:10px !important}
@@ -4854,18 +4697,22 @@ body{top:0 !important;position:static !important}
 <script>
 (function(){
   var lang='en';try{lang=localStorage.getItem('lang')||'en';}catch(e){}
-  if(lang!=='hi'&&lang!=='mr')return;
   var EN=['Aries','Taurus','Gemini','Cancer','Leo','Virgo','Libra','Scorpio','Sagittarius','Capricorn','Aquarius','Pisces'];
   var D={
     hi:['मेष','वृषभ','मिथुन','कर्क','सिंह','कन्या','तुला','वृश्चिक','धनु','मकर','कुंभ','मीन'],
     mr:['मेष','वृषभ','मिथुन','कर्क','सिंह','कन्या','तूळ','वृश्चिक','धनू','मकर','कुंभ','मीन']
-  }[lang];
-  var busy=false,timer=null;
+  };
+
+    document.addEventListener("change",e=>{
+        if(e.target.id==="lang")fix();
+    });
+
+    var busy=false,timer=null;
   function fix(){
     if(busy)return;busy=true;
     try{
       document.querySelectorAll('.sx-sign').forEach(function(b,k){
-        var want=D[k];if(!want)return;
+        var want=(D[document.documentElement.lang]||EN)[k];if(!want)return;
         var tag=b.querySelector('.dp-sign-name');
         if(tag&&tag.textContent===want&&b.childNodes.length<=2)return;
         var sym=b.querySelector('span:not(.dp-sign-name)');
@@ -4877,7 +4724,7 @@ body{top:0 !important;position:static !important}
       });
       document.querySelectorAll('#sx-hr b,.sx-row b').forEach(function(x){
         var t=x.textContent.trim(),i=EN.indexOf(t);
-        if(i>-1){x.textContent=D[i];x.setAttribute('translate','no');x.classList.add('notranslate');}
+        if(i>-1){x.textContent=(D[document.documentElement.lang]||EN)[i];x.setAttribute('translate','no');x.classList.add('notranslate');}
       });
     }catch(e){}
     busy=false;
@@ -4920,36 +4767,7 @@ html.dp-indic .dp-card p,html.dp-indic .dp-card span{line-height:1.75 !important
 html.dp-indic .dp-card{overflow:visible !important}
 </style>
 <!--INDIC-END-->
-<!--CHARTTR-START-->
-<script>
-(function(){
-  var l='en';try{l=localStorage.getItem('lang')||'en';}catch(e){}
-  if(l!=='hi'&&l!=='mr')return;
-  var M={Asc:'लग्न',Su:'सू',Mo:'चं',Ma:'मं',Me:'बु',Ju:'गु',Ve:'शु',Sa:'श',Ra:'रा',Ke:'के'};
-  var RX=/(^|[^A-Za-z])(Asc|Su|Mo|Ma|Me|Ju|Ve|Sa|Ra|Ke)(?![A-Za-z])/g;
-  var busy=false,timer=null;
-  function run(){
-    if(busy)return;busy=true;
-    try{
-      document.querySelectorAll('svg').forEach(function(svg){
-        svg.setAttribute('translate','no');svg.classList.add('notranslate');
-        var w=document.createTreeWalker(svg,NodeFilter.SHOW_TEXT,null),n;
-        while(n=w.nextNode()){
-          var s=n.nodeValue;
-          if(!/(Asc|Su|Mo|Ma|Me|Ju|Ve|Sa|Ra|Ke)/.test(s))continue;
-          var o=s.replace(RX,function(m,a,b){return a+M[b];});
-          if(o!==s)n.nodeValue=o;
-        }
-      });
-    }catch(e){}
-    busy=false;
-  }
-  new MutationObserver(function(){clearTimeout(timer);timer=setTimeout(run,100);})
-    .observe(document.body,{childList:true,subtree:true,characterData:true});
-  run();
-})();
-</script>
-<!--CHARTTR-END-->
+
 
 
 <!--PK-START-->
@@ -5376,65 +5194,7 @@ html.dp-indic .dp-card{overflow:visible !important}
 })();
 </script>
 <!--PROFSYNC-END-->
-<!--KEEPSTATE-START-->
-<script>
-/* Keep everything the visitor entered when the language is switched (the page reloads once) */
-(function(){
-  var KS="dp_state", KF="dp_switch";
-  function snapshot(){
-    try{
-      var o={fields:{},t:0};
-      document.querySelectorAll("input[id],select[id],textarea[id]").forEach(function(el){
-        if(el.id==="lang"||el.type==="password"||el.type==="file") return;
-        o.fields[el.id]=(el.type==="checkbox"||el.type==="radio")?{c:el.checked}:{v:el.value};
-      });
-      var tb=document.querySelector("#tabs button.on"); if(tb) o.tab=tb.dataset.t;
-      var fk=document.querySelector("#fc-kind button.on"); if(fk) o.fk=fk.dataset.k;
-      try{ o.gen=(typeof FULL!=="undefined"&&!!FULL); }catch(e){ o.gen=false; }
-      var vs=document.getElementById("vsel"); if(vs) o.vsel=vs.value;
-      o.y=window.scrollY||0; o.t=Date.now();
-      sessionStorage.setItem(KS,JSON.stringify(o));
-      sessionStorage.setItem(KF,String(o.t));
-    }catch(e){}
-  }
-  /* capture phase on the document: runs BEFORE the site's own language handler reloads the page */
-  document.addEventListener("change",function(e){ if(e.target&&e.target.id==="lang") snapshot(); },true);
-  window.addEventListener("pagehide",function(){
-    try{ var f=+sessionStorage.getItem(KF)||0; if(f&&Date.now()-f<15000) snapshot(); }catch(e){}
-  });
 
-  function restore(){
-    var raw=null; try{ raw=sessionStorage.getItem(KS); }catch(e){}
-    if(!raw) return;
-    var o; try{ o=JSON.parse(raw); }catch(e){ return; }
-    try{ sessionStorage.removeItem(KS); sessionStorage.removeItem(KF); }catch(e){}
-    if(!o||Date.now()-o.t>60000) return;
-    Object.keys(o.fields||{}).forEach(function(id){
-      var el=document.getElementById(id), d=o.fields[id]; if(!el) return;
-      if(id==="vsel") return;
-      if("c" in d){ el.checked=d.c; return; }
-      if(el.tagName==="SELECT"){
-        var ok=false; for(var i=0;i<el.options.length;i++){ if(el.options[i].value===d.v){ok=true;break;} }
-        if(!ok) return;
-      }
-      el.value=d.v;
-      if(el.tagName==="SELECT"&&/^s-/.test(id)) el.dispatchEvent(new Event("change",{bubbles:true}));
-      else el.dispatchEvent(new Event("input",{bubbles:true}));
-    });
-    if(o.fk){ var k=document.querySelector('#fc-kind button[data-k="'+o.fk+'"]'); if(k) k.click(); }
-    var go=document.getElementById("go");
-    function finish(){
-      if(o.tab){ var t=document.querySelector('#tabs button[data-t="'+o.tab+'"]'); if(t) t.click(); }
-      var vs=document.getElementById("vsel");
-      if(vs&&o.vsel){ for(var i=0;i<vs.options.length;i++){ if(vs.options[i].value===o.vsel){ vs.value=o.vsel; vs.dispatchEvent(new Event("change",{bubbles:true})); break; } } }
-      setTimeout(function(){ window.scrollTo(0,o.y||0); },200);
-    }
-    if(o.gen&&go){ go.click(); setTimeout(finish,2500); } else { finish(); }
-  }
-  window.addEventListener("load",function(){ setTimeout(restore,700); });
-})();
-</script>
-<!--KEEPSTATE-END-->
 <!--AUTOSAVE-START-->
 <style>
 .dp-toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);z-index:10000;
@@ -6781,7 +6541,9 @@ header h1 {
         if(!origTextMap.has(node)) origTextMap.set(node, node.nodeValue);
         var rawOrig = origTextMap.get(node);
         var trimmed = (rawOrig || "").trim();
-        if(isProtected(trimmed, el)) continue;
+        if(isProtected(trimmed,el)||
+    el.closest("[data-i],#b-sug,#pc-sug")||
+    !/[a-z]/i.test(trimmed))continue;
 
         if(lang === "en"){
           if(node.nodeValue !== rawOrig) node.nodeValue = rawOrig;
@@ -6803,7 +6565,11 @@ header h1 {
           (function(inputEl, ph){
             translateText(ph, lang).then(function(tr){
               if(getLang() === lang && inputEl.getAttribute("placeholder") !== tr){
-                inputEl.setAttribute("placeholder", tr);
+                inputEl.setAttribute("placeholder",tr);
+    undoLang.push(()=>{
+        if(inputEl.placeholder===tr)
+            inputEl.placeholder=ph;
+    });
               }
             });
           })(inp, origPh);
@@ -6845,7 +6611,16 @@ header h1 {
           return translateText(t.trimmed, lang).then(function(tr){
             if(getLang() === lang && t.node.isConnected){
               var nextV = t.rawOrig.replace(t.trimmed, tr);
-              if(t.node.nodeValue !== nextV) t.node.nodeValue = nextV;
+              if(t.node.nodeValue!==nextV &&
+           t.node.nodeValue===t.rawOrig){
+
+        t.node.nodeValue=nextV;
+
+        undoLang.push(()=>{
+            if(t.node.nodeValue===nextV)
+                t.node.nodeValue=t.rawOrig;
+        });
+    }
             }
           });
         }));
@@ -6868,8 +6643,12 @@ header h1 {
 
   document.addEventListener("change", function(e){
     if(e.target && e.target.id === "lang"){
-      scheduleRun(50);
-      scheduleRun(500);
+      clearTimeout(debTimer);
+
+    debTimer=setTimeout(()=>{
+        isApplying=false;
+        applySafe();
+    },90);
     }
   }, true);
 
@@ -8729,7 +8508,13 @@ body:not(.dp-sr-unlocked) .dp-sr-fab::before {
         var raw = node.nodeValue;
         if (!raw || !raw.trim()) continue;
         var next = replaceToken(raw);
-        if (next !== raw) node.nodeValue = next;
+        if(next!==raw){
+        node.nodeValue=next;
+        undoLang.push(()=>{
+            if(node.nodeValue===next)
+                node.nodeValue=raw;
+        });
+    }
       }
       if ((el.textContent || "").trim() === "R") {
         el.setAttribute("dx", "2");
@@ -9909,7 +9694,10 @@ select option:checked,select option:hover{background:#3a2d0a linear-gradient(#3a
     l = String(l).slice(0, 2);
     return L[l] ? l : "en";
   }
-  function labels(){
+  document.getElementById("lang").addEventListener(
+        "change",labels
+    );
+    function labels(){
     var sel = document.getElementById("s-ay");
     if (!sel) return;
     sel.setAttribute("translate", "no"); sel.classList.add("notranslate");
@@ -10425,7 +10213,10 @@ select option:checked,select option:hover{background:#3a2d0a linear-gradient(#3a
     l = String(l).slice(0, 2);
     return L[l] ? l : "en";
   }
-  function labels(){
+  document.getElementById("lang").addEventListener(
+        "change",labels
+    );
+    function labels(){
     var sel = document.getElementById("s-ay");
     if (!sel) return;
     sel.setAttribute("translate", "no"); sel.classList.add("notranslate");
