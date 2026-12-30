@@ -1484,10 +1484,46 @@ html:root #dp-shell ::selection {
 <div id="night" aria-hidden="true"></div><div class="wrap" id="dp-shell">
 <header>
 <meta name="theme-color" content="#090c1e">
-  <div class="brand notranslate" translate="no"><span class="logo" aria-label="Divine Planet emblem"><svg viewBox="0 0 64 64" width="30" height="30" fill="none" aria-hidden="true">
-    <circle cx="32" cy="32" r="27" stroke="#fffbeb" stroke-width="1.5" stroke-dasharray="3 3"/><circle cx="32" cy="32" r="14" stroke="#fffbeb" stroke-width="1.6"/>
-    <path d="M36 21A12 12 0 1 0 36 43A9.5 9.5 0 1 1 36 21Z" fill="#fffbeb"/>
-    <path d="M32 6V12M32 52V58M6 32H12M52 32H58M13.6 13.6L17.8 17.8M46.2 46.2L50.4 50.4M50.4 13.6L46.2 17.8M17.8 46.2L13.6 50.4" stroke="#fef3c7" stroke-width="1.8" stroke-linecap="round"/></svg></span><div><h1>Divine Planet</h1></div></div>
+  <div class="brand notranslate" translate="no"><span class="logo" aria-label="Divine Planet emblem">
+<svg viewBox="0 0 64 64"
+ fill="currentColor"
+ aria-hidden="true">
+
+<circle cx="32" cy="32" r="20"
+ fill="none"
+ stroke="currentColor"
+ stroke-width="1.6"/>
+
+<path d="
+ M32 0l2 9h-4z
+ M32 64l-2-9h4z
+ M0 32l9-2v4z
+ M64 32l-9 2v-4z"/>
+
+<path stroke="currentColor"
+ stroke-width="1.8"
+ stroke-linecap="round"
+ d="
+ M12 12l4 4m32 32l4 4
+ M12 52l4-4m32-32l4-4
+ M22 8l1 2m18 44l1 2
+ M8 22l2 1m44 18l2 1
+ M42 8l-1 2M23 54l-1 2
+ M8 42l2-1m44-18l2-1"/>
+
+<path d="
+ M30 17a15 15 0 1 0 16 22
+ A16 16 0 0 1 30 17Z"/>
+
+<path d="
+ M39 17
+ Q40 26 48 27
+ Q40 28 39 37
+ Q38 28 30 27
+ Q38 26 39 17"/>
+
+</svg>
+</span><div><h1>Divine Planet</h1></div></div>
   <div class="tools">
     <select id="lang" aria-label="Language" style="width:auto"><option value="en">English</option><option value="hi">हिन्दी</option><option value="mr">मराठी</option></select>
     <button id="theme" aria-label="Toggle theme">
@@ -12949,121 +12985,42 @@ html:root body #dp-shell header select#lang:focus-visible{
 
 </style>
 
-<style id="dp-royal-gold-logo">
 
-/* METALLIC GOLD OUTER RING */
+<style id="dp-luxury-flat-logo">
 
 html:root body #dp-shell header .brand .logo{
- position:relative;
- isolation:isolate;
- overflow:visible!important;
- border:1px solid #a75510!important;
-
- background:conic-gradient(
- from 40deg,
- #a4510a,
- #ffe294,
- #fffbd7,
- #bd5b08,
- #ffbc36,
- #fff9cc,
- #a4510a
- )!important;
-
- box-shadow:
- inset 0 0 0 1px #fff1a5,
- 0 2px 0 #8f4109,
- 0 4px 9px #61220645!important;
+ background:none!important;
+ border:0!important;
+ box-shadow:none!important;
+ color:#ffdc8c!important;
+ animation:none!important;
+ filter:none!important;
 }
 
-/* THREE DIMENSIONAL GOLD CENTRE */
-
-html:root body #dp-shell header .brand .logo::before{
- content:"";
- position:absolute;
- inset:4px;
- border-radius:50%;
-
- background:radial-gradient(
- circle at 38% 32%,
- #cb6208,
- #913303 65%,
- #501903
- );
-
- box-shadow:
- inset 0 2px 4px #581900,
- 0 1px 1px #fff6be;
+html:root[data-theme=light] body #dp-shell header .brand .logo{
+ color:#92530c!important;
 }
 
-/* SHARP CELESTIAL SYMBOL */
-
-html:root body #dp-shell header .brand .logo svg{
- position:relative;
- width:36px;
- height:36px;
- filter:drop-shadow(0 1px 1px #692000);
-}
-
-#dp-shell header .brand .logo svg circle{
- stroke:#ffe192;
- stroke-width:2.5;
-}
-
-#dp-shell header .brand .logo svg circle[r="6"]{
- fill:#fff9c9;
-}
-
-#dp-shell header .brand .logo svg path{
- stroke:#fff6bc;
- stroke-width:3.5;
- stroke-linecap:round;
-}
-
-/* SOFT FIRE GLOW */
-
+html:root body #dp-shell header .brand .logo::before,
 html:root body #dp-shell header .brand .logo::after{
- content:"";
- position:absolute;
- inset:-1px;
- border-radius:50%;
- pointer-events:none;
-
- box-shadow:
- 0 -3px 9px #ffae00,
- 0 -6px 18px #ff69009c,
- 0 1px 8px #ffbf37;
-
- opacity:0;
- transition:opacity .35s ease!important;
+ content:none!important;
+ display:none!important;
 }
 
-/* MOUSE HOVER */
-
-@media(hover:hover){
-
- html:root body #dp-shell header .brand .logo:hover::after{
-  opacity:.85;
- }
-
+#dp-shell header .brand .logo svg{
+ width:100%;
+ height:100%;
+ display:block;
 }
 
-/* MOBILE TOUCH */
-
-html:root body #dp-shell header .brand .logo:active::after{
- opacity:.85;
-}
-
-/* SMOOTH SYMBOL ROTATION */
-
-@media(prefers-reduced-motion:no-preference) and (hover:hover){
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
 
  #dp-shell header .brand .logo svg{
-  transition:transform .45s ease!important;
+  transition:filter .3s ease!important;
  }
 
  #dp-shell header .brand .logo:hover svg{
-  transform:rotate(15deg) scale(1.06);
+  filter:drop-shadow(0 0 4px #ffad3399);
  }
 
 }
