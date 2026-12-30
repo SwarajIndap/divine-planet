@@ -13175,6 +13175,136 @@ html:root body #dp-shell header .brand .logo::after{
 }
 
 </style>
+
+<!--DP-MATCH-LOGO-START-->
+
+<style>
+
+html:root body #dp-left-drawer .dp-drawer-brand{
+ display:flex!important;
+ align-items:center!important;
+ gap:11px!important;
+ min-width:0;
+}
+
+html:root body #dp-left-drawer .dp-drawer-emblem{
+ width:40px!important;
+ height:40px!important;
+ background:none!important;
+ border:none!important;
+ box-shadow:none!important;
+ color:#ffdc8c!important;
+ flex-shrink:0;
+}
+
+html:root body #dp-left-drawer .dp-drawer-emblem svg{
+ width:100%!important;
+ height:100%!important;
+ display:block!important;
+}
+
+html:root body #dp-left-drawer .dp-drawer-title{
+ font-family:Georgia,"Times New Roman",serif!important;
+ font-size:clamp(23px,6vw,30px)!important;
+ font-weight:400!important;
+ letter-spacing:-.8px!important;
+ line-height:1.15!important;
+ white-space:nowrap!important;
+ text-shadow:none!important;
+
+ background:linear-gradient(
+ 120deg,#fffbee,#ffd986 55%,#fff7d6
+ )!important;
+
+ background-clip:text!important;
+ -webkit-background-clip:text!important;
+ -webkit-text-fill-color:transparent!important;
+}
+
+html:root[data-theme=light] body #dp-left-drawer .dp-drawer-emblem{
+ color:#92530c!important;
+}
+
+html:root[data-theme=light] body #dp-left-drawer .dp-drawer-title{
+ background:none!important;
+ color:#582e91!important;
+ -webkit-text-fill-color:#582e91!important;
+}
+
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+
+ #dp-left-drawer .dp-drawer-emblem svg{
+  transition:filter .3s ease!important;
+ }
+
+ #dp-left-drawer .dp-drawer-emblem:hover svg{
+  filter:drop-shadow(0 0 4px #ffad3399);
+ }
+
+}
+
+@media(max-width:360px){
+
+ html:root body #dp-left-drawer .dp-drawer-emblem{
+  width:32px!important;
+  height:32px!important;
+ }
+
+ html:root body #dp-left-drawer .dp-drawer-title{
+  font-size:21px!important;
+ }
+
+}
+
+</style>
+
+<script>
+(function(){
+
+ function matchDivineLogo(){
+
+  const main=document.querySelector(
+   "#dp-shell header .brand .logo svg"
+  );
+
+  const sidebar=document.querySelector(
+   "#dp-left-drawer .dp-drawer-emblem"
+  );
+
+  if(!main || !sidebar)return;
+
+  const logo=main.cloneNode(true);
+
+  logo.setAttribute("aria-hidden","true");
+
+  sidebar.replaceChildren(logo);
+
+  const title=document.querySelector(
+   "#dp-left-drawer .dp-drawer-title"
+  );
+
+  if(title){
+   title.textContent="Divine Planet";
+   title.setAttribute("translate","no");
+   title.classList.add("notranslate");
+  }
+ }
+
+ if(document.readyState==="loading"){
+  document.addEventListener(
+   "DOMContentLoaded",matchDivineLogo
+  );
+ }else{
+  matchDivineLogo();
+ }
+
+ window.addEventListener("load",matchDivineLogo);
+
+})();
+</script>
+
+<!--DP-MATCH-LOGO-END-->
+
 </body>
 </html>
 
