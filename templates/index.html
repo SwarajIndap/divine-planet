@@ -12815,6 +12815,139 @@ html:root body #dp-shell header button#theme:active{
 }
 
 </style>
+
+<style id="dp-premium-language">
+
+html:root body #dp-shell header select#lang{
+ --lp:#17152f;
+ --li:#fffaff;
+ --lh:#322b52;
+ --lb:#655782;
+ --la:#ffd278;
+
+ min-height:42px;
+ width:112px!important;
+ max-width:100%;
+ border-radius:13px!important;
+ font:600 15px/1.5 "Segoe UI",sans-serif!important;
+ cursor:pointer;
+ box-sizing:border-box;
+}
+
+html:root[data-theme=light] #dp-shell select#lang{
+ --lp:#ffffff;
+ --li:#25193f;
+ --lh:#f2edff;
+ --lb:#d5cae6;
+ --la:#633399;
+}
+
+html:root body #dp-shell header select#lang:focus-visible{
+ outline:2px solid var(--la)!important;
+ outline-offset:3px;
+}
+
+@supports (appearance:base-select){
+
+ #dp-shell header select#lang,
+ #lang::picker(select){
+  appearance:base-select!important;
+ }
+
+ #dp-shell header select#lang{
+  padding:9px 13px!important;
+  gap:10px;
+  align-items:center;
+  justify-content:space-between;
+ }
+
+ #lang::picker-icon{
+  color:var(--la);
+  transition:rotate .25s ease;
+ }
+
+ #lang:open::picker-icon{
+  rotate:180deg;
+ }
+
+ #lang::picker(select){
+  min-width:158px;
+  padding:7px;
+  margin-block:7px;
+  background:var(--lp);
+  border:1px solid var(--lb);
+  border-radius:17px;
+  box-shadow:0 12px 32px #10072833;
+ }
+
+ html:root body #dp-shell header select#lang option{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:10px 13px!important;
+  min-height:44px;
+  border-radius:11px;
+  background:var(--lp)!important;
+  color:var(--li)!important;
+  -webkit-text-fill-color:currentColor!important;
+  font:inherit!important;
+  cursor:pointer;
+  margin:2px 0;
+ }
+
+ #lang option::checkmark{
+  order:1;
+  font-weight:700;
+ }
+
+ html:root body #dp-shell header select#lang option:is(:hover,:focus){
+  background:var(--lh)!important;
+ }
+
+ html:root body #dp-shell header select#lang option:checked{
+  background:linear-gradient(
+   110deg,#ffedaf,#ffc457
+  )!important;
+  color:#35200a!important;
+  font-weight:700!important;
+ }
+
+ @media(prefers-reduced-motion:no-preference){
+
+  #lang:open::picker(select){
+   animation:dpLangIn .22s ease-out;
+  }
+
+  @keyframes dpLangIn{
+   from{
+    opacity:0;
+    translate:0 -6px;
+   }
+   to{
+    opacity:1;
+    translate:0 0;
+   }
+  }
+
+ }
+
+}
+
+@media(max-width:600px){
+ html:root body #dp-shell header select#lang{
+  width:106px!important;
+  font-size:14px!important;
+  min-height:42px;
+ }
+}
+
+@media(prefers-reduced-motion:reduce){
+ #lang::picker-icon{
+  transition:none!important;
+ }
+}
+
+</style>
 </body>
 </html>
 
