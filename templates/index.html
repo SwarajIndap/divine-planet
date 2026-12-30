@@ -1490,7 +1490,22 @@ html:root #dp-shell ::selection {
     <path d="M32 6V12M32 52V58M6 32H12M52 32H58M13.6 13.6L17.8 17.8M46.2 46.2L50.4 50.4M50.4 13.6L46.2 17.8M17.8 46.2L13.6 50.4" stroke="#fef3c7" stroke-width="1.8" stroke-linecap="round"/></svg></span><div><h1>Divine Planet</h1></div></div>
   <div class="tools">
     <select id="lang" aria-label="Language" style="width:auto"><option value="en">English</option><option value="hi">हिन्दी</option><option value="mr">मराठी</option></select>
-    <button id="theme" aria-label="Toggle theme">☼</button>
+    <button id="theme" aria-label="Toggle theme">
+<svg aria-hidden="true" width="24" height="24"
+viewBox="0 0 24 24" fill="currentColor">
+
+<path class="moon"
+d="M21 14A9.5 9.5 0 0 1 10 3a9.6 9.6 0 1 0 11 11Z"/>
+
+<g class="sun">
+<circle cx="12" cy="12" r="5"/>
+<path stroke="currentColor" stroke-width="2"
+stroke-linecap="round"
+d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>
+</g>
+
+</svg>
+</button>
   </div>
 </header>
 
@@ -12217,7 +12232,58 @@ html:root body #dp-shell .consult #c-locknote{
 
 }
 
-</style></body>
+</style>
+<style id="dp-premium-theme-icon">
+
+html:root body #dp-shell header button#theme svg{
+ display:block;
+ margin:auto;
+ color:#ffcf61!important;
+ pointer-events:none;
+}
+
+html:root[data-theme=light] body #dp-shell header button#theme svg{
+ color:#201534!important;
+}
+
+html[data-theme=light] #theme .sun,
+html:not([data-theme=light]) #theme .moon{
+ display:none;
+}
+
+html:root body #dp-shell header button#theme{
+ border-radius:14px!important;
+ cursor:pointer;
+}
+
+@media(prefers-reduced-motion:no-preference){
+
+ #theme svg{
+  transition:transform .4s cubic-bezier(.2,.8,.2,1);
+ }
+
+ #theme:hover svg{
+  transform:rotate(25deg) scale(1.1);
+ }
+
+ #theme:active svg{
+  transform:rotate(90deg) scale(.85);
+ }
+
+ #theme .sun,#theme .moon{
+  transform-origin:center;
+  animation:dpIconReveal .35s ease-out;
+ }
+
+ @keyframes dpIconReveal{
+  from{transform:rotate(-65deg) scale(.6);opacity:0}
+  to{transform:rotate(0) scale(1);opacity:1}
+ }
+
+}
+
+</style>
+</body>
 </html>
 
 
