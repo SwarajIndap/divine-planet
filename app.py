@@ -7,6 +7,8 @@ from pathlib import Path
 
 import swisseph as swe
 
+from dp_store import configure_legacy_server
+configure_legacy_server()
 from devserver import App, html, jsonify, request
 from divine import ai, consult, engine, pages, places, report, service, store
 from divine.panchang import daily_panchang
@@ -281,13 +283,12 @@ try:
 except Exception as _e_hor:
     print('horoscope_api failed to load:', _e_hor)
 
-if __name__ == "__main__":
-    app.run(host=os.environ.get("HOST", "0.0.0.0" if PUBLIC else "127.0.0.1"), port=int(os.environ.get("PORT", 5000)))
+
 
 
 # --- shop ---
 try:
-    from shop import shop as shop_bp
+    from dp_store import shop as shop_bp
     app.secret_key = app.secret_key or __import__('os').environ.get('SECRET_KEY', 'dev-change-me')
     app.register_blueprint(shop_bp)
 except Exception as _e:
@@ -321,3 +322,6 @@ try:
         return resp
 except Exception as _e:
     print("security setup failed:", _e)
+
+if __name__ == "__main__":
+    app.run(host=os.environ.get("HOST", "0.0.0.0" if PUBLIC else "127.0.0.1"), port=int(os.environ.get("PORT", 5000)))

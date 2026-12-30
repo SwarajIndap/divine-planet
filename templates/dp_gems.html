@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Showroom · Divine Planet</title>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch{}</script>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--bg:#100f21;--panel:#1b1931;--edge:#39344f;--text:#faf6f0;--soft:#c6c1d8;--gold:#ffdb8f;--wash:#292542}
+:root[data-theme=light]{color-scheme:light;--panel:#ffffff;--bg:#faf8f4;--panel:#fff;--edge:#e2dbd3;--text:#251936;--soft:#60596c;--gold:#854412;--wash:#f4efe9}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 'Segoe UI','Nirmala UI',sans-serif}
+button,input,textarea,select,a{font:inherit;color:inherit;accent-color:var(--gold)}
+a{text-decoration:none}button,select,a{cursor:pointer}
+button,select,input,textarea{border:1px solid var(--edge);background:var(--panel);padding:10px 15px;border-radius:12px;min-height:44px}
+button{color:var(--text);background-color:var(--panel);font-weight:600;transition:background .2s,transform .2s,border-color .2s}
+button:hover,select:hover{border-color:var(--gold)}button:active{transform:scale(.96)}
+button:disabled{opacity:.65;cursor:wait}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+nav{background:var(--panel);border-bottom:1px solid var(--edge);position:sticky;top:0;z-index:3}
+.wrap{width:min(1380px,92%);margin:auto}
+.row,nav .wrap,.bar{display:flex;align-items:center;gap:12px}
+nav .wrap{padding:15px 0;gap:16px}
+.brand{color:var(--gold);font:normal 28px Georgia;white-space:nowrap;gap:8px}
+.brand svg{width:40px;height:40px}
+.search{flex:1;display:flex;align-items:center;gap:12px;background:var(--bg);border-radius:30px;border:1px solid var(--edge);padding:0 17px;min-width:90px}
+.search input{border:none;background:none;width:100%;padding:10px 0;outline:none;font-size:16px}
+.search:focus-within{border-color:var(--gold)}
+svg{width:21px;height:21px;flex:none;vertical-align:middle}
+.cta,button.active{background:#ffda87;color:#291807;border:1px solid #e4ae50}
+.cta:hover{background:#ffe5a7}
+#cartBtn{white-space:nowrap;gap:8px}
+.hero{background:radial-gradient(ellipse at 84% 70%,#573275 0,transparent 47%),linear-gradient(110deg,#151737,#241b46);border-radius:24px;position:relative;overflow:hidden;margin:26px auto;padding:34px 4%;color:white;isolation:isolate}
+.hero h1{font:normal clamp(34px,4.6vw,67px)/1.2 Georgia,serif;margin:10px 0 6px;letter-spacing:-.025em}
+.hero small{color:#ffdd96;letter-spacing:.17em;font-weight:bold}
+.hero p{margin:0;color:#e6dff6;max-width:56%}
+#sky{position:absolute;right:0;top:0;width:44%;height:100%;z-index:-1}
+.bar{justify-content:space-between;flex-wrap:wrap;margin-bottom:18px}
+.bar .row{gap:7px;flex-wrap:wrap}
+.bar button{border-radius:28px;font-size:14px}
+.bar select{font-size:14px;max-width:100%}
+.hint{margin:0 0 15px;font-size:14px;color:var(--soft)}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:19px;padding-bottom:36px}
+article{background:var(--panel);border-radius:19px;overflow:hidden;border:1px solid var(--edge);position:relative;display:flex;flex-direction:column}
+.picture{display:grid;place-items:center;width:100%;aspect-ratio:1.48;background:radial-gradient(ellipse at 50% 35%,#fffefb,#f2ece5);overflow:hidden;border:none;padding:0;border-radius:0}
+.picture svg,.picture img{height:100%;width:100%;object-fit:contain;transition:transform .4s}
+.picture:hover svg,.picture:hover img{transform:scale(1.055)}
+.heart{position:absolute;right:11px;top:11px;background:#ffffffdc;color:#4c3a59;border:none;border-radius:50%;padding:8px;width:40px;min-height:40px}
+.heart[aria-pressed=true]{color:#ac2142}
+.info{padding:17px;display:flex;flex-direction:column;flex:1;gap:6px}
+.name{font:normal 23px/1.35 Georgia,serif;padding:0;text-align:left;border:0;background:none;min-height:0}
+.name:hover{color:var(--gold)}
+.sub{color:var(--soft);font-size:14px}
+.cost{font-size:21px;font-weight:650;color:var(--gold);margin-top:auto;padding-top:5px}
+.info .row{gap:7px;margin-top:5px}
+.info .row button{flex:1;padding:10px 5px;font-size:14px}
+#empty{text-align:center;padding:40px}
+dialog{border:1px solid var(--edge);background:var(--panel);color:var(--text);width:min(490px,96vw);max-height:92dvh;padding:0;border-radius:20px;box-shadow:0 25px 80px #08052255}
+dialog::backdrop{background:#09042099}
+#modalHead{position:sticky;top:0;background:var(--panel);justify-content:space-between;padding:12px 20px;border-bottom:1px solid var(--edge);z-index:1}
+#modalHead h2{margin:0;font:26px Georgia}
+#content{padding:20px}
+#content .picture{border-radius:12px}
+#content .row{justify-content:space-between}
+#content .cta{width:100%;margin-block:12px}
+.line{display:flex;gap:14px;padding:12px 0;border-bottom:1px solid var(--edge)}
+.line .picture{flex:0 0 86px;height:78px;border-radius:12px}
+.line>div:last-child{flex:1}
+.line button{padding:5px 12px;min-height:36px}
+#content input,#content textarea{width:100%;display:block;margin:4px 0 10px;font-size:16px;background:var(--bg)}
+#notice{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);padding:12px 25px;background:#ffdd98;color:#301c06;border-radius:50px;z-index:5;box-shadow:0 3px 14px #1b0f3333}
+#notice:empty{display:none}#error{font-weight:600;color:var(--gold);overflow-wrap:anywhere}
+footer{padding:20px 0;border-top:1px solid var(--edge);display:flex;gap:22px;flex-wrap:wrap}
+body:has(dialog[open]){overflow:hidden}
+@media(min-width:1500px){.wrap{max-width:1380px}}
+@media(max-width:1070px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:820px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}nav .wrap{flex-wrap:wrap;gap:8px}.brand{flex:1}.search{order:4;flex-basis:100%}.hero{padding:24px 5%}.hero h1{max-width:64%}#sky{right:-1%}}
+@media(max-width:560px){.wrap{width:94%}.brand{font-size:20px;gap:4px}.brand svg{width:28px}nav .wrap{padding:6px 0}.hero{margin:15px auto;padding:20px 14px}.hero p{display:none}.hero h1{font-size:28px}.hero small{font-size:10px}#sky{width:38%}.bar{gap:9px;margin-bottom:12px}.bar .row{gap:5px}.bar button,.bar select,nav button,nav select{padding:7px 9px;font-size:13px;min-height:39px}.bar select{max-width:48%}.bar .row:last-child{width:100%}.grid{gap:8px}.info{padding:10px;gap:4px}.name{font-size:18px}.cost{font-size:18px}.picture{aspect-ratio:1.1}.heart{right:4px;top:4px;min-height:33px;width:33px;padding:5px}.heart svg{width:17px}.info .row{flex-direction:column;align-items:stretch}.sub,.hint{font-size:13px}#cartBtn span{display:none}#content{padding:14px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+html[data-theme=light] button:not(.cta,.active,.name,.heart,.picture){background:#f6f1fa;color:#301d47;border-color:#d7cbe2}
+#cats button{line-height:1.4}
+#sky>svg{display:block}
+@media(max-width:560px){.hero h1{font-size:clamp(21px,5.7vw,30px)}}
+</style></head><body>
+<nav><div class="wrap">
+<a href="/" class="brand row"><svg viewBox="0 0 64 64" fill="currentColor" aria-hidden="true">
+<circle cx="32" cy="32" r="20" fill="none" stroke="currentColor" stroke-width="1.6"/>
+<path d="M32 0l2 9h-4zM32 64l-2-9h4zM0 32l9-2v4zM64 32l-9 2v-4z"/>
+<path stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M12 12l4 4m32 32l4 4M12 52l4-4m32-32l4-4M22 8l1 2m18 44l1 2M8 22l2 1m44 18l2 1M42 8l-1 2M23 54l-1 2M8 42l2-1m44-18l2-1"/>
+<path d="M30 17a15 15 0 1 0 16 22A16 16 0 0 1 30 17Z"/>
+<path d="M39 17Q40 26 48 27Q40 28 39 37Q38 28 30 27Q38 26 39 17"/>
+</svg>
+ Divine Planet</a>
+<label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input type="search" id="query" autocomplete="off"></label>
+<select id="langs" aria-label="Language"><option value="en">English</option><option value="hi">हिन्दी</option><option value="mr">मराठी</option></select>
+<button id="cartBtn" class="row cta" data-act="cart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M1 3h3l3 13h12l3-10H5"/><circle cx="9" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg><span data-t="Cart"></span><b id="qty">0</b></button>
+</div></nav>
+<main class="wrap"><div class="hero"><small>DIVINE PLANET &nbsp; / &nbsp; <span data-t="Showroom"></span></small><h1 data-t="The Gemstone Edit"></h1><p data-t="Explore the collection by colour, name or price."></p><div id="sky" aria-hidden="true"></div></div>
+<div class="bar"><div class="row" id="cats"></div><div class="row"><select id="budget"></select><select id="sort"></select></div></div>
+<p id="count" class="hint" aria-live="polite"></p>
+<section class="grid" id="grid"></section><div id="empty" hidden><p data-t="No matching items"></p><button data-act="clear" data-t="Reset filters"></button></div>
+<footer><a href="/" data-t="Back to Divine Planet"></a><a href="/contact" data-t="Contact"></a><a href="/refund" data-t="Refunds"></a><a href="/privacy" data-t="Privacy"></a></footer></main>
+<dialog id="modal" aria-labelledby="title"><div class="row" id="modalHead"><h2 id="title"></h2><button id="close" data-act="close">✕</button></div><div id="content"></div></dialog>
+<div id="notice" role="status"></div>
+<script>
+const catalog={{ items|tojson }},csrf={{ csrf|tojson }},mode={{ mode|tojson }};
+const $=id=>document.getElementById(id),esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const labels=`Showroom|शोरूम|शोरूम
+The Gemstone Edit|रत्न संग्रह|रत्नसंग्रह
+Explore the collection by colour, name or price.|रंग, नाम या कीमत से खोजें।|रंग, नाव किंवा किमतीनुसार शोधा.
+Search gemstones, Panna, Ruby…|रत्न खोजें, जैसे पन्ना या माणिक…|रत्ने शोधा, उदा. पाचू किंवा माणिक…
+All|सभी|सर्व
+Gemstones|रत्न|रत्ने
+Rudraksha|रुद्राक्ष|रुद्राक्ष
+Wishlist|पसंदीदा|आवडते
+Any price|सभी कीमतें|सर्व किमती
+Featured|चुनिंदा|निवडक
+Low to high|कम से अधिक|कमी ते जास्त
+High to low|अधिक से कम|जास्त ते कमी
+Name A–Z|नाम|नाव
+Cart|कार्ट|टोपली
+Add to cart|कार्ट में डालें|टोपलीत ठेवा
+Buy now|अभी खरीदें|आता खरेदी करा
+Added to cart|कार्ट में जोड़ा गया|टोपलीत ठेवले
+Remove|हटाएँ|काढा
+Total|कुल|एकूण
+Your cart is empty|कार्ट खाली है|टोपली रिकामी आहे
+Continue shopping|खरीदारी जारी रखें|खरेदी सुरू ठेवा
+Checkout|भुगतान|पैसे भरा
+Quantity|संख्या|संख्या
+Unavailable|उपलब्ध नहीं|उपलब्ध नाही
+No matching items|कोई वस्तु नहीं मिली|कोणतीही वस्तू सापडली नाही
+Reset filters|फ़िल्टर हटाएँ|फिल्टर काढा
+Back to Divine Planet|Divine Planet पर लौटें|Divine Planet वर परत जा
+Contact|संपर्क|संपर्क
+Refunds|धनवापसी|परतावा
+Privacy|गोपनीयता|गोपनीयता
+Close|बंद करें|बंद करा
+Sort|क्रम|क्रम
+items|वस्तुएँ|वस्तू
+Illustrations are for reference. Actual stones vary.|चित्र केवल उदाहरण हैं। असली रत्न अलग दिख सकते हैं।|चित्रे केवळ उदाहरणासाठी आहेत. प्रत्यक्ष रत्ने वेगळी दिसू शकतात.
+Illustration|सांकेतिक चित्र|प्रातिनिधिक चित्र
+Full name|पूरा नाम|पूर्ण नाव
+Indian mobile number|भारतीय मोबाइल नंबर|भारतीय मोबाइल क्रमांक
+Address with 6-digit PIN code|पता और ६ अंकों का पिन कोड|पत्ता आणि ६ अंकी पिन कोड
+Pay|भुगतान करें|पैसे भरा
+Delivery in India|भारत में डिलीवरी|भारतात वितरण
+Payments are currently unavailable.|फ़िलहाल भुगतान उपलब्ध नहीं है।|सध्या पैसे भरता येत नाहीत.
+Test checkout · No real payment|परीक्षण · वास्तविक भुगतान नहीं|चाचणी · प्रत्यक्ष पैसे भरले जात नाहीत
+Check your mobile number and PIN code.|मोबाइल नंबर और पिन कोड जाँचें।|मोबाइल क्रमांक व पिन कोड तपासा.
+The catalog has changed. Reload and review your cart.|सूची बदली है। पेज रीफ़्रेश करके कार्ट जाँचें।|यादी बदलली आहे. पान पुन्हा उघडून टोपली तपासा.
+Could not start checkout. Reload and try again.|भुगतान शुरू नहीं हुआ। पेज रीफ़्रेश करें।|व्यवहार सुरू झाला नाही. पान पुन्हा उघडा.
+Payment confirmed|भुगतान की पुष्टि हुई|पैसे मिळाले
+Order reference|ऑर्डर नंबर|ऑर्डर क्रमांक
+Payment unconfirmed. Do not pay again. Contact us with this reference.|भुगतान की पुष्टि नहीं हुई। दोबारा भुगतान न करें। इस नंबर के साथ संपर्क करें।|पैसे मिळाल्याची खात्री झालेली नाही. पुन्हा पैसे भरू नका. या क्रमांकासह संपर्क करा.
+Check payment|भुगतान जाँचें|व्यवहार तपासा
+Limit of 10 per item|अधिकतम १० नग|जास्तीत जास्त १० नग
+Saved|सहेजा गया|जतन केले
+Removed|हटाया गया|काढले
+Storage unavailable. Changes last only until reload.|बदलाव केवल इस पेज पर रहेंगे।|बदल फक्त या पानावर राहतील.`;
+const dict=new Map(labels.split('\n').map(r=>{const a=r.split('|');return [a[0],a]}));
+const names={ruby:['माणिक','माणिक','red लाल'],pearl:['मोती','मोती','white सफेद पांढरा'],coral:['लाल मूँगा','लाल पोवळे','red मूंगा पोवळा'],emerald:['पन्ना','पाचू','green हरा हिरवा पन्ना'], 'yellow-sapphire':['पुखराज','पुष्कराज','yellow पीला पिवळा'], 'blue-sapphire':['नीलम','नीलम','blue नीला निळा'],hessonite:['गोमेद','गोमेद','orange brown'],rudraksha:['पंचमुखी रुद्राक्ष','पंचमुखी रुद्राक्ष','brown']};
+const descriptions={
+ruby:['प्राकृतिक माणिक। अनुरोध पर चाँदी या सोने में जड़वाया जा सकता है।','नैसर्गिक माणिक. विनंतीनुसार चांदीत किंवा सोन्यात बसवता येते.'],
+pearl:['हल्की चमक वाला प्राकृतिक मोती।','सौम्य चमक असलेला नैसर्गिक मोती.'],
+coral:['हाथ से पॉलिश किया हुआ प्राकृतिक लाल मूँगा।','हाताने पॉलिश केलेले नैसर्गिक लाल पोवळे.'],
+emerald:['प्राकृतिक पन्ना।','नैसर्गिक पाचू.'],'blue-sapphire':['प्राकृतिक नीलम।','नैसर्गिक नीलम.'],'yellow-sapphire':['प्राकृतिक पुखराज।','नैसर्गिक पुष्कराज.'],hessonite:['प्राकृतिक गोमेद।','नैसर्गिक गोमेद.'],rudraksha:['पवित्र धागे में प्राकृतिक रुद्राक्ष।','पवित्र धाग्यात ओवलेला नैसर्गिक रुद्राक्ष.']};
+const read=(k,v)=>{try{return JSON.parse(localStorage.getItem('dp_gem_'+k))??v}catch{return v}};
+function save(k,v){try{localStorage.setItem('dp_gem_'+k,JSON.stringify(v))}catch{toast('Storage unavailable. Changes last only until reload.')}}
+let lang=read('lang','en');try{lang=localStorage.getItem('lang')||lang}catch{}
+if(!['en','hi','mr'].includes(lang))lang='en';
+const li=()=>['en','hi','mr'].indexOf(lang),T=k=>dict.get(k)?.[li()]||k;
+const name=p=>li()&&names[p.id]?names[p.id][li()-1]:p.name;
+const inr=n=>'₹'+n.toLocaleString('en-IN');
+let seq=0;
+function art(p){
+ const u='g'+(++seq),c=/^#[a-f0-9]{6}$/i.test(p.color)?p.color:'#8e539c',pearl=p.id==='pearl',bead=p.id==='rudraksha',smooth=pearl||bead||p.id==='coral';
+ const pt=(i,r,shift=0)=>[125+Math.cos(Math.PI*2*i/16+shift)*r,84+Math.sin(Math.PI*2*i/16+shift)*r].map(x=>x.toFixed(1)).join(',');
+ let cuts='';
+ for(let i=0;i<16;i++){
+  const a=pt(i,65),b=pt(i+1,65),d=pt(i,43,.19635),e=pt(i-1,43,.19635),f=pt(i,25);
+  for(const [j,v] of [[1,[a,b,d]],[2,[a,e,d]],[3,[d,e,f]],[4,[d,f,pt(i+1,25)]]]){
+   let z=Math.sin(i*12.35+j*23.245);
+   cuts+='<polygon points="'+v.join(' ')+'" fill="'+(z>0?'white':'#130529')+'" fill-opacity="'+Math.abs(z)*(j===1?.56:.36)+'" stroke="#ffffff33" stroke-width=".55"/>';
+  }
+ }
+ const ribs=Array.from({length:13},(_,i)=>'<path d="M125 24Q'+(125+(i-6)*29)+' 82 125 144" stroke="#3d190c" stroke-width="5" stroke-dasharray="4 3" fill="none" opacity=".6"/>').join('');
+ return `<svg aria-hidden="true" viewBox="0 0 250 176"><defs>
+ <radialGradient id="${u}" cx="32%" cy="23%" r="82%"><stop stop-color="#fff"/><stop offset=".2" stop-color="${pearl?'#fff4ee':c}"/><stop offset=".7" stop-color="${pearl?'#cfc4c9':c}"/><stop offset="1" stop-color="${pearl?'#f9f2e5':'#200e24'}"/></radialGradient>
+ <radialGradient id="${u}s"><stop stop-color="#3a182f" stop-opacity=".38"/><stop offset="1" stop-color="#362039" stop-opacity="0"/></radialGradient></defs>
+ <ellipse cx="129" cy="150" rx="71" ry="12" fill="url(#${u}s)"/>
+ <g transform="rotate(${pearl?0:16} 125 84) translate(${pearl?0:25} 0) scale(${pearl?1:.8} 1)">
+ <circle cx="125" cy="84" r="${smooth?59:64}" fill="url(#${u})"/>${bead?ribs:smooth?'':cuts}
+ <ellipse cx="105" cy="48" rx="17" ry="9" fill="#fff" opacity=".4" transform="rotate(-30 105 48)"/></g></svg>`;
+}
+function photo(p){return /^(https:\/\/|\/(?!\/)|static\/)/i.test(p.image)?'<img loading="lazy" src="'+esc(p.image)+'" alt="'+esc(name(p))+'">':art(p)}
+document.addEventListener('error',e=>{if(e.target.tagName==='IMG'){const p=catalog[+e.target.parentElement.dataset.img];if(p)e.target.outerHTML=art(p)}},true);
+$('sky').innerHTML='<svg viewBox="0 0 480 205" style="width:100%;height:100%"><g transform="translate(245 104) rotate(-18)" stroke="#fbe1b975" fill="none"><ellipse rx="215" ry="71"/><ellipse rx="183" ry="53"/><circle r="94"/></g>'+Array.from({length:47},(_,i)=>'<circle cx="'+(i*137%480)+'" cy="'+(i*i*23%205)+'" fill="#ffdfa4" r="'+(.5+i%3*.42)+'"/>').join('')+['emerald','ruby','blue-sapphire'].map((id,i)=>'<g transform="translate('+[-48,4,221][i]+' '+[47,-5,17][i]+') scale('+[.73,1.15,.84][i]+')">'+art({id,color:['#00ae86','#e71955','#335bf8'][i]})+'</g>').join('')+'</svg>';
+let cat=0,budget=0,sort=0,wishlist=new Set([].concat(read('wish',[]))),cart=Object.create(null),timer,busy=false,pending=read('pending',null);
+const original=read('cart',{}),byId=new Map(catalog.map(p=>[p.id,p]));
+for(const p of catalog)if(Number.isInteger(original[p.id])&&original[p.id]>0)cart[p.id]=Math.min(original[p.id],10);
+function toast(k){$('notice').textContent=T(k);clearTimeout(timer);timer=setTimeout(()=>$('notice').textContent='',2200)}
+function btn(a,t,i='',cls=''){return '<button type="button" class="'+cls+'" data-act="'+a+'" data-i="'+i+'">'+esc(T(t))+'</button>'}
+function count(){ $('qty').textContent=Object.values(cart).reduce((a,b)=>a+b,0);$('cartBtn').setAttribute('aria-label',T('Cart')+' '+$('qty').textContent)}
+function options(id,arr,val){$(id).innerHTML=arr.map((k,i)=>'<option value="'+i+'">'+T(k)+'</option>').join('');$(id).value=val}
+function local(){
+ document.documentElement.lang=lang;$('langs').value=lang;
+ document.querySelectorAll('[data-t]').forEach(e=>e.textContent=T(e.dataset.t));
+ $('query').placeholder=T('Search gemstones, Panna, Ruby…');$('query').setAttribute('aria-label',$('query').placeholder);
+ $('close').setAttribute('aria-label',T('Close'));$('budget').setAttribute('aria-label',T('Any price'));$('sort').setAttribute('aria-label',T('Sort'));
+ options('budget',['Any price','≤ ₹3,000','₹3,001 – ₹6,000','> ₹6,000'],budget);
+ options('sort',['Featured','Low to high','High to low','Name A–Z'],sort);render();
+}
+function render(){
+ count();
+ $('cats').innerHTML=['All','Gemstones','Rudraksha','Wishlist'].map((k,i)=>btn('cat',k,i,cat===i?'active':'')).join('');
+ const terms=$('query').value.toLowerCase().trim().split(/\s+/);
+ const rows=catalog.filter(p=>{
+  const text=[p.name,p.id,...names[p.id]||[]].join(' ').toLowerCase();
+  return [true,!p.id.includes('rudraksha'),p.id.includes('rudraksha'),wishlist.has(p.id)][cat]&&
+   [true,p.price<=3000,p.price>3000&&p.price<=6000,p.price>6000][budget]&&terms.every(t=>text.includes(t));
+ });
+ if(sort)rows.sort((a,b)=>sort===3?name(a).localeCompare(name(b),lang):(a.price-b.price)*(sort===1?1:-1));
+ $('count').textContent=rows.length+' '+T('items')+'   ·   '+T('Illustrations are for reference. Actual stones vary.')+(mode==='test'?'  ·  '+T('Test checkout · No real payment'):mode==='browse'?'  ·  '+T('Payments are currently unavailable.'):'');
+ $('empty').hidden=!!rows.length;
+ $('grid').innerHTML=rows.map(p=>{
+  const i=catalog.indexOf(p),w=wishlist.has(p.id);
+  return `<article><button class="picture" data-act="detail" data-i="${i}" data-img="${i}" aria-label="${esc(name(p))}">${photo(p)}</button>
+  <button class="heart" data-act="wish" data-i="${i}" aria-label="${T('Wishlist')} · ${esc(name(p))}" aria-pressed="${w}"><svg viewBox="0 0 24 24" fill="${w?'currentColor':'none'}" stroke="currentColor" stroke-width="1.7"><path d="M12 21 3 12C-3 4 7 0 12 6C17 0 27 4 21 12Z"/></svg></button>
+  <div class="info">${btn('detail',name(p),i,'name')}<div class="sub">${esc(li()?p.name:T(p.id.includes('rudraksha')?'Rudraksha':'Gemstones'))}</div>
+  <div class="cost">${inr(p.price)}</div><div class="row">${p.available?btn('add','Add to cart',i)+btn('buy','Buy now',i,'cta'):T('Unavailable')}</div></div></article>`
+ }).join('');
+}
+function show(title,html){
+ $('title').textContent=title;$('content').innerHTML=html;
+ if(!$('modal').open)$('modal').showModal();
+ $('modal').scrollTop=0;
+}
+function detail(p,i){
+ const desc=li()&&descriptions[p.id]&&p.desc===sourceDesc[p.id]?descriptions[p.id][li()-1]:p.desc;
+ show(name(p),'<div class="picture" data-img="'+i+'">'+photo(p)+'</div><p class="sub">'+T('Illustrations are for reference. Actual stones vary.')+'</p><p>'+esc(desc)+'</p><div class="row"><strong class="cost">'+inr(p.price)+'</strong>'+btn('wish',wishlist.has(p.id)?'Saved':'Wishlist',i)+'</div>'+(p.available?'<p class="row"><label for="amount">'+T('Quantity')+'</label><select id="amount">'+Array.from({length:10},(_,n)=>'<option>'+(n+1)+'</option>').join('')+'</select>'+btn('add','Add to cart',i)+'</p>'+btn('buy','Buy now',i,'cta'):T('Unavailable')))
+}
+const sourceDesc={"ruby": "Natural ruby gemstone. Set in silver or gold on request.", "pearl": "Natural pearl gemstone with a soft lustre.", "coral": "Natural red coral, hand polished.", "emerald": "Natural emerald gemstone.", "yellow-sapphire": "Natural yellow sapphire gemstone.", "blue-sapphire": "Natural blue sapphire gemstone.", "hessonite": "Natural hessonite garnet gemstone.", "rudraksha": "Natural rudraksha bead on a sacred thread."};
+function persist(){save('cart',cart);count()}
+function total(list){return Object.entries(list).reduce((a,[id,q])=>a+byId.get(id).price*q,0)}
+function summary(list,edit){
+ return Object.entries(list).map(([id,q])=>{
+ const p=byId.get(id),i=catalog.indexOf(p);
+ return '<div class="line"><div class="picture" data-img="'+i+'">'+photo(p)+'</div><div><b>'+esc(name(p))+'</b><div>'+q+' × '+inr(p.price)+' = '+inr(q*p.price)+'</div>'+(edit?'<div class="row">'+btn('minus','−',i)+q+btn('plus','+',i)+btn('remove','Remove',i)+'</div>':'')+'</div></div>'
+ }).join('')+'<p class="row"><b>'+T('Total')+'</b><strong class="cost">'+inr(total(list))+'</strong></p>';
+}
+function basket(){
+ show(T('Cart'),Object.keys(cart).length?summary(cart,true)+btn('checkout','Checkout','','cta')+btn('close','Continue shopping'):'<p>'+T('Your cart is empty')+'</p>'+btn('close','Continue shopping','','cta'))
+}
+function paymentStatus(){
+ show(T('Checkout'),'<p>'+T('Payment unconfirmed. Do not pay again. Contact us with this reference.')+'</p><p>'+esc(pending.response.razorpay_order_id)+'</p><p>'+esc(pending.response.razorpay_payment_id)+'</p><a href="/contact">'+T('Contact')+'</a>'+btn('retry','Check payment','','cta'))
+}
+function checkout(list,direct){
+ if(pending)return paymentStatus();
+ const sum=summary(list,false);
+ if(mode==='browse'||mode==='preview')return show(T('Checkout'),sum+'<p>'+T('Payments are currently unavailable.')+'</p>'+btn('close','Continue shopping'));
+ show(T('Checkout'),sum+'<p>'+T('Delivery in India')+'</p><form id="delivery"><label>'+T('Full name')+'<input name="customer" required autocomplete="name" maxlength="90"></label><label>'+T('Indian mobile number')+'<input required name="phone" type="tel" autocomplete="tel" maxlength="16"></label><label>'+T('Address with 6-digit PIN code')+'<textarea required name="address" autocomplete="street-address" maxlength="240" rows="3"></textarea></label><div id="error" role="alert"></div>'+(mode==='test'?T('Test checkout · No real payment'):'')+'<button class="cta" id="pay">'+T('Pay')+' '+inr(total(list))+'</button></form>');
+ $('delivery').onsubmit=async e=>{
+ e.preventDefault();if(busy)return;
+ const d=new FormData(e.target),data={cart:list,amount:total(list)*100,name:d.get('customer').trim(),phone:d.get('phone').replace(/[\s-]/g,''),address:d.get('address').trim()};
+ if(!data.name||!/^(\+91)?[6-9]\d{9}$/.test(data.phone)||!/(^|\D)[1-9]\d{5}(?!\d)/.test(data.address))return $('error').textContent=T('Check your mobile number and PIN code.');
+ busy=true;$('pay').disabled=true;$('error').textContent='';
+ try{
+ await loadPayment();
+ const o=await post('create-order',data);
+ if(o.amount!==data.amount)throw Error('changed');
+ const gateway=new Razorpay({key:o.key,order_id:o.order_id,amount:o.amount,currency:'INR',name:'Divine Planet',prefill:{name:data.name,contact:data.phone},theme:{color:'#392853'},
+ modal:{ondismiss:()=>{if(!pending){busy=false;if($('pay'))$('pay').disabled=false}}},
+ handler:async response=>{
+ pending={response:{...response,receipt:o.receipt},direct,list};save('pending',pending);busy=false;await verify();
+ }});
+ $('modal').close();gateway.open();
+ }catch(err){busy=false;if(!$('modal').open)$('modal').showModal();$('pay').disabled=false;$('error').textContent=T(['cart','changed'].includes(err.message)?'The catalog has changed. Reload and review your cart.':err.message==='details'?'Check your mobile number and PIN code.':'Could not start checkout. Reload and try again.')}
+ };
+}
+function loadPayment(){return new Promise((ok,no)=>{if(window.Razorpay)return ok();const tag=document.createElement('script');tag.src='https://checkout.razorpay.com/v1/checkout.js';tag.onload=ok;tag.onerror=no;document.head.appendChild(tag)})}
+async function post(url,body){
+ const r=await fetch('/shop/'+url,{method:'POST',headers:{'Content-Type':'application/json','X-DP-Token':csrf},body:JSON.stringify(body),signal:AbortSignal.timeout(25000)});
+ const out=await r.json();if(!r.ok||out.error)throw Error(out.error);return out;
+}
+async function verify(){
+ if(busy||!pending)return;
+ busy=true;
+ try{
+ const res=await post('verify',pending.response);if(!res.ok)throw Error();
+ if(!pending.direct)for(const [id,q] of Object.entries(pending.list)){if(cart[id]>q)cart[id]-=q;else delete cart[id]}
+ persist();pending=null;save('pending',null);
+ show(T('Payment confirmed'),(mode==='test'?'<p>'+T('Test checkout · No real payment')+'</p>':'')+'<p>'+T('Order reference')+'</p><b>'+esc(res.order_id)+'</b>'+btn('close','Continue shopping','','cta'));
+ }catch{paymentStatus()}finally{busy=false}
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-act]');if(!b||busy)return;
+ const a=b.dataset.act,i=+b.dataset.i,p=catalog[i],q=+($('amount')?.value||1);
+ if(a==='close')return $('modal').close();
+ if(a==='cart')return basket();
+ if(a==='retry')return verify();
+ if(a==='cat'){cat=i;render();return}
+ if(a==='clear'){cat=budget=sort=0;$('query').value='';local();return}
+ if(a==='detail')return detail(p,i);
+ if(a==='checkout')return checkout({...cart},false);
+ if(a==='buy')return checkout({[p.id]:q},true);
+ if(a==='wish'){
+  if(wishlist.has(p.id))wishlist.delete(p.id);else wishlist.add(p.id);
+  save('wish',[...wishlist]);render();
+  if($('modal').open)b.textContent=T(wishlist.has(p.id)?'Saved':'Wishlist');else toast(wishlist.has(p.id)?'Saved':'Removed');
+  return;
+ }
+ if(['add','minus','plus','remove'].includes(a)){
+  let n=(cart[p.id]||0)+(a==='minus'?-1:a==='add'?q:1);
+  if(n>10){if($('modal').open)show(T('Cart'),'<p>'+T('Limit of 10 per item')+'</p>'+btn('cart','Cart'));else toast('Limit of 10 per item');return}
+  if(n<1||a==='remove')delete cart[p.id];else cart[p.id]=n;
+  persist();
+  if(a==='add'){if($('modal').open)$('modal').close();toast('Added to cart')}else basket();
+ }
+});
+$('modal').oncancel=e=>{if(busy)e.preventDefault()};
+$('modal').onclose=()=>{if(!$('modal').open)$('content').replaceChildren()};
+$('langs').onchange=e=>{lang=e.target.value;try{localStorage.setItem('lang',lang)}catch{}local()};
+$('query').oninput=render;$('sort').onchange=e=>{sort=+e.target.value;render()};$('budget').onchange=e=>{budget=+e.target.value;render()};
+local();if(pending)paymentStatus();else if(location.hash==='#cart')basket();
+</script></body></html>
