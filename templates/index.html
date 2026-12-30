@@ -2502,7 +2502,7 @@ function renderKundli(){
       <tr><td><b>Ascendant</b></td><td>${esc(c.ascendant.sign)}</td><td>${c.ascendant.degree_in_sign}</td><td>1</td><td>${c.ascendant.nakshatra} ${c.ascendant.pada}</td><td></td><td></td></tr>${planets}</table></div>
     <h3>Birth Panchang</h3><div class="kv"><b>Tithi</b><span>${pc.tithi}</span><b>Nakshatra</b><span>${pc.nakshatra} pada ${pc.pada}</span><b>Yoga</b><span>${pc.yoga}</span><b>Karana</b><span>${pc.karana}</span><b>Vara</b><span>${pc.vara} (lord ${pc.vara_lord})</span></div>
     <p class="muted" style="margin-top:6px">${esc(pc.note)}</p>`;
-  $("#vsel").value = "D9"; loadVarga("D9"); $("#vsel").onchange = e => loadVarga(e.target.value);
+  dpBhava(); $("#vsel").value = "D9"; loadVarga("D9"); $("#vsel").onchange = e => loadVarga(e.target.value);
   mountPersonal(c);
 
 }
@@ -10494,103 +10494,292 @@ html body #tabs button {
 </script>
 <!--PREDICT-SLIM-END-->
 
+
 <!--PLANET-BHAVA-USE-START-->
+
 <style>
-.dp-bhava-use-cell {
-  max-width: 340px;
-  font-size: 12.5px;
-  line-height: 1.45;
-  color: rgba(242, 236, 222, 0.9);
+#p-kundli .dp-bh{
+ min-width:240px!important;
+ max-width:340px!important;
+ white-space:normal!important;
+ line-height:1.65!important;
+ font-size:14px!important;
+ padding:15px!important;
+ color:#eeeaff!important;
+ vertical-align:top;
+}
+
+html[data-theme=light] #p-kundli .dp-bh{
+ color:#29203f!important;
+}
+
+#p-kundli th.dp-bh{
+ color:#ffda85!important;
+ font-weight:700!important;
+}
+
+html[data-theme=light] #p-kundli th.dp-bh{
+ color:#542e8d!important;
+}
+
+#p-kundli .dp-bh strong{
+ display:block;
+ margin-bottom:5px;
+ font-weight:700;
+ color:#ffda85!important;
+}
+
+html[data-theme=light] #p-kundli .dp-bh strong{
+ color:#612fa0!important;
+}
+
+#p-kundli .dp-bh small{
+ display:block;
+ margin-top:7px;
+ font-size:12px;
+ font-weight:600;
+ color:#ffda85!important;
+}
+
+html[data-theme=light] #p-kundli .dp-bh small{
+ color:#713e12!important;
+}
+
+@media(max-width:600px){
+ #p-kundli .dp-bh{
+ min-width:210px!important;
+ padding:12px!important;
+ font-size:13px!important;
+ }
 }
 </style>
+
 <script>
-(function(){
-  var BHAVA_HELP = {
-    1:  "Self, vitality & temperament; anchors the chart.",
-    2:  "Savings, family & speech; check funds and tone.",
-    3:  "Initiative, siblings & short trips; drives outreach.",
-    4:  "Home, vehicles & inner peace; grounds security.",
-    5:  "Creativity, study & children; shapes judgment.",
-    6:  "Health, work load & disputes; tests endurance.",
-    7:  "Marriage & partnerships; governs agreements.",
-    8:  "Shared/tax funds, research & shifts; needs caution.",
-    9:  "Higher study, dharma & mentors; broadens luck.",
-    10: "Career & public standing; defines visible output.",
-    11: "Income & networks; measures realized gains.",
-    12: "Expenses, sleep & foreign ties; drains if unguarded."
-  };
+function dpBhava(){
 
-  function parseHouse(txt){
-    var m = String(txt || "").match(/bhava\s*(\d{1,2})/i) || String(txt || "").match(/\b(\d{1,2})\b/);
-    var h = m ? parseInt(m[1], 10) : 0;
-    return (h >= 1 && h <= 12) ? h : 0;
+ if(typeof FULL==="undefined" || !FULL?.chart)return;
+
+ const table=document.querySelector("#p-kundli .scroll table");
+ if(!table)return;
+
+ const c=FULL.chart;
+ const d=FULL.current_dasha||{};
+
+ const L=({hi:1,mr:2})[document.documentElement.lang]||0;
+ const pick=(...a)=>a[L];
+
+ const topics=pick(
+ "personal growth|family and savings|communication and courage|home and family life|education and creativity|daily work and responsibilities|marriage and partnerships|shared responsibilities and change|higher education and travel|career and recognition|income and social connections|rest and expenses",
+
+ "व्यक्तिगत विकास|परिवार और बचत|संवाद और साहस|घर और परिवार|शिक्षा और रचनात्मकता|काम और जिम्मेदारियाँ|विवाह और साझेदारी|साझी जिम्मेदारियाँ और बदलाव|उच्च शिक्षा और यात्रा|करियर और सम्मान|आय और संपर्क|आराम और खर्च",
+
+ "वैयक्तिक प्रगती|कुटुंब आणि बचत|संवाद आणि धैर्य|घर आणि कुटुंब|शिक्षण आणि सर्जनशीलता|काम आणि जबाबदाऱ्या|विवाह आणि भागीदारी|सामायिक जबाबदाऱ्या आणि बदल|उच्च शिक्षण आणि प्रवास|करिअर आणि प्रतिष्ठा|उत्पन्न आणि ओळखी|विश्रांती आणि खर्च"
+ ).split("|");
+
+ const names=[
+ "Sun","Moon","Mars","Mercury","Jupiter",
+ "Venus","Saturn","Rahu","Ketu"
+ ];
+
+ const traits=pick(
+ "leadership and confidence|emotional awareness|courage and initiative|communication and planning|knowledge and guidance|cooperation and harmony|patience and discipline|ambition and new experiences|independence and reflection",
+
+ "नेतृत्व और आत्मविश्वास|भावनात्मक समझ|साहस और पहल|संवाद और योजना|ज्ञान और मार्गदर्शन|सहयोग और सामंजस्य|धैर्य और अनुशासन|महत्त्वाकांक्षा और नए अनुभव|स्वतंत्रता और आत्मचिंतन",
+
+ "नेतृत्व आणि आत्मविश्वास|भावनिक समज|धैर्य आणि पुढाकार|संवाद आणि नियोजन|ज्ञान आणि मार्गदर्शन|सहकार्य आणि समन्वय|संयम आणि शिस्त|महत्त्वाकांक्षा आणि नवीन अनुभव|स्वातंत्र्य आणि आत्मचिंतन"
+ ).split("|");
+
+ const labels=pick(
+ "Very favourable|Favourable|Mixed influences|Needs attention|Requires sustained effort",
+ "बहुत अनुकूल|अनुकूल|मिश्रित परिणाम|ध्यान आवश्यक|लगातार प्रयास आवश्यक",
+ "अतिशय अनुकूल|अनुकूल|संमिश्र परिणाम|लक्ष देणे आवश्यक|सातत्याने प्रयत्न आवश्यक"
+ ).split("|");
+
+ const advice=pick(
+ [
+ "You may find it easier to make progress in this area.",
+ "Consistent effort may bring positive results.",
+ "Progress may be uneven. Take one step at a time.",
+ "Allow extra time and avoid rushing decisions.",
+ "Patience and careful planning may be especially helpful."
+ ],
+ [
+ "इस क्षेत्र में प्रगति करना आसान हो सकता है।",
+ "नियमित प्रयास से अच्छे परिणाम मिल सकते हैं।",
+ "प्रगति में उतार-चढ़ाव संभव हैं। धीरे-धीरे आगे बढ़ें।",
+ "जल्दबाजी से बचें और सोचकर निर्णय लें।",
+ "धैर्य और अच्छी योजना विशेष रूप से उपयोगी हो सकती है।"
+ ],
+ [
+ "या क्षेत्रात प्रगती करणे सोपे जाऊ शकते.",
+ "नियमित प्रयत्नांमुळे चांगले परिणाम मिळू शकतात.",
+ "प्रगतीत चढ-उतार संभवतात. टप्प्याटप्प्याने पुढे जा.",
+ "घाई टाळा आणि विचारपूर्वक निर्णय घ्या.",
+ "संयम आणि योग्य नियोजन विशेष उपयोगी ठरू शकते."
+ ]
+ );
+
+ const rows=table.rows;
+
+ if(rows.length!==c.planets.length+2)return;
+
+ function put(i,title,text="",period=""){
+
+  const r=rows[i];
+
+  const cell=r.querySelector(".dp-bh")||
+  r.appendChild(document.createElement(i?"td":"th"));
+
+  cell.className="dp-bh";
+  cell.replaceChildren();
+
+  if(!i){
+   cell.textContent=title;
+   return;
   }
 
-  function buildUse(rowText, house){
-    if (!house) return "Reference point; read with its dispositor.";
-    var base = BHAVA_HELP[house] || "";
-    var notes = [];
-    if (/debilitated/i.test(rowText)) notes.push("weakened by debilitation");
-    else if (/exalted|own sign/i.test(rowText)) notes.push("supported by dignity");
-    else if (/enemy/i.test(rowText)) notes.push("strained in enemy sign");
-    if (/\bcombust\b/i.test(rowText)) notes.push("combust (less independent)");
-    if (/\bR\b/.test(rowText)) notes.push("retrograde (revisit/delay)");
-    return base + (notes.length ? " (" + notes.join(", ") + ")." : "");
+  const heading=document.createElement("strong");
+  heading.textContent=title;
+  cell.appendChild(heading);
+
+  cell.appendChild(document.createTextNode(text));
+
+  if(period){
+   const tag=document.createElement("small");
+   tag.textContent=period;
+   cell.appendChild(tag);
+  }
+ }
+
+ put(0,pick(
+ "Personal Bhava Reading",
+ "व्यक्तिगत भाव फल",
+ "वैयक्तिक भावफल"
+ ));
+
+ const rulers=[
+ "Mars","Venus","Mercury","Moon",
+ "Sun","Mercury","Venus","Mars",
+ "Jupiter","Saturn","Saturn","Jupiter"
+ ];
+
+ const lord=rulers[c.ascendant.sign_index];
+ const lp=c.planets.find(p=>p.name===lord);
+ const focus=topics[lp?.house-1];
+
+ put(1,
+ pick("Your life focus","जीवन की मुख्य दिशा","जीवनाची मुख्य दिशा"),
+ focus?pick(
+ "Your chart ruler places emphasis on "+focus+".",
+ "आपकी कुंडली में "+focus+" पर विशेष ध्यान है।",
+ "तुमच्या कुंडलीत "+focus+" या विषयाला विशेष महत्त्व आहे."
+ ):pick(
+ "Reading unavailable",
+ "जानकारी उपलब्ध नहीं है",
+ "माहिती उपलब्ध नाही"
+ )
+ );
+
+ c.planets.forEach((p,i)=>{
+
+  const r=FULL.readings?.planets?.find(
+   x=>x.planet===p.name && +x.house===+p.house
+  );
+
+  const v=[
+   "Strongly supportive",
+   "Supportive",
+   "Mixed",
+   "Challenging",
+   "Strongly challenging"
+  ].indexOf(r?.verdict);
+
+  const trait=traits[names.indexOf(p.name)];
+  const topic=topics[p.house-1];
+
+  if(!trait || !topic){
+   put(i+2,p.name,pick(
+    "Reading unavailable.",
+    "जानकारी उपलब्ध नहीं है।",
+    "माहिती उपलब्ध नाही."
+   ));
+   return;
   }
 
-  function enhancePlanetsTable(){
-    var panel = document.getElementById("p-kundli");
-    if (!panel) return;
-    var tables = panel.querySelectorAll("table");
-    for (var t = 0; t < tables.length; t++){
-      var tbl = tables[t];
-      var hdrRow = tbl.querySelector("tr");
-      if (!hdrRow) continue;
-      var hText = hdrRow.textContent || "";
-      if (!/Planet/i.test(hText) || !/House/i.test(hText)) continue;
+  let text=pick(
+   "In matters of "+topic+", your chart highlights "+trait+".",
+   topic+" के क्षेत्र में "+trait+" की भूमिका है।",
+   topic+" या बाबतीत "+trait+" महत्त्वाचे ठरू शकते."
+  );
 
-      var ths = hdrRow.querySelectorAll("th");
-      var houseCol = -1;
-      for (var i = 0; i < ths.length; i++){
-        if (/house/i.test(ths[i].textContent || "")) { houseCol = i; break; }
-      }
-      if (houseCol < 0) continue;
+  if(v>=0)text+=" "+advice[v];
 
-      if (!hdrRow.querySelector(".dp-th-bhava-use")){
-        var th = document.createElement("th");
-        th.className = "dp-th-bhava-use";
-        th.textContent = "Bhava Usefulness";
-        hdrRow.appendChild(th);
-      }
-
-      var rows = tbl.querySelectorAll("tr");
-      for (var r = 1; r < rows.length; r++){
-        var tr = rows[r];
-        var tds = tr.querySelectorAll("td");
-        if (tds.length <= houseCol) continue;
-        var cell = tr.querySelector(".dp-bhava-use-cell");
-        if (!cell){
-          cell = document.createElement("td");
-          cell.className = "dp-bhava-use-cell";
-          tr.appendChild(cell);
-        }
-        var h = parseHouse(tds[houseCol].textContent);
-        var txt = buildUse(tr.textContent || "", h);
-        if (cell.textContent !== txt) cell.textContent = txt;
-      }
-    }
+  if(p.combust){
+   text+=pick(
+    " Take extra care before acting under pressure.",
+    " दबाव में निर्णय लेने से बचें।",
+    " दबावाखाली निर्णय घेणे टाळा."
+   );
   }
 
-  document.addEventListener("click", function(e){
-    if (e.target && e.target.closest('#go, [data-t="kundli"]')){
-      setTimeout(enhancePlanetsTable, 250);
-      setTimeout(enhancePlanetsTable, 900);
-    }
-  }, true);
-  window.addEventListener("load", function(){ setTimeout(enhancePlanetsTable, 400); });
-})();
+  if(p.retrograde && !["Rahu","Ketu"].includes(p.name)){
+   text+=pick(
+    " Reviewing earlier plans may help.",
+    " पुरानी योजनाओं की समीक्षा उपयोगी हो सकती है।",
+    " जुन्या योजनांचा आढावा घेणे उपयोगी ठरू शकते."
+   );
+  }
+
+  const periods=[];
+
+  if(d.mahadasha===p.name){
+   periods.push(pick(
+    "Current Mahadasha",
+    "वर्तमान महादशा",
+    "सध्याची महादशा"
+   ));
+  }
+
+  if(d.antardasha===p.name){
+   periods.push(pick(
+    "Current Antardasha",
+    "वर्तमान अंतर्दशा",
+    "सध्याची अंतर्दशा"
+   ));
+  }
+
+  if(d.pratyantardasha===p.name){
+   periods.push(pick(
+    "Current Pratyantardasha",
+    "वर्तमान प्रत्यंतरदशा",
+    "सध्याची प्रत्यंतरदशा"
+   ));
+  }
+
+  put(
+   i+2,
+   v>=0?labels[v]:pick(
+    "Chart indication",
+    "कुंडली संकेत",
+    "कुंडलीचे संकेत"
+   ),
+   text,
+   periods.join(" - ")
+  );
+
+ });
+
+}
+
+document.addEventListener("change",function(e){
+ if(e.target.id==="lang"){
+  queueMicrotask(dpBhava);
+ }
+});
+
 </script>
 <!--PLANET-BHAVA-USE-END-->
+
 
 
 
