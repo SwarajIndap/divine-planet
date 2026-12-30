@@ -868,6 +868,94 @@ html:root:not([data-theme=light]) body #dp-shell .layout>aside.card .err{backgro
 html:root:not([data-theme=light]) body #dp-shell .layout>aside.card #b-sug.dp-localities{--title:#fff6e4;--region:#c8c6df;--pin:#ffda91;--hover:#333261;background:#151731!important;border-color:#7973ac!important;box-shadow:0 14px 32px #05071c88!important}
 }
 </style>
+
+<style id="dp-gold-status">
+
+@media screen {
+
+#dp-shell #dp-actions #dp-astro-wrap {
+    padding:0!important;
+    max-width:100%;
+}
+
+#dp-shell #dp-actions #dp-astro-wrap #dp-astro-badge {
+    display:inline-flex!important;
+    align-items:center!important;
+    justify-content:center!important;
+    box-sizing:border-box!important;
+    max-width:100%;
+    min-height:35px!important;
+    padding:8px 17px!important;
+    gap:10px!important;
+    border-radius:999px!important;
+
+    background:linear-gradient(
+        115deg,
+        #fff1b4,
+        #ffcf68 70%,
+        #ffb84e
+    )!important;
+
+    border:1px solid #ffe8a6!important;
+    color:#34200c!important;
+
+    font:600 13px/1.2 "Segoe UI",Arial,sans-serif!important;
+
+    box-shadow:
+        inset 0 1px 0 #ffffff99,
+        0 3px 12px #d9962133!important;
+
+    text-shadow:none!important;
+    transition:box-shadow 250ms ease!important;
+}
+
+#dp-shell #dp-actions #dp-astro-wrap #dp-astro-badge:hover {
+    box-shadow:
+        inset 0 1px 0 #ffffffaa,
+        0 4px 18px #ffbd4555!important;
+}
+
+#dp-astro-badge #dp-astro-text {
+    color:#34200c!important;
+    -webkit-text-fill-color:#34200c!important;
+    text-shadow:none!important;
+    letter-spacing:0.1px!important;
+}
+
+#dp-astro-badge #dp-astro-dot {
+    width:8px!important;
+    height:8px!important;
+    border-radius:50%!important;
+    outline:2px solid #fff6ce!important;
+    box-shadow:0 0 0 3px #59320940!important;
+    animation:none!important;
+}
+
+#dp-astro-badge[data-state="offline"] #dp-astro-dot {
+    background:#e52e3b!important;
+}
+
+#dp-astro-badge[data-state="online"] #dp-astro-dot {
+    background:#008552!important;
+}
+
+#dp-astro-badge[data-state="busy"] #dp-astro-dot {
+    background:#b65a00!important;
+}
+
+@media(max-width:750px) {
+
+    #dp-shell #dp-actions #dp-astro-wrap #dp-astro-badge {
+        font-size:12px!important;
+        padding:7px 14px!important;
+        min-height:35px!important;
+    }
+
+}
+
+}
+
+</style>
 </head>
 <body>
 <!--PREMI-START-->
