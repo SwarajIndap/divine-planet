@@ -1166,6 +1166,18 @@ let FULL = null, PROFILES = [];
 const I18N = {
  hi:{tagline:"वैदिक ज्योतिष गणना",birth:"जन्म विवरण",saved:"सहेजी प्रोफ़ाइल",name:"नाम",date:"जन्म तिथि",time:"जन्म समय",place:"जन्म स्थान",lat:"अक्षांश",lon:"देशांतर",tz:"समय क्षेत्र",settings:"गणना सेटिंग",style:"चार्ट शैली",generate:"कुंडली बनाएं",save:"सहेजें",coordnote:"निर्देशांक लग्न तय करते हैं। छोटे शहरों के लिए जाँच लें।",t_kundli:"कुंडली",t_predict:"फलादेश",t_forecast:"राशिफल",t_dasha:"दशा",t_transit:"गोचर",t_panchang:"पंचांग",t_match:"गुण मिलान",t_profiles:"प्रोफ़ाइल",t_ask:"प्रश्न",empty:"जन्म विवरण भरें और कुंडली बनाएं दबाएँ।",from:"तिथि से",show:"दिखाएँ",groom:"वर",bride:"वधू",match:"मिलान करें",ask:"पूछें"},
  mr:{tagline:"वैदिक ज्योतिष गणना",birth:"जन्म तपशील",saved:"जतन प्रोफाइल",name:"नाव",date:"जन्म तारीख",time:"जन्म वेळ",place:"जन्म ठिकाण",lat:"अक्षांश",lon:"रेखांश",tz:"वेळ क्षेत्र",settings:"गणना सेटिंग",style:"चार्ट शैली",generate:"कुंडली तयार करा",save:"जतन करा",coordnote:"निर्देशांक लग्न ठरवतात. लहान गावांसाठी तपासा.",t_kundli:"कुंडली",t_predict:"भविष्य",t_forecast:"राशीभविष्य",t_dasha:"दशा",t_transit:"गोचर",t_panchang:"पंचांग",t_match:"गुण मिलन",t_profiles:"प्रोफाइल",t_ask:"प्रश्न",empty:"जन्म तपशील भरा आणि कुंडली तयार करा दाबा.",from:"तारखेपासून",show:"दाखवा",groom:"वर",bride:"वधू",match:"जुळवा",ask:"विचारा"}};
+
+// DP-TAB-TRANSLATION-FIX
+Object.assign(I18N.hi, {
+    t_yogas: "\u092f\u094b\u0917 \u0914\u0930 \u0926\u094b\u0937",
+    t_sadesati: "\u0938\u093e\u0922\u093c\u0947\u0938\u093e\u0924\u0940"
+});
+
+Object.assign(I18N.mr, {
+    t_yogas: "\u092f\u094b\u0917 \u0906\u0923\u093f \u0926\u094b\u0937",
+    t_sadesati: "\u0938\u093e\u0921\u0947\u0938\u093e\u0924\u0940"
+});
+
 const EN = {}; document.querySelectorAll("[data-i]").forEach(el => EN[el.dataset.i] = el.textContent);
 const EXTRA_I18N = {
 hi: {
