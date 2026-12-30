@@ -11053,6 +11053,152 @@ html:root body #dp-shell #dp-actions #sx-fab[aria-expanded=true]::after{transfor
  },true);
 })();
 </script>
+
+<style id="dp-orbit">
+
+@keyframes swirlDP {
+    from {
+        transform:rotate(-16deg) scale(2.1,.98) rotate(0turn);
+    }
+    to {
+        transform:rotate(-16deg) scale(2.1,.98) rotate(1turn);
+    }
+}
+
+@keyframes ringDP {
+    0.0000%{transform:translate(875.000%,-50.000%) rotate(9deg)}2.0833%{transform:translate(867.086%,-108.737%) rotate(9deg)}4.1667%{transform:translate(843.481%,-166.469%) rotate(9deg)}6.2500%{transform:translate(804.589%,-222.208%) rotate(9deg)}8.3333%{transform:translate(751.073%,-275.000%) rotate(9deg)}10.4167%{transform:translate(683.852%,-323.943%) rotate(9deg)}12.5000%{transform:translate(604.074%,-368.198%) rotate(9deg)}14.5833%{transform:translate(513.104%,-407.009%) rotate(9deg)}16.6667%{transform:translate(412.500%,-439.711%) rotate(9deg)}18.7500%{transform:translate(303.982%,-465.746%) rotate(9deg)}20.8333%{transform:translate(189.408%,-484.667%) rotate(9deg)}22.9167%{transform:translate(70.737%,-496.150%) rotate(9deg)}25.0000%{transform:translate(-50.000%,-500.000%) rotate(9deg)}27.0833%{transform:translate(-170.737%,-496.150%) rotate(9deg)}29.1667%{transform:translate(-289.408%,-484.667%) rotate(9deg)}31.2500%{transform:translate(-403.982%,-465.746%) rotate(9deg)}33.3333%{transform:translate(-512.500%,-439.711%) rotate(9deg)}35.4167%{transform:translate(-613.104%,-407.009%) rotate(9deg)}37.5000%{transform:translate(-704.074%,-368.198%) rotate(9deg)}39.5833%{transform:translate(-783.852%,-323.943%) rotate(9deg)}41.6667%{transform:translate(-851.073%,-275.000%) rotate(9deg)}43.7500%{transform:translate(-904.589%,-222.208%) rotate(9deg)}45.8333%{transform:translate(-943.481%,-166.469%) rotate(9deg)}47.9167%{transform:translate(-967.086%,-108.737%) rotate(9deg)}50.0000%{transform:translate(-975.000%,-50.000%) rotate(9deg)}52.0833%{transform:translate(-967.086%,8.737%) rotate(9deg)}54.1667%{transform:translate(-943.481%,66.469%) rotate(9deg)}56.2500%{transform:translate(-904.589%,122.208%) rotate(9deg)}58.3333%{transform:translate(-851.073%,175.000%) rotate(9deg)}60.4167%{transform:translate(-783.852%,223.943%) rotate(9deg)}62.5000%{transform:translate(-704.074%,268.198%) rotate(9deg)}64.5833%{transform:translate(-613.104%,307.009%) rotate(9deg)}66.6667%{transform:translate(-512.500%,339.711%) rotate(9deg)}68.7500%{transform:translate(-403.982%,365.746%) rotate(9deg)}70.8333%{transform:translate(-289.408%,384.667%) rotate(9deg)}72.9167%{transform:translate(-170.737%,396.150%) rotate(9deg)}75.0000%{transform:translate(-50.000%,400.000%) rotate(9deg)}77.0833%{transform:translate(70.737%,396.150%) rotate(9deg)}79.1667%{transform:translate(189.408%,384.667%) rotate(9deg)}81.2500%{transform:translate(303.982%,365.746%) rotate(9deg)}83.3333%{transform:translate(412.500%,339.711%) rotate(9deg)}85.4167%{transform:translate(513.104%,307.009%) rotate(9deg)}87.5000%{transform:translate(604.074%,268.198%) rotate(9deg)}89.5833%{transform:translate(683.852%,223.943%) rotate(9deg)}91.6667%{transform:translate(751.073%,175.000%) rotate(9deg)}93.7500%{transform:translate(804.589%,122.208%) rotate(9deg)}95.8333%{transform:translate(843.481%,66.469%) rotate(9deg)}97.9167%{transform:translate(867.086%,8.737%) rotate(9deg)}100.0000%{transform:translate(875.000%,-50.000%) rotate(9deg)}
+}
+
+@media screen and (prefers-reduced-motion:no-preference) {
+
+    #dp-shell #p-kundli .dp-sky {
+        container-type:inline-size;
+    }
+
+    #dp-shell #p-kundli .dp-sky:before {
+        animation:swirlDP 85s linear infinite paused!important;
+    }
+
+    #dp-shell #p-kundli .dp-sky.spin:before {
+        animation-play-state:running!important;
+    }
+
+    #dp-shell #p-kundli .dp-sky:has(.wheelDP):after {
+        display:none!important;
+    }
+
+    .wheelDP {
+        position:absolute;
+        inset:0;
+        margin:auto;
+        height:min(100%,58.18cqw);
+        width:auto;
+        aspect-ratio:55/32;
+        max-width:100%;
+        transform:rotate(-9deg);
+        pointer-events:none;
+    }
+
+    .wheelDP:before,
+    .wheelDP:after {
+        content:"";
+        position:absolute;
+        inset:15.62% 8.89%;
+        border:1px solid #ffe09c70;
+        border-radius:50%;
+    }
+
+    .wheelDP:after {
+        inset:20% 15%;
+        opacity:.45;
+    }
+
+    #dp-shell #p-kundli .wheelDP span {
+        position:absolute;
+        left:50%;
+        top:50%;
+        width:4.44444%;
+        aspect-ratio:1;
+        border-radius:50%;
+        background:url(/static/sky-orbits.webp) no-repeat;
+        background-size:2250% auto;
+        filter:brightness(1.38) saturate(1.38);
+        animation:ringDP 72s linear infinite paused!important;
+        animation-delay:var(--lag)!important;
+    }
+
+    #dp-shell #p-kundli .spin .wheelDP span {
+        animation-play-state:running!important;
+    }
+}
+
+@media print,(prefers-reduced-motion:reduce) {
+    .wheelDP {
+        display:none;
+    }
+}
+
+</style>
+
+<script>
+(()=>{
+    const sky = document.querySelector('#p-kundli .dp-sky');
+
+    if(!sky || !CSS.supports('selector(:has(*))')) return;
+
+    const wheel = document.createElement('div');
+    wheel.className = 'wheelDP';
+
+    const zodiac = [
+        [490,132],
+        [461,79],
+        [381,47],
+        [272,44],
+        [162,72],
+        [80,123],
+        [50,182],
+        [78,236],
+        [158,267],
+        [268,270],
+        [379,242],
+        [460,191]
+    ];
+
+    zodiac.forEach(([x,y],i)=>{
+        const sign = document.createElement('span');
+
+        sign.style.backgroundPosition =
+            (x-12)/516*100+'% '+
+            (y-12)/290.18*100+'%';
+
+        sign.style.setProperty('--lag',(-6*i)+'s');
+
+        wheel.append(sign);
+    });
+
+    sky.append(wheel);
+
+    let visible = true;
+
+    const sync = ()=>{
+        sky.classList.toggle(
+            'spin',
+            visible && !document.hidden
+        );
+    };
+
+    if(window.IntersectionObserver){
+        new IntersectionObserver(([entry])=>{
+            visible = entry.isIntersecting;
+            sync();
+        }).observe(sky);
+    }
+
+    document.addEventListener('visibilitychange',sync);
+
+    sync();
+})();
+</script>
 </body>
 </html>
 
