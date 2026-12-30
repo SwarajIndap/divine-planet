@@ -1156,7 +1156,7 @@ html:root:not([data-theme=light]) body #dp-shell .layout>aside.card #b-sug.dp-lo
   </div>
   <div class="field"><label data-i="tz">Time zone (IANA)</label><input id="b-tz" value="Asia/Kolkata"></div>
   <details><summary data-i="settings">Calculation settings</summary>
-    <div class="field"><label>Ayanamsa</label><select id="s-ay"><option value="lahiri">Lahiri (Chitrapaksha)</option><option value="raman">B. V. Raman</option><option value="krishnamurti">Krishnamurti (KP)</option></select></div>
+    <div class="field"><label>Ayanamsa</label><select id="s-ay"><option value="krishnamurti" selected>Krishnamurti (KP)</option><option value="lahiri">Lahiri (Chitrapaksha)</option><option value="raman">B. V. Raman</option></select></div>
     <div class="field"><label>Rahu/Ketu</label><select id="s-node"><option value="mean">Mean node</option><option value="true">True node</option></select></div>
     <div class="field"><label>Bhava (house) cusps</label><select id="s-hs"><option value="W">Whole sign</option><option value="P">Placidus</option><option value="S">Sripati</option><option value="E">Equal</option></select></div>
     <div class="field"><label data-i="style">Chart style</label><select id="s-style"><option value="north">North Indian</option><option value="south">South Indian</option></select></div>
@@ -1558,7 +1558,7 @@ function fillBirth(p){
   syncBirthTime();
   $("#b-place").value = p.place || "";
   $("#b-lat").value = p.latitude ?? ""; $("#b-lon").value = p.longitude ?? ""; $("#b-tz").value = p.timezone || "Asia/Kolkata";
-  $("#s-ay").value = p.ayanamsa || "lahiri"; $("#s-node").value = p.node || "mean"; $("#s-hs").value = p.house_system || "W";
+  $("#s-ay").value = p.ayanamsa || "krishnamurti"; $("#s-node").value = p.node || "mean"; $("#s-hs").value = p.house_system || "W";
 }
 
 /* ---------------- place search ---------------- */
@@ -5445,7 +5445,7 @@ html.dp-indic .dp-card{overflow:visible !important}
 <script>
 /* Auto-save: profile on Generate, and a draft of the form while typing */
 (function(){
-  var DK="dp_draft", IDS=["b-name","b-date","b-time","b-place","b-lat","b-lon","b-tz","s-ay","s-node","s-hs","s-style"];
+  var DK="dp_draft", IDS=["b-name","b-date","b-time","b-place","b-lat","b-lon","b-tz","s-node","s-hs","s-style"];
   var lang="en"; try{ lang=localStorage.getItem("lang")||"en"; }catch(e){}
   var MSG={en:"Profile saved automatically",hi:"प्रोफ़ाइल अपने आप सेव हो गई",mr:"प्रोफाइल आपोआप सेव्ह झाली"};
   var hadState=false; try{ hadState=!!sessionStorage.getItem("dp_state"); }catch(e){}
