@@ -2306,7 +2306,7 @@ $("#go").onclick = async () => {
 };
 $("#s-style").onchange = () => { store.set("style", $("#s-style").value); if (FULL) renderKundli(); };
 
-function renderAll(){ renderKundli(); renderPredict(); renderDasha(); renderTransit(); document.dispatchEvent(new Event("dp-chart")); $("#fc-out").innerHTML = ""; }
+function renderAll(){ dpYogas(FULL.chart); renderKundli(); renderPredict(); renderDasha(); renderTransit(); document.dispatchEvent(new Event("dp-chart")); $("#fc-out").innerHTML = ""; }
 
 document.addEventListener("change",e=>{
         if(e.target.id==="lang"){
@@ -12472,6 +12472,208 @@ html:root body #dp-shell header button#theme{
 }
 
 </style>
+
+<!--DP-YOGA-REPAIR-START-->
+
+<style>
+#yogas-slot{
+ padding:clamp(8px,2vw,22px);
+}
+
+#yogas-slot h2{
+ color:#ffda88!important;
+ font-family:Georgia,serif;
+ font-size:28px;
+}
+
+#yogas-slot h3{
+ color:#ffda88!important;
+ font-size:21px;
+ margin:24px 0 14px;
+}
+
+#yogas-slot .item{
+ background:#191d3b!important;
+ border:1px solid #494871!important;
+ border-radius:18px!important;
+ padding:20px!important;
+ margin:12px 0!important;
+ color:#f4f1ff!important;
+ line-height:1.7;
+}
+
+#yogas-slot .item b{
+ color:#ffda88!important;
+ font-size:17px;
+}
+
+#yogas-slot .item p{
+ color:#e1e3fa!important;
+}
+
+#yogas-slot summary{
+ cursor:pointer;
+ color:#ffda88!important;
+ font-weight:600;
+ margin-top:12px;
+}
+
+#yogas-slot small{
+ color:#c9cae9!important;
+}
+
+html[data-theme=light] #yogas-slot .item{
+ background:#ffffff!important;
+ border-color:#ded6ef!important;
+ color:#251d40!important;
+ box-shadow:0 5px 18px #4325690d!important;
+}
+
+html[data-theme=light] #yogas-slot :is(h2,h3,b,summary){
+ color:#582e91!important;
+ -webkit-text-fill-color:currentColor!important;
+}
+
+html[data-theme=light] #yogas-slot :is(p,small){
+ color:#39334e!important;
+}
+
+#yogas-slot .dp-good{
+ color:#65e8b0!important;
+}
+
+#yogas-slot .dp-care{
+ color:#ffbd77!important;
+}
+
+html[data-theme=light] #yogas-slot .dp-good{
+ color:#086344!important;
+}
+
+html[data-theme=light] #yogas-slot .dp-care{
+ color:#96400b!important;
+}
+
+@media(prefers-reduced-motion:no-preference){
+ #yogas-slot .item{
+  animation:dpYogaIn .25s ease-out;
+ }
+ @keyframes dpYogaIn{
+  from{opacity:0;transform:translateY(5px)}
+  to{opacity:1;transform:translateY(0)}
+ }
+}
+</style>
+
+<script>
+function dpYogas(c){
+
+ const box=document.getElementById("yogas-slot");
+ if(!box)return;
+
+ box.replaceChildren();
+
+ const add=(parent,tag,text)=>{
+  const el=document.createElement(tag);
+  el.textContent=text??"";
+  parent.append(el);
+  return el;
+ };
+
+ if(!c){
+  add(box,"p","Check your birth details and press Generate Kundli.");
+  return;
+ }
+
+ add(box,"h2",c.input?.name||"Yogas & Doshas");
+
+ add(box,"p",[
+  c.input?.local_datetime?.replace("T"," "),
+  c.input?.place
+ ].filter(Boolean).join(" / "));
+
+ if(c.ascendant?.sign){
+  add(box,"p","Lagna: "+c.ascendant.sign);
+ }
+
+ if(c.moon?.sign){
+  add(box,"p","Moon sign: "+c.moon.sign);
+ }
+
+ for(const key of ["yogas","doshas"]){
+
+  const list=c[key];
+  const y=key==="yogas";
+
+  add(box,"h3",y?"Yogas":"Doshas");
+
+  if(!Array.isArray(list)||!list.length){
+
+   add(box,"p",
+    y&&Array.isArray(list)
+    ?"None of the checked yogas are formed."
+    :"Results unavailable for this section."
+   );
+
+   continue;
+  }
+
+  for(const r of list){
+
+   if(!r)continue;
+
+   const card=add(box,"article","");
+   card.className="item";
+
+   add(card,"b",r.name);
+
+   if(r.severity){
+
+    const status=add(
+     card,
+     "strong",
+     " / "+(r.severity==="None"
+      ?"Not present":r.severity)
+    );
+
+    status.className=
+     ["None","Cancelled"].includes(r.severity)
+     ?"dp-good":"dp-care";
+   }
+
+   if(r.effect){
+    add(card,"p",r.effect);
+   }
+
+   if(r.rule||r.detail||r.source){
+
+    const more=add(card,"details","");
+
+    add(more,"summary","Why this result?");
+
+    if(r.rule||r.detail){
+     add(more,"p",r.rule||r.detail);
+    }
+
+    if(r.source){
+     add(more,"small",r.source);
+    }
+   }
+  }
+ }
+
+ add(box,"small",
+ "These are traditional astrological interpretations. Individual experiences may vary."
+ );
+}
+
+document.getElementById("go")
+.addEventListener("click",()=>dpYogas(null),true);
+
+</script>
+
+<!--DP-YOGA-REPAIR-END-->
+
 </body>
 </html>
 
