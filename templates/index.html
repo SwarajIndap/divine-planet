@@ -11800,7 +11800,7 @@ html.gx-light .dp-hx th,html.gx-light .dp-hx td{border-color:rgba(70,70,140,.18)
   function ord(n){ return n + (n % 10 === 1 && n !== 11 ? "st" : n % 10 === 2 && n !== 12 ? "nd" : n % 10 === 3 && n !== 13 ? "rd" : "th"); }
   function lucky(i, h, dayIdx){
     var sl = LORD[i], dl = DAYLORD[dayIdx], t = TONE[h], pl, why;
-    if (t === "c"){ pl = "Moon"; why = "The Moon is tense for you today, so white, the Moon\u2019s own colour, calms the mind."; }
+    if (t === "c"){ pl = "Moon"; why = "The Moon is tense for this date, so white, the Moon\u2019s own colour, calms the mind."; }
     else if (t === "m"){ pl = sl; why = "A mixed day: your sign ruler " + sl + "\u2019s colour keeps you balanced."; }
     else if (ENEMY[sl].indexOf(dl) > -1){ pl = sl; why = dl + " rules " + DAYNAME[dayIdx] + " but is not friendly to your ruler " + sl + ", so wear your own ruler\u2019s colour."; }
     else { pl = dl; why = "A favourable day: the colour of " + dl + ", ruler of " + DAYNAME[dayIdx] + "."; }
@@ -11841,19 +11841,168 @@ html.gx-light .dp-hx th,html.gx-light .dp-hx td{border-color:rgba(70,70,140,.18)
       moonFor(d.ymd, function(e, m){ if (e) err = e; else res[k] = m; if (--left === 0){ loading = false; if (err){ DATA = null; cb(err); } else { DATA = {days: days, moon: res}; cb(); } } });
     });
   }
-  function infoFor(i, k){
+  
+/* DP-DAILY-READING-START */
+
+function dailyReading(h,d,mo){
+
+ const focus=[
+
+ [
+ "a personal goal",
+ "your morning routine",
+ "a decision of your own"
+ ],
+
+ [
+ "a family expense",
+ "a sensitive conversation",
+ "your weekly budget"
+ ],
+
+ [
+ "a message you owe someone",
+ "a short trip",
+ "a skill you want to practise"
+ ],
+
+ [
+ "a household task",
+ "a family plan",
+ "your space at home"
+ ],
+
+ [
+ "a creative project",
+ "a study goal",
+ "a hobby you miss"
+ ],
+
+ [
+ "an unfinished task",
+ "a recurring work problem",
+ "your daily workload"
+ ],
+
+ [
+ "a shared decision",
+ "a promise to a partner",
+ "a disagreement"
+ ],
+
+ [
+ "a shared responsibility",
+ "a change of plans",
+ "a private matter"
+ ],
+
+ [
+ "a learning goal",
+ "a travel plan",
+ "a question for a mentor"
+ ],
+
+ [
+ "a work deadline",
+ "a career goal",
+ "a project you lead"
+ ],
+
+ [
+ "a group project",
+ "a friendship",
+ "a long-term goal"
+ ],
+
+ [
+ "your evening routine",
+ "a recurring expense",
+ "time to yourself"
+ ]
+
+ ][h-1];
+
+ const actions=[
+
+ [
+ "Choose one priority for",
+ "Set aside half an hour for it.",
+ "Filling the day with other people's plans."
+ ],
+
+ [
+ "Check how you feel about",
+ "Write down what you need before making plans.",
+ "Saying yes just to keep the peace."
+ ],
+
+ [
+ "Take a practical step on",
+ "Start with the smallest part you can finish.",
+ "Rushing through the details."
+ ],
+
+ [
+ "Clear up a question about",
+ "Check one detail you have been assuming.",
+ "Acting on an unconfirmed message."
+ ],
+
+ [
+ "Look for a better way to handle",
+ "Ask someone experienced what worked for them.",
+ "Repeating an approach that has already failed."
+ ],
+
+ [
+ "Make room for",
+ "Move a less important commitment to another day.",
+ "Promising more time than you have."
+ ],
+
+ [
+ "Review what is still pending with",
+ "Make a short checklist and set a realistic deadline.",
+ "Leaving every loose end until next week."
+ ]
+
+ ][d.wd];
+
+ const n=Date.parse(
+ d.ymd+"T00:00:00Z"
+ )/86400000;
+
+ const topic=focus[((n%3)+3)%3];
+
+ const moonDetails=[
+ mo.nak,
+ mo.tithi
+ ].filter(Boolean).join(", ");
+
+ return [
+ d.short+" / "+moonDetails,
+ actions[0]+" "+topic+".",
+ actions[1],
+ actions[2]
+ ];
+
+}
+
+/* DP-DAILY-READING-END */
+
+function infoFor(i, k){
     var mo = DATA.moon[k], dyn = DATA.days[k], h = ((mo.idx - i) % 12 + 12) % 12 + 1;
     return {h: h, t: TONE[h], lucky: lucky(i, h, dyn.wd)};
   }
   function render(box){
     var host = box.querySelector(".dp-hx"); if (!host) return;
-    var d = DATA.days[day], mo = DATA.moon[day], inf = infoFor(sel, day), hh = H[inf.h], lk = inf.lucky;
+    var d = DATA.days[day], mo = DATA.moon[day], inf = infoFor(sel, day), hh = dailyReading(inf.h,d,mo), lk = inf.lucky;
     var html = '<div class="hx-head"><h3>Daily Horoscope</h3><div class="hx-seg">' +
       DATA.days.map(function(x, k){ return '<button type="button" data-d="' + k + '" class="' + (k === day ? "on" : "") + '">' + (k ? "Tomorrow" : "Today") + "<small>" + esc(x.short) + "</small></button>"; }).join("") + "</div></div>";
     html += '<div class="hx-moon">' + esc(d.label) + ". Moon in <b>" + SIGNS[mo.idx][0] + "</b> (" + SIGNS[mo.idx][1] + "), " + esc(mo.nak) + " nakshatra" + (mo.tithi ? ", " + esc(mo.tithi) : "") + ".</div>";
     html += '<div class="hx-grid">' + SIGNS.map(function(s, i){ var f = infoFor(i, day); return '<button type="button" class="hx-sign' + (i === sel ? " on" : "") + '" data-i="' + i + '"><span class="g">' + GL[i] + "</span><b>" + s[0] + '</b><span class="meta"><i class="dot t-' + f.t + '"></i><i class="n">' + f.lucky.no + '</i><i class="sw" style="background:' + f.lucky.hex + '" title="' + esc(f.lucky.name) + '"></i></span></button>'; }).join("") + "</div>";
     html += '<div class="hx-card"><div><div class="hx-title"><span class="g">' + GL[sel] + "</span>" + SIGNS[sel][0] + " <small>" + SIGNS[sel][1] + '</small><span class="pill ' + inf.t + '">' + TL[inf.t] + '</span></div>' +
-      '<p class="hx-house">The Moon is in your <b>' + ord(inf.h) + " house</b> today: " + esc(hh[0]) + ".</p><p>" + esc(hh[1]) + "</p>" +
+      '<p class="hx-house">The Moon is in your <b>' + ord(inf.h) + " house</b> on " + esc(hh[0]) + ".</p><p>" + esc(hh[1]) + "</p>" +
       '<div class="hx-do"><div><b>Do</b>' + esc(hh[2]) + "</div><div><b>Avoid</b>" + esc(hh[3]) + "</div></div></div>" +
       '<div class="hx-r"><div class="hx-lucky"><small>Lucky number</small><div class="hx-num">' + lk.no + '</div></div>' +
       '<div class="hx-lucky"><small>Lucky colour</small><div class="hx-col"><i style="background:' + lk.hex + '"></i>' + esc(lk.name) + '</div></div><p class="hx-why">' + esc(lk.why) + "</p></div></div>";
