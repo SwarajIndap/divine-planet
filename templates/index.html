@@ -10907,55 +10907,70 @@ html.gx-light .dp-hx th,html.gx-light .dp-hx td{border-color:rgba(70,70,140,.18)
 </script>
 <!--DP-HORO-PREMIUM-END-->
 
-<script id="dp-press">
+<script id="dp-motion-v2">
 (()=>{
-  const reduced=matchMedia("(prefers-reduced-motion: reduce)");
-  const motion=new WeakMap();
-  const curve="cubic-bezier(.2,.78,.27,1)";
-  function play(node,frames,duration){
-    if(!node||!node.animate||reduced.matches||!node.isConnected)return;
-    motion.get(node)?.cancel();
-    const anim=node.animate(frames,{duration,easing:curve});
-    motion.set(node,anim);
-  }
-  function show(node){
-    play(node,[{opacity:.55,translate:"0 7px"},{opacity:1,translate:"0 0"}],245);
-  }
-  function onClick(e){
-    const button=e.composedPath().find(n=>n instanceof Element&&n.matches('button,summary,a.btn,.dp-shop-btn,[role="button"],[role="option"],input[type="submit"],input[type="button"]'));
-    if(!button||button.disabled||button.getAttribute("aria-disabled")==="true"||reduced.matches)return;
-    play(button,[{scale:"1"},{scale:".953",offset:.27},{scale:"1.013",offset:.74},{scale:"1"}],275);
-    const rect=button.getBoundingClientRect();
-    if(rect.width>5&&rect.height>4&&button.animate){
-      const at=e.detail?Math.min(100,Math.max(0,100*(e.clientX-rect.x)/rect.width)):50;
-      const light=document.createElement("div");
-      light.setAttribute("aria-hidden","true");
-      light.style.cssText="position:fixed;pointer-events:none;overflow:hidden;z-index:2147483000;contain:strict;";
-      Object.assign(light.style,{left:rect.left+"px",top:rect.top+"px",width:rect.width+"px",height:rect.height+"px",borderRadius:getComputedStyle(button).borderRadius||"10px",background:"radial-gradient(ellipse at "+at+"% 50%,#fffdea9c,#f2cef63a 55%,transparent 95%)"});
-      document.body.appendChild(light);
-      const wave=light.animate([{clipPath:"circle(0% at "+at+"% 50%)",opacity:.88},{clipPath:"circle(145% at "+at+"% 50%)",opacity:0}],{duration:370,easing:curve});
-      wave.onfinish=wave.oncancel=()=>light.remove();
-    }
-    if(button.matches("#tabs [data-t],.dp-drawer-item")){
-      requestAnimationFrame(()=>{
-        const panel=document.querySelector("main .panel.on");
-        if(panel&&panel.getClientRects().length)show(panel);
-      });
-    }
-    if(button.id==="sx-fab")requestAnimationFrame(()=>show(document.querySelector("#sx-menu.open")));
-    if(button.id==="theme")requestAnimationFrame(()=>play(document.querySelector("#dp-shell"),[{opacity:.84},{opacity:1}],230));
-  }
-  document.addEventListener("click",onClick,true);
-  document.addEventListener("dp-chart",()=>requestAnimationFrame(()=>show(document.getElementById("p-kundli"))));
-  document.addEventListener("toggle",e=>{if(e.target.matches?.("details[open]"))show(e.target)},true);
-  const tabs=document.getElementById("tabs");
-  if(tabs){
-    const sync=()=>tabs.querySelectorAll("button[data-t]").forEach(b=>{
-      const active=b.classList.contains("on")?"true":"false";
-      if(b.getAttribute("aria-pressed")!==active)b.setAttribute("aria-pressed",active);
-    });
-    sync();new MutationObserver(sync).observe(tabs,{subtree:true,attributes:true,attributeFilter:["class"]});
-  }
+ const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+ const running=new WeakMap(), held=new Map(), live=new Set();
+ const curve='cubic-bezier(.19,.82,.23,1)';
+ function play(el,frames,duration,easing=curve,fill='none'){
+   if(!el?.animate||!el.isConnected||reduce.matches)return;
+   running.get(el)?.cancel();
+   const a=el.animate(frames,{duration,easing,fill});
+   running.set(el,a);live.add(a);
+   a.oncancel=a.onfinish=()=>{if(fill==='none'||a.playState==='idle')live.delete(a)};
+   return a;
+ }
+ const find=e=>e.composedPath().find(n=>n instanceof HTMLElement && n.matches('button,summary,a.btn,.dp-shop-btn,[role="button"],[role="option"],input[type="submit"],input[type="button"]')&&!n.matches(':disabled,[aria-disabled=true]'));
+ const scale=b=>getComputedStyle(b).scale==='none'?'1':getComputedStyle(b).scale;
+ function down(e,key){
+   const b=find(e);
+   if(!b||reduce.matches||held.has(key))return;
+   held.set(key,b);
+   play(b,[{scale:scale(b)},{scale:'.958'}],115,'cubic-bezier(.2,.75,.3,1)','forwards');
+ }
+ const released=new WeakMap();
+ function lift(b){
+   if(!b||reduce.matches)return;
+   const start=scale(b);
+   play(b,[{scale:start},{scale:'.962',offset:.12},{scale:'1.009',offset:.68},{scale:'1'}],345);
+ }
+ function up(key){
+   const b=held.get(key);held.delete(key);
+   if(b){released.set(b,performance.now());lift(b)}
+ }
+ document.addEventListener('pointerdown',e=>{if(e.button===0&&e.isPrimary)down(e,e.pointerId)},true);
+ for(const evt of ['pointerup','pointercancel'])window.addEventListener(evt,e=>up(e.pointerId),true);
+ document.addEventListener('keydown',e=>{if(!e.repeat&&['Enter',' '].includes(e.key))down(e,e.key)},true);
+ window.addEventListener('keyup',e=>up(e.key),true);
+ window.addEventListener('blur',()=>Array.from(held.keys()).forEach(up));
+ reduce.addEventListener('change',()=>{held.clear();live.forEach(a=>a.cancel());live.clear()});
+ function reveal(el,x=0,y=8){
+   if(el?.getClientRects().length)play(el,[{opacity:.38,translate:x+'px '+y+'px'},{opacity:1,translate:'0 0'}],360);
+ }
+ document.addEventListener('click',e=>{
+   const b=find(e);if(!b||reduce.matches)return;
+   if(performance.now()-(released.get(b)??-1000)>140&&!Array.from(held.values()).includes(b))lift(b);
+   if(b.id==='sx-fab')requestAnimationFrame(()=>reveal(document.querySelector('#sx-menu.open')));
+   if(b.id==='theme')requestAnimationFrame(()=>play(document.querySelector('#dp-shell'),[{opacity:.78},{opacity:1}],300));
+ },true);
+ document.addEventListener('dp-chart',()=>requestAnimationFrame(()=>reveal(document.getElementById('p-kundli'))));
+ document.addEventListener('toggle',e=>{if(e.target.matches?.('details[open]'))reveal(e.target)},true);
+ const tabs=document.getElementById('tabs');
+ if(!tabs)return;
+ let previous;
+ function sync(){
+   const list=Array.from(tabs.querySelectorAll('button[data-t]'));
+   const next=list.find(b=>b.classList.contains('on'));
+   if(!next)return;
+   list.forEach(b=>b.setAttribute('aria-pressed',String(b===next)));
+   const old=previous;previous=next;
+   if(!old||old===next||reduce.matches)return;
+   const direction=list.indexOf(next)>list.indexOf(old)?1:-1;
+   reveal(document.querySelector('main .panel.on'),direction*12,4);
+   const icon=next.animate?.([{translate:'0 3px',opacity:.5},{translate:'0 -1px',opacity:1,offset:.65},{translate:'0 0',opacity:1}],{pseudoElement:'::before',duration:375,easing:curve});
+   if(icon){live.add(icon);icon.onfinish=icon.oncancel=()=>live.delete(icon)}
+ }
+ sync();new MutationObserver(sync).observe(tabs,{subtree:true,attributes:true,attributeFilter:['class']});
 })();
 </script>
 </body>
