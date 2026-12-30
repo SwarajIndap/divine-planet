@@ -1621,8 +1621,8 @@ d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"
   <section class="panel card" id="p-transit"><div class="empty" data-i="empty">Enter birth details and press Generate Kundli.</div></section>
   <section class="panel card" id="p-panchang">
     <h2 data-i="t_panchang">Panchang</h2>
-    <div class="row2"><div class="field"><label data-i="date">Date</label><input id="pc-date" type="date"></div>
-      <div class="field"><label data-i="place">Place</label><input id="pc-place" autocomplete="off" placeholder="Type a city…"><div class="suggest" id="pc-sug"></div></div></div>
+    <div class="row2"><div class="field"><label data-i="pcDate">Date</label><input id="pc-date" type="date"></div>
+      <div class="field"><label data-i="pcPlace">Place</label><input id="pc-place" autocomplete="off" placeholder="Type a city…"><div class="suggest" id="pc-sug"></div></div></div>
     <div class="row2"><div class="field"><label data-i="lat">Latitude</label><input id="pc-lat" type="number" step="any" value="19.0760"></div><div class="field"><label data-i="lon">Longitude</label><input id="pc-lon" type="number" step="any" value="72.8777"></div></div>
     <div class="field"><label data-i="tz">Time zone (IANA)</label><input id="pc-tz" value="Asia/Kolkata"></div>
     <button class="primary" id="pc-go" data-i="show">Show</button>
@@ -1756,7 +1756,7 @@ Object.assign(I18N.mr, {
     t_sadesati: "\u0938\u093e\u0921\u0947\u0938\u093e\u0924\u0940"
 });
 
-const EN = {}; document.querySelectorAll("[data-i]").forEach(el => EN[el.dataset.i] = el.textContent);
+const EN = {};
 const EXTRA_I18N = {
 hi: {
 "Birth details":"जन्म विवरण", "Saved profile": "सहेजी गई प्रोफ़ाइल", "Namaste! Welcome to Divine Planet.": "नमस्ते! Divine Planet में आपका स्वागत है।", "SHOWROOM": "शोरूम", "Showroom": "शोरूम", "SHOWROOM": "शोरूम", "Showroom": "शोरूम", "Saved profile": "सहेजी गई प्रोफ़ाइल", "Namaste! Welcome to Divine Planet.": "नमस्ते! Divine Planet में आपका स्वागत है।", "SHOWROOM": "शोरूम", "Showroom": "शोरूम", "Saved profile": "सहेजी गई प्रोफ़ाइल", "Namaste! Welcome to Divine Planet.": "नमस्ते! Divine Planet में आपका स्वागत है।", "SHOWROOM": "शोरूम", "TOOLS": "साधन","SHOWROOM":"शोरूम","TOOLS":"साधन",
@@ -1902,97 +1902,254 @@ mr: {
 }
 };
 
-const undoLang=[];
-function translateStatic(lang) {
-  const dict = EXTRA_I18N[lang];
-  if (!dict) return;
 
-  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, { acceptNode: function(n){ return (n.parentElement && n.parentElement.closest("svg")) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT; } }
-  );
-  let node;
-  while (node = walker.nextNode()) {
-    const original = node.nodeValue;
-    const trimmed = original.trim();
-    if (dict[trimmed]) {
-      const n=node,v=original.replace(trimmed,dict[trimmed]);
-    n.nodeValue=v;
-    undoLang.push(()=>{
-        if(n.nodeValue===v)n.nodeValue=original;
-    });
+// DP-LANG-REVIEW-1
+const dpOld={
+    hi: {
+      "Namaste! Welcome to Divine Planet.": "नमस्ते! Divine Planet में आपका स्वागत है।",
+      "Free Kundli, Panchang and daily horoscope for everyone. Reports and consultations are available too.": "सभी के लिए निःशुल्क कुंडली, पंचांग और दैनिक राशिफल। विस्तृत रिपोर्ट और परामर्श भी उपलब्ध हैं।",
+      "SECURE PAYMENTS BY RAZORPAY · YOUR BIRTH DATA STAYS PRIVATE · HELPING PEOPLE IN INDIA AND WORLDWIDE": "RAZORPAY द्वारा सुरक्षित भुगतान · आपका जन्म विवरण गोपनीय रहता है · भारत और विश्व भर में सेवा",
+      "Sign out": "साइन आउट",
+      "Sign in": "साइन इन",
+      "No active ticket": "कोई सक्रिय टिकट नहीं",
+      "₹1500 per session": "₹1500 प्रति सत्र",
+      "Print this tab": "यह टैब प्रिंट करें",
+      "Birth details": "जन्म विवरण",
+      "Saved profile": "सहेजी गई प्रोफ़ाइल",
+      "Name": "नाम",
+      "Date": "जन्म तिथि",
+      "Date of birth": "जन्म तिथि",
+      "Time of birth": "जन्म समय",
+      "Place": "जन्म स्थान",
+      "Place of birth": "जन्म स्थान",
+      "Latitude": "अक्षांश",
+      "Longitude": "देशांतर",
+      "Timezone": "समय क्षेत्र",
+      "Settings": "सेटिंग्स",
+      "Chart style": "चार्ट शैली",
+      "North Indian": "उत्तर भारतीय",
+      "South Indian": "दक्षिण भारतीय",
+      "East Indian": "पूर्व भारतीय",
+      "Generate Kundli": "कुंडली बनाएं",
+      "Save profile": "प्रोफ़ाइल सहेजें",
+      "Save": "सहेजें",
+      "Kundli": "कुंडली",
+      "Predictions": "फलादेश",
+      "Forecast": "राशिफल",
+      "Dasha": "दशा",
+      "Transits": "गोचर",
+      "Panchang": "पंचांग",
+      "Matching": "गुण मिलान",
+      "Profiles": "प्रोफ़ाइल",
+      "Ask about this chart": "इस कुंडली के बारे में पूछें",
+      "Ask about this c": "इस कुंडली के बारे में पूछें",
+      "Enter birth details and press Generate Kundli.": "जन्म विवरण भरें और 'कुंडली बनाएं' दबाएँ।",
+      "Ashtakoot (Guna Milan)": "अष्टकूट (गुण मिलन)",
+      "Pick saved profiles for both people. Save each person from Birth first.": "दोनों व्यक्तियों के लिए सहेजी गई प्रोफ़ाइल चुनें। पहले जन्म विवरण से दोनों की प्रोफ़ाइल सहेजें।",
+      "Match": "+ मिलान करें", "Show": "देखें", "+ Match": "+ मिलान करें",
+      "SHOWROOM": "शोरूम",
+      "Showroom": "शोरूम",
+      "✦ SHOWROOM": "🔒 शोरूम",
+      "✦ Showroom": "🔒 शोरूम",
+      "TOOLS": "साधन",
+      "Tools": "साधन",
+      "✦ TOOLS": "✦ साधन",
+      "✦ Tools": "✦ साधन"
+    },
+    mr: {
+      "Namaste! Welcome to Divine Planet.": "नमस्कार! Divine Planet मध्ये आपले स्वागत आहे.",
+      "Free Kundli, Panchang and daily horoscope for everyone. Reports and consultations are available too.": "सर्वांसाठी मोफत कुंडली, पंचांग आणि दैनिक राशिभविष्य. सविस्तर अहवाल आणि सल्लामसलत देखील उपलब्ध आहे.",
+      "SECURE PAYMENTS BY RAZORPAY · YOUR BIRTH DATA STAYS PRIVATE · HELPING PEOPLE IN INDIA AND WORLDWIDE": "RAZORPAY द्वारे सुरक्षित पेमेंट · तुमची जन्म माहिती गोपनीय राहते · भारत आणि जगभरातील लोकांसाठी सेवा",
+      "Sign out": "साइन आउट",
+      "Sign in": "साइन इन",
+      "No active ticket": "कोणतेही सक्रिय तिकीट नाही",
+      "₹1500 per session": "₹1500 प्रति सत्र",
+      "Print this tab": "हा टॅब प्रिंट करा",
+      "Birth details": "जन्म तपशील",
+      "Saved profile": "जतन केलेली प्रोफाइल",
+      "Name": "नाव",
+      "Date": "जन्म तारीख",
+      "Date of birth": "जन्म तारीख",
+      "Time of birth": "जन्म वेळ",
+      "Place": "जन्म ठिकाण",
+      "Place of birth": "जन्म ठिकाण",
+      "Latitude": "अक्षांश",
+      "Longitude": "रेखांश",
+      "Timezone": "वेळ क्षेत्र",
+      "Settings": "सेटिंग्ज",
+      "Chart style": "चार्ट शैली",
+      "North Indian": "उत्तर भारतीय",
+      "South Indian": "दक्षिण भारतीय",
+      "East Indian": "पूर्व भारतीय",
+      "Generate Kundli": "कुंडली तयार करा",
+      "Save profile": "प्रोफाइल जतन करा",
+      "Save": "जतन करा",
+      "Kundli": "कुंडली",
+      "Predictions": "भविष्य",
+      "Forecast": "राशीभविष्य",
+      "Dasha": "दशा",
+      "Transits": "गोचर",
+      "Panchang": "पंचांग",
+      "Matching": "गुण मिलन",
+      "Profiles": "प्रोफाइल",
+      "Ask about this chart": "या कुंडलीबद्दल विचारा",
+      "Ask about this c": "या कुंडलीबद्दल विचारा",
+      "Enter birth details and press Generate Kundli.": "जन्म तपशील भरा आणि 'कुंडली तयार करा' दाबा.",
+      "Ashtakoot (Guna Milan)": "अष्टकूट (गुण मिलन)",
+      "Pick saved profiles for both people. Save each person from Birth first.": "दोन्ही व्यक्तींसाठी जतन केलेली प्रोफाइल निवडा. प्रथम जन्म विभागातून दोघांची माहिती जतन करा.",
+      "Match": "+ जुळवा", "+ Match": "+ जुळवा", "जुवा": "+ जुळवा",
+      "SHOWROOM": "शोरूम",
+      "Showroom": "शोरूम",
+      "✦ SHOWROOM": "🔒 शोरूम",
+      "✦ Showroom": "🔒 शोरूम",
+      "TOOLS": "साधने",
+      "Tools": "साधने",
+      "✦ TOOLS": "✦ साधने",
+      "✦ Tools": "✦ साधने"
     }
+  };
+const dpLex={"Personal Kundli": ["व्यक्तिगत कुंडली", "वैयक्तिक कुंडली"], "Reading date": ["फलादेश की तारीख", "फलादेशाची तारीख"], "Show reading": ["फलादेश दिखाएँ", "फलादेश दाखवा"], "Print / PDF": ["प्रिंट करें / PDF", "प्रिंट करा / PDF"], "Reading for": ["फलादेश की तारीख", "फलादेशाची तारीख"], "local birth time zone": ["जन्मस्थान का स्थानीय समय", "जन्मस्थानाची स्थानिक वेळ"], "KP, Panchang, Sade Sati, Dasha": ["के.पी. कुंडली, पंचांग, साढ़ेसाती, दशा", "के.पी. कुंडली, पंचांग, साडेसाती, दशा"], "Krishnamurti (KP)": ["कृष्णमूर्ति (केपी)", "कृष्णमूर्ती (केपी)"], "Lahiri / Chitrapaksha": ["लाहिरी / चित्रपक्ष", "लाहिरी / चित्रपक्ष"], "B. V. Raman": ["बी. वी. रामन", "बी. व्ही. रामन"], "mean node": ["मध्यम राहु-केतु", "मध्यम राहू-केतू"], "true node": ["स्पष्ट राहु–केतु", "स्पष्ट राहू–केतू"], "Moshier analytical ephemeris (built into Swiss Ephemeris)": ["मोशियर ग्रह गणना (स्विस एफेमेरिस)", "मोशियर ग्रहगणना (स्विस एफेमेरिस)"], "Swiss Ephemeris data files": ["स्विस एफेमेरिस डेटा", "स्विस एफेमेरिस डेटा"], "Sun": ["सूर्य", "सूर्य"], "Moon": ["चंद्रमा", "चंद्र"], "Mars": ["मंगल", "मंगळ"], "Mercury": ["बुध", "बुध"], "Jupiter": ["गुरु", "गुरू"], "Venus": ["शुक्र", "शुक्र"], "Saturn": ["शनि", "शनी"], "Rahu": ["राहु", "राहू"], "Ketu": ["केतु", "केतू"], "Uranus": ["अरुण", "हर्षल"], "Neptune": ["वरुण", "नेपच्यून"], "Pluto": ["प्लूटो", "प्लुटो"], "Lagna": ["लग्न", "लग्न"], "mahadasha": ["महादशा", "महादशा"], "antardasha": ["अंतर्दशा", "अंतर्दशा"], "pratyantardasha": ["प्रत्यंतरदशा", "प्रत्यंतरदशा"], "Mahadasha": ["महादशा", "महादशा"], "Antardasha": ["अंतर्दशा", "अंतर्दशा"], "Pratyantardasha": ["प्रत्यंतर दशा", "प्रत्यंतरदशा"], "Aries (Mesha)": ["मेष", "मेष"], "Taurus (Vrishabha)": ["वृषभ", "वृषभ"], "Gemini (Mithuna)": ["मिथुन", "मिथुन"], "Cancer (Karka)": ["कर्क", "कर्क"], "Leo (Simha)": ["सिंह", "सिंह"], "Virgo (Kanya)": ["कन्या", "कन्या"], "Libra (Tula)": ["तुला", "तूळ"], "Scorpio (Vrischika)": ["वृश्चिक", "वृश्चिक"], "Sagittarius (Dhanu)": ["धनु", "धनू"], "Capricorn (Makara)": ["मकर", "मकर"], "Aquarius (Kumbha)": ["कुंभ", "कुंभ"], "Pisces (Meena)": ["मीन", "मीन"], "Jan": ["जनवरी", "जानेवारी"], "Feb": ["फरवरी", "फेब्रुवारी"], "Mar": ["मार्च", "मार्च"], "Apr": ["अप्रैल", "एप्रिल"], "May": ["मई", "मे"], "Jun": ["जून", "जून"], "Jul": ["जुलाई", "जुलै"], "Aug": ["अगस्त", "ऑगस्ट"], "Sep": ["सितंबर", "सप्टेंबर"], "Oct": ["अक्टूबर", "ऑक्टोबर"], "Nov": ["नवंबर", "नोव्हेंबर"], "Dec": ["दिसंबर", "डिसेंबर"], "Birth Panchang": ["जन्म पंचांग", "जन्मपंचांग"], "Factor": ["घटक", "घटक"], "Value": ["मान", "मूल्य"], "Starts locally": ["प्रारंभ समय", "सुरुवातीची वेळ"], "Ends locally": ["समाप्ति समय", "समाप्तीची वेळ"], "Rashi": ["राशि", "राशी"], "Tithi": ["तिथि", "तिथी"], "Nakshatra": ["नक्षत्र", "नक्षत्र"], "Yoga": ["योग", "योग"], "Karana": ["करण", "करण"], "Vara": ["वार", "वार"], "Varna": ["वर्ण", "वर्ण"], "Vashya": ["वश्य", "वश्य"], "Tattva": ["तत्व", "तत्त्व"], "Yoni": ["योनि", "योनी"], "Gana": ["गण", "गण"], "Nadi": ["नाड़ी", "नाडी"], "Birth value": ["जन्मकालीन मान", "जन्मकालीन मूल्य"], "Avakhada": ["अवकहड़ा चक्र", "अवकहडा चक्र"], "Ghat Chakra": ["घात चक्र", "घात चक्र"], "Month": ["महीना", "महिना"], "Day": ["दिन", "दिवस"], "Star": ["नक्षत्र", "नक्षत्र"], "Tithis": ["तिथियां", "तिथी"], "Prahar": ["प्रहर", "प्रहर"], "House": ["भाव", "भाव"], "Sign lord": ["राशि स्वामी", "राशी स्वामी"], "Star lord": ["नक्षत्र स्वामी", "नक्षत्र स्वामी"], "Sub lord": ["उप स्वामी", "उप स्वामी"], "Sub-sub lord": ["उप-उप स्वामी", "उप-उप स्वामी"], "Cusp": ["भाव संधि", "भाव संधी"], "Cusp lords": ["भाव स्वामी", "भाव स्वामी"], "Planetary lords": ["ग्रह स्वामी", "ग्रह स्वामी"], "Planet": ["ग्रह", "ग्रह"], "Position": ["स्थिति", "स्थिती"], "Significators": ["कारक ग्रह", "निर्देशक ग्रह"], "KP significators": ["केपी कारक ग्रह", "केपी निर्देशक ग्रह"], "Phase": ["चरण", "टप्पा"], "From": ["प्रारंभ", "सुरुवात"], "Until": ["समाप्ति", "समाप्ती"], "Lord": ["स्वामी", "स्वामी"], "Vimshottari": ["विंशोत्तरी", "विंशोत्तरी"], "Birth balance": ["जन्मकालीन शेष दशा", "जन्मकालीन उर्वरित दशा"], "Sade Sati": ["साढ़ेसाती", "साडेसाती"], "Small Panoti": ["लघु पनोती", "लहान पनोती"], "rising": ["प्रथम चरण", "पहिला टप्पा"], "peak": ["मध्य चरण", "मधला टप्पा"], "setting": ["अंतिम चरण", "शेवटचा टप्पा"], "years": ["वर्ष", "वर्षे"], "Fire": ["अग्नि", "अग्नी"], "Earth": ["पृथ्वी", "पृथ्वी"], "Air": ["वायु", "वायू"], "Water": ["जल", "जल"], "Monday": ["सोमवार", "सोमवार"], "Tuesday": ["मंगलवार", "मंगळवार"], "Wednesday": ["बुधवार", "बुधवार"], "Thursday": ["गुरुवार", "गुरुवार"], "Friday": ["शुक्रवार", "शुक्रवार"], "Saturday": ["शनिवार", "शनिवार"], "Sunday": ["रविवार", "रविवार"], "falls in natal whole-sign house 1.": ["जन्म कुंडली के पूर्ण राशि पद्धति के भाव क्रमांक 1 में है।", "जन्मकुंडलीतील पूर्ण राशी पद्धतीच्या भाव क्रमांक 1 मध्ये आहे."], "house 1 from your Moon": ["आपकी चंद्र राशि से भाव क्रमांक 1", "तुमच्या चंद्र राशीपासून भाव क्रमांक 1"], "falls in natal whole-sign house 2.": ["जन्म कुंडली के पूर्ण राशि पद्धति के भाव क्रमांक 2 में है।", "जन्मकुंडलीतील पूर्ण राशी पद्धतीच्या भाव क्रमांक 2 मध्ये आहे."], "house 2 from your Moon": ["आपकी चंद्र राशि से भाव क्रमांक 2", "तुमच्या चंद्र राशीपासून भाव क्रमांक 2"], "falls in natal whole-sign house 3.": ["जन्म कुंडली के पूर्ण राशि पद्धति के भाव क्रमांक 3 में है।", "जन्मकुंडलीतील पूर्ण राशी पद्धतीच्या भाव क्रमांक 3 मध्ये आहे."], "house 3 from your Moon": ["आपकी चंद्र राशि से भाव क्रमांक 3", "तुमच्या चंद्र राशीपासून भाव क्रमांक 3"], "falls in natal whole-sign house 4.": ["जन्म कुंडली के पूर्ण राशि पद्धति के भाव क्रमांक 4 में है।", "जन्मकुंडलीतील पूर्ण राशी पद्धतीच्या भाव क्रमांक 4 मध्ये आहे."], "house 4 from your Moon": ["आपकी चंद्र राशि से भाव क्रमांक 4", "तुमच्या चंद्र राशीपासून भाव क्रमांक 4"], "falls in natal whole-sign house 5.": ["जन्म कुंडली के पूर्ण राशि पद्धति के भाव क्रमांक 5 में है।", "जन्मकुंडलीतील पूर्ण राशी पद्धतीच्या भाव क्रमांक 5 मध्ये आहे."], "house 5 from your Moon": ["आपकी चंद्र राशि से भाव क्रमांक 5", "तुमच्या चंद्र राशीपासून भाव क्रमांक 5"], "falls in natal whole-sign house 6.": ["जन्म कुंडली के पूर्ण राशि पद्धति के भाव क्रमांक 6 में है।", "जन्मकुंडलीतील पूर्ण राशी पद्धतीच्या भाव क्रमांक 6 मध्ये आहे."], "house 6 from your Moon": ["आपकी चंद्र राशि से भाव क्रमांक 6", "तुमच्या चंद्र राशीपासून भाव क्रमांक 6"], "falls in natal whole-sign house 7.": ["जन्म कुंडली के पूर्ण राशि पद्धति के भाव क्रमांक 7 में है।", "जन्मकुंडलीतील पूर्ण राशी पद्धतीच्या भाव क्रमांक 7 मध्ये आहे."], "house 7 from your Moon": ["आपकी चंद्र राशि से भाव क्रमांक 7", "तुमच्या चंद्र राशीपासून भाव क्रमांक 7"], "falls in natal whole-sign house 8.": ["जन्म कुंडली के पूर्ण राशि पद्धति के भाव क्रमांक 8 में है।", "जन्मकुंडलीतील पूर्ण राशी पद्धतीच्या भाव क्रमांक 8 मध्ये आहे."], "house 8 from your Moon": ["आपकी चंद्र राशि से भाव क्रमांक 8", "तुमच्या चंद्र राशीपासून भाव क्रमांक 8"], "falls in natal whole-sign house 9.": ["जन्म कुंडली के पूर्ण राशि पद्धति के भाव क्रमांक 9 में है।", "जन्मकुंडलीतील पूर्ण राशी पद्धतीच्या भाव क्रमांक 9 मध्ये आहे."], "house 9 from your Moon": ["आपकी चंद्र राशि से भाव क्रमांक 9", "तुमच्या चंद्र राशीपासून भाव क्रमांक 9"], "falls in natal whole-sign house 10.": ["जन्म कुंडली के पूर्ण राशि पद्धति के भाव क्रमांक 10 में है।", "जन्मकुंडलीतील पूर्ण राशी पद्धतीच्या भाव क्रमांक 10 मध्ये आहे."], "house 10 from your Moon": ["आपकी चंद्र राशि से भाव क्रमांक 10", "तुमच्या चंद्र राशीपासून भाव क्रमांक 10"], "falls in natal whole-sign house 11.": ["जन्म कुंडली के पूर्ण राशि पद्धति के भाव क्रमांक 11 में है।", "जन्मकुंडलीतील पूर्ण राशी पद्धतीच्या भाव क्रमांक 11 मध्ये आहे."], "house 11 from your Moon": ["आपकी चंद्र राशि से भाव क्रमांक 11", "तुमच्या चंद्र राशीपासून भाव क्रमांक 11"], "falls in natal whole-sign house 12.": ["जन्म कुंडली के पूर्ण राशि पद्धति के भाव क्रमांक 12 में है।", "जन्मकुंडलीतील पूर्ण राशी पद्धतीच्या भाव क्रमांक 12 मध्ये आहे."], "house 12 from your Moon": ["आपकी चंद्र राशि से भाव क्रमांक 12", "तुमच्या चंद्र राशीपासून भाव क्रमांक 12"], "may bring an opening": ["नया अवसर मिल सकता है", "नवी संधी मिळू शकते"], "may require patience": ["धैर्य रखने की आवश्यकता हो सकती है", "संयम ठेवण्याची गरज भासू शकते"], "may bring an opening with delays": ["कुछ देरी से अवसर मिल सकता है", "थोड्या विलंबाने संधी मिळू शकते"], "Traditional astrological interpretation for reflection. Events are not guaranteed. Gold marks the active interval.": ["यह पारंपरिक ज्योतिषीय मार्गदर्शन है। घटनाओं की गारंटी नहीं है। सुनहरा रंग वर्तमान अवधि दर्शाता है।", "हे पारंपरिक ज्योतिषीय मार्गदर्शन आहे. घटनांची हमी नाही. सोनेरी रंग सध्या सुरू असलेला कालावधी दर्शवतो."], "Within the selected Antardasha": ["चयनित अंतर्दशा के अंतर्गत", "निवडलेल्या अंतर्दशेतील कालावधी"], "KP themes for": ["इस तारीख के केपी संकेत", "या तारखेचे केपी संकेत"], "No shared house under this rule.": ["इस नियम के अनुसार कोई साझा भाव नहीं है।", "या नियमानुसार कोणताही समान भाव नाही."], "From birth through 120 years. Repeated phases reflect sign re-entry during retrograde motion.": ["जन्म से 120 वर्ष तक। वक्री गति से राशि में पुनः प्रवेश के कारण चरण दोहराए जाते हैं।", "जन्मापासून 120 वर्षांपर्यंत. वक्री गतीमुळे राशीत पुन्हा प्रवेश झाल्यास टप्पे पुन्हा दिसतात."], "A year is 365.25 days. End times belong to the next period.": ["एक वर्ष 365.25 दिन माना गया है। समाप्ति का समय अगली दशा में शामिल है।", "एक वर्ष 365.25 दिवस मानले आहे. समाप्तीची वेळ पुढील दशेत समाविष्ट आहे."], "No Sade Sati or Dhaiya now": ["वर्तमान में साढ़ेसाती या ढैय्या नहीं है।", "सध्या साडेसाती किंवा लहान पनोती नाही."], "Set one personal priority and leave room to adjust it.": ["एक व्यक्तिगत लक्ष्य तय करें और आवश्यकता के अनुसार बदलाव की गुंजाइश रखें।", "एक वैयक्तिक ध्येय निश्चित करा आणि आवश्यक बदलांसाठी वाव ठेवा."], "Review a shared expense or talk through a family plan.": ["किसी साझा खर्च की जाँच करें या परिवार के साथ किसी योजना पर चर्चा करें।", "एखादा सामायिक खर्च तपासा किंवा कुटुंबासोबत एखाद्या योजनेवर चर्चा करा."], "Follow up on a message or practise a skill.": ["किसी संदेश का उत्तर दें या अपने कौशल का अभ्यास करें।", "एखाद्या संदेशाचा पाठपुरावा करा किंवा कौशल्याचा सराव करा."], "Set aside time for a home project or a family conversation.": ["घर के काम या परिवार से बातचीत के लिए समय निकालें।", "घरातील कामासाठी किंवा कुटुंबाशी संवादासाठी वेळ द्या."], "Return to a creative project or revise something you are learning.": ["अधूरा रचनात्मक काम फिर शुरू करें या पढ़े हुए विषय को दोहराएँ।", "अपूर्ण सर्जनशील काम पुन्हा सुरू करा किंवा शिकलेल्या विषयाची उजळणी करा."], "Break a recurring task into manageable steps.": ["नियमित काम को छोटे चरणों में बाँटें।", "नेहमीचे काम छोट्या टप्प्यांत विभागा."], "Clarify expectations with a partner before committing.": ["वादा करने से पहले अपने साथी के साथ अपेक्षाएँ स्पष्ट करें।", "वचन देण्यापूर्वी जोडीदाराशी अपेक्षांबद्दल स्पष्टपणे बोला."], "Revisit a shared responsibility and check what has changed.": ["साझा ज़िम्मेदारी पर फिर बात करें और देखें कि क्या बदला है।", "सामायिक जबाबदारीचा पुन्हा आढावा घ्या आणि काय बदलले आहे ते तपासा."], "Explore a course or seek a mentor’s perspective.": ["किसी पाठ्यक्रम की जानकारी लें या मार्गदर्शक से सलाह लें।", "एखाद्या अभ्यासक्रमाची माहिती घ्या किंवा मार्गदर्शकाचा सल्ला घ्या."], "Prepare a work sample or ask for feedback on a career goal.": ["अपने कार्य का नमूना तैयार करें या करियर संबंधी प्रतिक्रिया लें।", "कामाचा नमुना तयार करा किंवा करिअरविषयी अभिप्राय घ्या."], "Reach out to a friend or collaborator about a common goal.": ["साझा लक्ष्य के लिए किसी मित्र या सहयोगी से संपर्क करें।", "समान ध्येयासाठी मित्र किंवा सहकाऱ्याशी संपर्क साधा."], "Protect time for rest and review upcoming expenses.": ["आराम के लिए समय निकालें और आने वाले खर्चों की समीक्षा करें।", "विश्रांतीसाठी वेळ राखून ठेवा आणि आगामी खर्चाचा आढावा घ्या."], "Ashwini": ["अश्विनी", "अश्विनी"], "Bharani": ["भरणी", "भरणी"], "Krittika": ["कृत्तिका", "कृत्तिका"], "Rohini": ["रोहिणी", "रोहिणी"], "Mrigashira": ["मृगशिरा", "मृगशीर्ष"], "Ardra": ["आर्द्रा", "आर्द्रा"], "Punarvasu": ["पुनर्वसू", "पुनर्वसू"], "Pushya": ["पुष्य", "पुष्य"], "Ashlesha": ["आश्लेषा", "आश्लेषा"], "Magha": ["मघा", "मघा"], "Purva Phalguni": ["पूर्वाफाल्गुनी", "पूर्वाफाल्गुनी"], "Uttara Phalguni": ["उत्तराफाल्गुनी", "उत्तराफाल्गुनी"], "Hasta": ["हस्त", "हस्त"], "Chitra": ["चित्रा", "चित्रा"], "Swati": ["स्वाती", "स्वाती"], "Vishakha": ["विशाखा", "विशाखा"], "Anuradha": ["अनुराधा", "अनुराधा"], "Jyeshtha": ["ज्येष्ठा", "ज्येष्ठा"], "Mula": ["मूल", "मूळ"], "Purva Ashadha": ["पूर्वाषाढा", "पूर्वाषाढा"], "Uttara Ashadha": ["उत्तराषाढा", "उत्तराषाढा"], "Shravana": ["श्रवण", "श्रवण"], "Dhanishta": ["धनिष्ठा", "धनिष्ठा"], "Shatabhisha": ["शतभिषा", "शततारका"], "Purva Bhadrapada": ["पूर्वाभाद्रपदा", "पूर्वाभाद्रपदा"], "Uttara Bhadrapada": ["उत्तराभाद्रपदा", "उत्तराभाद्रपदा"], "Revati": ["रेवती", "रेवती"], "Su": ["सू", "सू"], "Mo": ["चं", "चं"], "Ma": ["मं", "मं"], "Me": ["बु", "बु"], "Ju": ["गु", "गु"], "Ve": ["शु", "शु"], "Sa": ["श", "श"], "Ra": ["रा", "रा"], "Ke": ["के", "के"], "Ur": ["अरु", "ह"], "Ne": ["ने", "ने"], "Pl": ["प्लू", "प्लु"], "Ar": ["मेष", "मेष"], "Ta": ["वृषभ", "वृषभ"], "Ge": ["मिथुन", "मिथुन"], "Cn": ["कर्क", "कर्क"], "Le": ["सिंह", "सिंह"], "Vi": ["कन्या", "कन्या"], "Li": ["तुला", "तूळ"], "Sc": ["वृश्चिक", "वृश्चिक"], "Sg": ["धनु", "धनू"], "Cp": ["मकर", "मकर"], "Aq": ["कुंभ", "कुंभ"], "Pi": ["मीन", "मीन"], "Shukla": ["शुक्ल", "शुक्ल"], "Krishna": ["कृष्ण", "कृष्ण"], "Pratipada": ["प्रतिपदा", "प्रतिपदा"], "Dwitiya": ["द्वितीया", "द्वितीया"], "Tritiya": ["तृतीया", "तृतीया"], "Chaturthi": ["चतुर्थी", "चतुर्थी"], "Panchami": ["पंचमी", "पंचमी"], "Shashthi": ["षष्ठी", "षष्ठी"], "Saptami": ["सप्तमी", "सप्तमी"], "Ashtami": ["अष्टमी", "अष्टमी"], "Navami": ["नवमी", "नवमी"], "Dashami": ["दशमी", "दशमी"], "Ekadashi": ["एकादशी", "एकादशी"], "Dwadashi": ["द्वादशी", "द्वादशी"], "Trayodashi": ["त्रयोदशी", "त्रयोदशी"], "Chaturdashi": ["चतुर्दशी", "चतुर्दशी"], "Purnima": ["पूर्णिमा", "पौर्णिमा"], "Amavasya": ["अमावस्या", "अमावस्या"], "Vishkambha": ["विष्कम्भ", "विष्कम्भ"], "Priti": ["प्रीति", "प्रीति"], "Ayushman": ["आयुष्मान", "आयुष्मान"], "Saubhagya": ["सौभाग्य", "सौभाग्य"], "Shobhana": ["शोभन", "शोभन"], "Atiganda": ["अतिगण्ड", "अतिगण्ड"], "Sukarma": ["सुकर्मा", "सुकर्मा"], "Dhriti": ["धृति", "धृति"], "Shula": ["शूल", "शूल"], "Ganda": ["गण्ड", "गण्ड"], "Vriddhi": ["वृद्धि", "वृद्धि"], "Dhruva": ["ध्रुव", "ध्रुव"], "Vyaghata": ["व्याघात", "व्याघात"], "Harshana": ["हर्षण", "हर्षण"], "Vajra": ["वज्र", "वज्र"], "Siddhi": ["सिद्धि", "सिद्धि"], "Vyatipata": ["व्यतीपात", "व्यतीपात"], "Variyana": ["वरीयान", "वरीयान"], "Parigha": ["परिघ", "परिघ"], "Shiva": ["शिव", "शिव"], "Siddha": ["सिद्ध", "सिद्ध"], "Sadhya": ["साध्य", "साध्य"], "Shubha": ["शुभ", "शुभ"], "Brahma": ["ब्रह्म", "ब्रह्म"], "Indra": ["इंद्र", "इंद्र"], "Vaidhriti": ["वैधृति", "वैधृति"], "Bava": ["बव", "बव"], "Balava": ["बालव", "बालव"], "Kaulava": ["कौलव", "कौलव"], "Taitila": ["तैतिल", "तैतिल"], "Gara": ["गर", "गर"], "Vanija": ["वणिज", "वणिज"], "Vishti": ["विष्टि", "विष्टि"], "Kimstughna": ["किंस्तुघ्न", "किंस्तुघ्न"], "Shakuni": ["शकुनि", "शकुनि"], "Chatushpada": ["चतुष्पाद", "चतुष्पाद"], "Naga": ["नाग", "नाग"], "Brahmin": ["ब्राह्मण", "ब्राह्मण"], "Kshatriya": ["क्षत्रिय", "क्षत्रिय"], "Vaishya": ["वैश्य", "वैश्य"], "Shudra": ["शूद्र", "शूद्र"], "Manava": ["मानव", "मानव"], "Jalachara": ["जलचर", "जलचर"], "Vanachara": ["वनचर", "वनचर"], "Keeta": ["कीट", "कीट"], "Deva": ["देव", "देव"], "Manushya": ["मनुष्य", "मनुष्य"], "Rakshasa": ["राक्षस", "राक्षस"], "Adi": ["आद्य", "आद्य"], "Madhya": ["मध्य", "मध्य"], "Antya": ["अंत्य", "अंत्य"], "Horse": ["घोड़ा", "घोडा"], "Elephant": ["हाथी", "हत्ती"], "Sheep": ["भेड़", "मेंढी"], "Serpent": ["सर्प", "सर्प"], "Dog": ["कुत्ता", "कुत्रा"], "Cat": ["बिल्ली", "मांजर"], "Rat": ["चूहा", "उंदीर"], "Cow": ["गाय", "गाय"], "Buffalo": ["भैंस", "म्हैस"], "Tiger": ["बाघ", "वाघ"], "Deer": ["हिरण", "हरीण"], "Monkey": ["बंदर", "माकड"], "Mongoose": ["नेवला", "मुंगूस"], "Lion": ["सिंह", "सिंह"], "Kartik": ["कार्तिक", "कार्तिक"], "Margashirsha": ["मार्गशीर्ष", "मार्गशीर्ष"], "Ashadha": ["आषाढ़", "आषाढ"], "Pausha": ["पौष", "पौष"], "Bhadrapada": ["भाद्रपद", "भाद्रपद"], "Ashwin": ["आश्विन", "आश्विन"], "Vaishakha": ["वैशाख", "वैशाख"], "Chaitra": ["चैत्र", "चैत्र"], "Phalguna": ["फाल्गुन", "फाल्गुन"], "house": ["भाव", "भाव"], "fourth": ["चौथा", "चौथा"], "eighth": ["आठवाँ", "आठवा"], "Traditional reference by natal Moon sign. Conventions vary.": ["जन्म की चंद्र राशि पर आधारित पारंपरिक संदर्भ। पद्धतियाँ भिन्न हो सकती हैं।", "जन्माच्या चंद्र राशीवर आधारित पारंपरिक संदर्भ. पद्धतीनुसार फरक असू शकतो."], "Krishnamurti ayanamsa · Placidus cusps. Parentheses mark the cusp sign lord. Other labels show occupants and planets in the stars of occupants or the lord.": ["कृष्णमूर्ति अयनांश और प्लासिडस भाव पद्धति। कोष्ठक में भाव की राशि का स्वामी है। अन्य संकेत उस भाव के ग्रह और उन ग्रहों या स्वामी के नक्षत्रों में स्थित ग्रह दिखाते हैं।", "कृष्णमूर्ती अयनांश व प्लासिडस भाव पद्धत. कंसात भावाचा राशिस्वामी आहे. इतर चिन्हे त्या भावातील ग्रह आणि त्या ग्रहांच्या किंवा स्वामीच्या नक्षत्रांतील ग्रह दाखवतात."], "Each lord is followed by its occupied house / ruled houses. Nodes use their sign lord for rulership.": ["हर ग्रह के बाद उसका भाव और उसके स्वामित्व वाले भाव दिए हैं। राहु और केतु के लिए राशि स्वामी लिया है।", "प्रत्येक ग्रहापुढे त्याचा भाव व त्याच्या स्वामित्वाचे भाव दिले आहेत. राहू आणि केतूसाठी राशिस्वामी घेतला आहे."], "Using the active Vimshottari lords from your main chart, these KP houses connect to at least two distinct lords. This is a simple overlap rule for reflection.": ["इन भावों का संबंध वर्तमान विंशोत्तरी दशाओं के कम से कम दो अलग स्वामियों से है। यह विचार के लिए एक सरल नियम है।", "या भावांचा संबंध चालू विंशोत्तरी दशांच्या किमान दोन वेगवेगळ्या स्वामींशी आहे. हा विचारासाठी एक साधा नियम आहे."], "Placidus calculation unavailable at this location.": ["इस स्थान के लिए प्लासिडस गणना उपलब्ध नहीं है।", "या ठिकाणासाठी प्लासिडस गणना उपलब्ध नाही."], "Sade Sati — rising phase (Saturn in 12th from Moon)": ["साढ़ेसाती का पहला चरण। शनि चंद्रमा से बारहवें भाव में है।", "साडेसातीचा पहिला टप्पा. शनी चंद्रापासून बाराव्या भावात आहे."], "Sade Sati — peak phase (Saturn over the natal Moon sign)": ["साढ़ेसाती का मध्य चरण। शनि जन्म की चंद्र राशि में है।", "साडेसातीचा मधला टप्पा. शनी जन्माच्या चंद्र राशीत आहे."], "Sade Sati — setting phase (Saturn in 2nd from Moon)": ["साढ़ेसाती का अंतिम चरण। शनि चंद्रमा से दूसरे भाव में है।", "साडेसातीचा शेवटचा टप्पा. शनी चंद्रापासून दुसऱ्या भावात आहे."], "Ardha-ashtama / Kantaka Shani (Saturn in 4th from Moon)": ["कंटक शनि। शनि चंद्रमा से चौथे भाव में है।", "कंटक शनी. शनी चंद्रापासून चौथ्या भावात आहे."], "Ashtama Shani (Saturn in 8th from Moon)": ["अष्टम शनि। शनि चंद्रमा से आठवें भाव में है।", "अष्टम शनी. शनी चंद्रापासून आठव्या भावात आहे."], "KP house significators": ["केपी भाव कारक", "केपी भाव निर्देशक"], "Birth details": ["जन्म का विवरण", "जन्माचा तपशील"], "Saved profile": ["सहेजी गई प्रोफ़ाइल", "जतन केलेली प्रोफाइल"], "Name": ["नाम", "नाव"], "Date of birth": ["जन्म तिथि", "जन्मतारीख"], "Time of birth": ["जन्म का समय", "जन्मवेळ"], "Place of birth": ["जन्म स्थान", "जन्मस्थान"], "Date": ["तारीख", "तारीख"], "Place": ["स्थान", "ठिकाण"], "Time zone (IANA)": ["समय क्षेत्र (IANA)", "वेळ क्षेत्र (IANA)"], "Calculation settings": ["गणना के विकल्प", "गणनेचे पर्याय"], "Chart style": ["कुंडली की शैली", "कुंडलीची शैली"], "Generate Kundli": ["कुंडली बनाएँ", "कुंडली तयार करा"], "Save": ["सहेजें", "जतन करा"], "Save profile": ["प्रोफ़ाइल सहेजें", "प्रोफाइल जतन करा"], "Show": ["दिखाएँ", "दाखवा"], "Show forecast": ["राशिफल दिखाएँ", "राशीभविष्य दाखवा"], "Coordinates set the Ascendant. City search fills them in; check them for small towns.": ["लग्न की गणना में अक्षांश और देशांतर का उपयोग होता है। शहर चुनने पर ये अपने आप भर जाते हैं। छोटे शहरों के लिए इनकी जाँच कर लें।", "लग्न ठरवण्यासाठी अक्षांश आणि रेखांश वापरले जातात. शहर निवडल्यावर ही माहिती आपोआप भरली जाते. लहान गावांसाठी ती तपासून घ्या."], "Enter birth details and press Generate Kundli.": ["जन्म का विवरण भरें और ‘कुंडली बनाएँ’ पर क्लिक करें।", "जन्माचा तपशील भरून ‘कुंडली तयार करा’ हे बटण दाबा."], "Home": ["मुखपृष्ठ", "मुखपृष्ठ"], "Divisional Charts": ["वर्ग कुंडलियाँ", "वर्गकुंडल्या"], "Yogas & Doshas": ["योग और दोष", "योग आणि दोष"], "Predictions": ["फलादेश", "फलादेश"], "Forecast": ["राशिफल", "राशीभविष्य"], "Matching": ["गुण मिलान", "गुणमेलन"], "Match": ["गुण मिलाएँ", "गुण जुळवा"], "Ashtakoota (Guna Milan)": ["अष्टकूट गुण मिलान", "अष्टकूट गुणमेलन"], "Choose saved profiles for both people. Save each person from the birth form first.": ["पहले दोनों व्यक्तियों का जन्म विवरण अलग-अलग सहेजें। फिर दोनों की प्रोफ़ाइल चुनें।", "आधी दोघांचाही जन्मतपशील स्वतंत्रपणे जतन करा. त्यानंतर दोघांच्या प्रोफाइल निवडा."], "Profiles": ["प्रोफ़ाइल", "प्रोफाइल"], "Ask about this chart": ["कुंडली पर प्रश्न पूछें", "कुंडलीबद्दल विचारा"], "Ask": ["पूछें", "विचारा"], "From date": ["इस तारीख से", "या तारखेपासून"], "Groom": ["वर", "वर"], "Bride": ["वधू", "वधू"], "Type a city…": ["शहर का नाम लिखें…", "शहराचे नाव लिहा…"], "Tools": ["उपकरण", "साधने"], "Showroom": ["शोरूम", "शोरूम"], "✦ Showroom": ["✦ शोरूम", "✦ शोरूम"], "Print this tab": ["इस टैब को प्रिंट करें", "या टॅबची प्रिंट घ्या"], "Ayanamsa": ["अयनांश", "अयनांश"], "Mean node": ["मध्यम राहु–केतु", "मध्यम राहू–केतू"], "True node": ["स्पष्ट राहु–केतु", "स्पष्ट राहू–केतू"], "Rahu/Ketu": ["राहु और केतु", "राहू आणि केतू"], "Bhava (house) cusps": ["भाव गणना की पद्धति", "भावगणनेची पद्धत"], "Whole sign": ["पूर्ण राशि पद्धति", "पूर्ण राशी पद्धत"], "Equal": ["समान भाव", "समान भाव"], "Sripati": ["श्रीपति", "श्रीपती"], "Placidus": ["प्लासिडस", "प्लासिडस"], "Sign": ["राशि", "राशी"], "Ascendant": ["लग्न", "लग्न"], "Moon sign": ["चंद्र राशि", "चंद्रराशी"], "Sun sign": ["सूर्य राशि", "सूर्यराशी"], "Birth star": ["जन्म नक्षत्र", "जन्मनक्षत्र"], "Rashi (D1)": ["राशि कुंडली (D1)", "राशिकुंडली (D1)"], "Running dasha": ["वर्तमान दशा", "चालू दशा"], "Running antardasha": ["वर्तमान अंतर्दशा", "चालू अंतर्दशा"], "Right now": ["अभी", "सध्या"], "Today": ["आज", "आज"], "Tomorrow": ["कल", "उद्या"], "Daily Horoscope": ["दैनिक राशिफल", "दैनिक राशीभविष्य"], "Lucky number": ["शुभ अंक", "शुभ अंक"], "Lucky colour": ["शुभ रंग", "शुभ रंग"], "Number": ["अंक", "अंक"], "Colour": ["रंग", "रंग"], "Mood": ["दिन का संकेत", "दिवसाचा कल"], "Do": ["क्या करें", "काय करावे"], "Avoid": ["क्या न करें", "काय टाळावे"], "Favourable": ["अनुकूल", "अनुकूल"], "Unfavourable": ["प्रतिकूल", "प्रतिकूल"], "Mixed": ["मिले-जुले संकेत", "संमिश्र संकेत"], "Go gently": ["संयम रखें", "संयम ठेवा"], "All 12 Moon signs at a glance": ["सभी १२ चंद्र राशियाँ एक नज़र में", "सर्व १२ चंद्रराशी एका नजरेत"], "Strongly supportive": ["बहुत अनुकूल", "अतिशय अनुकूल"], "Supportive": ["सहायक", "पूरक"], "Challenging": ["चुनौतीपूर्ण", "आव्हानात्मक"], "Strongly challenging": ["अधिक प्रयास आवश्यक", "अधिक प्रयत्न आवश्यक"], "Personal Bhava Reading": ["व्यक्तिगत भावफल", "वैयक्तिक भावफल"], "None of the checked yogas are formed.": ["जाँचे गए योगों में से कोई भी इस कुंडली में नहीं बनता।", "तपासलेल्या योगांपैकी कोणताही योग या कुंडलीत आढळला नाही."], "Why this result?": ["यह निष्कर्ष कैसे निकला?", "हा निष्कर्ष कसा काढला?"], "Mangal (Kuja) Dosha": ["मंगल दोष", "मंगळदोष"], "Kaal Sarp Dosha": ["कालसर्प दोष", "कालसर्प दोष"], "Not present": ["नहीं है", "नाही"], "Cancelled": ["दोष भंग", "दोषभंग"], "Present": ["मौजूद है", "आहे"], "Strong": ["प्रबल", "तीव्र"], "Mild": ["हल्का", "सौम्य"], "Reports & sessions": ["रिपोर्ट और परामर्श", "अहवाल आणि सल्लामसलत"], "Consult the astrologer": ["ज्योतिषी से परामर्श लें", "ज्योतिषांचा सल्ला घ्या"], "Your name": ["आपका नाम", "तुमचे नाव"], "Pay now": ["अभी भुगतान करें", "आता पैसे भरा"], "Video call": ["वीडियो कॉल", "व्हिडिओ कॉल"], "Live video consultation": ["वीडियो कॉल पर परामर्श", "व्हिडिओ कॉलवर सल्लामसलत"], "Phone": ["फ़ोन", "फोन"], "Call directly": ["सीधे फ़ोन करें", "थेट फोन करा"], "Start video call": ["वीडियो कॉल शुरू करें", "व्हिडिओ कॉल सुरू करा"], "Buy ticket ₹1500": ["टिकट खरीदें ₹1500", "तिकीट खरेदी करा ₹1500"], "WhatsApp chat": ["WhatsApp पर चैट करें", "WhatsApp वर चॅट करा"], "Phone and WhatsApp calls open once you hold a consultation ticket.": ["परामर्श का टिकट लेने के बाद आप फ़ोन या WhatsApp पर कॉल कर सकते हैं।", "सल्लामसलतीचे तिकीट घेतल्यावर तुम्ही फोन किंवा WhatsApp वर कॉल करू शकता."], "A private, one-to-one session with our astrologer. Your ₹1500 ticket covers one complete consultation, by video or by phone. When the session ends, simply book a new ticket whenever you wish to speak again.": ["ज्योतिषी से निजी बातचीत करें। ₹1500 के टिकट में वीडियो या फ़ोन पर एक पूरा सत्र शामिल है। अगली बार बात करने के लिए नया टिकट लें।", "ज्योतिषांशी खासगीत बोला. ₹1500 च्या तिकिटात व्हिडिओ किंवा फोनवर एक पूर्ण सत्र समाविष्ट आहे. पुन्हा बोलण्यासाठी नवीन तिकीट घ्या."], "Privacy": ["गोपनीयता", "गोपनीयता"], "Terms": ["नियम और शर्तें", "अटी व शर्ती"], "Refunds": ["धनवापसी", "परतावा"], "Contact": ["संपर्क", "संपर्क"], "Search with Google": ["Google पर खोजें", "Google वर शोधा"], "Find on Google Maps": ["Google Maps पर देखें", "Google Maps वर पाहा"], "For an exact pin, paste latitude, longitude in Place.": ["सटीक स्थान के लिए अक्षांश और देशांतर अल्पविराम से अलग करके लिखें।", "अचूक ठिकाणासाठी अक्षांश व रेखांश स्वल्पविरामाने वेगळे करून लिहा."], "Answers are written only from the calculated chart, dashas, transits and rule-based readings.": ["उत्तर केवल कुंडली, दशाओं, गोचर और ज्योतिष के नियमों पर आधारित हैं।", "उत्तरे केवळ कुंडली, दशा, गोचर आणि ज्योतिषाच्या नियमांवर आधारित आहेत."], "e.g. What does my current dasha indicate for career?": ["जैसे, वर्तमान दशा मेरे करियर के बारे में क्या संकेत देती है?", "उदा. सध्याची दशा माझ्या करिअरबद्दल काय सुचवते?"], "Lahiri (Chitrapaksha)": ["लाहिड़ी (चित्रपक्ष)", "लाहिरी (चित्रपक्ष)"], "House by house": ["भावों का विश्लेषण", "भावांचे विश्लेषण"], "Chapter": ["विषय", "विषय"], "In your chart": ["आपकी कुंडली में", "तुमच्या कुंडलीत"], "What it means for you": ["आपके लिए इसका अर्थ", "तुमच्यासाठी याचा अर्थ"], "How each planet helps you": ["हर ग्रह का प्रभाव", "प्रत्येक ग्रहाचा प्रभाव"], "Planets by KP": ["केपी के अनुसार ग्रह", "केपीनुसार ग्रह"], "Career and job": ["करियर और नौकरी", "करिअर आणि नोकरी"], "Business": ["व्यवसाय", "व्यवसाय"], "Wealth and income": ["धन और आय", "संपत्ती व उत्पन्न"], "Marriage": ["विवाह", "विवाह"], "Children": ["संतान", "संतती"], "Education": ["शिक्षा", "शिक्षण"], "Save changes": ["बदलाव सहेजें", "बदल जतन करा"], "Delete": ["हटाएँ", "हटवा"], "Load": ["खोलें", "उघडा"], "Sign out": ["साइन आउट करें", "बाहेर पडा"], "Sign in": ["साइन इन करें", "प्रवेश करा"], "Toggle theme": ["थीम बदलें", "थीम बदला"], "Language": ["भाषा", "भाषा"], "Close menu": ["मेन्यू बंद करें", "मेनू बंद करा"], "Rahu Kaal": ["राहुकाल", "राहुकाळ"], "FAQ": ["अक्सर पूछे जाने वाले प्रश्न", "वारंवार विचारले जाणारे प्रश्न"], "Email": ["ईमेल", "ईमेल"], "Call now": ["अभी कॉल करें", "आता कॉल करा"], "Copy": ["कॉपी करें", "प्रत बनवा"], "Check your birth details and press Generate Kundli.": ["जन्म का विवरण जाँचकर ‘कुंडली बनाएँ’ दबाएँ।", "जन्माचा तपशील तपासून ‘कुंडली तयार करा’ हे बटण दाबा."], "All seven planets lie on one side of the Rahu–Ketu axis.": ["सभी सात ग्रह राहु–केतु अक्ष की एक ओर हैं।", "सातही ग्रह राहू–केतू अक्षाच्या एकाच बाजूला आहेत."], "Planets fall on both sides of the Rahu–Ketu axis.": ["ग्रह राहु–केतु अक्ष के दोनों ओर हैं।", "ग्रह राहू–केतू अक्षाच्या दोन्ही बाजूंना आहेत."], "These are traditional astrological interpretations. Individual experiences may vary.": ["ये पारंपरिक ज्योतिषीय व्याख्याएँ हैं। हर व्यक्ति का अनुभव अलग हो सकता है।", "हे पारंपरिक ज्योतिषावर आधारित अर्थ आहेत. प्रत्येकाचा अनुभव वेगळा असू शकतो."], "Crimson red": ["गहरा लाल", "गडद लाल"], "Turmeric yellow": ["हल्दी जैसा पीला", "हळदीसारखा पिवळा"], "Saffron": ["केसरिया", "केशरी"], "Pearl white": ["मोती जैसा सफ़ेद", "मोत्यासारखा पांढरा"], "Emerald green": ["पन्ने जैसा हरा", "पाचूसारखा हिरवा"], "Rose pink": ["गुलाबी", "गुलाबी"], "Midnight blue": ["गहरा नीला", "गडद निळा"], "Exalted": ["उच्च", "उच्च"], "Debilitated": ["नीच", "नीच"], "Own sign": ["स्वराशि", "स्वराशी"], "Combust": ["अस्त", "अस्त"], "Birth chart reading": ["जन्म कुंडली का फलादेश", "जन्मकुंडलीचे फलित"], "Readings apply classical Jyotish rules to calculated positions. They are traditional interpretations, not scientifically established predictions, and not medical, legal or financial advice.": ["ये फलादेश ग्रहों की गणना और पारंपरिक ज्योतिष के नियमों पर आधारित हैं। ये वैज्ञानिक रूप से सिद्ध भविष्यवाणियाँ या चिकित्सा, कानूनी या वित्तीय सलाह नहीं हैं।", "हे फलादेश ग्रहस्थितीची गणना आणि पारंपरिक ज्योतिषाच्या नियमांवर आधारित आहेत. ही वैज्ञानिकदृष्ट्या सिद्ध भाकिते नाहीत. यांना वैद्यकीय, कायदेशीर किंवा आर्थिक सल्ला समजू नये."], "🖨 Print this tab": ["🖨 इस टैब को प्रिंट करें", "🖨 या टॅबची प्रिंट घ्या"], "Use the time zone of your birthplace, e.g. America/New_York, Europe/London, Asia/Dubai.": ["जन्म स्थान का समय क्षेत्र चुनें, जैसे Asia/Kolkata या Asia/Dubai।", "जन्मस्थानाचे वेळ क्षेत्र निवडा, उदा. Asia/Kolkata किंवा Asia/Dubai."], "K.P. Nirayana chart": ["केपी निरयण कुंडली", "केपी निरयण कुंडली"], "Change the ayanamsa in Calculation settings and the whole chart updates.": ["गणना के विकल्पों में अयनांश बदलने पर पूरी कुंडली की गणना दोबारा होगी।", "गणनेच्या पर्यायांमध्ये अयनांश बदलल्यावर संपूर्ण कुंडलीची गणना पुन्हा होईल."], "K.P. needs Placidus cusps. Choose Placidus under Bhava (house) cusps in Calculation settings.": ["केपी के लिए गणना के विकल्पों में भाव गणना की पद्धति ‘प्लासिडस’ चुनें।", "केपीसाठी गणनेच्या पर्यायांमध्ये ‘प्लासिडस’ ही भावगणनेची पद्धत निवडा."], "Sub-sub": ["प्रत्यंतर स्वामी", "प्रत्यंतरस्वामी"], "Signifies houses": ["संबंधित भाव", "संबंधित भाव"], "Running now:": ["वर्तमान दशा", "चालू दशा"], "Helps with:": ["अनुकूल क्षेत्र", "अनुकूल क्षेत्रे"], "What K.P. promises for each life area": ["केपी के अनुसार जीवन के विभिन्न क्षेत्रों के संकेत", "केपीनुसार जीवनाच्या विविध क्षेत्रांतील संकेत"], "Life area": ["जीवन का क्षेत्र", "जीवनाचे क्षेत्र"], "Sub lord signifies": ["उपस्वामी से जुड़े भाव", "उपस्वामीशी संबंधित भाव"], "Needed houses": ["आवश्यक भाव", "आवश्यक भाव"], "Promise": ["संकेत", "संकेत"], "Neutral": ["तटस्थ", "तटस्थ"], "Very helpful": ["बहुत सहायक", "अतिशय उपयुक्त"], "Helpful": ["सहायक", "उपयुक्त"], "Needs care": ["सावधानी आवश्यक", "काळजी आवश्यक"], "Promised, with delays": ["देरी से अनुकूल परिणाम संभव", "विलंबाने अनुकूल परिणाम शक्य"], "Strongly promised": ["प्रबल संकेत", "ठळक संकेत"], "Partly promised": ["आंशिक संकेत", "अंशतः अनुकूल संकेत"], "Weak promise": ["कमज़ोर संकेत", "कमकुवत संकेत"], "House significators (strongest first)": ["भाव कारक ग्रह (सबसे प्रबल पहले)", "भावांचे कारक ग्रह (सर्वाधिक प्रभावी प्रथम)"], "1. Planets in star of occupants": ["१. भाव में स्थित ग्रहों के नक्षत्रों में आने वाले ग्रह", "१. भावातील ग्रहांच्या नक्षत्रांत असलेले ग्रह"], "2. Occupants": ["२. भाव में स्थित ग्रह", "२. भावातील ग्रह"], "3. Planets in star of house lord": ["३. भावेश के नक्षत्र में स्थित ग्रह", "३. भावेशाच्या नक्षत्रातील ग्रह"], "4. House lord": ["४. भावेश", "४. भावेश"], "Property and vehicles": ["संपत्ति और वाहन", "मालमत्ता आणि वाहने"], "Foreign travel": ["विदेश यात्रा", "परदेश प्रवास"], "Health and recovery": ["स्वास्थ्य और सुधार", "आरोग्य व प्रकृतीतील सुधारणा"], "authority, vitality, father, government": ["अधिकार, ऊर्जा, पिता, शासन", "अधिकार, ऊर्जा, वडील, शासन"], "mind, mother, public life": ["मन, माता, सार्वजनिक जीवन", "मन, आई, सार्वजनिक जीवन"], "energy, property, courage": ["ऊर्जा, संपत्ति, साहस", "ऊर्जा, मालमत्ता, धैर्य"], "intellect, trade, communication": ["बुद्धि, व्यापार, संवाद", "बुद्धी, व्यापार, संवाद"], "wisdom, wealth, children, teachers": ["ज्ञान, धन, संतान, शिक्षक", "ज्ञान, संपत्ती, संतती, शिक्षक"], "love, comforts, arts, vehicles": ["प्रेम, सुख-सुविधाएँ, कला, वाहन", "प्रेम, सुखसोयी, कला, वाहने"], "discipline, service, long effort": ["अनुशासन, सेवा, निरंतर प्रयास", "शिस्त, सेवा, सातत्यपूर्ण प्रयत्न"], "ambition, foreign links, sudden change": ["महत्त्वाकांक्षा, विदेशी संपर्क, अचानक बदलाव", "महत्त्वाकांक्षा, परदेशातील संपर्क, अचानक बदल"], "detachment, research, spiritual insight": ["वैराग्य, शोध, आध्यात्मिक समझ", "वैराग्य, संशोधन, आध्यात्मिक जाण"], "A planet gives its results mainly in its own dasha and antardasha. Helpful means it signifies the gain houses 2, 6, 10 and 11; houses 8 and 12 count against it.": ["इस पद्धति में ग्रह का प्रभाव उसकी दशा और अंतर्दशा में प्रमुख माना जाता है। भाव २, ६, १० और ११ से संबंध अनुकूल और भाव ८ व १२ से संबंध प्रतिकूल माना जाता है।", "या पद्धतीत ग्रहाचा प्रभाव त्याच्या दशेत व अंतर्दशेत अधिक मानला जातो. भाव २, ६, १० व ११ यांचा संबंध अनुकूल, तर भाव ८ व १२ यांचा संबंध प्रतिकूल मानला जातो."], "No single life area is strongly supported by this planet.": ["किसी एक क्षेत्र के लिए इस ग्रह से प्रबल अनुकूल संकेत नहीं मिलते।", "या ग्रहाकडून कोणत्याही एका क्षेत्रासाठी ठळक अनुकूल संकेत मिळत नाहीत."], "Career & status": ["करियर और प्रतिष्ठा", "करिअर आणि प्रतिष्ठा"], "Wealth & income": ["धन और आय", "संपत्ती आणि उत्पन्न"], "Marriage & partnership": ["विवाह और साझेदारी", "विवाह आणि भागीदारी"], "Health & vitality": ["स्वास्थ्य और ऊर्जा", "आरोग्य आणि ऊर्जा"], "Education & intellect": ["शिक्षा और बुद्धि", "शिक्षण आणि बुद्धी"], "Home & property": ["घर और संपत्ति", "घर आणि मालमत्ता"], "Fortune, travel & abroad": ["भाग्य, यात्रा और विदेश", "भाग्य, प्रवास आणि परदेश"], "No major dasha or slow-transit trigger at present.": ["फ़िलहाल दशा या धीमी गति के ग्रहों के गोचर से कोई प्रमुख संकेत नहीं है।", "सध्या दशा किंवा मंदगती ग्रहांच्या गोचरातून कोणताही प्रमुख संकेत मिळत नाही."], "Gajakesari Yoga": ["गजकेसरी योग", "गजकेसरी योग"], "Budha-Aditya Yoga": ["बुधादित्य योग", "बुधादित्य योग"], "Chandra-Mangala Yoga": ["चंद्र-मंगल योग", "चंद्र-मंगळ योग"], "Sunapha Yoga": ["सुनफा योग", "सुनफा योग"], "Anapha Yoga": ["अनफा योग", "अनफा योग"], "Durudhara Yoga": ["दुरुधरा योग", "दुरुधरा योग"], "Kemadruma Yoga": ["केमद्रुम योग", "केमद्रुम योग"], "Kemadruma Yoga (cancelled)": ["केमद्रुम योग (भंग)", "केमद्रुम योग (भंग)"], "Traditionally gives reputation, intelligence and the respect of others.": ["परंपरा में इस योग को प्रतिष्ठा, बुद्धि और सम्मान से जोड़ा जाता है।", "परंपरेनुसार हा योग प्रतिष्ठा, बुद्धिमत्ता आणि मान-सन्मान यांच्याशी संबंधित आहे."], "Sun and Mercury occupy the same sign and Mercury is not combust.": ["सूर्य और बुध एक ही राशि में हैं और बुध अस्त नहीं है।", "सूर्य आणि बुध एकाच राशीत आहेत आणि बुध अस्त नाही."], "Traditionally associated with intellect, communication skill and learning.": ["इसे बुद्धि, संवाद कौशल और सीखने की क्षमता से जोड़ा जाता है।", "हा योग बुद्धिमत्ता, संवादकौशल्य व शिकण्याच्या क्षमतेशी संबंधित मानला जातो."], "Moon and Mars occupy the same sign.": ["चंद्रमा और मंगल एक ही राशि में हैं।", "चंद्र आणि मंगळ एकाच राशीत आहेत."], "Traditionally associated with earning through enterprise and trade.": ["परंपरा के अनुसार यह योग उद्यम और व्यापार से कमाई का संकेत देता है।", "हा योग उद्योग आणि व्यापारातून मिळणाऱ्या उत्पन्नाशी संबंधित मानला जातो."], "Self-earned wealth and good standing.": ["अपने प्रयासों से अर्जित धन और प्रतिष्ठा।", "स्वतःच्या प्रयत्नांतून मिळवलेली संपत्ती आणि प्रतिष्ठा."], "Good health, pleasant manners and comforts.": ["अच्छा स्वास्थ्य, मधुर व्यवहार और सुख-सुविधाएँ।", "चांगले आरोग्य, सौजन्यशील वागणूक आणि सुखसोयी."], "Wealth, vehicles and generosity.": ["धन, वाहन और उदारता।", "संपत्ती, वाहने आणि उदारता."], "Cancelled, so the classical adverse result is not applied.": ["योग भंग होने से पारंपरिक प्रतिकूल फल लागू नहीं होता।", "योगभंग झाल्यामुळे पारंपरिक प्रतिकूल फल लागू होत नाही."], "Set aside half an hour for it.": ["इसके लिए आधा घंटा अलग रखें।", "यासाठी अर्धा तास राखून ठेवा."], "Filling the day with other people's plans.": ["दूसरों की योजनाओं में पूरा दिन लगा देना।", "इतरांच्या बेतांमध्ये संपूर्ण दिवस घालवणे."], "Write down what you need before making plans.": ["योजना बनाने से पहले अपनी ज़रूरतें लिखें।", "नियोजन करण्यापूर्वी तुमच्या गरजा लिहा."], "Saying yes just to keep the peace.": ["सिर्फ़ विवाद टालने के लिए हामी भरना।", "केवळ वाद टाळण्यासाठी होकार देणे."], "Start with the smallest part you can finish.": ["उस छोटे काम से शुरुआत करें जिसे आप पूरा कर सकते हैं।", "जे छोटे काम पूर्ण करता येईल त्यापासून सुरुवात करा."], "Rushing through the details.": ["बारीकियों पर ध्यान दिए बिना जल्दबाज़ी करना।", "तपशील न पाहता घाई करणे."], "Check one detail you have been assuming.": ["जिस बात को आपने सही मान लिया है, उसकी जाँच करें।", "तुम्ही गृहीत धरलेली एखादी गोष्ट तपासा."], "Acting on an unconfirmed message.": ["बिना पुष्टि किए संदेश पर कार्रवाई करना।", "खात्री न करता संदेशावरून कृती करणे."], "Ask someone experienced what worked for them.": ["किसी अनुभवी व्यक्ति से पूछें कि उनके लिए क्या उपयोगी रहा।", "एखाद्या अनुभवी व्यक्तीला कोणता उपाय उपयोगी पडला ते विचारा."], "Repeating an approach that has already failed.": ["पहले असफल हो चुके तरीके को दोहराना।", "पूर्वी अयशस्वी ठरलेला उपाय पुन्हा वापरणे."], "Move a less important commitment to another day.": ["कम ज़रूरी काम किसी और दिन के लिए रखें।", "कमी महत्त्वाचे काम दुसऱ्या दिवशी करा."], "Promising more time than you have.": ["उपलब्ध समय से ज़्यादा समय देने का वादा करना।", "उपलब्ध वेळेपेक्षा जास्त वेळ देण्याचे वचन देणे."], "Make a short checklist and set a realistic deadline.": ["छोटी सूची बनाएँ और काम पूरा करने की व्यावहारिक समय सीमा तय करें।", "छोटी यादी तयार करा आणि काम पूर्ण करण्यासाठी पुरेसा वेळ ठरवा."], "Leaving every loose end until next week.": ["सारे अधूरे काम अगले सप्ताह पर छोड़ना।", "सगळी अपूर्ण कामे पुढील आठवड्यावर ढकलणे."], "Shopping Cart": ["खरीदारी की कार्ट", "खरेदीची टोपली"], "Cart": ["कार्ट", "खरेदीची टोपली"], "Close": ["बंद करें", "बंद करा"], "Subtotal": ["वस्तुओं की कुल कीमत", "वस्तूंची एकूण किंमत"], "Proceed to Checkout": ["भुगतान के लिए आगे बढ़ें", "पैसे भरण्यासाठी पुढे जा"], "Divine Planet Showroom": ["Divine Planet शोरूम", "Divine Planet शोरूम"], "Search gemstones, Rudraksha, Yantra, Vastu...": ["रत्न, रुद्राक्ष, यंत्र और वास्तु सामग्री खोजें…", "रत्ने, रुद्राक्ष, यंत्रे आणि वास्तू साहित्य शोधा…"], "Search": ["खोजें", "शोधा"], "All": ["सभी", "सर्व"], "Gemstones": ["रत्न", "रत्ने"], "Rudraksha": ["रुद्राक्ष", "रुद्राक्ष"], "Yantras": ["यंत्र", "यंत्रे"], "Pooja Kits": ["पूजा सामग्री", "पूजा साहित्य"], "Vastu": ["वास्तु", "वास्तू"], "Reports": ["रिपोर्ट", "अहवाल"], "Sort: Featured": ["प्रमुख उत्पाद पहले", "निवडक उत्पादने आधी"], "Price: Low to High": ["कीमत कम से ज़्यादा", "किंमत कमी ते जास्त"], "Price: High to Low": ["कीमत ज़्यादा से कम", "किंमत जास्त ते कमी"], "Gochar (current transits)": ["वर्तमान गोचर", "सध्याचे गोचर"], "From Moon": ["चंद्रमा से", "चंद्रापासून"], "From Lagna": ["लग्न से", "लग्नापासून"], "Sade Sati periods": ["साढ़ेसाती की अवधियाँ", "साडेसातीचे कालखंड"], "Transits from your Moon": ["चंद्र राशि से गोचर", "चंद्रराशीनुसार गोचर"], "Running now": ["अभी जारी है", "सध्या सुरू आहे"], "Running": ["वर्तमान", "चालू"], "Period": ["अवधि", "कालावधी"], "Event": ["घटना", "घटना"], "Vimshottari Dasha": ["विंशोत्तरी दशा", "विंशोत्तरी दशा"], "Birth dasha": ["जन्म के समय की दशा", "जन्मवेळची दशा"], "Planets in this house": ["इस भाव के ग्रह", "या भावातील ग्रह"], "Body, temperament": ["शरीर और स्वभाव", "शरीर व स्वभाव"], "Wealth, family, speech": ["धन, परिवार और वाणी", "संपत्ती, कुटुंब आणि वाणी"], "Courage, siblings": ["साहस और भाई-बहन", "धैर्य व भावंडे"], "Home, mother, comforts": ["घर, माता और सुख", "घर, आई व सुखसोयी"], "Children, intelligence": ["संतान और बुद्धि", "संतती व बुद्धी"], "Health, enemies, debts": ["स्वास्थ्य, शत्रु और ऋण", "आरोग्य, शत्रू व कर्ज"], "Marriage, partnerships": ["विवाह और साझेदारी", "विवाह व भागीदारी"], "Longevity, sudden events": ["आयु और अचानक होने वाली घटनाएँ", "आयुष्य व अनपेक्षित घटना"], "Fortune, father, guru": ["भाग्य, पिता और गुरु", "भाग्य, वडील व गुरू"], "Career, public standing": ["करियर और सामाजिक प्रतिष्ठा", "करिअर व सामाजिक प्रतिष्ठा"], "Gains, income": ["लाभ और आय", "लाभ व उत्पन्न"], "Losses, foreign lands": ["हानि और विदेश", "नुकसान व परदेश"], "Ascendant (Lagna)": ["लग्न", "लग्न"], "Moon sign (Rashi)": ["चंद्र राशि", "चंद्रराशी"], "pada": ["चरण", "चरण"], "Lagna sign significations (BPHS; Saravali)": ["लग्न राशि का अर्थ (बृहत्पाराशर होराशास्त्र और सारावली)", "लग्नराशीचा अर्थ (बृहत्पाराशर होराशास्त्र आणि सारावली)"], "Search with Google ↗": ["Google पर खोजें ↗", "Google वर शोधा ↗"], "Find on Google Maps ↗": ["Google Maps पर देखें ↗", "Google Maps वर पाहा ↗"], "Generate a Kundli first.": ["पहले कुंडली बनाएँ।", "आधी कुंडली तयार करा."], "Born": ["जन्म", "जन्म"], "Open": ["खोलें", "उघडा"], "Report": ["रिपोर्ट", "अहवाल"], "Next": ["आगे", "पुढे"], "Previous": ["पिछला", "मागील"], "No saved profiles yet.": ["अभी कोई प्रोफ़ाइल नहीं है।", "अजून कोणतीही प्रोफाइल जतन केलेली नाही."], "Your Cart": ["आपकी कार्ट", "तुमची खरेदीची टोपली"], "Your cart is empty.": ["आपकी कार्ट खाली है।", "तुमची खरेदीची टोपली रिकामी आहे."], "Reports & Sessions": ["रिपोर्ट और परामर्श", "अहवाल आणि सल्लामसलत"], "Readings apply classical Jyotish rules to calculated positions. They describe traditional interpretations, not scientifically established predictions, and are not medical, legal or financial advice.": ["ये फलादेश ग्रहों की गणना और पारंपरिक ज्योतिष के नियमों पर आधारित हैं। ये वैज्ञानिक रूप से सिद्ध भविष्यवाणियाँ या चिकित्सा, कानूनी या वित्तीय सलाह नहीं हैं।", "हे फलादेश ग्रहस्थितीची गणना आणि पारंपरिक ज्योतिषाच्या नियमांवर आधारित आहेत. ही वैज्ञानिकदृष्ट्या सिद्ध भाकिते नाहीत. यांना वैद्यकीय, कायदेशीर किंवा आर्थिक सल्ला समजू नये."], "General guidance from the Moon’s position at noon India time, counted from your Moon sign (Chandra gochara, Lahiri). Lucky number and colour follow the traditional ruler rules shown under each pick. It is not a personal prediction. For that, use your Kundli.": ["ये सामान्य संकेत दोपहर १२ बजे भारतीय समय की चंद्रस्थिति और आपकी चंद्र राशि पर आधारित हैं (लाहिड़ी अयनांश)। शुभ अंक और रंग का आधार नीचे दिया है। व्यक्तिगत फलादेश के लिए अपनी कुंडली देखें।", "हे सर्वसाधारण मार्गदर्शन भारतीय प्रमाणवेळेनुसार दुपारी १२ वाजताची चंद्रस्थिती व तुमची चंद्रराशी यांवर आधारित आहे (लाहिरी अयनांश). शुभ अंक व रंगाचा आधार खाली दिला आहे. वैयक्तिक फलादेशासाठी तुमची कुंडली पाहा."], "Moon / Sun": ["चंद्रमा / सूर्य", "चंद्र / सूर्य"], "self": ["व्यक्तित्व", "व्यक्तिमत्त्व"], "wealth & family": ["धन और परिवार", "संपत्ती आणि कुटुंब"], "courage & siblings": ["साहस और भाई-बहन", "धैर्य आणि भावंडे"], "home & mother": ["घर और माता", "घर आणि आई"], "children & intellect": ["संतान और बुद्धि", "संतती आणि बुद्धी"], "rivals & health": ["प्रतिस्पर्धी और स्वास्थ्य", "स्पर्धक व आरोग्य"], "marriage & partners": ["विवाह और साझेदारी", "विवाह आणि भागीदारी"], "longevity & sudden events": ["आयु और आकस्मिक घटनाएँ", "आयुष्य आणि अनपेक्षित घटना"], "fortune & father": ["भाग्य और पिता", "भाग्य आणि वडील"], "career": ["करियर", "करिअर"], "gains": ["लाभ", "लाभ"], "expenses & foreign lands": ["खर्च और विदेश", "खर्च आणि परदेश"], "favourable": ["अनुकूल", "अनुकूल"], "unfavourable": ["प्रतिकूल", "प्रतिकूल"], "favourable but obstructed (vedha)": ["अनुकूल, लेकिन वेध के कारण बाधा", "अनुकूल, पण वेधामुळे अडथळा"], "Chandrashtama": ["चंद्राष्टम", "चंद्राष्टम"], "A good day to start important work.": ["महत्त्वपूर्ण काम शुरू करने के लिए अनुकूल दिन है।", "महत्त्वाचे काम सुरू करण्यासाठी अनुकूल दिवस आहे."], "Routine work goes smoothly; weigh big decisions.": ["रोज़मर्रा के काम आसानी से हो सकते हैं। बड़े निर्णय सोच-समझकर लें।", "नेहमीची कामे सुरळीत होऊ शकतात. मोठे निर्णय विचारपूर्वक घ्या."], "Better for routine tasks, review and rest than new beginnings.": ["आज रोज़मर्रा के काम, समीक्षा और आराम को प्राथमिकता दें।", "आज नेहमीची कामे, आढावा आणि विश्रांती यांना प्राधान्य द्या."], "Daily results combine Chandra Bala and Tara Bala, the two classical daily strength tests.": ["दैनिक फलादेश चंद्रबल और ताराबल पर आधारित है।", "दैनिक फलादेश चंद्रबळ आणि ताराबळ यांवर आधारित आहे."], "Tara Bala: 3rd (Vipat), 5th (Pratyak) and 7th (Naidhana) are adverse (Muhurta Chintamani)": ["ताराबल में तीसरा (विपत्), पाँचवाँ (प्रत्यक्) और सातवाँ (नैधन) तारा प्रतिकूल माना जाता है (मुहूर्त चिंतामणि)।", "ताराबळानुसार तिसरा (विपत्), पाचवा (प्रत्यक्) आणि सातवा (नैधन) तारा प्रतिकूल मानला जातो (मुहूर्त चिंतामणी)."], "Chandra Gochara: Moon is good in 1, 3, 6, 7, 10, 11 from the natal Moon (Phaladeepika ch. 26)": ["जन्म के चंद्रमा से भाव १, ३, ६, ७, १० और ११ में चंद्र गोचर अनुकूल माना जाता है (फलदीपिका, अध्याय २६)।", "जन्मचंद्रापासून भाव १, ३, ६, ७, १० व ११ मधील चंद्राचे गोचर अनुकूल मानले जाते (फलदीपिका, अध्याय २६)."], "Moon in the 8th from the natal Moon: avoid new starts (Muhurta tradition)": ["जन्म के चंद्रमा से आठवें भाव में चंद्र गोचर के दौरान नई शुरुआत टालने की परंपरा है।", "जन्मचंद्रापासून आठव्या भावात चंद्र असताना नवीन कामाची सुरुवात टाळण्याची परंपरा आहे."], "lord in a kendra/trikona prospers the house": ["केंद्र या त्रिकोण में भावेश अनुकूल माना जाता है", "केंद्र किंवा त्रिकोणातील भावेश अनुकूल मानला जातो"], "lord in a dusthana obstructs the house": ["दुःस्थान में भावेश होने से बाधा का संकेत है", "भावेश दुःस्थानात असल्याने अडथळ्यांचा संकेत आहे"], "dusthana lord in a dusthana (Viparita principle)": ["दुःस्थान का स्वामी दुःस्थान में है (विपरीत योग)", "दुःस्थानाचा स्वामी दुःस्थानात आहे (विपरीत योग)"], "lord in its own house protects it": ["भावेश अपने भाव में होने से उसे बल मिलता है", "भावेश स्वतःच्या भावात असल्याने त्या भावाला बळ मिळते"], "lord is exalted": ["भावेश उच्च राशि में है", "भावेश उच्च राशीत आहे"], "lord is debilitated": ["भावेश नीच राशि में है", "भावेश नीच राशीत आहे"], "lord is own sign": ["भावेश स्वराशि में है", "भावेश स्वराशीत आहे"], "neutral by the general rules": ["सामान्य नियमों के अनुसार तटस्थ", "सामान्य नियमांनुसार तटस्थ"], "Occupied by": ["स्थित ग्रह", "भावातील ग्रह"], "Empty": ["रिक्त", "रिक्त"], "Aries": ["मेष", "मेष"], "Taurus": ["वृषभ", "वृषभ"], "Gemini": ["मिथुन", "मिथुन"], "Cancer": ["कर्क", "कर्क"], "Leo": ["सिंह", "सिंह"], "Virgo": ["कन्या", "कन्या"], "Libra": ["तुला", "तूळ"], "Scorpio": ["वृश्चिक", "वृश्चिक"], "Sagittarius": ["धनु", "धनू"], "Capricorn": ["मकर", "मकर"], "Aquarius": ["कुंभ", "कुंभ"], "Pisces": ["मीन", "मीन"], "✦ SHOWROOM": ["✦ शोरूम", "✦ शोरूम"], "TOOLS": ["उपकरण", "साधने"], "SHOWROOM": ["शोरूम", "शोरूम"], "✦ Tools": ["उपकरण", "साधने"], "✦ TOOLS": ["उपकरण", "साधने"], "strongly supportive": ["बहुत अनुकूल", "अतिशय अनुकूल"], "supportive": ["सहायक", "पूरक"], "mixed": ["मिले-जुले संकेत", "संमिश्र संकेत"], "challenging": ["चुनौतीपूर्ण", "आव्हानात्मक"], "strongly challenging": ["अधिक प्रयास आवश्यक", "अधिक प्रयत्न आवश्यक"], "Mon": ["सोमवार", "सोमवार"], "Tue": ["मंगलवार", "मंगळवार"], "Wed": ["बुधवार", "बुधवार"], "Thu": ["गुरुवार", "गुरुवार"], "Fri": ["शुक्रवार", "शुक्रवार"], "Sat": ["शनिवार", "शनिवार"], "January": ["जनवरी", "जानेवारी"], "February": ["फरवरी", "फेब्रुवारी"], "March": ["मार्च", "मार्च"], "April": ["अप्रैल", "एप्रिल"], "June": ["जून", "जून"], "July": ["जुलाई", "जुलै"], "August": ["अगस्त", "ऑगस्ट"], "September": ["सितंबर", "सप्टेंबर"], "October": ["अक्टूबर", "ऑक्टोबर"], "November": ["नवंबर", "नोव्हेंबर"], "December": ["दिसंबर", "डिसेंबर"]};
+const dpOriginal=new WeakMap();
+const dpNames=new Map();
+const dpSkip='script,style,pre,code,#lang,#profileSel,#m-a,#m-b,#b-sug,#pc-sug,#dp-gmaps-drop,#dp-kp-book,.dp-cname-lock,.brand,.dp-drawer-brand,#dp-astro-badge,#p-kundli h2,#yogas-slot h2,#pr-out td:not(:last-child),#ua-chip,.ua-av,.ua-txt,#pr-out b,#pr-out strong,[contenteditable],.dp-bh,.varga-name,.varga-domain,.varga-gallery-header,.sx-sign,#s-ay,option:not([value]),.dp-account,#sx-box>h3,[data-no-tr]';
+const dpTab={birth:'Birth details',saved:'Saved profile',name:'Name',date:'Date of birth',time:'Time of birth',place:'Place of birth',pcDate:'Date',pcPlace:'Place',lat:'Latitude',lon:'Longitude',tz:'Time zone (IANA)',settings:'Calculation settings',style:'Chart style',generate:'Generate Kundli',save:'Save',t_kundli:'Kundli',t_vargas:'Divisional Charts',t_yogas:'Yogas & Doshas',t_sadesati:'Sade Sati',t_predict:'Predictions',t_forecast:'Forecast',t_dasha:'Dasha',t_transit:'Transits',t_panchang:'Panchang',t_match:'Matching',t_profiles:'Profiles',t_ask:'Ask about this chart',empty:'Enter birth details and press Generate Kundli.',from:'From date',show:'Show',groom:'Groom',bride:'Bride',match:'Match',ask:'Ask'};
+for(const el of document.querySelectorAll('[data-i]')){
+ if(!/^\d+$/.test(el.dataset.i))dpNames.set(el,el.textContent);
+}
+function dpLookup(x,l){
+ if(l==='en')return x;
+ const i=l==='mr'?1:0;
+ return dpLex[x]?.[i]||EXTRA_I18N[l]?.[x]||dpOld[l]?.[x]||x;
+}
+function dpPattern(k,l,el,tr){
+ const mr=l==='mr',pick=(a,b)=>mr?b:a;
+ let m;
+ if(m=k.match(/^Ch\.(\d+)$/))return 'अध्याय '+m[1];
+ if(m=k.match(/^(\d+)(st|nd|rd|th) — .*Bhāva$/))return 'भाव '+m[1]+' — '+('तनु धन सहज सुख पुत्र अरि युवती रंध्र धर्म कर्म लाभ व्यय'.split(' ')[m[1]-1])+' भाव';
+ if(m=k.match(/^(\w+), balance ([\d.]+) years$/))return tr(m[1])+pick(' · शेष अवधि ',' · उर्वरित कालावधी ')+m[2]+pick(' वर्ष',' वर्षे');
+ if(m=k.match(/^Pratyantardashas of (.+)$/))return tr(m[1])+pick(' की अंतर्दशा में प्रत्यंतर दशाएँ',' या ग्रहाच्या अंतर्दशेतील प्रत्यंतरदशा');
+ if(m=k.match(/^(Ascendant \(Lagna\)|Moon sign \(Rashi\)|Mahadasha|Antardasha): (.*)$/))return tr(m[1])+' — '+m[2].replace(/\w+ \(\w+\)|(?:Purva|Uttara) \w+|[A-Za-z]+/g,tr);
+ if(m=k.match(/^Lagna lord (\w+) in the (\d+)\w+ house$/))return 'लग्नेश '+tr(m[1])+' · भाव '+m[2];
+ if(m=k.match(/^(.+): reports & sessions$/))return m[1]+' · '+tr('Reports & sessions');
+ if(m=k.match(/^([A-Za-z]+) outlook (.+)$/))return tr(m[1])+' '+tr('Forecast')+' '+m[2];
+ if(m=k.match(/^Calculated with (.+?) · ayanamsa (.+?) · (.+?) houses$/))return tr(m[1])+' · '+tr('Ayanamsa')+' '+m[2]+' · '+tr(m[3]);
+ if(m=k.match(/^Krishnamurti ayanamsa (.+?) · Placidus cusps · planets are placed by cusp, not by sign\.$/))return tr('Krishnamurti (KP)')+' · '+tr('Ayanamsa')+' '+m[1]+pick(' · प्लासिडस पद्धति में ग्रहों का भाव भावसीमाओं से तय होता है।',' · प्लासिडस पद्धतीत ग्रहांचे भाव भावसीमांनुसार ठरतात.');
+ if(m=k.match(/^Care: (.+)\.$/))return pick('ध्यान दें — ','लक्ष द्या — ')+m[1].replace(/houses? ([\d and]+) bring expenses, delays or obstacles/g,(_,h)=>'भाव '+h.replace(' and ',pick(' और ',' व '))+pick(' से खर्च, देरी या बाधा का संकेत है',' यांमुळे खर्च, विलंब किंवा अडचणींचा संकेत आहे')).replace('house 6 adds work pressure and a need to look after health',pick('छठा भाव काम के दबाव और स्वास्थ्य पर ध्यान देने का संकेत देता है','सहावा भाव कामाचा ताण आणि आरोग्याकडे लक्ष देण्याची गरज दर्शवतो')).replace('; ',' · ');
+ if(m=k.match(/^Mars is in house (\d+) from the Ascendant, (\d+) from the Moon and (\d+) from Venus\. Houses 1, 2, 4, 7, 8 and 12 count\.(.*)$/)){
+  const rest=m[4].replace('Counted from:',pick('गणना का आधार','गणनेचा आधार')).replace('No reference point qualifies.',pick('किसी भी आधार से दोष नहीं बनता।','कोणत्याही संदर्भबिंदूपासून दोष दिसत नाही.')).replace('Cancellation:',pick('दोष भंग का कारण','दोषभंगाचे कारण')).replace('Mars is in its own or exaltation sign',pick('मंगल स्वराशि या उच्च राशि में है','मंगळ स्वराशीत किंवा उच्च राशीत आहे')).replace('Jupiter is conjunct Mars',pick('गुरु और मंगल की युति है','गुरू आणि मंगळ यांची युती आहे')).replace(/Ascendant|Lagna|Moon|Venus/g,tr);
+  return pick('मंगल का भाव क्रमांक — लग्न से ','मंगळाचा भाव क्रमांक — लग्नापासून ')+m[1]+pick(', चंद्रमा से ',', चंद्रापासून ')+m[2]+pick(' और शुक्र से ',' व शुक्रापासून ')+m[3]+pick('। भाव १, २, ४, ७, ८ और १२ गिने जाते हैं।','. भाव १, २, ४, ७, ८ व १२ विचारात घेतले जातात.')+rest;
+ }
+
+ if(el.closest('.dp-hx')){
+  const topics=["निजी लक्ष्य", "सुबह की दिनचर्या", "अपना निर्णय", "पारिवारिक खर्च", "संवेदनशील बातचीत", "साप्ताहिक बजट", "किसी संदेश का जवाब", "छोटी यात्रा", "किसी कौशल का अभ्यास", "घर का काम", "परिवार की योजना", "घर में अपनी जगह", "रचनात्मक काम", "पढ़ाई का लक्ष्य", "पुराना शौक", "अधूरा काम", "काम में बार-बार आने वाली समस्या", "रोज़ का कार्यभार", "साझा निर्णय", "साथी से किया वादा", "मतभेद", "साझी ज़िम्मेदारी", "योजना में बदलाव", "निजी मामला", "सीखने का लक्ष्य", "यात्रा की योजना", "मार्गदर्शक से पूछने वाला प्रश्न", "काम की समय सीमा", "करियर का लक्ष्य", "आपके नेतृत्व में चल रही परियोजना", "समूह का काम", "दोस्ती", "दीर्घकालीन लक्ष्य", "शाम की दिनचर्या", "नियमित खर्च", "अपने लिए समय", "वैयक्तिक ध्येय", "सकाळचा दिनक्रम", "स्वतःचा निर्णय", "कौटुंबिक खर्च", "संवेदनशील विषयावर चर्चा", "आठवड्याचे अंदाजपत्रक", "संदेशाला उत्तर", "छोटा प्रवास", "कौशल्याचा सराव", "घरातील काम", "कुटुंबाचा बेत", "घरातील स्वतःची जागा", "सर्जनशील काम", "अभ्यासाचे ध्येय", "जुना छंद", "अपूर्ण काम", "कामात वारंवार येणारी अडचण", "रोजचा कामाचा ताण", "एकत्रित निर्णय", "जोडीदाराला दिलेले वचन", "मतभेद", "सामायिक जबाबदारी", "नियोजनातील बदल", "वैयक्तिक बाब", "शिकण्याचे ध्येय", "प्रवासाचा बेत", "मार्गदर्शकाला विचारायचा प्रश्न", "कामाची अंतिम मुदत", "करिअरचे ध्येय", "तुमच्या नेतृत्वाखालील प्रकल्प", "गटाचे काम", "मैत्री", "दीर्घकालीन ध्येय", "संध्याकाळचा दिनक्रम", "नियमित खर्च", "स्वतःसाठी वेळ"];
+  const prompts=mr?['एक प्राधान्य ठरवा.','याबद्दल तुम्हाला काय वाटते याचा विचार करा.','एक ठोस पाऊल उचला.','एखादी शंका दूर करा.','अधिक चांगला मार्ग शोधा.','यासाठी वेळ काढा.','कोणते काम बाकी आहे ते तपासा.']:['एक प्राथमिकता तय करें।','विचार करें कि आपको इस बारे में कैसा लग रहा है।','एक ठोस कदम उठाएँ।','कोई एक शंका दूर करें।','बेहतर तरीका खोजें।','इसके लिए समय निकालें।','देखें कि क्या काम बाकी है।'];
+  const idx=["Choose one priority for", "Check how you feel about", "Take a practical step on", "Clear up a question about", "Look for a better way to handle", "Make room for", "Review what is still pending with"].findIndex(t=>k.startsWith(t+' '));
+  if(idx>=0){
+    const n=["a personal goal", "your morning routine", "a decision of your own", "a family expense", "a sensitive conversation", "your weekly budget", "a message you owe someone", "a short trip", "a skill you want to practise", "a household task", "a family plan", "your space at home", "a creative project", "a study goal", "a hobby you miss", "an unfinished task", "a recurring work problem", "your daily workload", "a shared decision", "a promise to a partner", "a disagreement", "a shared responsibility", "a change of plans", "a private matter", "a learning goal", "a travel plan", "a question for a mentor", "a work deadline", "a career goal", "a project you lead", "a group project", "a friendship", "a long-term goal", "your evening routine", "a recurring expense", "time to yourself"].findIndex(t=>k.endsWith(' '+t+'.'));
+    if(n>=0)return topics[n+(mr?36:0)]+' — '+prompts[idx];
   }
-
-  document.querySelectorAll("[placeholder], [title], [aria-label]").forEach(el => {
-    ["placeholder", "title", "aria-label"].forEach(attr => {
-      const value = el.getAttribute(attr);
-      if(value && dict[value]){
-        el.setAttribute(attr,dict[value]);
-        undoLang.push(()=>{
-            if(el.getAttribute(attr)===dict[value])
-                el.setAttribute(attr,value);
-        });
-    }
-    });
-  });
+  if(k==='The Moon is in your')return pick('चंद्रमा का स्थान','चंद्राचे स्थान');
+  if(m=k.match(/^(\d+)(?:th|st|nd|rd) house$/))return 'भाव '+m[1];
+  if(k==='on'||k==='today:')return '·';
+  if(k==='nakshatra')return 'नक्षत्र';
+  const cal=k.replace(/^Sun /,tr('Sunday')+' ').replace(/Moon in/g,pick('चंद्र राशि','चंद्रराशी')).replace(/nakshatra/g,'नक्षत्र').replace(/\b(?:Uttara|Purva) \w+|[A-Za-z]+/g,tr);
+  if(!/[A-Za-z]/.test(cal))return cal;
+ }
+ if(m=k.match(/^(.+)’s kundli reading$/))return m[1]+pick(' की कुंडली का फलादेश',' यांचे कुंडलीवाचन');
+ if(k==='Your kundli reading')return pick('आपकी कुंडली का फलादेश','तुमच्या कुंडलीचे फलित');
+ if(m=k.match(/^Jupiter is in house (\d+) from the Moon \(a kendra\)\.$/))return pick('चंद्रमा से गुरु का भाव क्रमांक ','चंद्रापासून गुरूचा भाव क्रमांक ')+m[1]+pick(' है। यह केंद्र भाव है।',' आहे. हा केंद्रभाव आहे.');
+ if(m=k.match(/^(\w+) occupies the (\d+)\w+: (.+)\.$/))return tr(m[1])+' · भाव '+m[2]+' · '+tr(m[3]);
+ if(m=k.match(/^(\d+)\w+ lord (\w+) in the (\d+)\w+: (.+) \((.+)\)\.$/))return pick('भाव '+m[1]+' का स्वामी ','भाव '+m[1]+' चा स्वामी ')+tr(m[2])+' · भाव '+m[3]+' · '+tr(m[4])+' ('+m[5].split('; ').map(tr).join(' / ')+')';
+ if(m=k.match(/^Lord of the (\d+)\w+ \(.+?\) is (\w+), placed in the (\d+)\w+ /)){
+  const areas=pick('व्यक्तित्व और स्वास्थ्य|धन, परिवार और वाणी|साहस, भाई-बहन और संवाद|माता, घर और संपत्ति|संतान, शिक्षा और रचनात्मकता|ऋण, रोग और प्रतिस्पर्धा|विवाह और साझेदारी|आयु, विरासत और बदलाव|भाग्य, पिता और धर्म|करियर और प्रतिष्ठा|लाभ, आय और इच्छापूर्ति|खर्च, विदेश और विश्राम','व्यक्तिमत्त्व व आरोग्य|संपत्ती, कुटुंब व वाणी|धैर्य, भावंडे व संवाद|आई, घर व मालमत्ता|संतती, शिक्षण व सर्जनशीलता|कर्ज, आजार व स्पर्धा|विवाह व भागीदारी|आयुष्य, वारसा व बदल|भाग्य, वडील व धर्म|करिअर व प्रतिष्ठा|लाभ, उत्पन्न व इच्छापूर्ती|खर्च, परदेश व विश्रांती').split('|');
+  return pick('भाव '+m[1]+' का स्वामी '+tr(m[2])+' भाव '+m[3]+' में है। संबंधित विषय','भाव '+m[1]+' चा स्वामी '+tr(m[2])+' भाव '+m[3]+' मध्ये आहे. संबंधित विषय')+' — '+areas[m[1]-1]+' ↔ '+areas[m[3]-1];
+ }
+ if(m=k.match(/^(Mahadasha|Antardasha) lord (\w+) rules or occupies house ([\d, ]+):/))return tr(m[1])+' · '+tr(m[2])+pick(' का संबंध इन भावों से है (स्थिति या स्वामित्व) — ',' या ग्रहाचा स्थान किंवा स्वामित्वामुळे पुढील भावांशी संबंध आहे — ')+m[3]+pick('। इन विषयों पर अभी विशेष ध्यान है।',' . सध्या या विषयांना विशेष महत्त्व आहे.');
+ if(m=k.match(/^Mahadasha: (.*)$/))return tr('Mahadasha')+' · '+m[1].replace(/running now/g,pick('वर्तमान','चालू')).replace(/past/g,pick('समाप्त','समाप्त')).replace(/later/g,pick('आगामी','पुढे')).replace(/age/g,pick('आयु','वय')).replace(/ to /g,' – ');
+ if(m=k.match(/^(.+?) \(pada (\d)\)$/))return tr(m[1])+' ('+pick('चरण','चरण')+' '+m[2]+')';
+ if(m=k.match(/^(?:houses?|Houses?) ([\d, ]+)$/))return 'भाव '+m[1];
+ if(m=k.match(/^in the (\d+)\w+ house$/))return 'भाव '+m[1]+pick(' में',' मध्ये');
+ if(el.matches('.dp-hl'))return k.split(', ').map(tr).join(', ');
+ if(k.startsWith('Basis: ')){
+  const b=k.slice(7).split('; ').map(tr).join(' / ');
+  if(!/[a-zA-Z]/.test(b))return pick('आधार','आधार')+' — '+b;
+ }
+ return k;
+}
+function dpString(x,l,el){
+ if(l==='en'||!x.trim())return x;
+ const k=x.trim(),tr=t=>dpLookup(t,l);
+ if(el.closest('svg')&&!el.closest('#p-kundli,#vargas-slot,#p-vargas,#p-predict'))return x;
+ let v=tr(k);if(v===k)v=dpPattern(k,l,el,tr);
+ if(el.closest('svg')){
+  v=k.replace(/\b(Asc|ASC|Lagna|Su|Mo|Ma|Me|Ju|Ve|Sa|Ra|Ke|Ur|Ne|Pl)(R)?\b/g,(_,a,r)=>(/^(Asc|ASC)$/.test(a)?'लग्न':tr(a))+(r?' व':''));
+ }else if(v===k){
+  const slash=k.match(/^\/ (None|Not present|Cancelled|Present|Mild|Strong)$/);
+  if(slash)v='/ '+tr(slash[1]);
+  else if(el.closest('td,.v-sum,#vtbl,.dp-chip,.hx-sign,.hx-title,.kv,.dp-pc,.hx-tw,summary,.hx-moon,.hx-house,.hx-seg')){
+    const q=k.replace(/\b(?:[A-Za-z]+(?: [A-Za-z]+)? \([A-Za-z]+\)|Purva (?:Phalguni|Ashadha|Bhadrapada)|Uttara (?:Phalguni|Ashadha|Bhadrapada)|[A-Za-z]+)\b|[A-Za-z]+ \([A-Za-z]+\)/g,tr);
+    if(!/[a-z]{2}/i.test(q.replace(/\b(?:KP|D\d+)\b/g,'')))v=q;
+  }
+ }
+ return x.replace(k,()=>v);
+}
+function dpUpdate(node,key,raw,write,l,el){
+ if(!raw||(!dpOriginal.has(node)&&l==="en"))return;
+ let state=dpOriginal.get(node);
+ if(!state){state={};dpOriginal.set(node,state)}
+ const rec=state[key],source=rec&&raw===rec.last?rec.source:raw;
+ const out=dpString(source,l,el);
+ if(raw!==out)write(out);
+ state[key]={source,last:out};
+}
+function dpScan(root){
+ const l=document.documentElement.lang;
+ if(!root?.isConnected||!['en','hi','mr'].includes(l))return;
+ function text(n){
+  const el=n.parentElement;
+  if(!el||el.closest('textarea')||!n.data.trim()||el.closest(dpSkip)||dpNames.has(el)&&el.id!=="go")return;
+  dpUpdate(n,'text',n.data,v=>n.data=v,l,el);
+ }
+ if(root.nodeType===3){text(root);return}
+ if(root.nodeType!==1||root.closest(dpSkip))return;
+ const w=document.createTreeWalker(root,4);
+ let n;while(n=w.nextNode())text(n);
+ for(const el of [root,...root.querySelectorAll('[placeholder],[aria-label],[title]')]){
+  if(el.closest(dpSkip))continue;
+  for(const k of ['placeholder','title','aria-label'])dpUpdate(el,k,el.getAttribute(k),v=>el.setAttribute(k,v),l,el);
+ }
 }
 function setLang(l){
-    if(document.documentElement.lang!==l){
-        while(undoLang.length)undoLang.pop()();
-    }
-    document.documentElement.classList.toggle(
-        "dp-indic",l!=="en"
-    );
- document.documentElement.lang = l; const d = I18N[l] || {};
-  document.querySelectorAll("[data-i]").forEach(el => el.textContent = d[el.dataset.i] || EN[el.dataset.i]); translateStatic(l); store.set("lang", l); }
-let dpLangMotion;
-
-$("#lang").onchange = e => {
-    const lang=e.target.value;
-
-    setLang(lang);
-
-    const tools=document.getElementById("sx-fab");
-
-    if(tools){
-        tools.textContent={
-            en:"Tools",
-            hi:"\u0938\u093e\u0927\u0928",
-            mr:"\u0938\u093e\u0927\u0928\u0947"
-        }[lang] || "Tools";
-    }
-
-    if(lang==="en"){
-        const shop=document.querySelector(".dp-shop-btn");
-        if(shop&&!shop.children.length)
-            shop.textContent="\u2726 Showroom";
-    }
-
-    const shell=document.querySelector("#dp-shell");
-
-    if(shell && shell.animate &&
-       !matchMedia("(prefers-reduced-motion: reduce)").matches){
-
-        if(dpLangMotion)dpLangMotion.cancel();
-
-        dpLangMotion=shell.animate(
-            [
-                {opacity:.86},
-                {opacity:1}
-            ],
-            {
-                duration:220,
-                easing:"cubic-bezier(.2,.8,.2,1)"
-            }
-        );
-    }
-};
+ if(!['hi','mr','en'].includes(l))l='en';
+ document.documentElement.lang=l;
+ document.documentElement.classList.toggle('dp-indic',l!=='en');
+ store.set('lang',l);
+ for(const [el,original] of dpNames){
+  if(!el.isConnected){dpNames.delete(el);continue}
+  const key=el.dataset.i,src=dpTab[key]||original;
+  const value=l==='en'?original:(dpLex[src]?.[l==='mr'?1:0]||I18N[l][key]||dpLookup(src,l));
+  if(el.textContent!==value)el.textContent=value;
+ }
+ dpScan(document.body);
+ document.dispatchEvent(new Event('dp-localised'));
+}
+$("#lang").onchange=e=>setLang(e.target.value);
+new MutationObserver(records=>{
+ if(document.documentElement.lang==='en')return;
+ const roots=new Set();
+ for(const r of records){
+  if(r.type==='characterData')roots.add(r.target);
+  else for(const n of r.addedNodes)roots.add(n);
+ }
+ for(const n of roots)if(!roots.has(n.parentNode))dpScan(n);
+}).observe(document.body,{childList:true,subtree:true,characterData:true});
 
 /* ---------------- theme ---------------- */
 
 try {
   new MutationObserver(() => {
     const lang = document.querySelector("#lang")?.value || "en";
-    if (lang !== "en") translateStatic(lang);
+    return;
   }).observe(document.body, {childList:true, subtree:true});
 } catch(e) {}
 function setTheme(t){ document.documentElement.dataset.theme = t; document.documentElement.classList.toggle("gx-light", t==="light"); store.set("theme", t); }
@@ -2363,7 +2520,7 @@ function mountPersonal(c){
   function clear(){seq++;frame.hidden=print.hidden=true;msg.textContent="";}
   
 // DP-BOOK-V2
-const words={"Personal Kundli": ["\u0935\u094d\u092f\u0915\u094d\u0924\u093f\u0917\u0924 \u0915\u0941\u0902\u0921\u0932\u0940", "\u0935\u0948\u092f\u0915\u094d\u0924\u093f\u0915 \u0915\u0941\u0902\u0921\u0932\u0940"], "Reading date": ["\u092b\u0932\u093e\u0926\u0947\u0936 \u0915\u0940 \u0924\u093e\u0930\u0940\u0916", "\u092b\u0932\u093e\u0926\u0947\u0936\u093e\u091a\u0940 \u0924\u093e\u0930\u0940\u0916"], "Show reading": ["\u092b\u0932\u093e\u0926\u0947\u0936 \u0926\u0947\u0916\u0947\u0902", "\u092b\u0932\u093e\u0926\u0947\u0936 \u092a\u093e\u0939\u093e"], "Print / PDF": ["\u092a\u094d\u0930\u093f\u0902\u091f / PDF", "\u092e\u0941\u0926\u094d\u0930\u0923 / PDF"], "Reading for": ["\u092b\u0932\u093e\u0926\u0947\u0936 \u0915\u0940 \u0924\u093e\u0930\u0940\u0916", "\u092b\u0932\u093e\u0926\u0947\u0936\u093e\u091a\u0940 \u0924\u093e\u0930\u0940\u0916"], "local birth time zone": ["\u091c\u0928\u094d\u092e\u0938\u094d\u0925\u093e\u0928 \u0915\u093e \u0938\u094d\u0925\u093e\u0928\u0940\u092f \u0938\u092e\u092f", "\u091c\u0928\u094d\u092e\u0938\u094d\u0925\u093e\u0928\u093e\u091a\u0940 \u0938\u094d\u0925\u093e\u0928\u093f\u0915 \u0935\u0947\u0933"], "KP, Panchang, Sade Sati, Dasha": ["\u0915\u0947.\u092a\u0940. \u0915\u0941\u0902\u0921\u0932\u0940, \u092a\u0902\u091a\u093e\u0902\u0917, \u0938\u093e\u0922\u093c\u0947\u0938\u093e\u0924\u0940, \u0926\u0936\u093e", "\u0915\u0947.\u092a\u0940. \u0915\u0941\u0902\u0921\u0932\u0940, \u092a\u0902\u091a\u093e\u0902\u0917, \u0938\u093e\u0921\u0947\u0938\u093e\u0924\u0940, \u0926\u0936\u093e"], "Krishnamurti (KP)": ["\u0915\u0943\u0937\u094d\u0923\u092e\u0942\u0930\u094d\u0924\u093f (\u0915\u0947\u092a\u0940)", "\u0915\u0943\u0937\u094d\u0923\u092e\u0942\u0930\u094d\u0924\u0940 (\u0915\u0947\u092a\u0940)"], "Lahiri / Chitrapaksha": ["\u0932\u093e\u0939\u093f\u0930\u0940 / \u091a\u093f\u0924\u094d\u0930\u092a\u0915\u094d\u0937", "\u0932\u093e\u0939\u093f\u0930\u0940 / \u091a\u093f\u0924\u094d\u0930\u092a\u0915\u094d\u0937"], "B. V. Raman": ["\u092c\u0940. \u0935\u0940. \u0930\u092e\u0928", "\u092c\u0940. \u0935\u094d\u0939\u0940. \u0930\u092e\u0923"], "mean node": ["\u092e\u0927\u094d\u092f\u092e \u0930\u093e\u0939\u0941-\u0915\u0947\u0924\u0941", "\u092e\u0927\u094d\u092f\u092e \u0930\u093e\u0939\u0942-\u0915\u0947\u0924\u0942"], "true node": ["\u0935\u093e\u0938\u094d\u0924\u0935\u093f\u0915 \u0930\u093e\u0939\u0941-\u0915\u0947\u0924\u0941", "\u0935\u093e\u0938\u094d\u0924\u0935\u093f\u0915 \u0930\u093e\u0939\u0942-\u0915\u0947\u0924\u0942"], "Moshier analytical ephemeris (built into Swiss Ephemeris)": ["\u092e\u094b\u0936\u093f\u092f\u0930 \u0917\u094d\u0930\u0939 \u0917\u0923\u0928\u093e (\u0938\u094d\u0935\u093f\u0938 \u090f\u092b\u0947\u092e\u0947\u0930\u093f\u0938)", "\u092e\u094b\u0936\u093f\u092f\u0930 \u0917\u094d\u0930\u0939\u0917\u0923\u0928\u093e (\u0938\u094d\u0935\u093f\u0938 \u090f\u092b\u0947\u092e\u0947\u0930\u093f\u0938)"], "Swiss Ephemeris data files": ["\u0938\u094d\u0935\u093f\u0938 \u090f\u092b\u0947\u092e\u0947\u0930\u093f\u0938 \u0921\u0947\u091f\u093e", "\u0938\u094d\u0935\u093f\u0938 \u090f\u092b\u0947\u092e\u0947\u0930\u093f\u0938 \u0921\u0947\u091f\u093e"], "Sun": ["\u0938\u0942\u0930\u094d\u092f", "\u0938\u0942\u0930\u094d\u092f"], "Moon": ["\u091a\u0902\u0926\u094d\u0930\u092e\u093e", "\u091a\u0902\u0926\u094d\u0930"], "Mars": ["\u092e\u0902\u0917\u0932", "\u092e\u0902\u0917\u0933"], "Mercury": ["\u092c\u0941\u0927", "\u092c\u0941\u0927"], "Jupiter": ["\u0917\u0941\u0930\u0941", "\u0917\u0941\u0930\u0942"], "Venus": ["\u0936\u0941\u0915\u094d\u0930", "\u0936\u0941\u0915\u094d\u0930"], "Saturn": ["\u0936\u0928\u093f", "\u0936\u0928\u0940"], "Rahu": ["\u0930\u093e\u0939\u0941", "\u0930\u093e\u0939\u0942"], "Ketu": ["\u0915\u0947\u0924\u0941", "\u0915\u0947\u0924\u0942"], "Uranus": ["\u0905\u0930\u0941\u0923", "\u0939\u0930\u094d\u0937\u0932"], "Neptune": ["\u0935\u0930\u0941\u0923", "\u0928\u0947\u092a\u091a\u094d\u092f\u0942\u0928"], "Pluto": ["\u092a\u094d\u0932\u0942\u091f\u094b", "\u092a\u094d\u0932\u0941\u091f\u094b"], "Lagna": ["\u0932\u0917\u094d\u0928", "\u0932\u0917\u094d\u0928"], "mahadasha": ["\u092e\u0939\u093e\u0926\u0936\u093e", "\u092e\u0939\u093e\u0926\u0936\u093e"], "antardasha": ["\u0905\u0902\u0924\u0930\u094d\u0926\u0936\u093e", "\u0905\u0902\u0924\u0930\u094d\u0926\u0936\u093e"], "pratyantardasha": ["\u092a\u094d\u0930\u0924\u094d\u092f\u0902\u0924\u0930\u0926\u0936\u093e", "\u092a\u094d\u0930\u0924\u094d\u092f\u0902\u0924\u0930\u0926\u0936\u093e"], "Mahadasha": ["\u092e\u0939\u093e\u0926\u0936\u093e", "\u092e\u0939\u093e\u0926\u0936\u093e"], "Antardasha": ["\u0905\u0902\u0924\u0930\u094d\u0926\u0936\u093e", "\u0905\u0902\u0924\u0930\u094d\u0926\u0936\u093e"], "Pratyantardasha": ["\u092a\u094d\u0930\u0924\u094d\u092f\u0902\u0924\u0930\u0926\u0936\u093e", "\u092a\u094d\u0930\u0924\u094d\u092f\u0902\u0924\u0930\u0926\u0936\u093e"], "Aries (Mesha)": ["\u092e\u0947\u0937", "\u092e\u0947\u0937"], "Taurus (Vrishabha)": ["\u0935\u0943\u0937\u092d", "\u0935\u0943\u0937\u092d"], "Gemini (Mithuna)": ["\u092e\u093f\u0925\u0941\u0928", "\u092e\u093f\u0925\u0941\u0928"], "Cancer (Karka)": ["\u0915\u0930\u094d\u0915", "\u0915\u0930\u094d\u0915"], "Leo (Simha)": ["\u0938\u093f\u0902\u0939", "\u0938\u093f\u0902\u0939"], "Virgo (Kanya)": ["\u0915\u0928\u094d\u092f\u093e", "\u0915\u0928\u094d\u092f\u093e"], "Libra (Tula)": ["\u0924\u0941\u0932\u093e", "\u0924\u0942\u0933"], "Scorpio (Vrischika)": ["\u0935\u0943\u0936\u094d\u091a\u093f\u0915", "\u0935\u0943\u0936\u094d\u091a\u093f\u0915"], "Sagittarius (Dhanu)": ["\u0927\u0928\u0941", "\u0927\u0928\u0942"], "Capricorn (Makara)": ["\u092e\u0915\u0930", "\u092e\u0915\u0930"], "Aquarius (Kumbha)": ["\u0915\u0941\u0902\u092d", "\u0915\u0941\u0902\u092d"], "Pisces (Meena)": ["\u092e\u0940\u0928", "\u092e\u0940\u0928"], "Jan": ["\u091c\u0928\u0935\u0930\u0940", "\u091c\u093e\u0928\u0947\u0935\u093e\u0930\u0940"], "Feb": ["\u092b\u0930\u0935\u0930\u0940", "\u092b\u0947\u092c\u094d\u0930\u0941\u0935\u093e\u0930\u0940"], "Mar": ["\u092e\u093e\u0930\u094d\u091a", "\u092e\u093e\u0930\u094d\u091a"], "Apr": ["\u0905\u092a\u094d\u0930\u0948\u0932", "\u090f\u092a\u094d\u0930\u093f\u0932"], "May": ["\u092e\u0908", "\u092e\u0947"], "Jun": ["\u091c\u0942\u0928", "\u091c\u0942\u0928"], "Jul": ["\u091c\u0941\u0932\u093e\u0908", "\u091c\u0941\u0932\u0948"], "Aug": ["\u0905\u0917\u0938\u094d\u0924", "\u0911\u0917\u0938\u094d\u091f"], "Sep": ["\u0938\u093f\u0924\u0902\u092c\u0930", "\u0938\u092a\u094d\u091f\u0947\u0902\u092c\u0930"], "Oct": ["\u0905\u0915\u094d\u091f\u0942\u092c\u0930", "\u0911\u0915\u094d\u091f\u094b\u092c\u0930"], "Nov": ["\u0928\u0935\u0902\u092c\u0930", "\u0928\u094b\u0935\u094d\u0939\u0947\u0902\u092c\u0930"], "Dec": ["\u0926\u093f\u0938\u0902\u092c\u0930", "\u0921\u093f\u0938\u0947\u0902\u092c\u0930"], "Birth Panchang": ["\u091c\u0928\u094d\u092e \u092a\u0902\u091a\u093e\u0902\u0917", "\u091c\u0928\u094d\u092e \u092a\u0902\u091a\u093e\u0902\u0917"], "Factor": ["\u0918\u091f\u0915", "\u0918\u091f\u0915"], "Value": ["\u092e\u093e\u0928", "\u092e\u0942\u0932\u094d\u092f"], "Starts locally": ["\u092a\u094d\u0930\u093e\u0930\u0902\u092d \u0938\u092e\u092f", "\u0938\u0941\u0930\u0941\u0935\u093e\u0924\u0940\u091a\u0940 \u0935\u0947\u0933"], "Ends locally": ["\u0938\u092e\u093e\u092a\u094d\u0924\u093f \u0938\u092e\u092f", "\u0938\u092e\u093e\u092a\u094d\u0924\u0940\u091a\u0940 \u0935\u0947\u0933"], "Rashi": ["\u0930\u093e\u0936\u093f", "\u0930\u093e\u0936\u0940"], "Tithi": ["\u0924\u093f\u0925\u093f", "\u0924\u093f\u0925\u0940"], "Nakshatra": ["\u0928\u0915\u094d\u0937\u0924\u094d\u0930", "\u0928\u0915\u094d\u0937\u0924\u094d\u0930"], "Yoga": ["\u092f\u094b\u0917", "\u092f\u094b\u0917"], "Karana": ["\u0915\u0930\u0923", "\u0915\u0930\u0923"], "Vara": ["\u0935\u093e\u0930", "\u0935\u093e\u0930"], "Varna": ["\u0935\u0930\u094d\u0923", "\u0935\u0930\u094d\u0923"], "Vashya": ["\u0935\u0936\u094d\u092f", "\u0935\u0936\u094d\u092f"], "Tattva": ["\u0924\u0924\u094d\u0935", "\u0924\u0924\u094d\u0924\u094d\u0935"], "Yoni": ["\u092f\u094b\u0928\u093f", "\u092f\u094b\u0928\u0940"], "Gana": ["\u0917\u0923", "\u0917\u0923"], "Nadi": ["\u0928\u093e\u0921\u093c\u0940", "\u0928\u093e\u0921\u0940"], "Birth value": ["\u091c\u0928\u094d\u092e\u0915\u093e\u0932\u0940\u0928 \u092e\u093e\u0928", "\u091c\u0928\u094d\u092e\u0915\u093e\u0932\u0940\u0928 \u092e\u0942\u0932\u094d\u092f"], "Avakhada": ["\u0905\u0935\u0915\u0939\u0921\u093c\u093e \u091a\u0915\u094d\u0930", "\u0905\u0935\u0915\u0939\u0921\u093e \u091a\u0915\u094d\u0930"], "Ghat Chakra": ["\u0918\u093e\u0924 \u091a\u0915\u094d\u0930", "\u0918\u093e\u0924 \u091a\u0915\u094d\u0930"], "Month": ["\u092e\u0939\u0940\u0928\u093e", "\u092e\u0939\u093f\u0928\u093e"], "Day": ["\u0926\u093f\u0928", "\u0926\u093f\u0935\u0938"], "Star": ["\u0928\u0915\u094d\u0937\u0924\u094d\u0930", "\u0928\u0915\u094d\u0937\u0924\u094d\u0930"], "Tithis": ["\u0924\u093f\u0925\u093f\u092f\u093e\u0902", "\u0924\u093f\u0925\u0940"], "Prahar": ["\u092a\u094d\u0930\u0939\u0930", "\u092a\u094d\u0930\u0939\u0930"], "House": ["\u092d\u093e\u0935", "\u092d\u093e\u0935"], "Sign lord": ["\u0930\u093e\u0936\u093f \u0938\u094d\u0935\u093e\u092e\u0940", "\u0930\u093e\u0936\u0940 \u0938\u094d\u0935\u093e\u092e\u0940"], "Star lord": ["\u0928\u0915\u094d\u0937\u0924\u094d\u0930 \u0938\u094d\u0935\u093e\u092e\u0940", "\u0928\u0915\u094d\u0937\u0924\u094d\u0930 \u0938\u094d\u0935\u093e\u092e\u0940"], "Sub lord": ["\u0909\u092a \u0938\u094d\u0935\u093e\u092e\u0940", "\u0909\u092a \u0938\u094d\u0935\u093e\u092e\u0940"], "Sub-sub lord": ["\u0909\u092a-\u0909\u092a \u0938\u094d\u0935\u093e\u092e\u0940", "\u0909\u092a-\u0909\u092a \u0938\u094d\u0935\u093e\u092e\u0940"], "Cusp": ["\u092d\u093e\u0935 \u0938\u0902\u0927\u093f", "\u092d\u093e\u0935 \u0938\u0902\u0927\u0940"], "Cusp lords": ["\u092d\u093e\u0935 \u0938\u094d\u0935\u093e\u092e\u0940", "\u092d\u093e\u0935 \u0938\u094d\u0935\u093e\u092e\u0940"], "Planetary lords": ["\u0917\u094d\u0930\u0939 \u0938\u094d\u0935\u093e\u092e\u0940", "\u0917\u094d\u0930\u0939 \u0938\u094d\u0935\u093e\u092e\u0940"], "Planet": ["\u0917\u094d\u0930\u0939", "\u0917\u094d\u0930\u0939"], "Position": ["\u0938\u094d\u0925\u093f\u0924\u093f", "\u0938\u094d\u0925\u093f\u0924\u0940"], "Significators": ["\u0915\u093e\u0930\u0915 \u0917\u094d\u0930\u0939", "\u0928\u093f\u0930\u094d\u0926\u0947\u0936\u0915 \u0917\u094d\u0930\u0939"], "KP significators": ["\u0915\u0947\u092a\u0940 \u0915\u093e\u0930\u0915 \u0917\u094d\u0930\u0939", "\u0915\u0947\u092a\u0940 \u0928\u093f\u0930\u094d\u0926\u0947\u0936\u0915 \u0917\u094d\u0930\u0939"], "Phase": ["\u091a\u0930\u0923", "\u091f\u092a\u094d\u092a\u093e"], "From": ["\u092a\u094d\u0930\u093e\u0930\u0902\u092d", "\u0938\u0941\u0930\u0941\u0935\u093e\u0924"], "Until": ["\u0938\u092e\u093e\u092a\u094d\u0924\u093f", "\u0938\u092e\u093e\u092a\u094d\u0924\u0940"], "Lord": ["\u0938\u094d\u0935\u093e\u092e\u0940", "\u0938\u094d\u0935\u093e\u092e\u0940"], "Vimshottari": ["\u0935\u093f\u0902\u0936\u094b\u0924\u094d\u0924\u0930\u0940", "\u0935\u093f\u0902\u0936\u094b\u0924\u094d\u0924\u0930\u0940"], "Birth balance": ["\u091c\u0928\u094d\u092e\u0915\u093e\u0932\u0940\u0928 \u0936\u0947\u0937 \u0926\u0936\u093e", "\u091c\u0928\u094d\u092e\u0915\u093e\u0932\u0940\u0928 \u0909\u0930\u094d\u0935\u0930\u093f\u0924 \u0926\u0936\u093e"], "Sade Sati": ["\u0938\u093e\u0922\u093c\u0947\u0938\u093e\u0924\u0940", "\u0938\u093e\u0921\u0947\u0938\u093e\u0924\u0940"], "Small Panoti": ["\u0932\u0918\u0941 \u092a\u0928\u094b\u0924\u0940", "\u0932\u0939\u093e\u0928 \u092a\u0928\u094b\u0924\u0940"], "rising": ["\u092a\u094d\u0930\u0925\u092e \u091a\u0930\u0923", "\u092a\u0939\u093f\u0932\u093e \u091f\u092a\u094d\u092a\u093e"], "peak": ["\u092e\u0927\u094d\u092f \u091a\u0930\u0923", "\u092e\u0927\u0932\u093e \u091f\u092a\u094d\u092a\u093e"], "setting": ["\u0905\u0902\u0924\u093f\u092e \u091a\u0930\u0923", "\u0936\u0947\u0935\u091f\u091a\u093e \u091f\u092a\u094d\u092a\u093e"], "years": ["\u0935\u0930\u094d\u0937", "\u0935\u0930\u094d\u0937\u0947"], "Fire": ["\u0905\u0917\u094d\u0928\u093f", "\u0905\u0917\u094d\u0928\u0940"], "Earth": ["\u092a\u0943\u0925\u094d\u0935\u0940", "\u092a\u0943\u0925\u094d\u0935\u0940"], "Air": ["\u0935\u093e\u092f\u0941", "\u0935\u093e\u092f\u0942"], "Water": ["\u091c\u0932", "\u091c\u0932"], "Monday": ["\u0938\u094b\u092e\u0935\u093e\u0930", "\u0938\u094b\u092e\u0935\u093e\u0930"], "Tuesday": ["\u092e\u0902\u0917\u0932\u0935\u093e\u0930", "\u092e\u0902\u0917\u0933\u0935\u093e\u0930"], "Wednesday": ["\u092c\u0941\u0927\u0935\u093e\u0930", "\u092c\u0941\u0927\u0935\u093e\u0930"], "Thursday": ["\u0917\u0941\u0930\u0941\u0935\u093e\u0930", "\u0917\u0941\u0930\u0941\u0935\u093e\u0930"], "Friday": ["\u0936\u0941\u0915\u094d\u0930\u0935\u093e\u0930", "\u0936\u0941\u0915\u094d\u0930\u0935\u093e\u0930"], "Saturday": ["\u0936\u0928\u093f\u0935\u093e\u0930", "\u0936\u0928\u093f\u0935\u093e\u0930"], "Sunday": ["\u0930\u0935\u093f\u0935\u093e\u0930", "\u0930\u0935\u093f\u0935\u093e\u0930"], "falls in natal whole-sign house 1.": ["\u091c\u0928\u094d\u092e \u0915\u0941\u0902\u0921\u0932\u0940 \u0915\u0947 \u092a\u0942\u0930\u094d\u0923 \u0930\u093e\u0936\u093f \u092a\u0926\u094d\u0927\u0924\u093f \u0915\u0947 \u092d\u093e\u0935 \u0915\u094d\u0930\u092e\u093e\u0902\u0915 1 \u092e\u0947\u0902 \u0939\u0948\u0964", "\u091c\u0928\u094d\u092e\u0915\u0941\u0902\u0921\u0932\u0940\u0924\u0940\u0932 \u092a\u0942\u0930\u094d\u0923 \u0930\u093e\u0936\u0940 \u092a\u0926\u094d\u0927\u0924\u0940\u091a\u094d\u092f\u093e \u092d\u093e\u0935 \u0915\u094d\u0930\u092e\u093e\u0902\u0915 1 \u092e\u0927\u094d\u092f\u0947 \u0906\u0939\u0947."], "house 1 from your Moon": ["\u0906\u092a\u0915\u0940 \u091a\u0902\u0926\u094d\u0930 \u0930\u093e\u0936\u093f \u0938\u0947 \u092d\u093e\u0935 \u0915\u094d\u0930\u092e\u093e\u0902\u0915 1", "\u0924\u0941\u092e\u091a\u094d\u092f\u093e \u091a\u0902\u0926\u094d\u0930 \u0930\u093e\u0936\u0940\u092a\u093e\u0938\u0942\u0928 \u092d\u093e\u0935 \u0915\u094d\u0930\u092e\u093e\u0902\u0915 1"], "falls in natal whole-sign house 2.": ["\u091c\u0928\u094d\u092e \u0915\u0941\u0902\u0921\u0932\u0940 \u0915\u0947 \u092a\u0942\u0930\u094d\u0923 \u0930\u093e\u0936\u093f \u092a\u0926\u094d\u0927\u0924\u093f \u0915\u0947 \u092d\u093e\u0935 \u0915\u094d\u0930\u092e\u093e\u0902\u0915 2 \u092e\u0947\u0902 \u0939\u0948\u0964", "\u091c\u0928\u094d\u092e\u0915\u0941\u0902\u0921\u0932\u0940\u0924\u0940\u0932 \u092a\u0942\u0930\u094d\u0923 \u0930\u093e\u0936\u0940 \u092a\u0926\u094d\u0927\u0924\u0940\u091a\u094d\u092f\u093e \u092d\u093e\u0935 \u0915\u094d\u0930\u092e\u093e\u0902\u0915 2 \u092e\u0927\u094d\u092f\u0947 \u0906\u0939\u0947."], "house 2 from your Moon": ["\u0906\u092a\u0915\u0940 \u091a\u0902\u0926\u094d\u0930 \u0930\u093e\u0936\u093f \u0938\u0947 \u092d\u093e\u0935 \u0915\u094d\u0930\u092e\u093e\u0902\u0915 2", "\u0924\u0941\u092e\u091a\u094d\u092f\u093e \u091a\u0902\u0926\u094d\u0930 \u0930\u093e\u0936\u0940\u092a\u093e\u0938\u0942\u0928 \u092d\u093e\u0935 \u0915\u094d\u0930\u092e\u093e\u0902\u0915 2"], "falls in natal whole-sign house 3.": ["\u091c\u0928\u094d\u092e \u0915\u0941\u0902\u0921\u0932\u0940 \u0915\u0947 \u092a\u0942\u0930\u094d\u0923 \u0930\u093e\u0936\u093f \u092a\u0926\u094d\u0927\u0924\u093f \u0915\u0947 \u092d\u093e\u0935 \u0915\u094d\u0930\u092e\u093e\u0902\u0915 3 \u092e\u0947\u0902 \u0939\u0948\u0964", "\u091c\u0928\u094d\u092e\u0915\u0941\u0902\u0921\u0932\u0940\u0924\u0940\u0932 \u092a\u0942\u0930\u094d\u0923 \u0930\u093e\u0936\u0940 \u092a\u0926\u094d\u0927\u0924\u0940\u091a\u094d\u092f\u093e \u092d\u093e\u0935 \u0915\u094d\u0930\u092e\u093e\u0902\u0915 3 \u092e\u0927\u094d\u092f\u0947 \u0906\u0939\u0947."], "house 3 from your Moon": ["\u0906\u092a\u0915\u0940 \u091a\u0902\u0926\u094d\u0930 \u0930\u093e\u0936\u093f \u0938\u0947 \u092d\u093e\u0935 \u0915\u094d\u0930\u092e\u093e\u0902\u0915 3", "\u0924\u0941\u092e\u091a\u094d\u092f\u093e \u091a\u0902\u0926\u094d\u0930 \u0930\u093e\u0936\u0940\u092a\u093e\u0938\u0942\u0928 \u092d\u093e\u0935 \u0915\u094d\u0930\u092e\u093e\u0902\u0915 3"], "falls in natal whole-sign house 4.": ["\u091c\u0928\u094d\u092e \u0915\u0941\u0902\u0921\u0932\u0940 \u0915\u0947 \u092a\u0942\u0930\u094d\u0923 \u0930\u093e\u0936\u093f \u092a\u0926\u094d\u0927\u0924\u093f \u0915\u0947 \u092d\u093e\u0935 \u0915\u094d\u0930\u092e\u093e\u0902\u0915 4 \u092e\u0947\u0902 \u0939\u0948\u0964", "\u091c\u0928\u094d\u092e\u0915\u0941\u0902\u0921\u0932\u0940\u0924\u0940\u0932 \u092a\u0942\u0930\u094d\u0923 \u0930\u093e\u0936\u0940 \u092a\u0926\u094d\u0927\u0924\u0940\u091a\u094d\u092f\u093e \u092d\u093e\u0935 \u0915\u094d\u0930\u092e\u093e\u0902\u0915 4 \u092e\u0927\u094d\u092f\u0947 \u0906\u0939\u0947."], "house 4 from your Moon": ["\u0906\u092a\u0915\u0940 \u091a\u0902\u0926\u094d\u0930 \u0930\u093e\u0936\u093f \u0938\u0947 \u092d\u093e\u0935 \u0915\u094d\u0930\u092e\u093e\u0902\u0915 4", "\u0924\u0941\u092e\u091a\u094d\u092f\u093e \u091a\u0902\u0926\u094d\u0930 \u0930\u093e\u0936\u0940\u092a\u093e\u0938\u0942\u0928 \u092d\u093e\u0935 \u0915\u094d\u0930\u092e\u093e\u0902\u0915 4"], "falls in natal whole-sign house 5.": ["\u091c\u0928\u094d\u092e \u0915\u0941\u0902\u0921\u0932\u0940 \u0915\u0947 \u092a\u0942\u0930\u094d\u0923 \u0930\u093e\u0936\u093f \u092a\u0926\u094d\u0927\u0924\u093f \u0915\u0947 \u092d\u093e\u0935 \u0915\u094d\u0930\u092e\u093e\u0902\u0915 5 \u092e\u0947\u0902 \u0939\u0948\u0964", "\u091c\u0928\u094d\u092e\u0915\u0941\u0902\u0921\u0932\u0940\u0924\u0940\u0932 \u092a\u0942\u0930\u094d\u0923 \u0930\u093e\u0936\u0940 \u092a\u0926\u094d\u0927\u0924\u0940\u091a\u094d\u092f\u093e \u092d\u093e\u0935 \u0915\u094d\u0930\u092e\u093e\u0902\u0915 5 \u092e\u0927\u094d\u092f\u0947 \u0906\u0939\u0947."], "house 5 from your Moon": ["\u0906\u092a\u0915\u0940 \u091a\u0902\u0926\u094d\u0930 \u0930\u093e\u0936\u093f \u0938\u0947 \u092d\u093e\u0935 \u0915\u094d\u0930\u092e\u093e\u0902\u0915 5", "\u0924\u0941\u092e\u091a\u094d\u092f\u093e \u091a\u0902\u0926\u094d\u0930 \u0930\u093e\u0936\u0940\u092a\u093e\u0938\u0942\u0928 \u092d\u093e\u0935 \u0915\u094d\u0930\u092e\u093e\u0902\u0915 5"], "falls in natal whole-sign house 6.": ["\u091c\u0928\u094d\u092e \u0915\u0941\u0902\u0921\u0932\u0940 \u0915\u0947 \u092a\u0942\u0930\u094d\u0923 \u0930\u093e\u0936\u093f \u092a\u0926\u094d\u0927\u0924\u093f \u0915\u0947 \u092d\u093e\u0935 \u0915\u094d\u0930\u092e\u093e\u0902\u0915 6 \u092e\u0947\u0902 \u0939\u0948\u0964", "\u091c\u0928\u094d\u092e\u0915\u0941\u0902\u0921\u0932\u0940\u0924\u0940\u0932 \u092a\u0942\u0930\u094d\u0923 \u0930\u093e\u0936\u0940 \u092a\u0926\u094d\u0927\u0924\u0940\u091a\u094d\u092f\u093e \u092d\u093e\u0935 \u0915\u094d\u0930\u092e\u093e\u0902\u0915 6 \u092e\u0927\u094d\u092f\u0947 \u0906\u0939\u0947."], "house 6 from your Moon": ["\u0906\u092a\u0915\u0940 \u091a\u0902\u0926\u094d\u0930 \u0930\u093e\u0936\u093f \u0938\u0947 \u092d\u093e\u0935 \u0915\u094d\u0930\u092e\u093e\u0902\u0915 6", "\u0924\u0941\u092e\u091a\u094d\u092f\u093e \u091a\u0902\u0926\u094d\u0930 \u0930\u093e\u0936\u0940\u092a\u093e\u0938\u0942\u0928 \u092d\u093e\u0935 \u0915\u094d\u0930\u092e\u093e\u0902\u0915 6"], "falls in natal whole-sign house 7.": ["\u091c\u0928\u094d\u092e \u0915\u0941\u0902\u0921\u0932\u0940 \u0915\u0947 \u092a\u0942\u0930\u094d\u0923 \u0930\u093e\u0936\u093f \u092a\u0926\u094d\u0927\u0924\u093f \u0915\u0947 \u092d\u093e\u0935 \u0915\u094d\u0930\u092e\u093e\u0902\u0915 7 \u092e\u0947\u0902 \u0939\u0948\u0964", "\u091c\u0928\u094d\u092e\u0915\u0941\u0902\u0921\u0932\u0940\u0924\u0940\u0932 \u092a\u0942\u0930\u094d\u0923 \u0930\u093e\u0936\u0940 \u092a\u0926\u094d\u0927\u0924\u0940\u091a\u094d\u092f\u093e \u092d\u093e\u0935 \u0915\u094d\u0930\u092e\u093e\u0902\u0915 7 \u092e\u0927\u094d\u092f\u0947 \u0906\u0939\u0947."], "house 7 from your Moon": ["\u0906\u092a\u0915\u0940 \u091a\u0902\u0926\u094d\u0930 \u0930\u093e\u0936\u093f \u0938\u0947 \u092d\u093e\u0935 \u0915\u094d\u0930\u092e\u093e\u0902\u0915 7", "\u0924\u0941\u092e\u091a\u094d\u092f\u093e \u091a\u0902\u0926\u094d\u0930 \u0930\u093e\u0936\u0940\u092a\u093e\u0938\u0942\u0928 \u092d\u093e\u0935 \u0915\u094d\u0930\u092e\u093e\u0902\u0915 7"], "falls in natal whole-sign house 8.": ["\u091c\u0928\u094d\u092e \u0915\u0941\u0902\u0921\u0932\u0940 \u0915\u0947 \u092a\u0942\u0930\u094d\u0923 \u0930\u093e\u0936\u093f \u092a\u0926\u094d\u0927\u0924\u093f \u0915\u0947 \u092d\u093e\u0935 \u0915\u094d\u0930\u092e\u093e\u0902\u0915 8 \u092e\u0947\u0902 \u0939\u0948\u0964", "\u091c\u0928\u094d\u092e\u0915\u0941\u0902\u0921\u0932\u0940\u0924\u0940\u0932 \u092a\u0942\u0930\u094d\u0923 \u0930\u093e\u0936\u0940 \u092a\u0926\u094d\u0927\u0924\u0940\u091a\u094d\u092f\u093e \u092d\u093e\u0935 \u0915\u094d\u0930\u092e\u093e\u0902\u0915 8 \u092e\u0927\u094d\u092f\u0947 \u0906\u0939\u0947."], "house 8 from your Moon": ["\u0906\u092a\u0915\u0940 \u091a\u0902\u0926\u094d\u0930 \u0930\u093e\u0936\u093f \u0938\u0947 \u092d\u093e\u0935 \u0915\u094d\u0930\u092e\u093e\u0902\u0915 8", "\u0924\u0941\u092e\u091a\u094d\u092f\u093e \u091a\u0902\u0926\u094d\u0930 \u0930\u093e\u0936\u0940\u092a\u093e\u0938\u0942\u0928 \u092d\u093e\u0935 \u0915\u094d\u0930\u092e\u093e\u0902\u0915 8"], "falls in natal whole-sign house 9.": ["\u091c\u0928\u094d\u092e \u0915\u0941\u0902\u0921\u0932\u0940 \u0915\u0947 \u092a\u0942\u0930\u094d\u0923 \u0930\u093e\u0936\u093f \u092a\u0926\u094d\u0927\u0924\u093f \u0915\u0947 \u092d\u093e\u0935 \u0915\u094d\u0930\u092e\u093e\u0902\u0915 9 \u092e\u0947\u0902 \u0939\u0948\u0964", "\u091c\u0928\u094d\u092e\u0915\u0941\u0902\u0921\u0932\u0940\u0924\u0940\u0932 \u092a\u0942\u0930\u094d\u0923 \u0930\u093e\u0936\u0940 \u092a\u0926\u094d\u0927\u0924\u0940\u091a\u094d\u092f\u093e \u092d\u093e\u0935 \u0915\u094d\u0930\u092e\u093e\u0902\u0915 9 \u092e\u0927\u094d\u092f\u0947 \u0906\u0939\u0947."], "house 9 from your Moon": ["\u0906\u092a\u0915\u0940 \u091a\u0902\u0926\u094d\u0930 \u0930\u093e\u0936\u093f \u0938\u0947 \u092d\u093e\u0935 \u0915\u094d\u0930\u092e\u093e\u0902\u0915 9", "\u0924\u0941\u092e\u091a\u094d\u092f\u093e \u091a\u0902\u0926\u094d\u0930 \u0930\u093e\u0936\u0940\u092a\u093e\u0938\u0942\u0928 \u092d\u093e\u0935 \u0915\u094d\u0930\u092e\u093e\u0902\u0915 9"], "falls in natal whole-sign house 10.": ["\u091c\u0928\u094d\u092e \u0915\u0941\u0902\u0921\u0932\u0940 \u0915\u0947 \u092a\u0942\u0930\u094d\u0923 \u0930\u093e\u0936\u093f \u092a\u0926\u094d\u0927\u0924\u093f \u0915\u0947 \u092d\u093e\u0935 \u0915\u094d\u0930\u092e\u093e\u0902\u0915 10 \u092e\u0947\u0902 \u0939\u0948\u0964", "\u091c\u0928\u094d\u092e\u0915\u0941\u0902\u0921\u0932\u0940\u0924\u0940\u0932 \u092a\u0942\u0930\u094d\u0923 \u0930\u093e\u0936\u0940 \u092a\u0926\u094d\u0927\u0924\u0940\u091a\u094d\u092f\u093e \u092d\u093e\u0935 \u0915\u094d\u0930\u092e\u093e\u0902\u0915 10 \u092e\u0927\u094d\u092f\u0947 \u0906\u0939\u0947."], "house 10 from your Moon": ["\u0906\u092a\u0915\u0940 \u091a\u0902\u0926\u094d\u0930 \u0930\u093e\u0936\u093f \u0938\u0947 \u092d\u093e\u0935 \u0915\u094d\u0930\u092e\u093e\u0902\u0915 10", "\u0924\u0941\u092e\u091a\u094d\u092f\u093e \u091a\u0902\u0926\u094d\u0930 \u0930\u093e\u0936\u0940\u092a\u093e\u0938\u0942\u0928 \u092d\u093e\u0935 \u0915\u094d\u0930\u092e\u093e\u0902\u0915 10"], "falls in natal whole-sign house 11.": ["\u091c\u0928\u094d\u092e \u0915\u0941\u0902\u0921\u0932\u0940 \u0915\u0947 \u092a\u0942\u0930\u094d\u0923 \u0930\u093e\u0936\u093f \u092a\u0926\u094d\u0927\u0924\u093f \u0915\u0947 \u092d\u093e\u0935 \u0915\u094d\u0930\u092e\u093e\u0902\u0915 11 \u092e\u0947\u0902 \u0939\u0948\u0964", "\u091c\u0928\u094d\u092e\u0915\u0941\u0902\u0921\u0932\u0940\u0924\u0940\u0932 \u092a\u0942\u0930\u094d\u0923 \u0930\u093e\u0936\u0940 \u092a\u0926\u094d\u0927\u0924\u0940\u091a\u094d\u092f\u093e \u092d\u093e\u0935 \u0915\u094d\u0930\u092e\u093e\u0902\u0915 11 \u092e\u0927\u094d\u092f\u0947 \u0906\u0939\u0947."], "house 11 from your Moon": ["\u0906\u092a\u0915\u0940 \u091a\u0902\u0926\u094d\u0930 \u0930\u093e\u0936\u093f \u0938\u0947 \u092d\u093e\u0935 \u0915\u094d\u0930\u092e\u093e\u0902\u0915 11", "\u0924\u0941\u092e\u091a\u094d\u092f\u093e \u091a\u0902\u0926\u094d\u0930 \u0930\u093e\u0936\u0940\u092a\u093e\u0938\u0942\u0928 \u092d\u093e\u0935 \u0915\u094d\u0930\u092e\u093e\u0902\u0915 11"], "falls in natal whole-sign house 12.": ["\u091c\u0928\u094d\u092e \u0915\u0941\u0902\u0921\u0932\u0940 \u0915\u0947 \u092a\u0942\u0930\u094d\u0923 \u0930\u093e\u0936\u093f \u092a\u0926\u094d\u0927\u0924\u093f \u0915\u0947 \u092d\u093e\u0935 \u0915\u094d\u0930\u092e\u093e\u0902\u0915 12 \u092e\u0947\u0902 \u0939\u0948\u0964", "\u091c\u0928\u094d\u092e\u0915\u0941\u0902\u0921\u0932\u0940\u0924\u0940\u0932 \u092a\u0942\u0930\u094d\u0923 \u0930\u093e\u0936\u0940 \u092a\u0926\u094d\u0927\u0924\u0940\u091a\u094d\u092f\u093e \u092d\u093e\u0935 \u0915\u094d\u0930\u092e\u093e\u0902\u0915 12 \u092e\u0927\u094d\u092f\u0947 \u0906\u0939\u0947."], "house 12 from your Moon": ["\u0906\u092a\u0915\u0940 \u091a\u0902\u0926\u094d\u0930 \u0930\u093e\u0936\u093f \u0938\u0947 \u092d\u093e\u0935 \u0915\u094d\u0930\u092e\u093e\u0902\u0915 12", "\u0924\u0941\u092e\u091a\u094d\u092f\u093e \u091a\u0902\u0926\u094d\u0930 \u0930\u093e\u0936\u0940\u092a\u093e\u0938\u0942\u0928 \u092d\u093e\u0935 \u0915\u094d\u0930\u092e\u093e\u0902\u0915 12"], "may bring an opening": ["\u0928\u090f \u0905\u0935\u0938\u0930 \u092e\u093f\u0932 \u0938\u0915\u0924\u0947 \u0939\u0948\u0902", "\u0928\u0935\u0940\u0928 \u0938\u0902\u0927\u0940 \u092e\u093f\u0933\u0942 \u0936\u0915\u0924\u093e\u0924"], "may require patience": ["\u0927\u0948\u0930\u094d\u092f \u0930\u0916\u0928\u0947 \u0915\u0940 \u0906\u0935\u0936\u094d\u092f\u0915\u0924\u093e \u0939\u094b \u0938\u0915\u0924\u0940 \u0939\u0948", "\u0938\u0902\u092f\u092e \u0920\u0947\u0935\u0923\u094d\u092f\u093e\u091a\u0940 \u0917\u0930\u091c \u092d\u093e\u0938\u0942 \u0936\u0915\u0924\u0947"], "may bring an opening with delays": ["\u0926\u0947\u0930\u0940 \u0915\u0947 \u092c\u093e\u0926 \u0905\u0935\u0938\u0930 \u092e\u093f\u0932 \u0938\u0915\u0924\u0947 \u0939\u0948\u0902", "\u0935\u093f\u0932\u0902\u092c\u093e\u0928\u0902\u0924\u0930 \u0938\u0902\u0927\u0940 \u092e\u093f\u0933\u0942 \u0936\u0915\u0924\u093e\u0924"], "Traditional astrological interpretation for reflection. Events are not guaranteed. Gold marks the active interval.": ["\u092f\u0939 \u092a\u093e\u0930\u0902\u092a\u0930\u093f\u0915 \u091c\u094d\u092f\u094b\u0924\u093f\u0937\u0940\u092f \u092e\u093e\u0930\u094d\u0917\u0926\u0930\u094d\u0936\u0928 \u0939\u0948\u0964 \u0918\u091f\u0928\u093e\u0913\u0902 \u0915\u0940 \u0917\u093e\u0930\u0902\u091f\u0940 \u0928\u0939\u0940\u0902 \u0939\u0948\u0964 \u0938\u0941\u0928\u0939\u0930\u093e \u0930\u0902\u0917 \u0935\u0930\u094d\u0924\u092e\u093e\u0928 \u0905\u0935\u0927\u093f \u0926\u0930\u094d\u0936\u093e\u0924\u093e \u0939\u0948\u0964", "\u0939\u0947 \u092a\u093e\u0930\u0902\u092a\u0930\u093f\u0915 \u091c\u094d\u092f\u094b\u0924\u093f\u0937\u0940\u092f \u092e\u093e\u0930\u094d\u0917\u0926\u0930\u094d\u0936\u0928 \u0906\u0939\u0947. \u0918\u091f\u0928\u093e\u0902\u091a\u0940 \u0939\u092e\u0940 \u0928\u093e\u0939\u0940. \u0938\u094b\u0928\u0947\u0930\u0940 \u0930\u0902\u0917 \u0938\u0927\u094d\u092f\u093e \u0938\u0941\u0930\u0942 \u0905\u0938\u0932\u0947\u0932\u093e \u0915\u093e\u0932\u093e\u0935\u0927\u0940 \u0926\u0930\u094d\u0936\u0935\u0924\u094b."], "Within the selected Antardasha": ["\u091a\u092f\u0928\u093f\u0924 \u0905\u0902\u0924\u0930\u094d\u0926\u0936\u093e \u0915\u0947 \u0905\u0902\u0924\u0930\u094d\u0917\u0924", "\u0928\u093f\u0935\u0921\u0932\u0947\u0932\u094d\u092f\u093e \u0905\u0902\u0924\u0930\u094d\u0926\u0936\u0947\u0924\u0940\u0932 \u0915\u093e\u0932\u093e\u0935\u0927\u0940"], "KP themes for": ["\u0907\u0938 \u0924\u093e\u0930\u0940\u0916 \u0915\u0947 \u0915\u0947\u092a\u0940 \u0938\u0902\u0915\u0947\u0924", "\u092f\u093e \u0924\u093e\u0930\u0916\u0947\u091a\u0947 \u0915\u0947\u092a\u0940 \u0938\u0902\u0915\u0947\u0924"], "No shared house under this rule.": ["\u0907\u0938 \u0928\u093f\u092f\u092e \u0915\u0947 \u0905\u0928\u0941\u0938\u093e\u0930 \u0915\u094b\u0908 \u0938\u093e\u091d\u093e \u092d\u093e\u0935 \u0928\u0939\u0940\u0902 \u0939\u0948\u0964", "\u092f\u093e \u0928\u093f\u092f\u092e\u093e\u0928\u0941\u0938\u093e\u0930 \u0915\u094b\u0923\u0924\u093e\u0939\u0940 \u0938\u092e\u093e\u0928 \u092d\u093e\u0935 \u0928\u093e\u0939\u0940."], "From birth through 120 years. Repeated phases reflect sign re-entry during retrograde motion.": ["\u091c\u0928\u094d\u092e \u0938\u0947 120 \u0935\u0930\u094d\u0937 \u0924\u0915\u0964 \u0935\u0915\u094d\u0930\u0940 \u0917\u0924\u093f \u0938\u0947 \u0930\u093e\u0936\u093f \u092e\u0947\u0902 \u092a\u0941\u0928\u0903 \u092a\u094d\u0930\u0935\u0947\u0936 \u0915\u0947 \u0915\u093e\u0930\u0923 \u091a\u0930\u0923 \u0926\u094b\u0939\u0930\u093e\u090f \u091c\u093e\u0924\u0947 \u0939\u0948\u0902\u0964", "\u091c\u0928\u094d\u092e\u093e\u092a\u093e\u0938\u0942\u0928 120 \u0935\u0930\u094d\u0937\u093e\u0902\u092a\u0930\u094d\u092f\u0902\u0924. \u0935\u0915\u094d\u0930\u0940 \u0917\u0924\u0940\u092e\u0941\u0933\u0947 \u0930\u093e\u0936\u0940\u0924 \u092a\u0941\u0928\u094d\u0939\u093e \u092a\u094d\u0930\u0935\u0947\u0936 \u091d\u093e\u0932\u094d\u092f\u093e\u0938 \u091f\u092a\u094d\u092a\u0947 \u092a\u0941\u0928\u094d\u0939\u093e \u0926\u093f\u0938\u0924\u093e\u0924."], "A year is 365.25 days. End times belong to the next period.": ["\u090f\u0915 \u0935\u0930\u094d\u0937 365.25 \u0926\u093f\u0928 \u092e\u093e\u0928\u093e \u0917\u092f\u093e \u0939\u0948\u0964 \u0938\u092e\u093e\u092a\u094d\u0924\u093f \u0915\u093e \u0938\u092e\u092f \u0905\u0917\u0932\u0940 \u0926\u0936\u093e \u092e\u0947\u0902 \u0936\u093e\u092e\u093f\u0932 \u0939\u0948\u0964", "\u090f\u0915 \u0935\u0930\u094d\u0937 365.25 \u0926\u093f\u0935\u0938 \u092e\u093e\u0928\u0932\u0947 \u0906\u0939\u0947. \u0938\u092e\u093e\u092a\u094d\u0924\u0940\u091a\u0940 \u0935\u0947\u0933 \u092a\u0941\u0922\u0940\u0932 \u0926\u0936\u0947\u0924 \u0938\u092e\u093e\u0935\u093f\u0937\u094d\u091f \u0906\u0939\u0947."], "No Sade Sati or Dhaiya now": ["\u0935\u0930\u094d\u0924\u092e\u093e\u0928 \u092e\u0947\u0902 \u0938\u093e\u0922\u093c\u0947\u0938\u093e\u0924\u0940 \u092f\u093e \u0922\u0948\u092f\u094d\u092f\u093e \u0928\u0939\u0940\u0902 \u0939\u0948\u0964", "\u0938\u0927\u094d\u092f\u093e \u0938\u093e\u0921\u0947\u0938\u093e\u0924\u0940 \u0915\u093f\u0902\u0935\u093e \u0932\u0939\u093e\u0928 \u092a\u0928\u094b\u0924\u0940 \u0928\u093e\u0939\u0940."], "Set one personal priority and leave room to adjust it.": ["\u090f\u0915 \u0935\u094d\u092f\u0915\u094d\u0924\u093f\u0917\u0924 \u0932\u0915\u094d\u0937\u094d\u092f \u0924\u092f \u0915\u0930\u0947\u0902 \u0914\u0930 \u0906\u0935\u0936\u094d\u092f\u0915\u0924\u093e \u0915\u0947 \u0905\u0928\u0941\u0938\u093e\u0930 \u092c\u0926\u0932\u093e\u0935 \u0915\u0940 \u0917\u0941\u0902\u091c\u093e\u0907\u0936 \u0930\u0916\u0947\u0902\u0964", "\u090f\u0915 \u0935\u0948\u092f\u0915\u094d\u0924\u093f\u0915 \u0927\u094d\u092f\u0947\u092f \u0928\u093f\u0936\u094d\u091a\u093f\u0924 \u0915\u0930\u093e \u0906\u0923\u093f \u0906\u0935\u0936\u094d\u092f\u0915 \u092c\u0926\u0932\u093e\u0902\u0938\u093e\u0920\u0940 \u0935\u093e\u0935 \u0920\u0947\u0935\u093e."], "Review a shared expense or talk through a family plan.": ["\u0938\u093e\u091d\u093e \u0916\u0930\u094d\u091a \u0915\u0940 \u0938\u092e\u0940\u0915\u094d\u0937\u093e \u0915\u0930\u0947\u0902 \u092f\u093e \u092a\u0930\u093f\u0935\u093e\u0930 \u0915\u0940 \u092f\u094b\u091c\u0928\u093e \u092a\u0930 \u091a\u0930\u094d\u091a\u093e \u0915\u0930\u0947\u0902\u0964", "\u0938\u093e\u092e\u093e\u092f\u093f\u0915 \u0916\u0930\u094d\u091a\u093e\u091a\u093e \u0906\u0922\u093e\u0935\u093e \u0918\u094d\u092f\u093e \u0915\u093f\u0902\u0935\u093e \u0915\u0941\u091f\u0941\u0902\u092c\u093e\u091a\u094d\u092f\u093e \u092f\u094b\u091c\u0928\u0947\u0935\u0930 \u091a\u0930\u094d\u091a\u093e \u0915\u0930\u093e."], "Follow up on a message or practise a skill.": ["\u0915\u093f\u0938\u0940 \u0938\u0902\u0926\u0947\u0936 \u0915\u093e \u0909\u0924\u094d\u0924\u0930 \u0926\u0947\u0902 \u092f\u093e \u0905\u092a\u0928\u0947 \u0915\u094c\u0936\u0932 \u0915\u093e \u0905\u092d\u094d\u092f\u093e\u0938 \u0915\u0930\u0947\u0902\u0964", "\u090f\u0916\u093e\u0926\u094d\u092f\u093e \u0938\u0902\u0926\u0947\u0936\u093e\u091a\u093e \u092a\u093e\u0920\u092a\u0941\u0930\u093e\u0935\u093e \u0915\u0930\u093e \u0915\u093f\u0902\u0935\u093e \u0915\u094c\u0936\u0932\u094d\u092f\u093e\u091a\u093e \u0938\u0930\u093e\u0935 \u0915\u0930\u093e."], "Set aside time for a home project or a family conversation.": ["\u0918\u0930 \u0915\u0947 \u0915\u093e\u092e \u092f\u093e \u092a\u0930\u093f\u0935\u093e\u0930 \u0938\u0947 \u092c\u093e\u0924\u091a\u0940\u0924 \u0915\u0947 \u0932\u093f\u090f \u0938\u092e\u092f \u0928\u093f\u0915\u093e\u0932\u0947\u0902\u0964", "\u0918\u0930\u093e\u0924\u0940\u0932 \u0915\u093e\u092e\u093e\u0938\u093e\u0920\u0940 \u0915\u093f\u0902\u0935\u093e \u0915\u0941\u091f\u0941\u0902\u092c\u093e\u0936\u0940 \u0938\u0902\u0935\u093e\u0926\u093e\u0938\u093e\u0920\u0940 \u0935\u0947\u0933 \u0926\u094d\u092f\u093e."], "Return to a creative project or revise something you are learning.": ["\u0930\u091a\u0928\u093e\u0924\u094d\u092e\u0915 \u0915\u093e\u0930\u094d\u092f \u0926\u094b\u092c\u093e\u0930\u093e \u0936\u0941\u0930\u0942 \u0915\u0930\u0947\u0902 \u092f\u093e \u092a\u0922\u093c\u093e\u0908 \u0915\u0940 \u092a\u0941\u0928\u0930\u093e\u0935\u0943\u0924\u094d\u0924\u093f \u0915\u0930\u0947\u0902\u0964", "\u0938\u0930\u094d\u091c\u0928\u0936\u0940\u0932 \u0915\u093e\u092e \u092a\u0941\u0928\u094d\u0939\u093e \u0938\u0941\u0930\u0942 \u0915\u0930\u093e \u0915\u093f\u0902\u0935\u093e \u0905\u092d\u094d\u092f\u093e\u0938\u093e\u091a\u0940 \u0909\u091c\u0933\u0923\u0940 \u0915\u0930\u093e."], "Break a recurring task into manageable steps.": ["\u0928\u093f\u092f\u092e\u093f\u0924 \u0915\u093e\u092e \u0915\u094b \u091b\u094b\u091f\u0947 \u0914\u0930 \u0906\u0938\u093e\u0928 \u091a\u0930\u0923\u094b\u0902 \u092e\u0947\u0902 \u092c\u093e\u0902\u091f\u0947\u0902\u0964", "\u0928\u093f\u092f\u092e\u093f\u0924 \u0915\u093e\u092e\u093e\u091a\u0947 \u0932\u0939\u093e\u0928 \u0906\u0923\u093f \u0938\u094b\u092a\u0947 \u091f\u092a\u094d\u092a\u0947 \u0915\u0930\u093e."], "Clarify expectations with a partner before committing.": ["\u0915\u094b\u0908 \u0935\u093e\u0926\u093e \u0915\u0930\u0928\u0947 \u0938\u0947 \u092a\u0939\u0932\u0947 \u0905\u092a\u0928\u0947 \u0938\u093e\u0925\u0940 \u0938\u0947 \u0905\u092a\u0947\u0915\u094d\u0937\u093e\u090f\u0902 \u0938\u094d\u092a\u0937\u094d\u091f \u0915\u0930\u0947\u0902\u0964", "\u0935\u091a\u0928 \u0926\u0947\u0923\u094d\u092f\u093e\u092a\u0942\u0930\u094d\u0935\u0940 \u091c\u094b\u0921\u0940\u0926\u093e\u0930\u093e\u0936\u0940 \u0905\u092a\u0947\u0915\u094d\u0937\u093e \u0938\u094d\u092a\u0937\u094d\u091f \u0915\u0930\u093e."], "Revisit a shared responsibility and check what has changed.": ["\u0938\u093e\u091d\u093e \u091c\u093f\u092e\u094d\u092e\u0947\u0926\u093e\u0930\u093f\u092f\u094b\u0902 \u0914\u0930 \u0909\u0928\u092e\u0947\u0902 \u0906\u090f \u092c\u0926\u0932\u093e\u0935\u094b\u0902 \u0915\u0940 \u0938\u092e\u0940\u0915\u094d\u0937\u093e \u0915\u0930\u0947\u0902\u0964", "\u0938\u093e\u092e\u093e\u092f\u093f\u0915 \u091c\u092c\u093e\u092c\u0926\u093e\u0931\u094d\u092f\u093e \u0906\u0923\u093f \u0924\u094d\u092f\u093e\u0924\u0940\u0932 \u092c\u0926\u0932\u093e\u0902\u091a\u093e \u0906\u0922\u093e\u0935\u093e \u0918\u094d\u092f\u093e."], "Explore a course or seek a mentor\u2019s perspective.": ["\u0928\u092f\u093e \u092a\u093e\u0920\u094d\u092f\u0915\u094d\u0930\u092e \u0916\u094b\u091c\u0947\u0902 \u092f\u093e \u092e\u093e\u0930\u094d\u0917\u0926\u0930\u094d\u0936\u0915 \u0915\u0940 \u0938\u0932\u093e\u0939 \u0932\u0947\u0902\u0964", "\u0928\u0935\u0940\u0928 \u0905\u092d\u094d\u092f\u093e\u0938\u0915\u094d\u0930\u092e \u0936\u094b\u0927\u093e \u0915\u093f\u0902\u0935\u093e \u092e\u093e\u0930\u094d\u0917\u0926\u0930\u094d\u0936\u0915\u093e\u091a\u093e \u0938\u0932\u094d\u0932\u093e \u0918\u094d\u092f\u093e."], "Prepare a work sample or ask for feedback on a career goal.": ["\u0905\u092a\u0928\u0947 \u0915\u093e\u0930\u094d\u092f \u0915\u093e \u0928\u092e\u0942\u0928\u093e \u0924\u0948\u092f\u093e\u0930 \u0915\u0930\u0947\u0902 \u092f\u093e \u0915\u0930\u093f\u092f\u0930 \u0938\u0902\u092c\u0902\u0927\u0940 \u092a\u094d\u0930\u0924\u093f\u0915\u094d\u0930\u093f\u092f\u093e \u0932\u0947\u0902\u0964", "\u0915\u093e\u092e\u093e\u091a\u093e \u0928\u092e\u0941\u0928\u093e \u0924\u092f\u093e\u0930 \u0915\u0930\u093e \u0915\u093f\u0902\u0935\u093e \u0915\u0930\u093f\u0905\u0930\u0935\u093f\u0937\u092f\u0940 \u0905\u092d\u093f\u092a\u094d\u0930\u093e\u092f \u0918\u094d\u092f\u093e."], "Reach out to a friend or collaborator about a common goal.": ["\u0938\u093e\u091d\u093e \u0932\u0915\u094d\u0937\u094d\u092f \u0915\u0947 \u0932\u093f\u090f \u0915\u093f\u0938\u0940 \u092e\u093f\u0924\u094d\u0930 \u092f\u093e \u0938\u0939\u092f\u094b\u0917\u0940 \u0938\u0947 \u0938\u0902\u092a\u0930\u094d\u0915 \u0915\u0930\u0947\u0902\u0964", "\u0938\u092e\u093e\u0928 \u0927\u094d\u092f\u0947\u092f\u093e\u0938\u093e\u0920\u0940 \u092e\u093f\u0924\u094d\u0930 \u0915\u093f\u0902\u0935\u093e \u0938\u0939\u0915\u093e\u0931\u094d\u092f\u093e\u0936\u0940 \u0938\u0902\u092a\u0930\u094d\u0915 \u0938\u093e\u0927\u093e."], "Protect time for rest and review upcoming expenses.": ["\u0906\u0930\u093e\u092e \u0915\u0947 \u0932\u093f\u090f \u0938\u092e\u092f \u0928\u093f\u0915\u093e\u0932\u0947\u0902 \u0914\u0930 \u0906\u0928\u0947 \u0935\u093e\u0932\u0947 \u0916\u0930\u094d\u091a\u094b\u0902 \u0915\u0940 \u0938\u092e\u0940\u0915\u094d\u0937\u093e \u0915\u0930\u0947\u0902\u0964", "\u0935\u093f\u0936\u094d\u0930\u093e\u0902\u0924\u0940\u0938\u093e\u0920\u0940 \u0935\u0947\u0933 \u0930\u093e\u0916\u0942\u0928 \u0920\u0947\u0935\u093e \u0906\u0923\u093f \u0906\u0917\u093e\u092e\u0940 \u0916\u0930\u094d\u091a\u093e\u091a\u093e \u0906\u0922\u093e\u0935\u093e \u0918\u094d\u092f\u093e."], "Ashwini": ["\u0905\u0936\u094d\u0935\u093f\u0928\u0940", "\u0905\u0936\u094d\u0935\u093f\u0928\u0940"], "Bharani": ["\u092d\u0930\u0923\u0940", "\u092d\u0930\u0923\u0940"], "Krittika": ["\u0915\u0943\u0924\u094d\u0924\u093f\u0915\u093e", "\u0915\u0943\u0924\u094d\u0924\u093f\u0915\u093e"], "Rohini": ["\u0930\u094b\u0939\u093f\u0923\u0940", "\u0930\u094b\u0939\u093f\u0923\u0940"], "Mrigashira": ["\u092e\u0943\u0917\u0936\u093f\u0930\u093e", "\u092e\u0943\u0917\u0936\u0940\u0930\u094d\u0937"], "Ardra": ["\u0906\u0930\u094d\u0926\u094d\u0930\u093e", "\u0906\u0930\u094d\u0926\u094d\u0930\u093e"], "Punarvasu": ["\u092a\u0941\u0928\u0930\u094d\u0935\u0938\u0942", "\u092a\u0941\u0928\u0930\u094d\u0935\u0938\u0942"], "Pushya": ["\u092a\u0941\u0937\u094d\u092f", "\u092a\u0941\u0937\u094d\u092f"], "Ashlesha": ["\u0906\u0936\u094d\u0932\u0947\u0937\u093e", "\u0906\u0936\u094d\u0932\u0947\u0937\u093e"], "Magha": ["\u092e\u0918\u093e", "\u092e\u0918\u093e"], "Purva Phalguni": ["\u092a\u0942\u0930\u094d\u0935\u093e\u092b\u093e\u0932\u094d\u0917\u0941\u0928\u0940", "\u092a\u0942\u0930\u094d\u0935\u093e\u092b\u093e\u0932\u094d\u0917\u0941\u0928\u0940"], "Uttara Phalguni": ["\u0909\u0924\u094d\u0924\u0930\u093e\u092b\u093e\u0932\u094d\u0917\u0941\u0928\u0940", "\u0909\u0924\u094d\u0924\u0930\u093e\u092b\u093e\u0932\u094d\u0917\u0941\u0928\u0940"], "Hasta": ["\u0939\u0938\u094d\u0924", "\u0939\u0938\u094d\u0924"], "Chitra": ["\u091a\u093f\u0924\u094d\u0930\u093e", "\u091a\u093f\u0924\u094d\u0930\u093e"], "Swati": ["\u0938\u094d\u0935\u093e\u0924\u0940", "\u0938\u094d\u0935\u093e\u0924\u0940"], "Vishakha": ["\u0935\u093f\u0936\u093e\u0916\u093e", "\u0935\u093f\u0936\u093e\u0916\u093e"], "Anuradha": ["\u0905\u0928\u0941\u0930\u093e\u0927\u093e", "\u0905\u0928\u0941\u0930\u093e\u0927\u093e"], "Jyeshtha": ["\u091c\u094d\u092f\u0947\u0937\u094d\u0920\u093e", "\u091c\u094d\u092f\u0947\u0937\u094d\u0920\u093e"], "Mula": ["\u092e\u0942\u0932", "\u092e\u0942\u0933"], "Purva Ashadha": ["\u092a\u0942\u0930\u094d\u0935\u093e\u0937\u093e\u0922\u093e", "\u092a\u0942\u0930\u094d\u0935\u093e\u0937\u093e\u0922\u093e"], "Uttara Ashadha": ["\u0909\u0924\u094d\u0924\u0930\u093e\u0937\u093e\u0922\u093e", "\u0909\u0924\u094d\u0924\u0930\u093e\u0937\u093e\u0922\u093e"], "Shravana": ["\u0936\u094d\u0930\u0935\u0923", "\u0936\u094d\u0930\u0935\u0923"], "Dhanishta": ["\u0927\u0928\u093f\u0937\u094d\u0920\u093e", "\u0927\u0928\u093f\u0937\u094d\u0920\u093e"], "Shatabhisha": ["\u0936\u0924\u092d\u093f\u0937\u093e", "\u0936\u0924\u0924\u093e\u0930\u0915\u093e"], "Purva Bhadrapada": ["\u092a\u0942\u0930\u094d\u0935\u093e\u092d\u093e\u0926\u094d\u0930\u092a\u0926\u093e", "\u092a\u0942\u0930\u094d\u0935\u093e\u092d\u093e\u0926\u094d\u0930\u092a\u0926\u093e"], "Uttara Bhadrapada": ["\u0909\u0924\u094d\u0924\u0930\u093e\u092d\u093e\u0926\u094d\u0930\u092a\u0926\u093e", "\u0909\u0924\u094d\u0924\u0930\u093e\u092d\u093e\u0926\u094d\u0930\u092a\u0926\u093e"], "Revati": ["\u0930\u0947\u0935\u0924\u0940", "\u0930\u0947\u0935\u0924\u0940"], "Su": ["\u0938\u0942", "\u0938\u0942"], "Mo": ["\u091a\u0902", "\u091a\u0902"], "Ma": ["\u092e\u0902", "\u092e\u0902"], "Me": ["\u092c\u0941", "\u092c\u0941"], "Ju": ["\u0917\u0941", "\u0917\u0941"], "Ve": ["\u0936\u0941", "\u0936\u0941"], "Sa": ["\u0936", "\u0936"], "Ra": ["\u0930\u093e", "\u0930\u093e"], "Ke": ["\u0915\u0947", "\u0915\u0947"], "Ur": ["\u0905\u0930\u0941", "\u0939"], "Ne": ["\u0928\u0947", "\u0928\u0947"], "Pl": ["\u092a\u094d\u0932\u0942", "\u092a\u094d\u0932\u0941"], "Ar": ["\u092e\u0947\u0937", "\u092e\u0947\u0937"], "Ta": ["\u0935\u0943\u0937\u092d", "\u0935\u0943\u0937\u092d"], "Ge": ["\u092e\u093f\u0925\u0941\u0928", "\u092e\u093f\u0925\u0941\u0928"], "Cn": ["\u0915\u0930\u094d\u0915", "\u0915\u0930\u094d\u0915"], "Le": ["\u0938\u093f\u0902\u0939", "\u0938\u093f\u0902\u0939"], "Vi": ["\u0915\u0928\u094d\u092f\u093e", "\u0915\u0928\u094d\u092f\u093e"], "Li": ["\u0924\u0941\u0932\u093e", "\u0924\u0942\u0933"], "Sc": ["\u0935\u0943\u0936\u094d\u091a\u093f\u0915", "\u0935\u0943\u0936\u094d\u091a\u093f\u0915"], "Sg": ["\u0927\u0928\u0941", "\u0927\u0928\u0942"], "Cp": ["\u092e\u0915\u0930", "\u092e\u0915\u0930"], "Aq": ["\u0915\u0941\u0902\u092d", "\u0915\u0941\u0902\u092d"], "Pi": ["\u092e\u0940\u0928", "\u092e\u0940\u0928"], "Shukla": ["\u0936\u0941\u0915\u094d\u0932", "\u0936\u0941\u0915\u094d\u0932"], "Krishna": ["\u0915\u0943\u0937\u094d\u0923", "\u0915\u0943\u0937\u094d\u0923"], "Pratipada": ["\u092a\u094d\u0930\u0924\u093f\u092a\u0926\u093e", "\u092a\u094d\u0930\u0924\u093f\u092a\u0926\u093e"], "Dwitiya": ["\u0926\u094d\u0935\u093f\u0924\u0940\u092f\u093e", "\u0926\u094d\u0935\u093f\u0924\u0940\u092f\u093e"], "Tritiya": ["\u0924\u0943\u0924\u0940\u092f\u093e", "\u0924\u0943\u0924\u0940\u092f\u093e"], "Chaturthi": ["\u091a\u0924\u0941\u0930\u094d\u0925\u0940", "\u091a\u0924\u0941\u0930\u094d\u0925\u0940"], "Panchami": ["\u092a\u0902\u091a\u092e\u0940", "\u092a\u0902\u091a\u092e\u0940"], "Shashthi": ["\u0937\u0937\u094d\u0920\u0940", "\u0937\u0937\u094d\u0920\u0940"], "Saptami": ["\u0938\u092a\u094d\u0924\u092e\u0940", "\u0938\u092a\u094d\u0924\u092e\u0940"], "Ashtami": ["\u0905\u0937\u094d\u091f\u092e\u0940", "\u0905\u0937\u094d\u091f\u092e\u0940"], "Navami": ["\u0928\u0935\u092e\u0940", "\u0928\u0935\u092e\u0940"], "Dashami": ["\u0926\u0936\u092e\u0940", "\u0926\u0936\u092e\u0940"], "Ekadashi": ["\u090f\u0915\u093e\u0926\u0936\u0940", "\u090f\u0915\u093e\u0926\u0936\u0940"], "Dwadashi": ["\u0926\u094d\u0935\u093e\u0926\u0936\u0940", "\u0926\u094d\u0935\u093e\u0926\u0936\u0940"], "Trayodashi": ["\u0924\u094d\u0930\u092f\u094b\u0926\u0936\u0940", "\u0924\u094d\u0930\u092f\u094b\u0926\u0936\u0940"], "Chaturdashi": ["\u091a\u0924\u0941\u0930\u094d\u0926\u0936\u0940", "\u091a\u0924\u0941\u0930\u094d\u0926\u0936\u0940"], "Purnima": ["\u092a\u0942\u0930\u094d\u0923\u093f\u092e\u093e", "\u092a\u094c\u0930\u094d\u0923\u093f\u092e\u093e"], "Amavasya": ["\u0905\u092e\u093e\u0935\u0938\u094d\u092f\u093e", "\u0905\u092e\u093e\u0935\u0938\u094d\u092f\u093e"], "Vishkambha": ["\u0935\u093f\u0937\u094d\u0915\u092e\u094d\u092d", "\u0935\u093f\u0937\u094d\u0915\u092e\u094d\u092d"], "Priti": ["\u092a\u094d\u0930\u0940\u0924\u093f", "\u092a\u094d\u0930\u0940\u0924\u093f"], "Ayushman": ["\u0906\u092f\u0941\u0937\u094d\u092e\u093e\u0928", "\u0906\u092f\u0941\u0937\u094d\u092e\u093e\u0928"], "Saubhagya": ["\u0938\u094c\u092d\u093e\u0917\u094d\u092f", "\u0938\u094c\u092d\u093e\u0917\u094d\u092f"], "Shobhana": ["\u0936\u094b\u092d\u0928", "\u0936\u094b\u092d\u0928"], "Atiganda": ["\u0905\u0924\u093f\u0917\u0923\u094d\u0921", "\u0905\u0924\u093f\u0917\u0923\u094d\u0921"], "Sukarma": ["\u0938\u0941\u0915\u0930\u094d\u092e\u093e", "\u0938\u0941\u0915\u0930\u094d\u092e\u093e"], "Dhriti": ["\u0927\u0943\u0924\u093f", "\u0927\u0943\u0924\u093f"], "Shula": ["\u0936\u0942\u0932", "\u0936\u0942\u0932"], "Ganda": ["\u0917\u0923\u094d\u0921", "\u0917\u0923\u094d\u0921"], "Vriddhi": ["\u0935\u0943\u0926\u094d\u0927\u093f", "\u0935\u0943\u0926\u094d\u0927\u093f"], "Dhruva": ["\u0927\u094d\u0930\u0941\u0935", "\u0927\u094d\u0930\u0941\u0935"], "Vyaghata": ["\u0935\u094d\u092f\u093e\u0918\u093e\u0924", "\u0935\u094d\u092f\u093e\u0918\u093e\u0924"], "Harshana": ["\u0939\u0930\u094d\u0937\u0923", "\u0939\u0930\u094d\u0937\u0923"], "Vajra": ["\u0935\u091c\u094d\u0930", "\u0935\u091c\u094d\u0930"], "Siddhi": ["\u0938\u093f\u0926\u094d\u0927\u093f", "\u0938\u093f\u0926\u094d\u0927\u093f"], "Vyatipata": ["\u0935\u094d\u092f\u0924\u0940\u092a\u093e\u0924", "\u0935\u094d\u092f\u0924\u0940\u092a\u093e\u0924"], "Variyana": ["\u0935\u0930\u0940\u092f\u093e\u0928", "\u0935\u0930\u0940\u092f\u093e\u0928"], "Parigha": ["\u092a\u0930\u093f\u0918", "\u092a\u0930\u093f\u0918"], "Shiva": ["\u0936\u093f\u0935", "\u0936\u093f\u0935"], "Siddha": ["\u0938\u093f\u0926\u094d\u0927", "\u0938\u093f\u0926\u094d\u0927"], "Sadhya": ["\u0938\u093e\u0927\u094d\u092f", "\u0938\u093e\u0927\u094d\u092f"], "Shubha": ["\u0936\u0941\u092d", "\u0936\u0941\u092d"], "Brahma": ["\u092c\u094d\u0930\u0939\u094d\u092e", "\u092c\u094d\u0930\u0939\u094d\u092e"], "Indra": ["\u0907\u0902\u0926\u094d\u0930", "\u0907\u0902\u0926\u094d\u0930"], "Vaidhriti": ["\u0935\u0948\u0927\u0943\u0924\u093f", "\u0935\u0948\u0927\u0943\u0924\u093f"], "Bava": ["\u092c\u0935", "\u092c\u0935"], "Balava": ["\u092c\u093e\u0932\u0935", "\u092c\u093e\u0932\u0935"], "Kaulava": ["\u0915\u094c\u0932\u0935", "\u0915\u094c\u0932\u0935"], "Taitila": ["\u0924\u0948\u0924\u093f\u0932", "\u0924\u0948\u0924\u093f\u0932"], "Gara": ["\u0917\u0930", "\u0917\u0930"], "Vanija": ["\u0935\u0923\u093f\u091c", "\u0935\u0923\u093f\u091c"], "Vishti": ["\u0935\u093f\u0937\u094d\u091f\u093f", "\u0935\u093f\u0937\u094d\u091f\u093f"], "Kimstughna": ["\u0915\u093f\u0902\u0938\u094d\u0924\u0941\u0918\u094d\u0928", "\u0915\u093f\u0902\u0938\u094d\u0924\u0941\u0918\u094d\u0928"], "Shakuni": ["\u0936\u0915\u0941\u0928\u093f", "\u0936\u0915\u0941\u0928\u093f"], "Chatushpada": ["\u091a\u0924\u0941\u0937\u094d\u092a\u093e\u0926", "\u091a\u0924\u0941\u0937\u094d\u092a\u093e\u0926"], "Naga": ["\u0928\u093e\u0917", "\u0928\u093e\u0917"], "Brahmin": ["\u092c\u094d\u0930\u093e\u0939\u094d\u092e\u0923", "\u092c\u094d\u0930\u093e\u0939\u094d\u092e\u0923"], "Kshatriya": ["\u0915\u094d\u0937\u0924\u094d\u0930\u093f\u092f", "\u0915\u094d\u0937\u0924\u094d\u0930\u093f\u092f"], "Vaishya": ["\u0935\u0948\u0936\u094d\u092f", "\u0935\u0948\u0936\u094d\u092f"], "Shudra": ["\u0936\u0942\u0926\u094d\u0930", "\u0936\u0942\u0926\u094d\u0930"], "Manava": ["\u092e\u093e\u0928\u0935", "\u092e\u093e\u0928\u0935"], "Jalachara": ["\u091c\u0932\u091a\u0930", "\u091c\u0932\u091a\u0930"], "Vanachara": ["\u0935\u0928\u091a\u0930", "\u0935\u0928\u091a\u0930"], "Keeta": ["\u0915\u0940\u091f", "\u0915\u0940\u091f"], "Deva": ["\u0926\u0947\u0935", "\u0926\u0947\u0935"], "Manushya": ["\u092e\u0928\u0941\u0937\u094d\u092f", "\u092e\u0928\u0941\u0937\u094d\u092f"], "Rakshasa": ["\u0930\u093e\u0915\u094d\u0937\u0938", "\u0930\u093e\u0915\u094d\u0937\u0938"], "Adi": ["\u0906\u0926\u094d\u092f", "\u0906\u0926\u094d\u092f"], "Madhya": ["\u092e\u0927\u094d\u092f", "\u092e\u0927\u094d\u092f"], "Antya": ["\u0905\u0902\u0924\u094d\u092f", "\u0905\u0902\u0924\u094d\u092f"], "Horse": ["\u0918\u094b\u0921\u093c\u093e", "\u0918\u094b\u0921\u093e"], "Elephant": ["\u0939\u093e\u0925\u0940", "\u0939\u0924\u094d\u0924\u0940"], "Sheep": ["\u092d\u0947\u0921\u093c", "\u092e\u0947\u0902\u0922\u0940"], "Serpent": ["\u0938\u0930\u094d\u092a", "\u0938\u0930\u094d\u092a"], "Dog": ["\u0915\u0941\u0924\u094d\u0924\u093e", "\u0915\u0941\u0924\u094d\u0930\u093e"], "Cat": ["\u092c\u093f\u0932\u094d\u0932\u0940", "\u092e\u093e\u0902\u091c\u0930"], "Rat": ["\u091a\u0942\u0939\u093e", "\u0909\u0902\u0926\u0940\u0930"], "Cow": ["\u0917\u093e\u092f", "\u0917\u093e\u092f"], "Buffalo": ["\u092d\u0948\u0902\u0938", "\u092e\u094d\u0939\u0948\u0938"], "Tiger": ["\u092c\u093e\u0918", "\u0935\u093e\u0918"], "Deer": ["\u0939\u093f\u0930\u0923", "\u0939\u0930\u0940\u0923"], "Monkey": ["\u092c\u0902\u0926\u0930", "\u092e\u093e\u0915\u0921"], "Mongoose": ["\u0928\u0947\u0935\u0932\u093e", "\u092e\u0941\u0902\u0917\u0942\u0938"], "Lion": ["\u0938\u093f\u0902\u0939", "\u0938\u093f\u0902\u0939"], "Kartik": ["\u0915\u093e\u0930\u094d\u0924\u093f\u0915", "\u0915\u093e\u0930\u094d\u0924\u093f\u0915"], "Margashirsha": ["\u092e\u093e\u0930\u094d\u0917\u0936\u0940\u0930\u094d\u0937", "\u092e\u093e\u0930\u094d\u0917\u0936\u0940\u0930\u094d\u0937"], "Ashadha": ["\u0906\u0937\u093e\u0922\u093c", "\u0906\u0937\u093e\u0922"], "Pausha": ["\u092a\u094c\u0937", "\u092a\u094c\u0937"], "Bhadrapada": ["\u092d\u093e\u0926\u094d\u0930\u092a\u0926", "\u092d\u093e\u0926\u094d\u0930\u092a\u0926"], "Ashwin": ["\u0906\u0936\u094d\u0935\u093f\u0928", "\u0906\u0936\u094d\u0935\u093f\u0928"], "Vaishakha": ["\u0935\u0948\u0936\u093e\u0916", "\u0935\u0948\u0936\u093e\u0916"], "Chaitra": ["\u091a\u0948\u0924\u094d\u0930", "\u091a\u0948\u0924\u094d\u0930"], "Phalguna": ["\u092b\u093e\u0932\u094d\u0917\u0941\u0928", "\u092b\u093e\u0932\u094d\u0917\u0941\u0928"], "house": ["\u092d\u093e\u0935", "\u092d\u093e\u0935"], "fourth": ["\u091a\u094c\u0925\u093e", "\u091a\u094c\u0925\u093e"], "eighth": ["\u0906\u0920\u0935\u093e\u0901", "\u0906\u0920\u0935\u093e"], "Traditional reference by natal Moon sign. Conventions vary.": ["\u091c\u0928\u094d\u092e \u0915\u0940 \u091a\u0902\u0926\u094d\u0930 \u0930\u093e\u0936\u093f \u092a\u0930 \u0906\u0927\u093e\u0930\u093f\u0924 \u092a\u093e\u0930\u0902\u092a\u0930\u093f\u0915 \u0938\u0902\u0926\u0930\u094d\u092d\u0964 \u092a\u0926\u094d\u0927\u0924\u093f\u092f\u093e\u0901 \u092d\u093f\u0928\u094d\u0928 \u0939\u094b \u0938\u0915\u0924\u0940 \u0939\u0948\u0902\u0964", "\u091c\u0928\u094d\u092e\u093e\u091a\u094d\u092f\u093e \u091a\u0902\u0926\u094d\u0930 \u0930\u093e\u0936\u0940\u0935\u0930 \u0906\u0927\u093e\u0930\u093f\u0924 \u092a\u093e\u0930\u0902\u092a\u0930\u093f\u0915 \u0938\u0902\u0926\u0930\u094d\u092d. \u092a\u0926\u094d\u0927\u0924\u0940\u0928\u0941\u0938\u093e\u0930 \u092b\u0930\u0915 \u0905\u0938\u0942 \u0936\u0915\u0924\u094b."], "Krishnamurti ayanamsa \u00b7 Placidus cusps. Parentheses mark the cusp sign lord. Other labels show occupants and planets in the stars of occupants or the lord.": ["\u0915\u0943\u0937\u094d\u0923\u092e\u0942\u0930\u094d\u0924\u093f \u0905\u092f\u0928\u093e\u0902\u0936 \u0914\u0930 \u092a\u094d\u0932\u093e\u0938\u093f\u0921\u0938 \u092d\u093e\u0935 \u092a\u0926\u094d\u0927\u0924\u093f\u0964 \u0915\u094b\u0937\u094d\u0920\u0915 \u092e\u0947\u0902 \u092d\u093e\u0935 \u0915\u0940 \u0930\u093e\u0936\u093f \u0915\u093e \u0938\u094d\u0935\u093e\u092e\u0940 \u0939\u0948\u0964 \u0905\u0928\u094d\u092f \u0938\u0902\u0915\u0947\u0924 \u0909\u0938 \u092d\u093e\u0935 \u0915\u0947 \u0917\u094d\u0930\u0939 \u0914\u0930 \u0909\u0928 \u0917\u094d\u0930\u0939\u094b\u0902 \u092f\u093e \u0938\u094d\u0935\u093e\u092e\u0940 \u0915\u0947 \u0928\u0915\u094d\u0937\u0924\u094d\u0930\u094b\u0902 \u092e\u0947\u0902 \u0938\u094d\u0925\u093f\u0924 \u0917\u094d\u0930\u0939 \u0926\u093f\u0916\u093e\u0924\u0947 \u0939\u0948\u0902\u0964", "\u0915\u0943\u0937\u094d\u0923\u092e\u0942\u0930\u094d\u0924\u0940 \u0905\u092f\u0928\u093e\u0902\u0936 \u0935 \u092a\u094d\u0932\u093e\u0938\u093f\u0921\u0938 \u092d\u093e\u0935 \u092a\u0926\u094d\u0927\u0924. \u0915\u0902\u0938\u093e\u0924 \u092d\u093e\u0935\u093e\u091a\u093e \u0930\u093e\u0936\u093f\u0938\u094d\u0935\u093e\u092e\u0940 \u0906\u0939\u0947. \u0907\u0924\u0930 \u091a\u093f\u0928\u094d\u0939\u0947 \u0924\u094d\u092f\u093e \u092d\u093e\u0935\u093e\u0924\u0940\u0932 \u0917\u094d\u0930\u0939 \u0906\u0923\u093f \u0924\u094d\u092f\u093e \u0917\u094d\u0930\u0939\u093e\u0902\u091a\u094d\u092f\u093e \u0915\u093f\u0902\u0935\u093e \u0938\u094d\u0935\u093e\u092e\u0940\u091a\u094d\u092f\u093e \u0928\u0915\u094d\u0937\u0924\u094d\u0930\u093e\u0902\u0924\u0940\u0932 \u0917\u094d\u0930\u0939 \u0926\u093e\u0916\u0935\u0924\u093e\u0924."], "Each lord is followed by its occupied house / ruled houses. Nodes use their sign lord for rulership.": ["\u0939\u0930 \u0917\u094d\u0930\u0939 \u0915\u0947 \u092c\u093e\u0926 \u0909\u0938\u0915\u093e \u092d\u093e\u0935 \u0914\u0930 \u0909\u0938\u0915\u0947 \u0938\u094d\u0935\u093e\u092e\u093f\u0924\u094d\u0935 \u0935\u093e\u0932\u0947 \u092d\u093e\u0935 \u0926\u093f\u090f \u0939\u0948\u0902\u0964 \u0930\u093e\u0939\u0941 \u0914\u0930 \u0915\u0947\u0924\u0941 \u0915\u0947 \u0932\u093f\u090f \u0930\u093e\u0936\u093f \u0938\u094d\u0935\u093e\u092e\u0940 \u0932\u093f\u092f\u093e \u0939\u0948\u0964", "\u092a\u094d\u0930\u0924\u094d\u092f\u0947\u0915 \u0917\u094d\u0930\u0939\u093e\u092a\u0941\u0922\u0947 \u0924\u094d\u092f\u093e\u091a\u093e \u092d\u093e\u0935 \u0935 \u0924\u094d\u092f\u093e\u091a\u094d\u092f\u093e \u0938\u094d\u0935\u093e\u092e\u093f\u0924\u094d\u0935\u093e\u091a\u0947 \u092d\u093e\u0935 \u0926\u093f\u0932\u0947 \u0906\u0939\u0947\u0924. \u0930\u093e\u0939\u0942 \u0906\u0923\u093f \u0915\u0947\u0924\u0942\u0938\u093e\u0920\u0940 \u0930\u093e\u0936\u093f\u0938\u094d\u0935\u093e\u092e\u0940 \u0918\u0947\u0924\u0932\u093e \u0906\u0939\u0947."], "Using the active Vimshottari lords from your main chart, these KP houses connect to at least two distinct lords. This is a simple overlap rule for reflection.": ["\u0907\u0928 \u092d\u093e\u0935\u094b\u0902 \u0915\u093e \u0938\u0902\u092c\u0902\u0927 \u0935\u0930\u094d\u0924\u092e\u093e\u0928 \u0935\u093f\u0902\u0936\u094b\u0924\u094d\u0924\u0930\u0940 \u0926\u0936\u093e\u0913\u0902 \u0915\u0947 \u0915\u092e \u0938\u0947 \u0915\u092e \u0926\u094b \u0905\u0932\u0917 \u0938\u094d\u0935\u093e\u092e\u093f\u092f\u094b\u0902 \u0938\u0947 \u0939\u0948\u0964 \u092f\u0939 \u0935\u093f\u091a\u093e\u0930 \u0915\u0947 \u0932\u093f\u090f \u090f\u0915 \u0938\u0930\u0932 \u0928\u093f\u092f\u092e \u0939\u0948\u0964", "\u092f\u093e \u092d\u093e\u0935\u093e\u0902\u091a\u093e \u0938\u0902\u092c\u0902\u0927 \u091a\u093e\u0932\u0942 \u0935\u093f\u0902\u0936\u094b\u0924\u094d\u0924\u0930\u0940 \u0926\u0936\u093e\u0902\u091a\u094d\u092f\u093e \u0915\u093f\u092e\u093e\u0928 \u0926\u094b\u0928 \u0935\u0947\u0917\u0935\u0947\u0917\u0933\u094d\u092f\u093e \u0938\u094d\u0935\u093e\u092e\u0940\u0902\u0936\u0940 \u0906\u0939\u0947. \u0939\u093e \u0935\u093f\u091a\u093e\u0930\u093e\u0938\u093e\u0920\u0940 \u090f\u0915 \u0938\u093e\u0927\u093e \u0928\u093f\u092f\u092e \u0906\u0939\u0947."], "Placidus calculation unavailable at this location.": ["\u0907\u0938 \u0938\u094d\u0925\u093e\u0928 \u0915\u0947 \u0932\u093f\u090f \u092a\u094d\u0932\u093e\u0938\u093f\u0921\u0938 \u0917\u0923\u0928\u093e \u0909\u092a\u0932\u092c\u094d\u0927 \u0928\u0939\u0940\u0902 \u0939\u0948\u0964", "\u092f\u093e \u0920\u093f\u0915\u093e\u0923\u093e\u0938\u093e\u0920\u0940 \u092a\u094d\u0932\u093e\u0938\u093f\u0921\u0938 \u0917\u0923\u0928\u093e \u0909\u092a\u0932\u092c\u094d\u0927 \u0928\u093e\u0939\u0940."], "Sade Sati \u2014 rising phase (Saturn in 12th from Moon)": ["\u0938\u093e\u0922\u093c\u0947\u0938\u093e\u0924\u0940 \u0915\u093e \u092a\u0939\u0932\u093e \u091a\u0930\u0923\u0964 \u0936\u0928\u093f \u091a\u0902\u0926\u094d\u0930\u092e\u093e \u0938\u0947 \u092c\u093e\u0930\u0939\u0935\u0947\u0902 \u092d\u093e\u0935 \u092e\u0947\u0902 \u0939\u0948\u0964", "\u0938\u093e\u0921\u0947\u0938\u093e\u0924\u0940\u091a\u093e \u092a\u0939\u093f\u0932\u093e \u091f\u092a\u094d\u092a\u093e. \u0936\u0928\u0940 \u091a\u0902\u0926\u094d\u0930\u093e\u092a\u093e\u0938\u0942\u0928 \u092c\u093e\u0930\u093e\u0935\u094d\u092f\u093e \u092d\u093e\u0935\u093e\u0924 \u0906\u0939\u0947."], "Sade Sati \u2014 peak phase (Saturn over the natal Moon sign)": ["\u0938\u093e\u0922\u093c\u0947\u0938\u093e\u0924\u0940 \u0915\u093e \u092e\u0927\u094d\u092f \u091a\u0930\u0923\u0964 \u0936\u0928\u093f \u091c\u0928\u094d\u092e \u0915\u0940 \u091a\u0902\u0926\u094d\u0930 \u0930\u093e\u0936\u093f \u092e\u0947\u0902 \u0939\u0948\u0964", "\u0938\u093e\u0921\u0947\u0938\u093e\u0924\u0940\u091a\u093e \u092e\u0927\u0932\u093e \u091f\u092a\u094d\u092a\u093e. \u0936\u0928\u0940 \u091c\u0928\u094d\u092e\u093e\u091a\u094d\u092f\u093e \u091a\u0902\u0926\u094d\u0930 \u0930\u093e\u0936\u0940\u0924 \u0906\u0939\u0947."], "Sade Sati \u2014 setting phase (Saturn in 2nd from Moon)": ["\u0938\u093e\u0922\u093c\u0947\u0938\u093e\u0924\u0940 \u0915\u093e \u0905\u0902\u0924\u093f\u092e \u091a\u0930\u0923\u0964 \u0936\u0928\u093f \u091a\u0902\u0926\u094d\u0930\u092e\u093e \u0938\u0947 \u0926\u0942\u0938\u0930\u0947 \u092d\u093e\u0935 \u092e\u0947\u0902 \u0939\u0948\u0964", "\u0938\u093e\u0921\u0947\u0938\u093e\u0924\u0940\u091a\u093e \u0936\u0947\u0935\u091f\u091a\u093e \u091f\u092a\u094d\u092a\u093e. \u0936\u0928\u0940 \u091a\u0902\u0926\u094d\u0930\u093e\u092a\u093e\u0938\u0942\u0928 \u0926\u0941\u0938\u0931\u094d\u092f\u093e \u092d\u093e\u0935\u093e\u0924 \u0906\u0939\u0947."], "Ardha-ashtama / Kantaka Shani (Saturn in 4th from Moon)": ["\u0915\u0902\u091f\u0915 \u0936\u0928\u093f\u0964 \u0936\u0928\u093f \u091a\u0902\u0926\u094d\u0930\u092e\u093e \u0938\u0947 \u091a\u094c\u0925\u0947 \u092d\u093e\u0935 \u092e\u0947\u0902 \u0939\u0948\u0964", "\u0915\u0902\u091f\u0915 \u0936\u0928\u0940. \u0936\u0928\u0940 \u091a\u0902\u0926\u094d\u0930\u093e\u092a\u093e\u0938\u0942\u0928 \u091a\u094c\u0925\u094d\u092f\u093e \u092d\u093e\u0935\u093e\u0924 \u0906\u0939\u0947."], "Ashtama Shani (Saturn in 8th from Moon)": ["\u0905\u0937\u094d\u091f\u092e \u0936\u0928\u093f\u0964 \u0936\u0928\u093f \u091a\u0902\u0926\u094d\u0930\u092e\u093e \u0938\u0947 \u0906\u0920\u0935\u0947\u0902 \u092d\u093e\u0935 \u092e\u0947\u0902 \u0939\u0948\u0964", "\u0905\u0937\u094d\u091f\u092e \u0936\u0928\u0940. \u0936\u0928\u0940 \u091a\u0902\u0926\u094d\u0930\u093e\u092a\u093e\u0938\u0942\u0928 \u0906\u0920\u0935\u094d\u092f\u093e \u092d\u093e\u0935\u093e\u0924 \u0906\u0939\u0947."], "KP house significators": ["\u0915\u0947\u092a\u0940 \u092d\u093e\u0935 \u0915\u093e\u0930\u0915", "\u0915\u0947\u092a\u0940 \u092d\u093e\u0935 \u0928\u093f\u0930\u094d\u0926\u0947\u0936\u0915"]};
+const words={"Personal Kundli": ["व्यक्तिगत कुंडली", "वैयक्तिक कुंडली"], "Reading date": ["फलादेश की तारीख", "फलादेशाची तारीख"], "Show reading": ["फलादेश दिखाएँ", "फलादेश दाखवा"], "Print / PDF": ["प्रिंट करें / PDF", "प्रिंट करा / PDF"], "Reading for": ["फलादेश की तारीख", "फलादेशाची तारीख"], "local birth time zone": ["जन्मस्थान का स्थानीय समय", "जन्मस्थानाची स्थानिक वेळ"], "KP, Panchang, Sade Sati, Dasha": ["के.पी. कुंडली, पंचांग, साढ़ेसाती, दशा", "के.पी. कुंडली, पंचांग, साडेसाती, दशा"], "Krishnamurti (KP)": ["कृष्णमूर्ति (केपी)", "कृष्णमूर्ती (केपी)"], "Lahiri / Chitrapaksha": ["लाहिरी / चित्रपक्ष", "लाहिरी / चित्रपक्ष"], "B. V. Raman": ["बी. वी. रामन", "बी. व्ही. रामन"], "mean node": ["मध्यम राहु-केतु", "मध्यम राहू-केतू"], "true node": ["स्पष्ट राहु–केतु", "स्पष्ट राहू–केतू"], "Moshier analytical ephemeris (built into Swiss Ephemeris)": ["मोशियर ग्रह गणना (स्विस एफेमेरिस)", "मोशियर ग्रहगणना (स्विस एफेमेरिस)"], "Swiss Ephemeris data files": ["स्विस एफेमेरिस डेटा", "स्विस एफेमेरिस डेटा"], "Sun": ["सूर्य", "सूर्य"], "Moon": ["चंद्रमा", "चंद्र"], "Mars": ["मंगल", "मंगळ"], "Mercury": ["बुध", "बुध"], "Jupiter": ["गुरु", "गुरू"], "Venus": ["शुक्र", "शुक्र"], "Saturn": ["शनि", "शनी"], "Rahu": ["राहु", "राहू"], "Ketu": ["केतु", "केतू"], "Uranus": ["अरुण", "हर्षल"], "Neptune": ["वरुण", "नेपच्यून"], "Pluto": ["प्लूटो", "प्लुटो"], "Lagna": ["लग्न", "लग्न"], "mahadasha": ["महादशा", "महादशा"], "antardasha": ["अंतर्दशा", "अंतर्दशा"], "pratyantardasha": ["प्रत्यंतरदशा", "प्रत्यंतरदशा"], "Mahadasha": ["महादशा", "महादशा"], "Antardasha": ["अंतर्दशा", "अंतर्दशा"], "Pratyantardasha": ["प्रत्यंतर दशा", "प्रत्यंतरदशा"], "Aries (Mesha)": ["मेष", "मेष"], "Taurus (Vrishabha)": ["वृषभ", "वृषभ"], "Gemini (Mithuna)": ["मिथुन", "मिथुन"], "Cancer (Karka)": ["कर्क", "कर्क"], "Leo (Simha)": ["सिंह", "सिंह"], "Virgo (Kanya)": ["कन्या", "कन्या"], "Libra (Tula)": ["तुला", "तूळ"], "Scorpio (Vrischika)": ["वृश्चिक", "वृश्चिक"], "Sagittarius (Dhanu)": ["धनु", "धनू"], "Capricorn (Makara)": ["मकर", "मकर"], "Aquarius (Kumbha)": ["कुंभ", "कुंभ"], "Pisces (Meena)": ["मीन", "मीन"], "Jan": ["जनवरी", "जानेवारी"], "Feb": ["फरवरी", "फेब्रुवारी"], "Mar": ["मार्च", "मार्च"], "Apr": ["अप्रैल", "एप्रिल"], "May": ["मई", "मे"], "Jun": ["जून", "जून"], "Jul": ["जुलाई", "जुलै"], "Aug": ["अगस्त", "ऑगस्ट"], "Sep": ["सितंबर", "सप्टेंबर"], "Oct": ["अक्टूबर", "ऑक्टोबर"], "Nov": ["नवंबर", "नोव्हेंबर"], "Dec": ["दिसंबर", "डिसेंबर"], "Birth Panchang": ["जन्म पंचांग", "जन्मपंचांग"], "Factor": ["घटक", "घटक"], "Value": ["मान", "मूल्य"], "Starts locally": ["प्रारंभ समय", "सुरुवातीची वेळ"], "Ends locally": ["समाप्ति समय", "समाप्तीची वेळ"], "Rashi": ["राशि", "राशी"], "Tithi": ["तिथि", "तिथी"], "Nakshatra": ["नक्षत्र", "नक्षत्र"], "Yoga": ["योग", "योग"], "Karana": ["करण", "करण"], "Vara": ["वार", "वार"], "Varna": ["वर्ण", "वर्ण"], "Vashya": ["वश्य", "वश्य"], "Tattva": ["तत्व", "तत्त्व"], "Yoni": ["योनि", "योनी"], "Gana": ["गण", "गण"], "Nadi": ["नाड़ी", "नाडी"], "Birth value": ["जन्मकालीन मान", "जन्मकालीन मूल्य"], "Avakhada": ["अवकहड़ा चक्र", "अवकहडा चक्र"], "Ghat Chakra": ["घात चक्र", "घात चक्र"], "Month": ["महीना", "महिना"], "Day": ["दिन", "दिवस"], "Star": ["नक्षत्र", "नक्षत्र"], "Tithis": ["तिथियां", "तिथी"], "Prahar": ["प्रहर", "प्रहर"], "House": ["भाव", "भाव"], "Sign lord": ["राशि स्वामी", "राशी स्वामी"], "Star lord": ["नक्षत्र स्वामी", "नक्षत्र स्वामी"], "Sub lord": ["उप स्वामी", "उप स्वामी"], "Sub-sub lord": ["उप-उप स्वामी", "उप-उप स्वामी"], "Cusp": ["भाव संधि", "भाव संधी"], "Cusp lords": ["भाव स्वामी", "भाव स्वामी"], "Planetary lords": ["ग्रह स्वामी", "ग्रह स्वामी"], "Planet": ["ग्रह", "ग्रह"], "Position": ["स्थिति", "स्थिती"], "Significators": ["कारक ग्रह", "निर्देशक ग्रह"], "KP significators": ["केपी कारक ग्रह", "केपी निर्देशक ग्रह"], "Phase": ["चरण", "टप्पा"], "From": ["प्रारंभ", "सुरुवात"], "Until": ["समाप्ति", "समाप्ती"], "Lord": ["स्वामी", "स्वामी"], "Vimshottari": ["विंशोत्तरी", "विंशोत्तरी"], "Birth balance": ["जन्मकालीन शेष दशा", "जन्मकालीन उर्वरित दशा"], "Sade Sati": ["साढ़ेसाती", "साडेसाती"], "Small Panoti": ["लघु पनोती", "लहान पनोती"], "rising": ["प्रथम चरण", "पहिला टप्पा"], "peak": ["मध्य चरण", "मधला टप्पा"], "setting": ["अंतिम चरण", "शेवटचा टप्पा"], "years": ["वर्ष", "वर्षे"], "Fire": ["अग्नि", "अग्नी"], "Earth": ["पृथ्वी", "पृथ्वी"], "Air": ["वायु", "वायू"], "Water": ["जल", "जल"], "Monday": ["सोमवार", "सोमवार"], "Tuesday": ["मंगलवार", "मंगळवार"], "Wednesday": ["बुधवार", "बुधवार"], "Thursday": ["गुरुवार", "गुरुवार"], "Friday": ["शुक्रवार", "शुक्रवार"], "Saturday": ["शनिवार", "शनिवार"], "Sunday": ["रविवार", "रविवार"], "falls in natal whole-sign house 1.": ["जन्म कुंडली के पूर्ण राशि पद्धति के भाव क्रमांक 1 में है।", "जन्मकुंडलीतील पूर्ण राशी पद्धतीच्या भाव क्रमांक 1 मध्ये आहे."], "house 1 from your Moon": ["आपकी चंद्र राशि से भाव क्रमांक 1", "तुमच्या चंद्र राशीपासून भाव क्रमांक 1"], "falls in natal whole-sign house 2.": ["जन्म कुंडली के पूर्ण राशि पद्धति के भाव क्रमांक 2 में है।", "जन्मकुंडलीतील पूर्ण राशी पद्धतीच्या भाव क्रमांक 2 मध्ये आहे."], "house 2 from your Moon": ["आपकी चंद्र राशि से भाव क्रमांक 2", "तुमच्या चंद्र राशीपासून भाव क्रमांक 2"], "falls in natal whole-sign house 3.": ["जन्म कुंडली के पूर्ण राशि पद्धति के भाव क्रमांक 3 में है।", "जन्मकुंडलीतील पूर्ण राशी पद्धतीच्या भाव क्रमांक 3 मध्ये आहे."], "house 3 from your Moon": ["आपकी चंद्र राशि से भाव क्रमांक 3", "तुमच्या चंद्र राशीपासून भाव क्रमांक 3"], "falls in natal whole-sign house 4.": ["जन्म कुंडली के पूर्ण राशि पद्धति के भाव क्रमांक 4 में है।", "जन्मकुंडलीतील पूर्ण राशी पद्धतीच्या भाव क्रमांक 4 मध्ये आहे."], "house 4 from your Moon": ["आपकी चंद्र राशि से भाव क्रमांक 4", "तुमच्या चंद्र राशीपासून भाव क्रमांक 4"], "falls in natal whole-sign house 5.": ["जन्म कुंडली के पूर्ण राशि पद्धति के भाव क्रमांक 5 में है।", "जन्मकुंडलीतील पूर्ण राशी पद्धतीच्या भाव क्रमांक 5 मध्ये आहे."], "house 5 from your Moon": ["आपकी चंद्र राशि से भाव क्रमांक 5", "तुमच्या चंद्र राशीपासून भाव क्रमांक 5"], "falls in natal whole-sign house 6.": ["जन्म कुंडली के पूर्ण राशि पद्धति के भाव क्रमांक 6 में है।", "जन्मकुंडलीतील पूर्ण राशी पद्धतीच्या भाव क्रमांक 6 मध्ये आहे."], "house 6 from your Moon": ["आपकी चंद्र राशि से भाव क्रमांक 6", "तुमच्या चंद्र राशीपासून भाव क्रमांक 6"], "falls in natal whole-sign house 7.": ["जन्म कुंडली के पूर्ण राशि पद्धति के भाव क्रमांक 7 में है।", "जन्मकुंडलीतील पूर्ण राशी पद्धतीच्या भाव क्रमांक 7 मध्ये आहे."], "house 7 from your Moon": ["आपकी चंद्र राशि से भाव क्रमांक 7", "तुमच्या चंद्र राशीपासून भाव क्रमांक 7"], "falls in natal whole-sign house 8.": ["जन्म कुंडली के पूर्ण राशि पद्धति के भाव क्रमांक 8 में है।", "जन्मकुंडलीतील पूर्ण राशी पद्धतीच्या भाव क्रमांक 8 मध्ये आहे."], "house 8 from your Moon": ["आपकी चंद्र राशि से भाव क्रमांक 8", "तुमच्या चंद्र राशीपासून भाव क्रमांक 8"], "falls in natal whole-sign house 9.": ["जन्म कुंडली के पूर्ण राशि पद्धति के भाव क्रमांक 9 में है।", "जन्मकुंडलीतील पूर्ण राशी पद्धतीच्या भाव क्रमांक 9 मध्ये आहे."], "house 9 from your Moon": ["आपकी चंद्र राशि से भाव क्रमांक 9", "तुमच्या चंद्र राशीपासून भाव क्रमांक 9"], "falls in natal whole-sign house 10.": ["जन्म कुंडली के पूर्ण राशि पद्धति के भाव क्रमांक 10 में है।", "जन्मकुंडलीतील पूर्ण राशी पद्धतीच्या भाव क्रमांक 10 मध्ये आहे."], "house 10 from your Moon": ["आपकी चंद्र राशि से भाव क्रमांक 10", "तुमच्या चंद्र राशीपासून भाव क्रमांक 10"], "falls in natal whole-sign house 11.": ["जन्म कुंडली के पूर्ण राशि पद्धति के भाव क्रमांक 11 में है।", "जन्मकुंडलीतील पूर्ण राशी पद्धतीच्या भाव क्रमांक 11 मध्ये आहे."], "house 11 from your Moon": ["आपकी चंद्र राशि से भाव क्रमांक 11", "तुमच्या चंद्र राशीपासून भाव क्रमांक 11"], "falls in natal whole-sign house 12.": ["जन्म कुंडली के पूर्ण राशि पद्धति के भाव क्रमांक 12 में है।", "जन्मकुंडलीतील पूर्ण राशी पद्धतीच्या भाव क्रमांक 12 मध्ये आहे."], "house 12 from your Moon": ["आपकी चंद्र राशि से भाव क्रमांक 12", "तुमच्या चंद्र राशीपासून भाव क्रमांक 12"], "may bring an opening": ["नया अवसर मिल सकता है", "नवी संधी मिळू शकते"], "may require patience": ["धैर्य रखने की आवश्यकता हो सकती है", "संयम ठेवण्याची गरज भासू शकते"], "may bring an opening with delays": ["कुछ देरी से अवसर मिल सकता है", "थोड्या विलंबाने संधी मिळू शकते"], "Traditional astrological interpretation for reflection. Events are not guaranteed. Gold marks the active interval.": ["यह पारंपरिक ज्योतिषीय मार्गदर्शन है। घटनाओं की गारंटी नहीं है। सुनहरा रंग वर्तमान अवधि दर्शाता है।", "हे पारंपरिक ज्योतिषीय मार्गदर्शन आहे. घटनांची हमी नाही. सोनेरी रंग सध्या सुरू असलेला कालावधी दर्शवतो."], "Within the selected Antardasha": ["चयनित अंतर्दशा के अंतर्गत", "निवडलेल्या अंतर्दशेतील कालावधी"], "KP themes for": ["इस तारीख के केपी संकेत", "या तारखेचे केपी संकेत"], "No shared house under this rule.": ["इस नियम के अनुसार कोई साझा भाव नहीं है।", "या नियमानुसार कोणताही समान भाव नाही."], "From birth through 120 years. Repeated phases reflect sign re-entry during retrograde motion.": ["जन्म से 120 वर्ष तक। वक्री गति से राशि में पुनः प्रवेश के कारण चरण दोहराए जाते हैं।", "जन्मापासून 120 वर्षांपर्यंत. वक्री गतीमुळे राशीत पुन्हा प्रवेश झाल्यास टप्पे पुन्हा दिसतात."], "A year is 365.25 days. End times belong to the next period.": ["एक वर्ष 365.25 दिन माना गया है। समाप्ति का समय अगली दशा में शामिल है।", "एक वर्ष 365.25 दिवस मानले आहे. समाप्तीची वेळ पुढील दशेत समाविष्ट आहे."], "No Sade Sati or Dhaiya now": ["वर्तमान में साढ़ेसाती या ढैय्या नहीं है।", "सध्या साडेसाती किंवा लहान पनोती नाही."], "Set one personal priority and leave room to adjust it.": ["एक व्यक्तिगत लक्ष्य तय करें और आवश्यकता के अनुसार बदलाव की गुंजाइश रखें।", "एक वैयक्तिक ध्येय निश्चित करा आणि आवश्यक बदलांसाठी वाव ठेवा."], "Review a shared expense or talk through a family plan.": ["किसी साझा खर्च की जाँच करें या परिवार के साथ किसी योजना पर चर्चा करें।", "एखादा सामायिक खर्च तपासा किंवा कुटुंबासोबत एखाद्या योजनेवर चर्चा करा."], "Follow up on a message or practise a skill.": ["किसी संदेश का उत्तर दें या अपने कौशल का अभ्यास करें।", "एखाद्या संदेशाचा पाठपुरावा करा किंवा कौशल्याचा सराव करा."], "Set aside time for a home project or a family conversation.": ["घर के काम या परिवार से बातचीत के लिए समय निकालें।", "घरातील कामासाठी किंवा कुटुंबाशी संवादासाठी वेळ द्या."], "Return to a creative project or revise something you are learning.": ["अधूरा रचनात्मक काम फिर शुरू करें या पढ़े हुए विषय को दोहराएँ।", "अपूर्ण सर्जनशील काम पुन्हा सुरू करा किंवा शिकलेल्या विषयाची उजळणी करा."], "Break a recurring task into manageable steps.": ["नियमित काम को छोटे चरणों में बाँटें।", "नेहमीचे काम छोट्या टप्प्यांत विभागा."], "Clarify expectations with a partner before committing.": ["वादा करने से पहले अपने साथी के साथ अपेक्षाएँ स्पष्ट करें।", "वचन देण्यापूर्वी जोडीदाराशी अपेक्षांबद्दल स्पष्टपणे बोला."], "Revisit a shared responsibility and check what has changed.": ["साझा ज़िम्मेदारी पर फिर बात करें और देखें कि क्या बदला है।", "सामायिक जबाबदारीचा पुन्हा आढावा घ्या आणि काय बदलले आहे ते तपासा."], "Explore a course or seek a mentor’s perspective.": ["किसी पाठ्यक्रम की जानकारी लें या मार्गदर्शक से सलाह लें।", "एखाद्या अभ्यासक्रमाची माहिती घ्या किंवा मार्गदर्शकाचा सल्ला घ्या."], "Prepare a work sample or ask for feedback on a career goal.": ["अपने कार्य का नमूना तैयार करें या करियर संबंधी प्रतिक्रिया लें।", "कामाचा नमुना तयार करा किंवा करिअरविषयी अभिप्राय घ्या."], "Reach out to a friend or collaborator about a common goal.": ["साझा लक्ष्य के लिए किसी मित्र या सहयोगी से संपर्क करें।", "समान ध्येयासाठी मित्र किंवा सहकाऱ्याशी संपर्क साधा."], "Protect time for rest and review upcoming expenses.": ["आराम के लिए समय निकालें और आने वाले खर्चों की समीक्षा करें।", "विश्रांतीसाठी वेळ राखून ठेवा आणि आगामी खर्चाचा आढावा घ्या."], "Ashwini": ["अश्विनी", "अश्विनी"], "Bharani": ["भरणी", "भरणी"], "Krittika": ["कृत्तिका", "कृत्तिका"], "Rohini": ["रोहिणी", "रोहिणी"], "Mrigashira": ["मृगशिरा", "मृगशीर्ष"], "Ardra": ["आर्द्रा", "आर्द्रा"], "Punarvasu": ["पुनर्वसू", "पुनर्वसू"], "Pushya": ["पुष्य", "पुष्य"], "Ashlesha": ["आश्लेषा", "आश्लेषा"], "Magha": ["मघा", "मघा"], "Purva Phalguni": ["पूर्वाफाल्गुनी", "पूर्वाफाल्गुनी"], "Uttara Phalguni": ["उत्तराफाल्गुनी", "उत्तराफाल्गुनी"], "Hasta": ["हस्त", "हस्त"], "Chitra": ["चित्रा", "चित्रा"], "Swati": ["स्वाती", "स्वाती"], "Vishakha": ["विशाखा", "विशाखा"], "Anuradha": ["अनुराधा", "अनुराधा"], "Jyeshtha": ["ज्येष्ठा", "ज्येष्ठा"], "Mula": ["मूल", "मूळ"], "Purva Ashadha": ["पूर्वाषाढा", "पूर्वाषाढा"], "Uttara Ashadha": ["उत्तराषाढा", "उत्तराषाढा"], "Shravana": ["श्रवण", "श्रवण"], "Dhanishta": ["धनिष्ठा", "धनिष्ठा"], "Shatabhisha": ["शतभिषा", "शततारका"], "Purva Bhadrapada": ["पूर्वाभाद्रपदा", "पूर्वाभाद्रपदा"], "Uttara Bhadrapada": ["उत्तराभाद्रपदा", "उत्तराभाद्रपदा"], "Revati": ["रेवती", "रेवती"], "Su": ["सू", "सू"], "Mo": ["चं", "चं"], "Ma": ["मं", "मं"], "Me": ["बु", "बु"], "Ju": ["गु", "गु"], "Ve": ["शु", "शु"], "Sa": ["श", "श"], "Ra": ["रा", "रा"], "Ke": ["के", "के"], "Ur": ["अरु", "ह"], "Ne": ["ने", "ने"], "Pl": ["प्लू", "प्लु"], "Ar": ["मेष", "मेष"], "Ta": ["वृषभ", "वृषभ"], "Ge": ["मिथुन", "मिथुन"], "Cn": ["कर्क", "कर्क"], "Le": ["सिंह", "सिंह"], "Vi": ["कन्या", "कन्या"], "Li": ["तुला", "तूळ"], "Sc": ["वृश्चिक", "वृश्चिक"], "Sg": ["धनु", "धनू"], "Cp": ["मकर", "मकर"], "Aq": ["कुंभ", "कुंभ"], "Pi": ["मीन", "मीन"], "Shukla": ["शुक्ल", "शुक्ल"], "Krishna": ["कृष्ण", "कृष्ण"], "Pratipada": ["प्रतिपदा", "प्रतिपदा"], "Dwitiya": ["द्वितीया", "द्वितीया"], "Tritiya": ["तृतीया", "तृतीया"], "Chaturthi": ["चतुर्थी", "चतुर्थी"], "Panchami": ["पंचमी", "पंचमी"], "Shashthi": ["षष्ठी", "षष्ठी"], "Saptami": ["सप्तमी", "सप्तमी"], "Ashtami": ["अष्टमी", "अष्टमी"], "Navami": ["नवमी", "नवमी"], "Dashami": ["दशमी", "दशमी"], "Ekadashi": ["एकादशी", "एकादशी"], "Dwadashi": ["द्वादशी", "द्वादशी"], "Trayodashi": ["त्रयोदशी", "त्रयोदशी"], "Chaturdashi": ["चतुर्दशी", "चतुर्दशी"], "Purnima": ["पूर्णिमा", "पौर्णिमा"], "Amavasya": ["अमावस्या", "अमावस्या"], "Vishkambha": ["विष्कम्भ", "विष्कम्भ"], "Priti": ["प्रीति", "प्रीति"], "Ayushman": ["आयुष्मान", "आयुष्मान"], "Saubhagya": ["सौभाग्य", "सौभाग्य"], "Shobhana": ["शोभन", "शोभन"], "Atiganda": ["अतिगण्ड", "अतिगण्ड"], "Sukarma": ["सुकर्मा", "सुकर्मा"], "Dhriti": ["धृति", "धृति"], "Shula": ["शूल", "शूल"], "Ganda": ["गण्ड", "गण्ड"], "Vriddhi": ["वृद्धि", "वृद्धि"], "Dhruva": ["ध्रुव", "ध्रुव"], "Vyaghata": ["व्याघात", "व्याघात"], "Harshana": ["हर्षण", "हर्षण"], "Vajra": ["वज्र", "वज्र"], "Siddhi": ["सिद्धि", "सिद्धि"], "Vyatipata": ["व्यतीपात", "व्यतीपात"], "Variyana": ["वरीयान", "वरीयान"], "Parigha": ["परिघ", "परिघ"], "Shiva": ["शिव", "शिव"], "Siddha": ["सिद्ध", "सिद्ध"], "Sadhya": ["साध्य", "साध्य"], "Shubha": ["शुभ", "शुभ"], "Brahma": ["ब्रह्म", "ब्रह्म"], "Indra": ["इंद्र", "इंद्र"], "Vaidhriti": ["वैधृति", "वैधृति"], "Bava": ["बव", "बव"], "Balava": ["बालव", "बालव"], "Kaulava": ["कौलव", "कौलव"], "Taitila": ["तैतिल", "तैतिल"], "Gara": ["गर", "गर"], "Vanija": ["वणिज", "वणिज"], "Vishti": ["विष्टि", "विष्टि"], "Kimstughna": ["किंस्तुघ्न", "किंस्तुघ्न"], "Shakuni": ["शकुनि", "शकुनि"], "Chatushpada": ["चतुष्पाद", "चतुष्पाद"], "Naga": ["नाग", "नाग"], "Brahmin": ["ब्राह्मण", "ब्राह्मण"], "Kshatriya": ["क्षत्रिय", "क्षत्रिय"], "Vaishya": ["वैश्य", "वैश्य"], "Shudra": ["शूद्र", "शूद्र"], "Manava": ["मानव", "मानव"], "Jalachara": ["जलचर", "जलचर"], "Vanachara": ["वनचर", "वनचर"], "Keeta": ["कीट", "कीट"], "Deva": ["देव", "देव"], "Manushya": ["मनुष्य", "मनुष्य"], "Rakshasa": ["राक्षस", "राक्षस"], "Adi": ["आद्य", "आद्य"], "Madhya": ["मध्य", "मध्य"], "Antya": ["अंत्य", "अंत्य"], "Horse": ["घोड़ा", "घोडा"], "Elephant": ["हाथी", "हत्ती"], "Sheep": ["भेड़", "मेंढी"], "Serpent": ["सर्प", "सर्प"], "Dog": ["कुत्ता", "कुत्रा"], "Cat": ["बिल्ली", "मांजर"], "Rat": ["चूहा", "उंदीर"], "Cow": ["गाय", "गाय"], "Buffalo": ["भैंस", "म्हैस"], "Tiger": ["बाघ", "वाघ"], "Deer": ["हिरण", "हरीण"], "Monkey": ["बंदर", "माकड"], "Mongoose": ["नेवला", "मुंगूस"], "Lion": ["सिंह", "सिंह"], "Kartik": ["कार्तिक", "कार्तिक"], "Margashirsha": ["मार्गशीर्ष", "मार्गशीर्ष"], "Ashadha": ["आषाढ़", "आषाढ"], "Pausha": ["पौष", "पौष"], "Bhadrapada": ["भाद्रपद", "भाद्रपद"], "Ashwin": ["आश्विन", "आश्विन"], "Vaishakha": ["वैशाख", "वैशाख"], "Chaitra": ["चैत्र", "चैत्र"], "Phalguna": ["फाल्गुन", "फाल्गुन"], "house": ["भाव", "भाव"], "fourth": ["चौथा", "चौथा"], "eighth": ["आठवाँ", "आठवा"], "Traditional reference by natal Moon sign. Conventions vary.": ["जन्म की चंद्र राशि पर आधारित पारंपरिक संदर्भ। पद्धतियाँ भिन्न हो सकती हैं।", "जन्माच्या चंद्र राशीवर आधारित पारंपरिक संदर्भ. पद्धतीनुसार फरक असू शकतो."], "Krishnamurti ayanamsa · Placidus cusps. Parentheses mark the cusp sign lord. Other labels show occupants and planets in the stars of occupants or the lord.": ["कृष्णमूर्ति अयनांश और प्लासिडस भाव पद्धति। कोष्ठक में भाव की राशि का स्वामी है। अन्य संकेत उस भाव के ग्रह और उन ग्रहों या स्वामी के नक्षत्रों में स्थित ग्रह दिखाते हैं।", "कृष्णमूर्ती अयनांश व प्लासिडस भाव पद्धत. कंसात भावाचा राशिस्वामी आहे. इतर चिन्हे त्या भावातील ग्रह आणि त्या ग्रहांच्या किंवा स्वामीच्या नक्षत्रांतील ग्रह दाखवतात."], "Each lord is followed by its occupied house / ruled houses. Nodes use their sign lord for rulership.": ["हर ग्रह के बाद उसका भाव और उसके स्वामित्व वाले भाव दिए हैं। राहु और केतु के लिए राशि स्वामी लिया है।", "प्रत्येक ग्रहापुढे त्याचा भाव व त्याच्या स्वामित्वाचे भाव दिले आहेत. राहू आणि केतूसाठी राशिस्वामी घेतला आहे."], "Using the active Vimshottari lords from your main chart, these KP houses connect to at least two distinct lords. This is a simple overlap rule for reflection.": ["इन भावों का संबंध वर्तमान विंशोत्तरी दशाओं के कम से कम दो अलग स्वामियों से है। यह विचार के लिए एक सरल नियम है।", "या भावांचा संबंध चालू विंशोत्तरी दशांच्या किमान दोन वेगवेगळ्या स्वामींशी आहे. हा विचारासाठी एक साधा नियम आहे."], "Placidus calculation unavailable at this location.": ["इस स्थान के लिए प्लासिडस गणना उपलब्ध नहीं है।", "या ठिकाणासाठी प्लासिडस गणना उपलब्ध नाही."], "Sade Sati — rising phase (Saturn in 12th from Moon)": ["साढ़ेसाती का पहला चरण। शनि चंद्रमा से बारहवें भाव में है।", "साडेसातीचा पहिला टप्पा. शनी चंद्रापासून बाराव्या भावात आहे."], "Sade Sati — peak phase (Saturn over the natal Moon sign)": ["साढ़ेसाती का मध्य चरण। शनि जन्म की चंद्र राशि में है।", "साडेसातीचा मधला टप्पा. शनी जन्माच्या चंद्र राशीत आहे."], "Sade Sati — setting phase (Saturn in 2nd from Moon)": ["साढ़ेसाती का अंतिम चरण। शनि चंद्रमा से दूसरे भाव में है।", "साडेसातीचा शेवटचा टप्पा. शनी चंद्रापासून दुसऱ्या भावात आहे."], "Ardha-ashtama / Kantaka Shani (Saturn in 4th from Moon)": ["कंटक शनि। शनि चंद्रमा से चौथे भाव में है।", "कंटक शनी. शनी चंद्रापासून चौथ्या भावात आहे."], "Ashtama Shani (Saturn in 8th from Moon)": ["अष्टम शनि। शनि चंद्रमा से आठवें भाव में है।", "अष्टम शनी. शनी चंद्रापासून आठव्या भावात आहे."], "KP house significators": ["केपी भाव कारक", "केपी भाव निर्देशक"], "Lahiri (Chitrapaksha)": ["लाहिड़ी (चित्रपक्ष)", "लाहिरी (चित्रपक्ष)"]};
 const originals=new WeakMap();
 
 const rx=new RegExp(
@@ -2428,6 +2585,12 @@ function localBook(){
     }
 
     let v=tr(raw);
+    const match=raw.match(/^(\w+) (mahadasha|antardasha) falls in natal whole-sign house (\d+)\. (.*)$/);
+    if(i && match){
+      const [,planet,period,h,action]=match;
+      v=i===1?tr(planet)+" की "+tr(period)+" चल रही है। पूर्ण राशि पद्धति के अनुसार "+tr(planet)+" जन्म कुंडली के भाव क्रमांक "+h+" में है। "+tr(action)
+       :tr(planet)+" या ग्रहाची "+tr(period)+" सुरू आहे. पूर्ण राशी पद्धतीनुसार हा ग्रह जन्मकुंडलीतील भाव क्रमांक "+h+" मध्ये आहे. "+tr(action);
+    }
 
     if(i>0){
 
@@ -5751,8 +5914,7 @@ h3{font-size:clamp(23px,3vw,30px) !important}
 <script>
 (function(){
   var l='en';try{l=localStorage.getItem('lang')||'en';}catch(e){}
-  if(l!=='hi'&&l!=='mr')return;
-  document.documentElement.classList.add('dp-indic');
+  if(l==='hi'||l==='mr')document.documentElement.classList.add('dp-indic');
   var k=document.createElement('link');k.rel='stylesheet';
   k.href='https://fonts.googleapis.com/css2?family=Noto+Serif+Devanagari:wght@500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600&display=swap';
   document.head.appendChild(k);
@@ -6282,68 +6444,7 @@ canvas{pointer-events:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important}}
 </style>
 <!--PERF-CSS-END-->
-<!--SGN-START-->
-<script>
-(() => {
-  const CODES = ['Ar','Ta','Ge','Cn','Le','Vi','Li','Sc','Sg','Cp','Aq','Pi'];
-  const HI = ['मेष','वृषभ','मिथुन','कर्क','सिंह','कन्या','तुला','वृश्चिक','धनु','मकर','कुंभ','मीन'];
-  const MR = ['मेष','वृषभ','मिथुन','कर्क','सिंह','कन्या','तूळ','वृश्चिक','धनु','मकर','कुंभ','मीन'];
-  const STYLE = { 'South Indian': 'दक्षिण भारतीय', 'North Indian': 'उत्तर भारतीय', 'East Indian': 'पूर्व भारतीय' };
-  const DIG = '०१२३४५६७८९';
-  const orig = new WeakMap();
-  let timer;
 
-  function lang() {
-    for (const s of document.querySelectorAll('select')) {
-      const all = Array.from(s.options).map(o => o.text + ' ' + o.value).join(' ');
-      if (!/english/i.test(all)) continue;
-      const c = s.selectedOptions[0]; if (!c) return 'en';
-      const t = c.text + ' ' + c.value;
-      if (/hindi|हिं|(^|\s)hi(\s|$)/i.test(t)) return 'hi';
-      if (/marathi|मराठी|(^|\s)mr(\s|$)/i.test(t)) return 'mr';
-      return 'en';
-    }
-    return 'en';
-  }
-  const isCand = t => CODES.indexOf(t) >= 0 || /^D\d{1,2}$/.test(t) || !!STYLE[t];
-
-  function run() {
-    const L = lang(), names = L === 'mr' ? MR : HI;
-    const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, { acceptNode: function(n){ return (n.parentElement && n.parentElement.closest("svg")) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT; } });
-    const list = [];
-    let n;
-    while ((n = w.nextNode())) {
-      const p = n.parentElement;
-      if (!p || /^(SCRIPT|STYLE|TEXTAREA|OPTION|SELECT)$/.test(p.tagName)) continue;
-      const rec = orig.get(n);
-      const src = (rec && n.data === rec.out) ? rec.src : n.data;
-      const t = src.trim();
-      if (isCand(t)) list.push({ n: n, src: src, t: t });
-    }
-    const seen = new Set(list.filter(x => CODES.indexOf(x.t) >= 0).map(x => x.t));
-    const chart = seen.size >= 9;
-    list.forEach(x => {
-      let out = x.src;
-      if (L !== 'en' && chart) {
-        let m = null;
-        const i = CODES.indexOf(x.t);
-        if (i >= 0) m = names[i];
-        else if (STYLE[x.t]) m = STYLE[x.t];
-        else { const d = x.t.match(/^D(\d{1,2})$/); if (d) m = 'डी' + d[1].split('').map(c => DIG[+c]).join(''); }
-        if (m) out = x.src.replace(x.t, m);
-      }
-      if (out !== x.n.data) x.n.data = out;
-      orig.set(x.n, { src: x.src, out: out });
-    });
-  }
-  const later = () => { clearTimeout(timer); timer = setTimeout(run, 150); };
-  run();
-  document.addEventListener("dp-chart",run);
-  new MutationObserver(later).observe(document.body, { childList: true, subtree: true });
-  document.addEventListener('change', later, true);
-})();
-</script>
-<!--SGN-END-->
 <!--CHV-START-->
 <style>
   svg.ck-chart {
@@ -6803,52 +6904,7 @@ html body #c-vid-buy{background:linear-gradient(135deg,#fff0b0,#f0b73a)!importan
 </script>
 <!--TICKETBOX-END-->
 <style>/* tk-lock */ html body #c-wa[data-tk="lock"]{opacity:.4!important;filter:grayscale(1)!important;pointer-events:none!important}</style>
-<!--TABLANG-START-->
-<style>html body #tabs button[data-dp]{font-size:0!important}html body #tabs button[data-dp]>*{display:none!important}html body #tabs button[data-dp]::after{content:attr(data-dp);font-size:var(--dp-fs,15px)}</style>
-<script>
-(function(){
-  var L=[
-    ["Kundli","\u0915\u0941\u0902\u0921\u0932\u0940","\u0915\u0941\u0902\u0921\u0932\u0940"],
-    ["Predictions","\u092d\u0935\u093f\u0937\u094d\u092f\u092b\u0932","\u092d\u0935\u093f\u0937\u094d\u092f"],
-    ["Horoscope","\u0930\u093e\u0936\u093f\u092b\u0932","\u0930\u093e\u0936\u093f\u092d\u0935\u093f\u0937\u094d\u092f"],
-    ["Dasha","\u0926\u0936\u093e","\u0926\u0936\u093e"],
-    ["Transits","\u0917\u094b\u091a\u0930","\u0917\u094b\u091a\u0930","Gochar","Transit"],
-    ["Panchang","\u092a\u0902\u091a\u093e\u0902\u0917","\u092a\u0902\u091a\u093e\u0902\u0917"],
-    ["Matching","\u0917\u0941\u0923 \u092e\u093f\u0932\u093e\u0928","\u0917\u0941\u0923 \u092e\u093f\u0932\u0928"],
-    ["Profile","\u092a\u094d\u0930\u094b\u092b\u093c\u093e\u0907\u0932","\u092a\u094d\u0930\u094b\u092b\u093e\u0907\u0932"],
-    ["Ask about this chart","\u0907\u0938 \u0915\u0941\u0902\u0921\u0932\u0940 \u0915\u0947 \u092c\u093e\u0930\u0947 \u092e\u0947\u0902 \u092a\u0942\u091b\u0947\u0902","\u092f\u093e \u0915\u0941\u0902\u0921\u0932\u0940\u092c\u0926\u094d\u0926\u0932 \u0935\u093f\u091a\u093e\u0930\u093e"]
-  ];
-  function lang(){
-    var s=document.querySelectorAll("select");
-    for(var i=0;i<s.length;i++){
-      var all=Array.prototype.map.call(s[i].options,function(o){return o.text.trim();});
-      if(all.indexOf("English")<0) continue;
-      var x=all[s[i].selectedIndex]||"";
-      if(/^(\u0939\u093f|Hindi)/.test(x)) return 1;
-      if(/^(\u092e\u0930\u093e|Marathi)/.test(x)) return 2;
-      return 0;
-    }
-    return 0;
-  }
-  function paint(){
-    var n=lang();
-    document.querySelectorAll("#tabs button").forEach(function(btn){
-      var now=btn.textContent.trim();
-      var row=L.find(function(r){return r.indexOf(now)>=0;});
-      if(!row) return;
-      if(!btn.hasAttribute("data-dp")) btn.style.setProperty("--dp-fs",getComputedStyle(btn).fontSize);
-      if(btn.getAttribute("data-dp")!==row[n]){ btn.setAttribute("data-dp",row[n]); btn.setAttribute("aria-label",row[n]); }
-    });
-  }
-  window.addEventListener("load",function(){
-    paint();
-    var tabs=document.getElementById("tabs");
-    if(tabs) new MutationObserver(paint).observe(tabs,{childList:true,characterData:true,subtree:true});
-    document.addEventListener("change",function(){ paint(); setTimeout(paint,300); },true);
-  });
-})();
-</script>
-<!--TABLANG-END-->
+
 <!--NOTEST-START-->
 <script>
 /* Hide the paid-reports card in every language (finds it by the Rs price dropdown, not by words) */
@@ -6879,29 +6935,7 @@ html body #c-vid-buy{background:linear-gradient(135deg,#fff0b0,#f0b73a)!importan
 })();
 </script>
 <!--NOTEST-END-->
-<!--MRFIX-START-->
-<script>
-/* Marathi wording fixes for the Matching tab */
-(function(){
-  var MAP={
-    "\u0916\u093E\u091C\u0917\u0940":"\u0935\u0927\u0942",
-    "\u0928\u093F\u0938\u093E":"\u091C\u0941\u0933\u0935\u093E"
-  };
-  function fix(){
-    var w=document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, { acceptNode: function(n){ return (n.parentElement && n.parentElement.closest("svg")) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT; } },null), n, list=[];
-    while((n=w.nextNode())){
-      var p=n.parentElement;
-      if(!p || /^(SCRIPT|STYLE|TEXTAREA|INPUT)$/.test(p.tagName)) continue;
-      var t=n.nodeValue.trim();
-      if(MAP[t]) list.push([n,t]);
-    }
-    list.forEach(function(x){ x[0].nodeValue=x[0].nodeValue.replace(x[1],MAP[x[1]]); });
-  }
-  window.addEventListener("load",function(){ fix(); setTimeout(fix,800); setTimeout(fix,2500); });
-  document.addEventListener("click",function(){ setTimeout(fix,300); setTimeout(fix,1500); },true);
-})();
-</script>
-<!--MRFIX-END-->
+
 <!--SAVEFIX-START-->
 <script>
 /* Saved profile dropdown: fill once on load and once after Save/Delete. No watchers, no cleanup. */
@@ -7238,7 +7272,7 @@ html body #c-vid-buy{background:linear-gradient(135deg,#fff0b0,#f0b73a)!importan
     return "en";
   }
 
-  function applyTextFixes(){
+  function applyTextFixes(){ return;
     var map = FIX_MAP[getLang()];
     if(!map) return;
     var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, { acceptNode: function(n){ return (n.parentElement && n.parentElement.closest("svg")) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT; } }, null, false);
@@ -7357,324 +7391,6 @@ header h1 {
   white-space: nowrap !important;
 }
 </style>
-<script>
-(function(){
-  try {
-    localStorage.removeItem("dp_tr_v1_mr_Match");
-    localStorage.removeItem("dp_tr_v1_hi_Match");
-  } catch(e){}
-
-  var DICT = {
-    hi: {
-      "Namaste! Welcome to Divine Planet.": "नमस्ते! Divine Planet में आपका स्वागत है।",
-      "Free Kundli, Panchang and daily horoscope for everyone. Reports and consultations are available too.": "सभी के लिए निःशुल्क कुंडली, पंचांग और दैनिक राशिफल। विस्तृत रिपोर्ट और परामर्श भी उपलब्ध हैं।",
-      "SECURE PAYMENTS BY RAZORPAY · YOUR BIRTH DATA STAYS PRIVATE · HELPING PEOPLE IN INDIA AND WORLDWIDE": "RAZORPAY द्वारा सुरक्षित भुगतान · आपका जन्म विवरण गोपनीय रहता है · भारत और विश्व भर में सेवा",
-      "Sign out": "साइन आउट",
-      "Sign in": "साइन इन",
-      "No active ticket": "कोई सक्रिय टिकट नहीं",
-      "₹1500 per session": "₹1500 प्रति सत्र",
-      "Print this tab": "यह टैब प्रिंट करें",
-      "Birth details": "जन्म विवरण",
-      "Saved profile": "सहेजी गई प्रोफ़ाइल",
-      "Name": "नाम",
-      "Date": "जन्म तिथि",
-      "Date of birth": "जन्म तिथि",
-      "Time of birth": "जन्म समय",
-      "Place": "जन्म स्थान",
-      "Place of birth": "जन्म स्थान",
-      "Latitude": "अक्षांश",
-      "Longitude": "देशांतर",
-      "Timezone": "समय क्षेत्र",
-      "Settings": "सेटिंग्स",
-      "Chart style": "चार्ट शैली",
-      "North Indian": "उत्तर भारतीय",
-      "South Indian": "दक्षिण भारतीय",
-      "East Indian": "पूर्व भारतीय",
-      "Generate Kundli": "कुंडली बनाएं",
-      "Save profile": "प्रोफ़ाइल सहेजें",
-      "Save": "सहेजें",
-      "Kundli": "कुंडली",
-      "Predictions": "फलादेश",
-      "Forecast": "राशिफल",
-      "Dasha": "दशा",
-      "Transits": "गोचर",
-      "Panchang": "पंचांग",
-      "Matching": "गुण मिलान",
-      "Profiles": "प्रोफ़ाइल",
-      "Ask about this chart": "इस कुंडली के बारे में पूछें",
-      "Ask about this c": "इस कुंडली के बारे में पूछें",
-      "Enter birth details and press Generate Kundli.": "जन्म विवरण भरें और 'कुंडली बनाएं' दबाएँ।",
-      "Ashtakoot (Guna Milan)": "अष्टकूट (गुण मिलन)",
-      "Pick saved profiles for both people. Save each person from Birth first.": "दोनों व्यक्तियों के लिए सहेजी गई प्रोफ़ाइल चुनें। पहले जन्म विवरण से दोनों की प्रोफ़ाइल सहेजें।",
-      "Match": "+ मिलान करें", "Show": "देखें", "+ Match": "+ मिलान करें",
-      "SHOWROOM": "शोरूम",
-      "Showroom": "शोरूम",
-      "✦ SHOWROOM": "🔒 शोरूम",
-      "✦ Showroom": "🔒 शोरूम",
-      "TOOLS": "साधन",
-      "Tools": "साधन",
-      "✦ TOOLS": "✦ साधन",
-      "✦ Tools": "✦ साधन"
-    },
-    mr: {
-      "Namaste! Welcome to Divine Planet.": "नमस्कार! Divine Planet मध्ये आपले स्वागत आहे.",
-      "Free Kundli, Panchang and daily horoscope for everyone. Reports and consultations are available too.": "सर्वांसाठी मोफत कुंडली, पंचांग आणि दैनिक राशिभविष्य. सविस्तर अहवाल आणि सल्लामसलत देखील उपलब्ध आहे.",
-      "SECURE PAYMENTS BY RAZORPAY · YOUR BIRTH DATA STAYS PRIVATE · HELPING PEOPLE IN INDIA AND WORLDWIDE": "RAZORPAY द्वारे सुरक्षित पेमेंट · तुमची जन्म माहिती गोपनीय राहते · भारत आणि जगभरातील लोकांसाठी सेवा",
-      "Sign out": "साइन आउट",
-      "Sign in": "साइन इन",
-      "No active ticket": "कोणतेही सक्रिय तिकीट नाही",
-      "₹1500 per session": "₹1500 प्रति सत्र",
-      "Print this tab": "हा टॅब प्रिंट करा",
-      "Birth details": "जन्म तपशील",
-      "Saved profile": "जतन केलेली प्रोफाइल",
-      "Name": "नाव",
-      "Date": "जन्म तारीख",
-      "Date of birth": "जन्म तारीख",
-      "Time of birth": "जन्म वेळ",
-      "Place": "जन्म ठिकाण",
-      "Place of birth": "जन्म ठिकाण",
-      "Latitude": "अक्षांश",
-      "Longitude": "रेखांश",
-      "Timezone": "वेळ क्षेत्र",
-      "Settings": "सेटिंग्ज",
-      "Chart style": "चार्ट शैली",
-      "North Indian": "उत्तर भारतीय",
-      "South Indian": "दक्षिण भारतीय",
-      "East Indian": "पूर्व भारतीय",
-      "Generate Kundli": "कुंडली तयार करा",
-      "Save profile": "प्रोफाइल जतन करा",
-      "Save": "जतन करा",
-      "Kundli": "कुंडली",
-      "Predictions": "भविष्य",
-      "Forecast": "राशीभविष्य",
-      "Dasha": "दशा",
-      "Transits": "गोचर",
-      "Panchang": "पंचांग",
-      "Matching": "गुण मिलन",
-      "Profiles": "प्रोफाइल",
-      "Ask about this chart": "या कुंडलीबद्दल विचारा",
-      "Ask about this c": "या कुंडलीबद्दल विचारा",
-      "Enter birth details and press Generate Kundli.": "जन्म तपशील भरा आणि 'कुंडली तयार करा' दाबा.",
-      "Ashtakoot (Guna Milan)": "अष्टकूट (गुण मिलन)",
-      "Pick saved profiles for both people. Save each person from Birth first.": "दोन्ही व्यक्तींसाठी जतन केलेली प्रोफाइल निवडा. प्रथम जन्म विभागातून दोघांची माहिती जतन करा.",
-      "Match": "+ जुळवा", "+ Match": "+ जुळवा", "जुवा": "+ जुळवा",
-      "SHOWROOM": "शोरूम",
-      "Showroom": "शोरूम",
-      "✦ SHOWROOM": "🔒 शोरूम",
-      "✦ Showroom": "🔒 शोरूम",
-      "TOOLS": "साधने",
-      "Tools": "साधने",
-      "✦ TOOLS": "✦ साधने",
-      "✦ Tools": "✦ साधने"
-    }
-  };
-
-  var origTextMap = new WeakMap();
-  var origPhMap = new WeakMap();
-  var isApplying = false;
-  var debTimer = null;
-
-  function getLang(){
-    var sel = document.getElementById("lang");
-    if(!sel) return "en";
-    var v = (sel.value || "").toLowerCase();
-    if(v === "mr" || v === "marathi") return "mr";
-    if(v === "hi" || v === "hindi") return "hi";
-    return "en";
-  }
-
-  function isProtected(text, el){
-    if(!text || text.length < 2) return true;
-    if(/^[0-9\s.,:/\-+()%₹•·✦★☆✓✕×]+$/.test(text)) return true;
-    if(/^(Divine Planet|HH|MM|AM|PM|IST|UTC)$/i.test(text)) return true;
-    if(/@/.test(text)) return true;
-    if(el && el.closest(".notranslate,#profileSel,#p-profiles,[data-no-tr],#dp-kp-book"))return true;
-    if(el && el.closest("#lang, header h1, #dp-astro-badge, #dp-gmaps-drop, .dp-localities, script, style, code, pre, textarea")) return true;
-    return false;
-  }
-
-  function translateText(text, lang){
-    if(lang === "en") return Promise.resolve(text);
-    var dict = DICT[lang] || {};
-    if(Object.prototype.hasOwnProperty.call(dict, text)) return Promise.resolve(dict[text]);
-
-    var ck = "dp_tr_v2_" + lang + "_" + text;
-    try {
-      var cached = localStorage.getItem(ck);
-      if(cached) return Promise.resolve(cached);
-    } catch(e){}
-
-    var url = "https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=" +
-              encodeURIComponent(lang) + "&dt=t&q=" + encodeURIComponent(text);
-    return fetch(url)
-      .then(function(r){ return r.json(); })
-      .then(function(data){
-        var out = "";
-        if(Array.isArray(data) && Array.isArray(data[0])){
-          for(var i = 0; i < data[0].length; i++){
-            if(data[0][i] && data[0][i][0]) out += data[0][i][0];
-          }
-        }
-                out = (out || text)
-          .replace(/दिव्य ग्रह/g, "Divine Planet")
-          .replace(/शेर्षी प्रबंधन/g, "सहेजी गई प्रोफ़ाइल")
-          .replace(/लटके हुए ताले/g, "कुंडली बनाएं")
-          .replace(/^हाल$/g, "अक्षांश");
-        try { localStorage.setItem(ck, out); } catch(e){}
-        return out;
-      })
-      .catch(function(){ return text; });
-  }
-
-  function applySafe(){
-    if(isApplying || getLang()==="en") return;
-    isApplying = true;
-    try {
-      var lang = getLang();
-
-      // 1. Keep header brand strictly "Divine Planet" in English
-            var mGo = document.getElementById("m-go");
-      if(mGo){
-        var targetLabel = lang === "mr" ? "+ जुळवा" : (lang === "hi" ? "+ मिलान करें" : "+ Match");
-        if(mGo.textContent.trim() !== targetLabel) mGo.textContent = targetLabel;
-      }
-      var h1 = document.querySelector("header h1");
-      if(h1 && h1.textContent.trim() !== "Divine Planet"){
-        h1.textContent = "Divine Planet";
-      }
-
-      // 2. Walk text nodes safely
-      var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, { acceptNode: function(n){ return (n.parentElement && n.parentElement.closest("svg")) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT; } }, null, false);
-      var node;
-      var tasks = [];
-      while((node = walker.nextNode())){
-        var el = node.parentElement;
-        if(!el) continue;
-        if(!origTextMap.has(node)) origTextMap.set(node, node.nodeValue);
-        var rawOrig = origTextMap.get(node);
-        var trimmed = (rawOrig || "").trim();
-        if(isProtected(trimmed,el)||
-    el.closest("[data-i],#b-sug,#pc-sug")||
-    !/[a-z]/i.test(trimmed))continue;
-
-        if(lang === "en"){
-          if(node.nodeValue !== rawOrig) node.nodeValue = rawOrig;
-        } else {
-          tasks.push({node: node, rawOrig: rawOrig, trimmed: trimmed});
-        }
-      }
-
-      // 3. Placeholders
-      var inputs = document.querySelectorAll("input[placeholder], textarea[placeholder]");
-      for(var i = 0; i < inputs.length; i++){
-        var inp = inputs[i];
-        if(!origPhMap.has(inp)) origPhMap.set(inp, inp.getAttribute("placeholder") || "");
-        var origPh = origPhMap.get(inp);
-        if(!origPh) continue;
-        if(lang === "en"){
-          if(inp.getAttribute("placeholder") !== origPh) inp.setAttribute("placeholder", origPh);
-        } else {
-          (function(inputEl, ph){
-            translateText(ph, lang).then(function(tr){
-              if(getLang() === lang && inputEl.getAttribute("placeholder") !== tr){
-                inputEl.setAttribute("placeholder",tr);
-    undoLang.push(()=>{
-        if(inputEl.placeholder===tr)
-            inputEl.placeholder=ph;
-    });
-              }
-            });
-          })(inp, origPh);
-        }
-      }
-
-      // Update only the text node inside SHOWROOM and Tools buttons so the original single ✦ star stays intact
-      var actionBtns = document.querySelectorAll("button, a");
-      for(var a = 0; a < actionBtns.length; a++){
-        var ab = actionBtns[a];
-        var rawTxt = (ab.textContent || "").trim();
-        if(rawTxt.length >= 25) continue;
-
-        var isShowroom = /showroom|शोरूम/i.test(rawTxt);
-        var isTools = /\btools\b|साधन|साधने/i.test(rawTxt);
-        if(!isShowroom && !isTools) continue;
-
-        var label = isShowroom
-          ? (lang === "en" ? "SHOWROOM" : "शोरूम")
-          : (lang === "mr" ? "साधने" : (lang === "hi" ? "साधन" : "Tools"));
-
-        // If the button already has a child element (like a ✦ span), only replace the text node
-        if(ab.children.length > 0){
-          for(var c = 0; c < ab.childNodes.length; c++){
-            if(ab.childNodes[c].nodeType === 3 && ab.childNodes[c].nodeValue.trim()){
-              var nextT = " " + label;
-              if(ab.childNodes[c].nodeValue !== nextT) ab.childNodes[c].nodeValue = nextT;
-            }
-          }
-        } else {
-          // Single text node button: keep exactly one ✦ prefix
-          var fullWant = isShowroom ? ("\u2726 " + label) : label;
-          if(ab.textContent.trim() !== fullWant) ab.textContent = fullWant;
-        }
-      }
-
-      if(lang !== "en" && tasks.length){
-        Promise.all(tasks.map(function(t){
-          return translateText(t.trimmed, lang).then(function(tr){
-            if(getLang() === lang && t.node.isConnected){
-              var nextV = t.rawOrig.replace(t.trimmed, tr);
-              if(t.node.nodeValue!==nextV &&
-           t.node.nodeValue===t.rawOrig){
-
-        t.node.nodeValue=nextV;
-
-        undoLang.push(()=>{
-            if(t.node.nodeValue===nextV)
-                t.node.nodeValue=t.rawOrig;
-        });
-    }
-            }
-          });
-        }));
-      }
-    } finally {
-      setTimeout(function(){ isApplying = false; }, 60);
-    }
-  }
-
-  function scheduleRun(delay){
-    if(isApplying || getLang()==="en") return;
-    clearTimeout(debTimer);
-    debTimer = setTimeout(applySafe, delay || 180);
-  }
-
-  window.addEventListener("load", function(){
-    scheduleRun(150);
-    scheduleRun(850);
-  });
-
-  document.addEventListener("change", function(e){
-    if(e.target && e.target.id === "lang"){
-      clearTimeout(debTimer);
-
-    debTimer=setTimeout(()=>{
-        isApplying=false;
-        applySafe();
-    },90);
-    }
-  }, true);
-
-  new MutationObserver(function(mutations){
-    if(isApplying || getLang()==="en") return;
-    for(var i = 0; i < mutations.length; i++){
-      if(mutations[i].addedNodes && mutations[i].addedNodes.length > 0){
-        scheduleRun(220);
-        break;
-      }
-    }
-  }).observe(document.body, {childList: true, subtree: true});
-})();
-</script>
 <!--DP-CLEAN-I18N-END-->
 
 
@@ -7854,13 +7570,13 @@ html body #tabs button[data-dp]::after { font-size: 14px !important; font-weight
 <script>
 (function(){
   if (typeof I18N !== "undefined") {
-    if (I18N.hi) I18N.hi.t_vargas = "वर्ग कुंडली (D2–D24)";
-    if (I18N.mr) I18N.mr.t_vargas = "वर्ग कुंडली (D2–D24)";
+
+
   }
 
   var collecting = false;
 
-  function fixSvgLabels(root){
+  function fixSvgLabels(root){ return;
     var lang = (document.getElementById("lang") || {}).value || "en";
     root.querySelectorAll("svg text, svg tspan").forEach(function(el){
       var t = (el.textContent || "").trim();
@@ -8102,7 +7818,7 @@ html body #tabs button[data-dp]::after { font-size: 14px !important; font-weight
     }
   };
 
-  function translateCaptionText(txt, lang){
+  function translateCaptionText(txt, lang){ return txt;
     var map = TERMS[lang];
     if (!map) return txt;
     var out = txt.replace(/आरोही/g, "लग्न");
@@ -8139,7 +7855,7 @@ html body #tabs button[data-dp]::after { font-size: 14px !important; font-weight
       }
 
       // Translate the bottom planet-sign summary line inside .v-svg / .v-sum
-      if (lang === "hi" || lang === "mr") {
+      if (false) {
         card.querySelectorAll(".v-svg div, .v-svg p, .v-svg span, .v-sum").forEach(function(el){
           if (el.children.length > 0) return;
           var raw = el.textContent || "";
@@ -8173,50 +7889,7 @@ html body #tabs button[data-dp]::after { font-size: 14px !important; font-weight
 <!--VARGA-I18N-END-->
 
 
-<!--INDAP-FIX-START-->
-<script>
-(function(){
-  ["hi", "mr"].forEach(function(lg){
-    try {
-      ["dp_tr_v2_", "dp_tr_"].forEach(function(p){
-        localStorage.setItem(p + lg + "_Indap", "इंदप");
-        localStorage.setItem(p + lg + "_indap", "इंदप");
-        localStorage.setItem(p + lg + "_Swaraj Indap", "स्वराज इंदप");
-        localStorage.setItem(p + lg + "_swaraj indap", "स्वराज इंदप");
-        localStorage.setItem(p + lg + "_", "संतोष इंदप");
-      });
-    } catch(e){}
-  });
 
-  function fixIndap(root){
-    var walker = document.createTreeWalker(root || document.body, NodeFilter.SHOW_TEXT, null, false);
-    var n;
-    while ((n = walker.nextNode())) {
-      if (n.nodeValue && n.nodeValue.indexOf("इंडैप") !== -1) {
-        n.nodeValue = n.nodeValue.replace(/इंडैप/g, "इंदप");
-      }
-    }
-  }
-
-  fixIndap(document.body);
-  new MutationObserver(function(muts){
-    muts.forEach(function(m){
-      if (m.type === "characterData" && m.target.nodeValue && m.target.nodeValue.indexOf("इंडैप") !== -1) {
-        m.target.nodeValue = m.target.nodeValue.replace(/इंडैप/g, "इंदप");
-      } else if (m.addedNodes) {
-        m.addedNodes.forEach(function(node){
-          if (node.nodeType === 3 && node.nodeValue && node.nodeValue.indexOf("इंडैप") !== -1) {
-            node.nodeValue = node.nodeValue.replace(/इंडैप/g, "इंदप");
-          } else if (node.nodeType === 1) {
-            fixIndap(node);
-          }
-        });
-      }
-    });
-  }).observe(document.documentElement, { childList: true, subtree: true, characterData: true });
-})();
-</script>
-<!--INDAP-FIX-END-->
 
 <!--NO-PROFILE-TR-START-->
 <script>
@@ -8500,6 +8173,9 @@ html body #dp-left-drawer .dp-drawer-close svg {
 
     list.innerHTML = "";
     items.forEach(function(it){
+      if(it.tab==="transits")it.tab="transit";
+      if(it.tab)it.text=document.querySelector('#tabs [data-t="'+it.tab+'"]')?.textContent||it.text;
+      if(it.type==="home")it.text=dpLookup("Home",getLang());
       if (it.type === "sep") {
         var sep = document.createElement("div");
         sep.className = "dp-drawer-sep";
@@ -8526,6 +8202,9 @@ html body #dp-left-drawer .dp-drawer-close svg {
     });
   }
 
+  document.addEventListener('dp-localised',()=>{
+   if(document.getElementById('dp-drawer-list'))buildDrawerItems();
+  });
   function mountLeftMenu(){
     var brand = document.querySelector("header .brand");
     if (brand && !document.getElementById("dp-burger-btn")) {
@@ -9471,116 +9150,7 @@ body:not(.dp-sr-unlocked) .dp-sr-fab::before {
 </script>
 <!--SR-ADMIN-LOCK-END-->
 
-<!--SVG-NOFLICKER-START-->
-<script>
-(function(){
-  var MAP = {
-    "Asc": "लग्न", "ASC": "लग्न", "Lagna": "लग्न",
-    "Su": "सू", "Mo": "चं", "Ma": "मं", "Me": "बु",
-    "Ju": "गु", "Ve": "शु", "Sa": "श", "Ra": "रा", "Ke": "के"
-  };
 
-  function getLang(){
-    var el = document.getElementById("lang");
-    var v = el ? (el.value || "").toLowerCase() : "";
-    if (!v) { try { v = (localStorage.getItem("lang") || "").toLowerCase(); } catch(e){} }
-    if (!v) {
-      var m = document.cookie.match(/googtrans=\/[^/]+\/(hi|mr)/i);
-      if (m) v = m[1].toLowerCase();
-    }
-    if (v === "mr" || v === "marathi") return "mr";
-    if (v === "hi" || v === "hindi") return "hi";
-    return "en";
-  }
-
-  function replaceToken(raw){
-    // Catch exact combined retrograde tokens first (MaR, SaR, JuR, MeR, VeR)
-    var out = raw.replace(/(?<![A-Za-z])(Ma|Sa|Ju|Me|Ve)R(?![a-z])/g, function(_, p){
-      return (MAP[p] || p) + "R";
-    });
-    // Catch standalone planet/Asc abbreviations (even right before degree symbol or space)
-    out = out.replace(/(?<![A-Za-z])(Asc|ASC|Lagna|Su|Mo|Ma|Me|Ju|Ve|Sa|Ra|Ke)(?![A-Za-z])/g, function(_, p){
-      return MAP[p] || p;
-    });
-    return out;
-  }
-
-  function translateSvg(svg){
-    if (!svg || !svg.querySelectorAll) return;
-    svg.setAttribute("translate", "no");
-    svg.classList.add("notranslate");
-
-    var lang = getLang();
-    if (lang !== "hi" && lang !== "mr") return;
-
-    svg.querySelectorAll("text, tspan").forEach(function(el){
-      for (var i = 0; i < el.childNodes.length; i++) {
-        var node = el.childNodes[i];
-        if (node.nodeType !== 3) continue;
-        var raw = node.nodeValue;
-        if (!raw || !raw.trim()) continue;
-        var next = replaceToken(raw);
-        if(next!==raw){
-        node.nodeValue=next;
-        undoLang.push(()=>{
-            if(node.nodeValue===next)
-                node.nodeValue=raw;
-        });
-    }
-      }
-      if ((el.textContent || "").trim() === "R") {
-        el.setAttribute("dx", "2");
-        el.setAttribute("font-size", "9");
-        el.setAttribute("fill", "#f5c25b");
-      }
-    });
-  }
-
-  function scanSvgs(root){
-    var scope = root || document;
-    if (scope.tagName && scope.tagName.toLowerCase() === "svg") {
-      translateSvg(scope);
-      return;
-    }
-    if (scope.querySelectorAll) {
-      scope.querySelectorAll("svg").forEach(translateSvg);
-    }
-  }
-
-  new MutationObserver(function(muts){
-    for (var i = 0; i < muts.length; i++) {
-      var added = muts[i].addedNodes;
-      if (!added) continue;
-      for (var j = 0; j < added.length; j++) {
-        var n = added[j];
-        if (n.nodeType !== 1) continue;
-        if (n.tagName.toLowerCase() === "svg" || (n.querySelector && n.querySelector("svg"))) {
-          scanSvgs(n);
-        }
-      }
-    }
-  }).observe(document.documentElement, { childList: true, subtree: true });
-
-  document.addEventListener("change", function(e){
-    if (e.target && e.target.id === "lang") {
-      setTimeout(function(){ scanSvgs(document); }, 80);
-      setTimeout(function(){ scanSvgs(document); }, 500);
-    }
-  });
-  document.addEventListener("click", function(e){
-    if (e.target && e.target.closest("#go, #tabs button")) {
-      setTimeout(function(){ scanSvgs(document); }, 300);
-      setTimeout(function(){ scanSvgs(document); }, 1000);
-      setTimeout(function(){ scanSvgs(document); }, 2500);
-    }
-  });
-  window.addEventListener("load", function(){
-    setTimeout(function(){ scanSvgs(document); }, 300);
-    setTimeout(function(){ scanSvgs(document); }, 1200);
-  });
-})();
-</script>
-<!--SVG-NOFLICKER-END-->
 
 <!--REMOVE-ASTRO-NAME-START-->
 
@@ -9589,52 +9159,7 @@ body:not(.dp-sr-unlocked) .dp-sr-fab::before {
 
 
 
-<!--PARA-FIX-START-->
-<script>
-(function(){
-  function getLang(){
-    var el = document.getElementById("lang");
-    var v = el ? (el.value || "").toLowerCase() : "en";
-    if (v === "mr" || v === "marathi") return "mr";
-    if (v === "hi" || v === "hindi") return "hi";
-    try {
-      var ls = (localStorage.getItem("lang") || "").toLowerCase();
-      if (ls === "mr" || ls === "hi") return ls;
-    } catch(e){}
-    return "en";
-  }
 
-  function fixParaBtn(){
-    var lang = getLang();
-    if (lang !== "hi" && lang !== "mr") return;
-    var want = (lang === "mr") ? "पहा" : "देखें";
-
-    document.querySelectorAll("button, a, [role='button']").forEach(function(btn){
-      var txt = (btn.textContent || "").trim();
-      if (txt === "पारा" || txt === "Para" || txt === "para") {
-        btn.textContent = want;
-        btn.setAttribute("translate", "no");
-        btn.classList.add("notranslate");
-      }
-    });
-  }
-
-  fixParaBtn();
-  document.addEventListener("DOMContentLoaded", fixParaBtn);
-  document.addEventListener("change", function(e){
-    if (e.target && e.target.id === "lang") {
-      setTimeout(fixParaBtn, 80);
-      setTimeout(fixParaBtn, 400);
-    }
-  }, true);
-  new MutationObserver(fixParaBtn).observe(document.documentElement, {
-    childList: true,
-    subtree: true,
-    characterData: true
-  });
-})();
-</script>
-<!--PARA-FIX-END-->
 
 <!--RAHU-KAAL-TOOL-START-->
 <style>
@@ -10138,7 +9663,7 @@ html body #tabs button {
     return "en";
   }
 
-  function fixVargasTabLabel(){
+  function fixVargasTabLabel(){ return;
     var lang = getLang();
     if (lang !== "hi" && lang !== "mr") return;
     var btn = document.querySelector('#tabs button[data-t="vargas"]');
@@ -10222,7 +9747,7 @@ html body #tabs button {
       if (!t) continue;
       // Exact match in English OR Hindi/Marathi transliteration sitting right in the Kundli title slot
       var isExact = t.toLowerCase() === name.toLowerCase();
-      var isFirstKundliTitle = hd.closest("#p-kundli") && hd.tagName === "H2" && t.split(" ").length <= 4 && !/कुंडली|पंचांग|ग्रह|दशा|फल|राशि|Chart|Kundli|Planetary|Transit|Dasha|Panchang/i.test(t);
+      var isFirstKundliTitle = hd===document.querySelector("#p-kundli h2") && hd.tagName === "H2" && t.split(" ").length <= 4 && !/कुंडली|पंचांग|ग्रह|दशा|फल|राशि|Chart|Kundli|Planetary|Transit|Dasha|Panchang/i.test(t);
       if (isExact || isFirstKundliTitle) {
         lockEl(hd, name);
       }
@@ -10278,42 +9803,7 @@ html body #tabs button {
 </script>
 <!--LOCK-CUSTOMER-NAME-END-->
 
-<!--MR-COPY-FIX-START-->
-<script>
-(function(){
-  function fixMarathiCopy(){
-    var lang = ((document.getElementById("lang") || {}).value || localStorage.getItem("lang") || "").toLowerCase();
-    if (lang !== "mr" && lang !== "marathi") return;
 
-    var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
-    var n;
-    while ((n = walker.nextNode())) {
-      var v = n.nodeValue;
-      if (!v) continue;
-      var next = v
-        .replace(/निर्देशांक विवाह करतात\.\s*लहान गावांसाठी\.?/g, "विवाह निर्देशांक · लहान गावांसाठी.")
-        .replace(/गणना पहा/g, "गणना करा");
-      if (next !== v) {
-        n.nodeValue = next;
-        if (n.parentElement) {
-          n.parentElement.setAttribute("translate", "no");
-          n.parentElement.classList.add("notranslate");
-        }
-      }
-    }
-  }
-
-  fixMarathiCopy();
-  document.addEventListener("DOMContentLoaded", fixMarathiCopy);
-  document.addEventListener("change", function(e){
-    if (e.target && e.target.id === "lang") {
-      setTimeout(fixMarathiCopy, 150);
-      setTimeout(fixMarathiCopy, 700);
-    }
-  }, true);
-})();
-</script>
-<!--MR-COPY-FIX-END-->
 
 
 
@@ -13305,6 +12795,15 @@ html:root[data-theme=light] body #dp-left-drawer .dp-drawer-title{
 
 <!--DP-MATCH-LOGO-END-->
 
+<style id="dp-clear-indic">
+html.dp-indic body #dp-shell :is(.panel,.field,.consult,#tabs,aside) :is(button,summary,label,th,td,p,li,h2,h3,h4,small,select,option,textarea),
+html.dp-indic body :is(#dp-left-drawer .dp-drawer-item,#sx-box .dp-hx,#sx-menu button){
+ font-family:"Noto Sans Devanagari","Nirmala UI","Mangal",system-ui,sans-serif!important;
+ line-height:1.55!important;letter-spacing:normal!important;text-transform:none!important;
+}
+html.dp-indic #dp-shell #tabs button[data-t]{height:auto!important;white-space:normal!important;overflow:visible!important}
+html.dp-indic[data-theme=light] #dp-shell :is(.panel,aside,.consult) :is(h2,h3,h4){color:#492579!important;-webkit-text-fill-color:currentColor!important}
+</style>
 </body>
 </html>
 
