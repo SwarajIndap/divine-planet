@@ -1012,6 +1012,389 @@ html:root body #dp-shell #ask-go{
 }
 
 </style>
+
+<style id="dp-readability">
+
+@media screen {
+
+/* PREMIUM LIGHT MODE */
+
+html:root[data-theme=light] {
+    color-scheme:light;
+
+    --ink:#231c3e;
+    --mut:#514963;
+    --gold:#562d95;
+    --gold-hi:#643800;
+
+    --deep:#ffffff;
+    --surface:#ffffff;
+    --edge:#c9bedf;
+    --tile:#f6f3ff;
+    --rim:#8a80a3;
+
+    --good:#065c41;
+    --mid:#774400;
+    --bad:#99203f;
+    --ring:#6032bd;
+}
+
+/* PREMIUM DARK MODE */
+
+html:root:not([data-theme=light]) {
+    color-scheme:dark;
+
+    --ink:#f8f7ff;
+    --mut:#d3d0eb;
+    --gold:#ffe09a;
+    --gold-hi:#ffedba;
+
+    --deep:#10132d;
+    --surface:#201e50;
+    --edge:#595480;
+    --tile:#292655;
+    --rim:#9692bc;
+
+    --good:#8af3c2;
+    --mid:#ffdc87;
+    --bad:#ffb5c6;
+    --ring:#80ebff;
+}
+
+/* CONSISTENT TEXT COLOURS */
+
+html:root #dp-shell {
+    --text:var(--ink);
+    --muted:var(--mut);
+    --accent:var(--gold);
+    --card:var(--surface);
+    --input:var(--deep);
+    --line:var(--edge);
+    --inb:var(--rim);
+}
+
+/* LIGHT BACKGROUND */
+
+html:root[data-theme=light] #night {
+    background:
+        radial-gradient(
+            ellipse at top right,
+            #fff1dc,
+            transparent 56%
+        ),
+        linear-gradient(
+            135deg,
+            #e9e4fb,
+            #faf9ff 62%,
+            #f1e8ff
+        )!important;
+}
+
+/* PREMIUM LIGHT CARDS */
+
+html:root[data-theme=light]
+#dp-shell :is(
+    #tabs,
+    aside.card,
+    main>.panel:not(:has(.dp-sky))
+) {
+    background:#ffffff!important;
+    border-color:#d6ceea!important;
+    box-shadow:0 8px 26px #26134710!important;
+}
+
+html:root[data-theme=light]
+body #dp-shell .layout>aside.card:has(#b-name) {
+    background:linear-gradient(
+        180deg,
+        #ffffff,
+        #f8f6ff
+    )!important;
+}
+
+/* HEADER */
+
+html:root[data-theme=light]
+#dp-shell header :is(#theme,#lang,#dp-burger-btn) {
+    background:#ffffff!important;
+    color:#382555!important;
+    border:1px solid #ab9cc4!important;
+}
+
+/* NAVIGATION TABS */
+
+html:root[data-theme=light]
+#dp-shell #tabs button:not(.on) {
+    color:#302547!important;
+    -webkit-text-fill-color:#302547!important;
+}
+
+html:root[data-theme=light]
+#dp-shell #tabs button:not(.on):hover {
+    background:#efe9ff!important;
+    border-color:#bbaae8!important;
+}
+
+html:root body #dp-shell #tabs button.on {
+    background:linear-gradient(
+        115deg,
+        #fff1b4,
+        #ffcb5f,
+        #ffb24a
+    )!important;
+
+    color:#321b22!important;
+    -webkit-text-fill-color:#321b22!important;
+}
+
+/* MAIN CONTENT */
+
+html:root #dp-shell main
+.panel:not(:has(.dp-sky)) {
+    color:var(--ink)!important;
+}
+
+html:root #dp-shell main
+.panel :is(h2,h3,h4,h5,summary) {
+    color:var(--gold)!important;
+    -webkit-text-fill-color:currentColor!important;
+    background:none!important;
+    text-shadow:none!important;
+}
+
+/* KUNDLI AND PREDICTION CARDS */
+
+html:root #dp-shell main :is(
+    .dp-kp-panel,
+    .dp-pc,
+    .dp-card,
+    .dp-chip,
+    .dp-now,
+    .dp-hx .hx-do>div
+) {
+    background:var(--tile)!important;
+    color:var(--ink)!important;
+    border-color:var(--edge)!important;
+    backdrop-filter:none!important;
+}
+
+/* SECONDARY TEXT */
+
+html:root #dp-shell main :is(
+    .role,
+    .muted,
+    .dp-mini,
+    .dp-basis,
+    .dp-sub,
+    .basis,
+    .dp-chip small,
+    .dp-v.n,
+    .kv b,
+    label
+) {
+    color:var(--mut)!important;
+    opacity:1!important;
+}
+
+/* RESPONSIVE CARDS */
+
+html:root #dp-shell main :is(
+    .dp-grid,
+    .dp-kp-grid,
+    .dp-pcs,
+    .grid2
+) {
+    grid-template-columns:
+        repeat(auto-fit,minmax(min(100%,260px),1fr))
+        !important;
+}
+
+/* TABLE VISIBILITY */
+
+html:root #dp-shell main :is(th,td) {
+    color:var(--ink)!important;
+    border-color:var(--edge)!important;
+}
+
+html:root #dp-shell main th {
+    background:var(--tile)!important;
+    color:var(--gold)!important;
+    font-weight:700!important;
+}
+
+html:root #dp-shell main td {
+    background:var(--surface)!important;
+}
+
+html:root #dp-shell main :is(
+    tr.hit td,
+    td.cur,
+    tr.now td
+) {
+    background:var(--tile)!important;
+    color:var(--gold)!important;
+    font-weight:600!important;
+}
+
+/* KUNDLI CHARTS */
+
+html:root #dp-shell main :is(
+    svg.chart-svg,
+    .chart-box svg,
+    svg.dp-kpsvg
+) {
+    background:#171738!important;
+    border:1px solid #b89451!important;
+    border-radius:14px!important;
+}
+
+html:root #dp-shell main :is(
+    svg.chart-svg,
+    .chart-box svg,
+    svg.dp-kpsvg
+) text {
+    fill:#fff4d9!important;
+    opacity:1!important;
+}
+
+html:root #dp-shell main :is(
+    svg.chart-svg,
+    .chart-box svg,
+    svg.dp-kpsvg
+) :is(.sg,.as,.hl) {
+    fill:#ffcf69!important;
+}
+
+/* INPUTS AND DROPDOWNS */
+
+html:root body
+#dp-shell .layout>aside.card:has(#b-name)
+:is(input,select),
+
+html:root #dp-shell main
+:is(input,select,textarea) {
+    border:1px solid var(--rim)!important;
+    color:var(--ink)!important;
+    background-color:var(--deep)!important;
+    -webkit-text-fill-color:currentColor!important;
+}
+
+/* INPUT PLACEHOLDERS */
+
+html:root body
+#dp-shell .layout>aside.card:has(#b-name)
+input::placeholder,
+
+html:root #dp-shell main
+:is(input,textarea)::placeholder {
+    color:var(--mut)!important;
+    -webkit-text-fill-color:var(--mut)!important;
+    opacity:1!important;
+}
+
+/* TIME SELECTOR */
+
+html:root #dp-shell aside
+.dp-time-grp select option {
+    background:var(--deep)!important;
+    color:var(--ink)!important;
+    -webkit-text-fill-color:currentColor!important;
+}
+
+/* KEYBOARD FOCUS */
+
+html:root #dp-shell
+:is(input,select,textarea,button,a,summary):focus-visible {
+    outline:3px solid var(--ring)!important;
+    outline-offset:2px!important;
+}
+
+/* PREMIUM GOLD BUTTONS */
+
+html:root #dp-shell main
+:is(button.primary,.btn.primary) {
+    background:linear-gradient(
+        110deg,
+        #fff1b5,
+        #ffbf54
+    )!important;
+
+    color:#321d09!important;
+    -webkit-text-fill-color:#321d09!important;
+}
+
+/* POSITIVE RESULTS */
+
+html:root #dp-shell main
+:is(.dp-v.g,.v1,.v2) {
+    color:var(--good)!important;
+}
+
+/* MIXED RESULTS */
+
+html:root #dp-shell main
+:is(.dp-v.o,.dp-v.m,.v0) {
+    color:var(--mid)!important;
+}
+
+/* NEGATIVE RESULTS */
+
+html:root #dp-shell main
+:is(.dp-v.r,.vm1,.vm2,.err) {
+    color:var(--bad)!important;
+}
+
+/* HOROSCOPE STATUS LABELS */
+
+html:root body :is(
+    .dp-hx .pill.f,
+    .ax-off,
+    .sx-off,
+    .sx-f,
+    .dh-tone-fav
+) {
+    background:#d8f8eb!important;
+    color:#075338!important;
+}
+
+html:root body :is(
+    .dp-hx .pill.m,
+    .sx-on,
+    .sx-m,
+    .dh-tone-mix
+) {
+    background:#ffefc9!important;
+    color:#713d00!important;
+}
+
+html:root body :is(
+    .dp-hx .pill.c,
+    .ax-on,
+    .sx-bad,
+    .sx-c,
+    .dh-tone-cha
+) {
+    background:#ffe2e9!important;
+    color:#861937!important;
+}
+
+/* REMOVE UNWANTED SIDE SHADOW */
+
+html:root body #dp-left-drawer:not(.open) {
+    box-shadow:none!important;
+}
+
+/* TEXT SELECTION */
+
+html:root #dp-shell ::selection {
+    background:#5834a0;
+    color:#ffffff;
+}
+
+}
+
+</style>
+
 </head>
 <body>
 <!--PREMI-START-->
