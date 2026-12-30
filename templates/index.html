@@ -12948,6 +12948,127 @@ html:root body #dp-shell header select#lang:focus-visible{
 }
 
 </style>
+
+<style id="dp-royal-gold-logo">
+
+/* METALLIC GOLD OUTER RING */
+
+html:root body #dp-shell header .brand .logo{
+ position:relative;
+ isolation:isolate;
+ overflow:visible!important;
+ border:1px solid #a75510!important;
+
+ background:conic-gradient(
+ from 40deg,
+ #a4510a,
+ #ffe294,
+ #fffbd7,
+ #bd5b08,
+ #ffbc36,
+ #fff9cc,
+ #a4510a
+ )!important;
+
+ box-shadow:
+ inset 0 0 0 1px #fff1a5,
+ 0 2px 0 #8f4109,
+ 0 4px 9px #61220645!important;
+}
+
+/* THREE DIMENSIONAL GOLD CENTRE */
+
+html:root body #dp-shell header .brand .logo::before{
+ content:"";
+ position:absolute;
+ inset:4px;
+ border-radius:50%;
+
+ background:radial-gradient(
+ circle at 38% 32%,
+ #cb6208,
+ #913303 65%,
+ #501903
+ );
+
+ box-shadow:
+ inset 0 2px 4px #581900,
+ 0 1px 1px #fff6be;
+}
+
+/* SHARP CELESTIAL SYMBOL */
+
+html:root body #dp-shell header .brand .logo svg{
+ position:relative;
+ width:36px;
+ height:36px;
+ filter:drop-shadow(0 1px 1px #692000);
+}
+
+#dp-shell header .brand .logo svg circle{
+ stroke:#ffe192;
+ stroke-width:2.5;
+}
+
+#dp-shell header .brand .logo svg circle[r="6"]{
+ fill:#fff9c9;
+}
+
+#dp-shell header .brand .logo svg path{
+ stroke:#fff6bc;
+ stroke-width:3.5;
+ stroke-linecap:round;
+}
+
+/* SOFT FIRE GLOW */
+
+html:root body #dp-shell header .brand .logo::after{
+ content:"";
+ position:absolute;
+ inset:-1px;
+ border-radius:50%;
+ pointer-events:none;
+
+ box-shadow:
+ 0 -3px 9px #ffae00,
+ 0 -6px 18px #ff69009c,
+ 0 1px 8px #ffbf37;
+
+ opacity:0;
+ transition:opacity .35s ease!important;
+}
+
+/* MOUSE HOVER */
+
+@media(hover:hover){
+
+ html:root body #dp-shell header .brand .logo:hover::after{
+  opacity:.85;
+ }
+
+}
+
+/* MOBILE TOUCH */
+
+html:root body #dp-shell header .brand .logo:active::after{
+ opacity:.85;
+}
+
+/* SMOOTH SYMBOL ROTATION */
+
+@media(prefers-reduced-motion:no-preference) and (hover:hover){
+
+ #dp-shell header .brand .logo svg{
+  transition:transform .45s ease!important;
+ }
+
+ #dp-shell header .brand .logo:hover svg{
+  transform:rotate(15deg) scale(1.06);
+ }
+
+}
+
+</style>
 </body>
 </html>
 
