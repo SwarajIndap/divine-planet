@@ -956,6 +956,62 @@ html:root:not([data-theme=light]) body #dp-shell .layout>aside.card #b-sug.dp-lo
 }
 
 </style>
+
+<style id="dp-simple-answer-style">
+
+html:root body #dp-shell #ask-out:not(:empty){
+    padding:24px!important;
+    margin-top:22px!important;
+    border-radius:18px!important;
+    border:1px solid #edc67965!important;
+    background:linear-gradient(
+        140deg,
+        #24204b,
+        #14162f
+    )!important;
+    color:#f4f1ff!important;
+    font-size:16px!important;
+    line-height:1.8!important;
+    white-space:pre-wrap!important;
+    overflow-wrap:anywhere!important;
+    box-shadow:0 8px 24px #00000020!important;
+}
+
+html:root body #dp-shell #ask-out::first-line{
+    color:#ffdb83!important;
+    font-size:23px!important;
+    font-weight:700!important;
+}
+
+html:root[data-theme=light] body #dp-shell #ask-out:not(:empty){
+    background:#fffaf1!important;
+    color:#29223e!important;
+    border-color:#d4ad66!important;
+}
+
+html:root[data-theme=light] body #dp-shell #ask-out::first-line{
+    color:#85500e!important;
+}
+
+html:root body #dp-shell #ask-go{
+    background:linear-gradient(
+        115deg,#fff0ad,#ffc452
+    )!important;
+    color:#291a0b!important;
+    border-radius:12px!important;
+    padding:12px 30px!important;
+    font-weight:700!important;
+}
+
+@media(max-width:600px){
+    html:root body #dp-shell #ask-out:not(:empty){
+        padding:17px!important;
+        font-size:15px!important;
+        line-height:1.7!important;
+    }
+}
+
+</style>
 </head>
 <body>
 <!--PREMI-START-->
@@ -2175,11 +2231,288 @@ $("#m-go").onclick = async () => {
   } catch(e){ showErr("#m-err", e.message); } };
 
 /* ---------------- ask ---------------- */
-$("#ask-go").onclick = async () => {
-  showErr("#ask-err"); if (!FULL){ showErr("#ask-err", "Generate a Kundli first."); return; }
-  $("#ask-go").disabled = true; $("#ask-out").textContent = "Thinking…";
-  try { const r = await api("/api/ask", {birth: birth(), question: $("#ask-q").value}); $("#ask-out").textContent = r.answer; }
-  catch(e){ showErr("#ask-err", e.message); $("#ask-out").textContent = ""; } finally { $("#ask-go").disabled = false; } };
+
+// DP-SIMPLE-ANSWERS-V1
+
+function simpleReading(areas,q,lang){
+
+ const pick=(en,hi,mr)=>({en,hi,mr}[lang]||en);
+
+ const topics=[
+
+ ["Fortune",
+ /\b(travel|abroad|foreign|overseas|visa|immigration|settle|trip|fortune)\b|विदेश|परदेश|प्रवास|यात्रा/i,
+ "✈ Foreign Travel",
+ "✈ विदेश यात्रा",
+ "✈ परदेश प्रवास",
+ "Check your passport and required documents. Keep alternative travel dates available and allow extra time for applications.",
+ "पासपोर्ट और जरूरी दस्तावेज तैयार रखें। यात्रा की वैकल्पिक तारीख रखें और आवेदन के लिए अतिरिक्त समय दें।",
+ "पासपोर्ट आणि आवश्यक कागदपत्रे तयार ठेवा. प्रवासासाठी पर्यायी तारीख ठेवा आणि अर्जासाठी अतिरिक्त वेळ द्या."],
+
+ ["Education",
+ /\b(education|stud\w*|exam\w*|college|degree|school|marks|university|learning|engineering|result|pass)\b|शिक्ष|परीक्षा|अभ्यास|पढ़ाई/i,
+ "🎓 Education & Studies",
+ "🎓 शिक्षा और पढ़ाई",
+ "🎓 शिक्षण आणि अभ्यास",
+ "Follow a regular study timetable. Practise previous question papers and spend more time on difficult subjects.",
+ "नियमित पढ़ाई करें। पुराने प्रश्नपत्र हल करें और कठिन विषयों पर ज्यादा ध्यान दें।",
+ "नियमित अभ्यास करा. मागील प्रश्नपत्रिका सोडवा आणि कठीण विषयांकडे अधिक लक्ष द्या."],
+
+ ["Career",
+ /\b(job\w*|career|business|work|promotion|employment|profession|placement|interview)\b|नौकरी|नोकरी|करियर|करिअर|व्यवसाय/i,
+ "💼 Career & Business",
+ "💼 करियर और व्यवसाय",
+ "💼 करिअर आणि व्यवसाय",
+ "Choose a career goal, improve the skills it requires and prepare for interviews. Review opportunities carefully before deciding.",
+ "अपना करियर लक्ष्य तय करें, जरूरी कौशल विकसित करें और इंटरव्यू की तैयारी करें।",
+ "करिअरचे ध्येय ठरवा, आवश्यक कौशल्ये विकसित करा आणि मुलाखतीची तयारी करा."],
+
+ ["Marriage",
+ /\b(marr\w*|love|relationship\w*|partner\w*|wedding|spouse|husband|wife)\b|शादी|विवाह|लग्न|प्रेम/i,
+ "♥ Marriage & Love",
+ "♥ विवाह और प्रेम",
+ "♥ विवाह आणि प्रेम",
+ "Have an honest conversation about your expectations, future plans and responsibilities. Take time to understand each other.",
+ "अपनी उम्मीदों, भविष्य और जिम्मेदारियों पर खुलकर चर्चा करें। एक-दूसरे को समझने के लिए समय दें।",
+ "अपेक्षा, भविष्य आणि जबाबदाऱ्यांबद्दल मोकळेपणाने बोला. एकमेकांना समजून घेण्यासाठी वेळ द्या."],
+
+ ["Wealth",
+ /\b(money|income|wealth|salary|financ\w*|rich|earning)\b|पैस|धन|उत्पन्न/i,
+ "₹ Money & Income",
+ "₹ धन और आय",
+ "₹ पैसा आणि उत्पन्न",
+ "Review your regular income and upcoming expenses. Base important financial decisions on reliable information.",
+ "अपनी आय और आने वाले खर्चों की समीक्षा करें। आर्थिक निर्णय विश्वसनीय जानकारी के आधार पर लें।",
+ "उत्पन्न आणि आगामी खर्चांचा आढावा घ्या. आर्थिक निर्णय विश्वसनीय माहितीच्या आधारे घ्या."],
+
+ ["Home",
+ /\b(home|property|flat|land|house)\b|घर|जमीन/i,
+ "🏠 Home & Property",
+ "🏠 घर और संपत्ति",
+ "🏠 घर आणि मालमत्ता",
+ "Think about your family's needs, preferred location and budget before making a property decision.",
+ "संपत्ति का निर्णय लेने से पहले परिवार की जरूरतों, स्थान और बजट पर विचार करें।",
+ "मालमत्तेचा निर्णय घेण्यापूर्वी कुटुंबाच्या गरजा, ठिकाण आणि बजेटचा विचार करा."],
+
+ ["Children",
+ /\b(child\w*|kids|baby|parenthood)\b|संतान|मुले|बच्चे/i,
+ "Family & Children",
+ "परिवार और बच्चे",
+ "कुटुंब आणि मुले",
+ "Discuss your family goals and the support you may need. A birth chart cannot reliably predict fertility or childbirth.",
+ "परिवार की योजनाओं पर चर्चा करें। कुंडली से संतान प्राप्ति की निश्चित भविष्यवाणी नहीं की जा सकती।",
+ "कुटुंबाच्या योजनांबद्दल चर्चा करा. कुंडलीवरून संततीप्राप्तीचे निश्चित भाकीत करता येत नाही."],
+
+ ["Health",
+ /\b(health|fitness|vitality|illness|disease)\b|सेहत|स्वास्थ्य|आरोग्य/i,
+ "Health & Wellbeing",
+ "स्वास्थ्य",
+ "आरोग्य",
+ "A birth chart cannot diagnose illness or determine your health. Speak with a qualified doctor about any symptoms or concerns.",
+ "कुंडली से बीमारी का निदान नहीं किया जा सकता। स्वास्थ्य संबंधी समस्या के लिए डॉक्टर से सलाह लें।",
+ "कुंडलीवरून आजाराचे निदान करता येत नाही. आरोग्याच्या समस्यांसाठी डॉक्टरांचा सल्ला घ्या."]
+
+ ];
+
+ const out=[];
+
+ for(const [key,re,en,hi,mr,...step] of topics){
+
+    const a=areas.find(x=>x.area.startsWith(key));
+
+    if(!a||!re.test(q))continue;
+
+    const lines=[pick(en,hi,mr)];
+
+    if(!["Health","Children"].includes(key)){
+
+        const v=a.natal_promise.toLowerCase();
+
+        let answer="";
+
+        if(v.includes("challenging")){
+
+            answer=pick(
+                "Your Kundli suggests that you may face some obstacles or delays. This does not mean your plans will fail. Be patient and give yourself enough time to prepare.",
+                "आपकी कुंडली के अनुसार कुछ रुकावटें या देरी हो सकती है। इसका मतलब असफलता नहीं है। धैर्य रखें और तैयारी के लिए पर्याप्त समय दें।",
+                "तुमच्या कुंडलीनुसार काही अडचणी किंवा विलंब होऊ शकतो. याचा अर्थ अपयश येईल असा नाही. संयम ठेवा आणि तयारीसाठी पुरेसा वेळ द्या."
+            );
+
+        }else if(v.includes("supportive")){
+
+            answer=pick(
+                "Your Kundli shows encouraging signs in this area. You may find opportunities to move forward. Your preparation and decisions will also influence the outcome.",
+                "आपकी कुंडली में अच्छे संकेत हैं। आगे बढ़ने के अवसर मिल सकते हैं। आपकी तैयारी और निर्णय भी महत्वपूर्ण होंगे।",
+                "तुमच्या कुंडलीत अनुकूल संकेत आहेत. प्रगतीच्या संधी मिळू शकतात. तुमची तयारी आणि निर्णयदेखील महत्त्वाचे ठरतील."
+            );
+
+        }else{
+
+            answer=pick(
+                "Your Kundli shows both opportunities and challenges. Some things may progress easily, while others may require more time and effort.",
+                "आपकी कुंडली में अवसर और चुनौतियां दोनों हैं। कुछ काम आसानी से होंगे और कुछ के लिए अधिक प्रयास करना पड़ सकता है।",
+                "तुमच्या कुंडलीत संधी आणि आव्हाने दोन्ही दिसतात. काही गोष्टी सहज होतील तर काहींसाठी अधिक प्रयत्न करावे लागू शकतात."
+            );
+
+        }
+
+        lines.push(answer);
+
+        const timing=(a.timing_now||[]).join(" ");
+
+        lines.push(pick(
+            "✦ Is this a good time?",
+            "✦ क्या यह सही समय है?",
+            "✦ सध्या योग्य वेळ आहे का?"
+        ));
+
+        if(/dasha lord/i.test(timing)){
+
+            lines.push(pick(
+                "Your current planetary period highlights this area of life. Pay attention to relevant opportunities, but an exact date cannot be confirmed.",
+                "वर्तमान ग्रह दशा में यह विषय प्रमुख दिखाई देता है। अवसरों पर ध्यान दें, लेकिन निश्चित तारीख बताना संभव नहीं है।",
+                "सध्याच्या ग्रहदशेत हा विषय महत्त्वाचा दिसतो. संधींकडे लक्ष द्या, पण निश्चित तारीख सांगता येत नाही."
+            ));
+
+        }else if(/Transit Jupiter/i.test(timing)
+                 && !/Transit Saturn/i.test(timing)){
+
+            lines.push(pick(
+                "The current planetary movement suggests a potentially encouraging period for this area.",
+                "ग्रहों की वर्तमान स्थिति इस विषय के लिए अनुकूल संकेत देती है।",
+                "ग्रहांची सध्याची स्थिती या विषयासाठी अनुकूल संकेत देते."
+            ));
+
+        }else if(/Transit Saturn/i.test(timing)){
+
+            lines.push(pick(
+                "Progress may require extra patience and preparation during this period.",
+                "वर्तमान समय में प्रगति के लिए अतिरिक्त धैर्य और तैयारी की जरूरत हो सकती है।",
+                "सध्याच्या काळात प्रगतीसाठी अधिक संयम आणि तयारीची गरज भासू शकते."
+            ));
+
+        }else{
+
+            lines.push(pick(
+                "Your current chart does not show a clear timing indication for this question.",
+                "वर्तमान कुंडली में इस प्रश्न के लिए समय का स्पष्ट संकेत नहीं मिलता।",
+                "सध्याच्या कुंडलीत या प्रश्नासाठी वेळेचा स्पष्ट संकेत दिसत नाही."
+            ));
+        }
+    }
+
+    lines.push(pick(
+        "✦ What can you do?",
+        "✦ आपको क्या करना चाहिए?",
+        "✦ तुम्ही काय करू शकता?"
+    ));
+
+    lines.push(pick(...step));
+
+    out.push(lines.join("\n\n"));
+ }
+
+ if(!out.length){
+
+    return pick(
+        "What would you like to know?\n\n• Education\n• Career\n• Marriage\n• Foreign travel\n• Money\n• Health\n• Property\n• Children",
+        "आप क्या जानना चाहते हैं?\n\n• शिक्षा\n• करियर\n• विवाह\n• विदेश यात्रा\n• धन\n• स्वास्थ्य\n• संपत्ति\n• संतान",
+        "तुम्हाला काय जाणून घ्यायचे आहे?\n\n• शिक्षण\n• करिअर\n• विवाह\n• परदेश प्रवास\n• पैसा\n• आरोग्य\n• मालमत्ता\n• मुले"
+    );
+ }
+
+ return out.join("\n\n──────────────\n\n")+
+    "\n\n"+pick(
+        "Traditional Kundli guidance. Actual results may vary.",
+        "पारंपरिक ज्योतिषीय मार्गदर्शन। वास्तविक परिणाम अलग हो सकते हैं।",
+        "पारंपरिक ज्योतिषीय मार्गदर्शन. प्रत्यक्ष परिणाम वेगळे असू शकतात."
+    );
+}
+
+let dpLastQuestion="";
+let dpLastChart=null;
+
+function displaySimpleAnswer(){
+
+    if(!dpLastQuestion||!dpLastChart)return;
+
+    if(dpLastChart!==FULL)return;
+
+    const lang=$("#lang").value||"en";
+    const output=$("#ask-out");
+
+    output.classList.add("notranslate");
+    output.setAttribute("translate","no");
+
+    output.textContent=simpleReading(
+        dpLastChart.life_areas||[],
+        dpLastQuestion,
+        lang
+    );
+
+    if(!matchMedia("(prefers-reduced-motion: reduce)").matches){
+        output.animate?.(
+            [
+                {opacity:.4,transform:"translateY(8px)"},
+                {opacity:1,transform:"translateY(0)"}
+            ],
+            {
+                duration:300,
+                easing:"cubic-bezier(.2,.8,.2,1)"
+            }
+        );
+    }
+}
+
+$("#ask-go").onclick=()=>{
+
+    showErr("#ask-err");
+
+    const lang=$("#lang").value||"en";
+
+    if(!FULL){
+
+        showErr("#ask-err",({
+            en:"Please generate your Kundli first.",
+            hi:"पहले अपनी कुंडली बनाएं।",
+            mr:"प्रथम तुमची कुंडली तयार करा."
+        })[lang]);
+
+        return;
+    }
+
+    const question=$("#ask-q").value.trim();
+
+    if(!question){
+
+        showErr("#ask-err",({
+            en:"Please enter your question.",
+            hi:"अपना प्रश्न लिखें।",
+            mr:"तुमचा प्रश्न लिहा."
+        })[lang]);
+
+        return;
+    }
+
+    dpLastChart=FULL;
+    dpLastQuestion=question;
+
+    displaySimpleAnswer();
+};
+
+document.addEventListener("change",function(e){
+    if(e.target.id==="lang"){
+        displaySimpleAnswer();
+    }
+});
+
+document.addEventListener("dp-chart",function(){
+    dpLastChart=null;
+    dpLastQuestion="";
+    $("#ask-out").textContent="";
+});
+
+
 
 /* ---------------- consultations ---------------- */
 let CONTACT = null;
