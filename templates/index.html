@@ -12749,6 +12749,72 @@ html[data-theme=light] #p-vargas #vargas-slot
 }
 
 </style>
+
+<style id="dp-smooth-theme-switch">
+
+html #theme svg{
+ transform:none!important;
+ transition:none!important;
+ overflow:visible;
+}
+
+html #theme svg :is(.sun,.moon){
+ display:inline!important;
+ animation:none!important;
+ transform-box:view-box;
+ transform-origin:50% 50%;
+ opacity:1;
+ transform:rotate(0deg) scale(1);
+ transition:
+ transform .48s cubic-bezier(.22,.8,.22,1),
+ opacity .28s ease!important;
+}
+
+html[data-theme=light] #theme svg .sun{
+ opacity:0;
+ transform:rotate(125deg) scale(.25);
+}
+
+html:not([data-theme=light]) #theme svg .moon{
+ opacity:0;
+ transform:rotate(-95deg) scale(.25);
+}
+
+html:root body #dp-shell header button#theme{
+ transition:
+ background-color .35s ease,
+ border-color .35s ease,
+ box-shadow .3s ease,
+ transform .18s ease!important;
+}
+
+@media(hover:hover){
+
+ html:root body #dp-shell header button#theme:hover{
+  transform:translateY(-2px)!important;
+  box-shadow:0 4px 18px #ffc44d40!important;
+ }
+
+ html:root[data-theme=light] body #dp-shell header button#theme:hover{
+  box-shadow:0 4px 18px #6935ad30!important;
+ }
+
+}
+
+html:root body #dp-shell header button#theme:active{
+ transform:scale(.91)!important;
+}
+
+@media(prefers-reduced-motion:reduce){
+
+ html #theme svg :is(.sun,.moon),
+ html:root body #dp-shell header button#theme{
+  transition:none!important;
+ }
+
+}
+
+</style>
 </body>
 </html>
 
