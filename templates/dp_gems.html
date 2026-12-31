@@ -126,6 +126,7 @@ html[data-theme=light] button:not(.cta,.active,.name,.heart,.picture){background
 #cats button{line-height:1.4}
 #sky>svg{display:block}
 @media(max-width:560px){.hero h1{font-size:clamp(21px,5.7vw,30px)}}
+.picture{position:relative}.picture img.dp-ref{position:absolute;inset:0;object-fit:cover}.line .picture img.dp-ref{object-fit:contain;background:white}
 </style></head><body>
 <nav><div class="wrap">
 <a href="/" class="brand row"><svg viewBox="0 0 64 64" fill="currentColor" aria-hidden="true">
@@ -152,7 +153,7 @@ document.getElementById('langs').addEventListener('change',e=>labelShop(e.target
 <div class="bar"><div class="row" id="cats"></div><div class="row"><select id="budget"></select><select id="sort"></select></div></div>
 <p id="count" class="hint" aria-live="polite"></p>
 <section class="grid" id="grid"></section><div id="empty" hidden><p data-t="No matching items"></p><button data-act="clear" data-t="Reset filters"></button></div>
-<footer><a href="/" data-t="Back to Divine Planet"></a><a href="/contact" data-t="Contact"></a><a href="/refund" data-t="Refunds"></a><a href="/privacy" data-t="Privacy"></a></footer></main>
+<footer><a href="/static/dp-photos-v1/credits.html" target="_blank" rel="noopener" data-t="Photo credits"></a><a href="/" data-t="Back to Divine Planet"></a><a href="/contact" data-t="Contact"></a><a href="/refund" data-t="Refunds"></a><a href="/privacy" data-t="Privacy"></a></footer></main>
 <dialog id="modal" aria-labelledby="title"><div class="row" id="modalHead"><h2 id="title"></h2><button id="close" data-act="close">✕</button></div><div id="content"></div></dialog>
 <div id="notice" role="status"></div>
 <script>
@@ -191,7 +192,8 @@ Privacy|गोपनीयता|गोपनीयता
 Close|बंद करें|बंद करा
 Sort|क्रम|क्रम
 items|वस्तुएँ|वस्तू
-Illustrations are for reference. Actual stones vary.|चित्र केवल उदाहरण हैं। असली रत्न अलग दिख सकते हैं।|चित्रे केवळ उदाहरणासाठी आहेत. प्रत्यक्ष रत्ने वेगळी दिसू शकतात.
+Reference photos only. Your item may differ.|फ़ोटो केवल उदाहरण हैं। आपको मिलने वाली वस्तु अलग दिख सकती है।|छायाचित्रे केवळ उदाहरणासाठी आहेत. तुम्हाला मिळणारी वस्तू वेगळी दिसू शकते.
+Photo credits|फ़ोटो का श्रेय|छायाचित्रांचे श्रेय
 Illustration|सांकेतिक चित्र|प्रातिनिधिक चित्र
 Full name|पूरा नाम|पूर्ण नाव
 Indian mobile number|भारतीय मोबाइल नंबर|भारतीय मोबाइल क्रमांक
@@ -246,7 +248,9 @@ function art(p){
  <circle cx="125" cy="84" r="${smooth?59:64}" fill="url(#${u})"/>${bead?ribs:smooth?'':cuts}
  <ellipse cx="105" cy="48" rx="17" ry="9" fill="#fff" opacity=".4" transform="rotate(-30 105 48)"/></g></svg>`;
 }
-function photo(p){return /^(https:\/\/|\/(?!\/)|static\/)/i.test(p.image)?'<img loading="lazy" src="'+esc(p.image)+'" alt="'+esc(name(p))+'">':art(p)}
+function photo(p){
+ if(!p.image && ["ruby", "coral", "pearl", "blue-sapphire", "yellow-sapphire", "emerald", "hessonite", "rudraksha", "diamond"].includes(p.id))return '<img class="dp-ref" decoding="async" loading="lazy" src="/static/dp-photos-v1/'+p.id+'.webp" alt="'+esc(name(p))+'">';
+ return /^(https:\/\/|\/(?!\/)|static\/)/i.test(p.image)?'<img loading="lazy" src="'+esc(p.image)+'" alt="'+esc(name(p))+'">':art(p)}
 document.addEventListener('error',e=>{if(e.target.tagName==='IMG'){const p=catalog[+e.target.parentElement.dataset.img];if(p)e.target.outerHTML=art(p)}},true);
 $('sky').innerHTML='<svg viewBox="0 0 480 205" style="width:100%;height:100%"><g transform="translate(245 104) rotate(-18)" stroke="#fbe1b975" fill="none"><ellipse rx="215" ry="71"/><ellipse rx="183" ry="53"/><circle r="94"/></g>'+Array.from({length:47},(_,i)=>'<circle cx="'+(i*137%480)+'" cy="'+(i*i*23%205)+'" fill="#ffdfa4" r="'+(.5+i%3*.42)+'"/>').join('')+['emerald','ruby','blue-sapphire'].map((id,i)=>'<g transform="translate('+[-48,4,221][i]+' '+[47,-5,17][i]+') scale('+[.73,1.15,.84][i]+')">'+art({id,color:['#00ae86','#e71955','#335bf8'][i]})+'</g>').join('')+'</svg>';
 let cat=0,budget=0,sort=0,wishlist=new Set([].concat(read('wish',[]))),cart=Object.create(null),timer,busy=false,pending=read('pending',null);
@@ -274,7 +278,7 @@ function render(){
    [true,p.price<=3000,p.price>3000&&p.price<=6000,p.price>6000][budget]&&terms.every(t=>text.includes(t));
  });
  if(sort)rows.sort((a,b)=>sort===3?name(a).localeCompare(name(b),lang):(a.price-b.price)*(sort===1?1:-1));
- $('count').textContent=rows.length+' '+T('items')+'   ·   '+T('Illustrations are for reference. Actual stones vary.')+(mode==='test'?'  ·  '+T('Test checkout · No real payment'):mode==='browse'?'  ·  '+T('Payments are currently unavailable.'):'');
+ $('count').textContent=rows.length+' '+T('items')+'   ·   '+T('Reference photos only. Your item may differ.')+(mode==='test'?'  ·  '+T('Test checkout · No real payment'):mode==='browse'?'  ·  '+T('Payments are currently unavailable.'):'');
  $('empty').hidden=!!rows.length;
  $('grid').innerHTML=rows.map(p=>{
   const i=catalog.indexOf(p),w=wishlist.has(p.id);
@@ -291,7 +295,7 @@ function show(title,html){
 }
 function detail(p,i){
  const desc=li()&&descriptions[p.id]&&p.desc===sourceDesc[p.id]?descriptions[p.id][li()-1]:p.desc;
- show(name(p),'<div class="picture" data-img="'+i+'">'+photo(p)+'</div><p class="sub">'+T('Illustrations are for reference. Actual stones vary.')+'</p><p>'+esc(desc)+'</p><div class="row"><strong class="cost">'+inr(p.price)+'</strong>'+btn('wish',wishlist.has(p.id)?'Saved':'Wishlist',i)+'</div>'+(p.available?'<p class="row"><label for="amount">'+T('Quantity')+'</label><select id="amount">'+Array.from({length:10},(_,n)=>'<option>'+(n+1)+'</option>').join('')+'</select>'+btn('add','Add to cart',i)+'</p>'+btn('buy','Buy now',i,'cta'):T('Unavailable')))
+ show(name(p),'<div class="picture" data-img="'+i+'">'+photo(p)+'</div><p class="sub">'+T('Reference photos only. Your item may differ.')+'</p><p>'+esc(desc)+'</p><div class="row"><strong class="cost">'+inr(p.price)+'</strong>'+btn('wish',wishlist.has(p.id)?'Saved':'Wishlist',i)+'</div>'+(p.available?'<p class="row"><label for="amount">'+T('Quantity')+'</label><select id="amount">'+Array.from({length:10},(_,n)=>'<option>'+(n+1)+'</option>').join('')+'</select>'+btn('add','Add to cart',i)+'</p>'+btn('buy','Buy now',i,'cta'):T('Unavailable')))
 }
 const sourceDesc={"ruby": "Natural ruby gemstone. Set in silver or gold on request.", "pearl": "Natural pearl gemstone with a soft lustre.", "coral": "Natural red coral, hand polished.", "emerald": "Natural emerald gemstone.", "yellow-sapphire": "Natural yellow sapphire gemstone.", "blue-sapphire": "Natural blue sapphire gemstone.", "hessonite": "Natural hessonite garnet gemstone.", "rudraksha": "Natural rudraksha bead on a sacred thread."};
 function persist(){save('cart',cart);count()}
