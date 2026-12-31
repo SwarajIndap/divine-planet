@@ -247,8 +247,9 @@ def contact_page():
 def report_page():
     try:
         args = dict(request.args)
-        if args.get("profile") and not PUBLIC:
-            p = store.get_profile(args["profile"])
+        if args.get("profile"):
+            from dp_accounts import profile
+            p = profile(args["profile"])
             if not p:
                 raise ValueError("Profile not found.")
             args = p
@@ -322,6 +323,9 @@ try:
         return resp
 except Exception as _e:
     print("security setup failed:", _e)
+
+from dp_accounts import install as install_dp_accounts
+install_dp_accounts(app)
 
 if __name__ == "__main__":
     app.run(host=os.environ.get("HOST", "0.0.0.0" if PUBLIC else "127.0.0.1"), port=int(os.environ.get("PORT", 5000)))

@@ -1,6 +1,55 @@
 <!doctype html>
 <html lang="en">
-<head>
+<head><script>
+(()=>{
+const me=window.dpIdentity;
+if(!me){location.replace('/');return}
+const lang=me.settings.lang;
+try{
+ if(['en','hi','mr'].includes(lang))localStorage.setItem('lang',lang);
+ localStorage.setItem('theme',me.settings.theme==='light'?'light':'dark');
+ localStorage.setItem('style',me.settings.style==='south'?'south':'north')
+}catch{}
+const raw=window.fetch.bind(window);
+function reset(){document.documentElement.style.visibility='hidden';location.replace('/')}
+window.fetch=async function(input,opts){
+ const u=new URL(input.url||input,location.href);
+ if(u.origin!==location.origin||!/^\/(api\/profiles|account\/|shop\/)/.test(u.pathname))return raw(input,opts);
+ const hd=new Headers(opts?.headers||input.headers);hd.set('X-DP-Page',me.page);
+ const res=await raw(input,{...opts,headers:hd});
+ if(res.status===401)reset();
+ return res
+};
+window.addEventListener('storage',e=>{if(e.key==='dp-user-changed')reset()});
+window.addEventListener('pageshow',e=>{if(e.persisted)reset()});
+window.addEventListener('pagehide',e=>{if(e.persisted)document.documentElement.style.visibility='hidden'});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)fetch('/account/check').catch(()=>{})});
+let queue=Promise.resolve(),failed=false;
+window.dpSync=data=>{
+ queue=queue.then(async()=>{
+ const r=await fetch('/account/settings',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),keepalive:true});
+ if(!r.ok)throw Error('Sync failed')
+ }).catch(()=>{failed=true;window.dpWarning()});
+ return queue
+};
+window.dpWarning=()=>{
+ let n=document.getElementById('dp-sync-error');
+ if(!n){n=document.createElement('p');n.id='dp-sync-error';n.setAttribute('role','alert');n.style.cssText='position:fixed;bottom:8px;left:5%;max-width:90%;z-index:2147483647;padding:12px;background:#430920;color:white;border-radius:10px';document.body.append(n)}
+ n.textContent=({hi:'डेटा सिंक नहीं हो सका। कनेक्शन जाँचें और फिर कोशिश करें।',mr:'माहिती खात्याशी जोडता आली नाही. इंटरनेट तपासून पुन्हा प्रयत्न करा.'})[document.documentElement.lang]||'Account sync failed. Check your connection and try again.'
+};
+window.dpLogout=async()=>{
+ try{
+ window.dpFlush?.();await queue;
+ if(failed&&!confirm('Some changes could not be saved. Sign out anyway?'))return;
+ const res=await raw('/google/logout',{method:'POST',headers:{'X-DP-Login':'1'}});
+ if(!res.ok)throw Error();
+ try{localStorage.setItem('dp-user-changed',String(Date.now()))}catch{}
+ reset()
+ }catch{window.dpWarning()}
+};
+})();
+</script>
+
 <meta name="theme-color" content="#090c1e">
 <!--NOCACHE-START-->
 <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate">
@@ -1641,7 +1690,7 @@ d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"
     <div class="err" id="m-err"></div><div id="m-out" style="margin-top:12px"></div>
   </section>
   <section class="panel card" id="p-profiles"><h2 data-i="t_profiles">Profiles</h2><div id="pr-out"></div>
-    <p class="muted" style="margin-top:10px">Profiles are stored only on this computer, in data/profiles.db. Deleting one removes it from the file.</p></section>
+    <p id="dp-sync-note" data-no-tr class="muted"></p></section>
   <section class="panel card" id="p-ask"><h2 data-i="t_ask">Ask about this chart</h2>
     <p class="muted">Answers are written only from the calculated chart, dashas, transits and rule-based readings.</p>
     <div class="field" style="margin-top:10px"><textarea id="ask-q" placeholder="e.g. What does my current dasha indicate for career?"></textarea></div>
@@ -2498,7 +2547,7 @@ $("#go").onclick = async () => {
   }
   const missing = []; if (!$("#b-date").value) missing.push("date"); if (!$("#b-time").value) missing.push("time"); if (!b.latitude) missing.push("latitude"); if (!b.longitude) missing.push("longitude"); if (!b.timezone) missing.push("time zone"); if (missing.length){ showErr("#b-err", "Missing: " + missing.join(", ") + ". Please complete these fields."); return; }
   $("#go").disabled = true; $("#go").textContent = "Calculating…";
-  try { const result = await api("/api/chart", b); if(taskId!==dpRequest)return; FULL=result; renderAll(); $("#pc-lat").value = b.latitude; $("#pc-lon").value = b.longitude; $("#pc-tz").value = b.timezone; $("#pc-place").value = b.place; }
+  try { const result = await api("/api/chart", b); if(taskId!==dpRequest)return; FULL=result; window.dpSaveChart({...b}); renderAll(); $("#pc-lat").value = b.latitude; $("#pc-lon").value = b.longitude; $("#pc-tz").value = b.timezone; $("#pc-place").value = b.place; }
   catch(e){ showErr("#b-err", e.message); }
   finally { if(taskId===dpRequest){ $("#go").disabled = false; setLang($("#lang").value); } }
 };
@@ -2805,7 +2854,7 @@ $("#pc-go").onclick = async () => {
 
 /* ---------------- profiles ---------------- */
 async function loadProfiles(){
-  try { PROFILES = (await api("/api/profiles")).profiles; } catch(e){ PROFILES = []; }
+  try { PROFILES = (await api("/api/profiles")).profiles; } catch(e){ dpWarning(); return; }
   const opts = '<option value="">—</option>' + PROFILES.map(p => `<option value="${p.id}">${esc(p.name)} · ${esc((p.local_datetime||"").slice(0,10))}</option>`).join("");
   $("#profileSel").innerHTML = opts; $("#m-a").innerHTML = opts; $("#m-b").innerHTML = opts;
   $("#pr-out").innerHTML = PROFILES.length ? `<div class="scroll"><table><tr><th>Name</th><th>Born</th><th>Place</th><th></th></tr>${PROFILES.map(p => `<tr><td>${esc(p.name)}</td><td>${esc((p.local_datetime||"").replace("T"," "))}</td><td>${esc(p.place||"")}</td>
@@ -3155,8 +3204,8 @@ $("#c-pay").onclick = async () => {
   } catch(e){ out.textContent = e.message; } finally { $("#c-pay").disabled = false; }
 };
 /* HQ-TICKET-V1: 1 ticket (Rs 1500) = 1 video call; used up when the call ends */
-const TK = {get(){ try { return localStorage.getItem("dp_vticket") || ""; } catch(e){ return ""; } },
-  set(v){ try { v ? localStorage.setItem("dp_vticket", v) : localStorage.removeItem("dp_vticket"); } catch(e){} }};
+const TK = {get(){ try { return localStorage.getItem(("dp_vticket:"+window.dpIdentity.uid)) || ""; } catch(e){ return ""; } },
+  set(v){ try { v ? localStorage.setItem(("dp_vticket:"+window.dpIdentity.uid), v) : localStorage.removeItem(("dp_vticket:"+window.dpIdentity.uid)); } catch(e){} }};
 function tkUI(mode){
   const sw = (id, on) => $(id).classList.toggle("tk-off", !on);
   sw("#c-vid-buy", mode === "none"); sw("#c-vid", mode === "ready"); sw("#c-vid-end", mode === "active");
@@ -4330,7 +4379,7 @@ loadProfiles();
       <h4>Changes</h4><p>We may update these terms. Continued use means you accept the updated terms.</p>` + CONTACT],
     privacy: ['Privacy Policy', `
       <h4>What we collect</h4><p>Your name, date, time and place of birth, and optionally contact details you give us when you order or contact us. Payment details are handled by Razorpay and are not stored by us.</p>
-      <h4>How we use it</h4><p>Only to calculate your chart, deliver reports, respond to you and keep your saved profiles. We do not sell your data or use it for advertising.</p>
+      <h4>How we use it</h4><p>We use Google sign-in and Firebase to keep your email, birth form drafts, generated Kundli profiles, settings, cart and wishlist in your account, calculate charts and deliver reports. We do not sell your data or use it for advertising.</p>
       <h4>Sharing</h4><p>We share data only with service providers needed to run the site, such as hosting and Razorpay for payments, or when required by law.</p>
       <h4>Your choices</h4><p>You can ask us to access, correct or delete your data at any time using the contact details below.</p>
       <h4>Security</h4><p>We use secure connections and take reasonable steps to protect your data, but no online service is completely risk-free.</p>` + CONTACT],
@@ -5274,74 +5323,64 @@ h3{font-size:clamp(23px,3vw,30px) !important}
 </style>
 <a class="dp-shop-btn" href="/shop/">&#10022; Showroom</a>
 <!--SHOPBTN-END-->
-<script>/* HQ-FIREBASE-V1: Google sign-in and synced profiles */
-(function(){
-  var CFG = {apiKey:"AIzaSyCqo67Egbigm1C6f-qLeWr7T3BtKCUtWUI", authDomain:"divine-planet.firebaseapp.com", projectId:"divine-planet", storageBucket:"divine-planet.firebasestorage.app", messagingSenderId:"146581118295", appId:"1:146581118295:web:10a736f29e83286c02f212"};
-  var B = "https://www.gstatic.com/firebasejs/10.14.1/";
-  var fb = null, user = null, btn = null, wrapped = false;
-  function serverMode(){ return typeof SERVER_PROFILES !== "undefined" && SERVER_PROFILES; }
-  function note(){
-    var n = document.getElementById("dp-sync-note"); if (!n) return;
-    n.textContent = user ? "Signed in as " + (user.email || user.displayName || "your account") + ". Your saved profiles sync to your account and follow you to other devices."
-                         : "Sign in with Google to keep your saved profiles safe and use them on other devices. Without signing in, profiles stay only in this browser.";
-  }
-  function ui(){
-    if (btn) return;
-    btn = document.createElement("button"); btn.id = "dp-auth"; btn.type = "button"; btn.textContent = "Sign in"; btn.onclick = onClick;
-    var host = document.querySelector(".tools");
-    if (host) host.insertBefore(btn, host.firstChild);
-    else { btn.style.cssText = "position:fixed;top:10px;right:10px;z-index:50"; document.body.appendChild(btn); }
-    var out = document.getElementById("pr-out");
-    if (out && !document.getElementById("dp-sync-note")){ var n = document.createElement("p"); n.id = "dp-sync-note"; n.className = "muted"; n.style.margin = "0 0 8px"; out.parentNode.insertBefore(n, out); }
-    note();
-  }
-  function onClick(){
-    if (!fb){ alert("Sign-in is still loading. Please try again in a moment."); return; }
-    if (user){
-      if (!confirm("Sign out? Profiles on this device will be removed from this device. They stay safe in your account.")) return;
-      fb.A.signOut(fb.auth).then(function(){ try { store.set("profiles", "[]"); } catch(e){} if (typeof loadProfiles === "function") loadProfiles(); });
-      return;
-    }
-    var p = new fb.A.GoogleAuthProvider();
-    fb.A.signInWithPopup(fb.auth, p).catch(function(e){
-      var c = e && e.code;
-      if (c === "auth/popup-blocked" || c === "auth/operation-not-supported-in-this-environment") return fb.A.signInWithRedirect(fb.auth, p);
-      if (c !== "auth/popup-closed-by-user" && c !== "auth/cancelled-popup-request") alert("Sign-in failed: " + ((e && (e.message || e.code)) || "unknown error"));
-    });
-  }
-  function dref(id){ return fb.F.doc(fb.db, "users", user.uid, "profiles", id); }
-  function cloudSet(rec){ try { fb.F.setDoc(dref(rec.id), JSON.parse(JSON.stringify(rec))).catch(function(e){ console.warn("cloud save failed", e); }); } catch(e){ console.warn(e); } }
-  function cloudDel(id){ try { fb.F.deleteDoc(dref(id)).catch(function(e){ console.warn("cloud delete failed", e); }); } catch(e){ console.warn(e); } }
-  async function sync(){
-    if (serverMode()) return;
-    try {
-      var snap = await fb.F.getDocs(fb.F.collection(fb.db, "users", user.uid, "profiles")), merged = {};
-      snap.forEach(function(d){ var v = d.data(); v.id = d.id; merged[d.id] = v; });
-      var local = []; try { local = JSON.parse(store.get("profiles") || "[]"); } catch(e){}
-      local.forEach(function(p){ if (p && p.id && !merged[p.id]){ merged[p.id] = p; cloudSet(p); } });
-      store.set("profiles", JSON.stringify(Object.keys(merged).map(function(k){ return merged[k]; })));
-      if (typeof loadProfiles === "function") loadProfiles();
-    } catch(e){ console.warn("profile sync failed", e); }
-  }
-  function wrap(){
-    if (wrapped) return; if (typeof PStore === "undefined") { wrapped = true; var oa = api; api = async function(path, body){ var res = await oa.apply(this, arguments); try { var p = String(path).split("?")[0]; if (user && !serverMode()) { if (p === "/api/profiles" && body && res && res.profile) cloudSet(res.profile); else if (p === "/api/profiles/delete" && body && body.id) cloudDel(body.id); } } catch(e){} return res; }; return; } wrapped = true;
-    var s = PStore.save, r = PStore.remove;
-    PStore.save = async function(p){ var rec = await s.call(PStore, p); if (user && rec && rec.id && !serverMode()) cloudSet(rec); return rec; };
-    PStore.remove = async function(id){ var x = await r.call(PStore, id); if (user && !serverMode()) cloudDel(id); return x; };
-  }
-  function onUser(u){ user = u || null; if (btn) btn.textContent = user ? "Sign out" : "Sign in"; note(); if (user) sync(); }
-  function boot(){
-    ui();
-    Promise.all([import(B + "firebase-app.js"), import(B + "firebase-auth.js"), import(B + "firebase-firestore.js")]).then(function(m){
-      var a = m[0].initializeApp(CFG);
-      fb = {auth: m[1].getAuth(a), A: m[1], db: m[2].getFirestore(a), F: m[2]};
-      wrap(); m[1].onAuthStateChanged(fb.auth, onUser);
-    }).catch(function(e){ console.warn("Firebase unavailable", e); if (btn) btn.style.display = "none"; });
-  }
-  function start(){ ui(); if (window.requestIdleCallback) requestIdleCallback(boot, {timeout: 3000}); else setTimeout(boot, 1500); }
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
+<style>
+html:root body #dp-shell header,html:root body #dp-shell header .tools{flex-wrap:wrap!important;height:auto!important;overflow:visible!important}
+html:root body #dp-shell header .tools{max-width:100%!important;min-width:0!important;justify-content:center;row-gap:9px!important}
+#dp-member{display:flex!important;min-width:0;max-width:100%;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center}
+#dp-member .identity{display:flex!important;gap:9px;align-items:center;max-width:100%;box-sizing:border-box;border-radius:18px;padding:6px 13px 6px 7px;border:1px solid #c9a45885;background:#191934;color:#ffefc4!important;line-height:1.35}
+#dp-member .identity img{width:34px;height:34px;border-radius:50%;object-fit:cover}
+#dp-member .identity b,#dp-member .identity small{display:block!important;overflow-wrap:anywhere;white-space:normal;max-width:min(68vw,260px);font:600 14px/1.45 system-ui;color:inherit!important;-webkit-text-fill-color:currentColor!important}
+#dp-member .identity small{font:13px/1.5 system-ui;color:#eeeafa!important}
+html[data-theme=light] #dp-member .identity{background:#fff;color:#26193e!important}
+html[data-theme=light] #dp-member .identity small{color:#493c61!important}
+@media(max-width:1040px){html:root body #dp-shell header .tools{width:100%!important}#dp-member{width:100%;order:-2}}
+@media(max-width:500px){html:root body #dp-shell header .tools #dp-ticket{order:2!important;width:100%!important;justify-content:center!important;box-sizing:border-box!important}html:root body #dp-shell header .tools{justify-content:center!important}}
+</style>
+<script>
+(()=>{
+const me=window.dpIdentity,by=id=>document.getElementById(id),host=document.querySelector('header .tools');
+const box=document.createElement('div');box.id='dp-member';box.className='dp-account notranslate';box.setAttribute('data-no-tr','');box.translate=false;
+box.innerHTML='<div class="identity"><span><b></b><small dir="ltr"></small></span></div><button type="button" id="dp-auth"></button>';
+box.querySelector('b').textContent=me.name;box.querySelector('small').textContent=me.email;
+if(/^https:\/\/[a-z0-9.-]+\.googleusercontent\.com\//i.test(me.picture)){
+ const img=new Image();img.alt='';img.referrerPolicy='no-referrer';img.onerror=()=>img.remove();img.src=me.picture;box.firstChild.prepend(img)
+}
+host.prepend(box);by('dp-auth').onclick=dpLogout;
+function labels(){
+ const l=by('lang').value;
+ by('dp-auth').textContent=({hi:'साइन आउट करें',mr:'बाहेर पडा'})[l]||'Sign out';
+ const note=by('dp-sync-note');
+ if(note)note.textContent=({mr:'कुंडली तयार केल्यावर ती तुमच्या खात्यात जतन होते. इथून तुम्ही जतन केलेल्या कुंडल्या उघडू किंवा हटवू शकता.',hi:'कुंडली बनाते ही वह आपके खाते में सहेजी जाती है। यहाँ आप सहेजी गई कुंडलियाँ खोल या हटा सकते हैं।'})[l]||'Generated Kundlis are saved to your account. Open or delete saved profiles here.'
+}
+labels();
+by('lang').addEventListener('change',()=>{labels();dpSync({lang:by('lang').value})});
+by('theme').addEventListener('click',()=>setTimeout(()=>dpSync({theme:document.documentElement.dataset.theme}),50));
+by('s-style').addEventListener('change',()=>dpSync({style:by('s-style').value}));
+const ids='b-name b-date b-hour b-minute b-ampm b-place b-lat b-lon b-tz s-ay s-node s-hs fc-date pc-date'.split(' ');
+let timer;
+const snapshot=()=>Object.fromEntries(ids.filter(by).map(k=>[k,by(k).value]));
+function saveDraft(){clearTimeout(timer);timer=null;dpSync({draft:snapshot()})}
+function edited(e){if(!ids.includes(e.target.id))return;clearTimeout(timer);timer=setTimeout(saveDraft,650)}
+document.addEventListener('input',edited,true);document.addEventListener('change',edited,true);
+window.dpFlush=()=>{if(timer)saveDraft()};
+addEventListener('pagehide',dpFlush);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)dpFlush()});
+window.dpSaveChart=async b=>{
+ saveDraft();
+ try{
+  const row={...b,name:b.name||'Kundli '+b.local_datetime.slice(0,10)};
+  const same=PROFILES.find(p=>p.name===row.name&&p.local_datetime===row.local_datetime);
+  if(same)row.id=same.id;
+  const result=await api('/api/profiles',row);
+  await loadProfiles();by('profileSel').value=result.profile.id;
+ }catch{dpWarning()}
+};
+const d=me.settings.draft;
+if(d)for(const id of ids)if(by(id)&&typeof d[id]==='string')by(id).value=d[id];
+if(d)syncBirthTime();
 })();
 </script>
+
 <!--TOOLS-START-->
 <style>
   #sx-fab { display: inline-flex !important; align-items: center; gap: 8px; padding: 15px 24px !important;
@@ -5760,108 +5799,6 @@ h3{font-size:clamp(23px,3vw,30px) !important}
 }
 
 </style>
-<div id="ua-pop"></div>
-<script>
-(() => {
-  const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const OUT = /^(sign\s*out|log\s*out|\u0938\u093E\u0907\u0928 \u0906\u0909\u091F|\u0932\u0949\u0917 \u0906\u0909\u091F)/i;
-  const pop = document.getElementById('ua-pop');
-  let chip = null, shown = '';
-
-  const norm = u => ({
-    name: u.displayName || '', email: u.email || '', photo: u.photoURL || '',
-    provider: (u.providerData && u.providerData[0] && u.providerData[0].providerId) || ''
-  });
-
-  function readIDB() {
-    return new Promise(res => {
-      if (!window.indexedDB || !indexedDB.databases) return res(null);
-      indexedDB.databases().then(list => {
-        if (!list.some(d => d.name === 'firebaseLocalStorageDb')) return res(null);
-        const rq = indexedDB.open('firebaseLocalStorageDb');
-        rq.onerror = () => res(null);
-        rq.onsuccess = () => {
-          const db = rq.result;
-          try {
-            if (!db.objectStoreNames.contains('firebaseLocalStorage')) { db.close(); return res(null); }
-            const g = db.transaction('firebaseLocalStorage').objectStore('firebaseLocalStorage').getAll();
-            g.onsuccess = () => {
-              db.close();
-              const r = (g.result || []).find(x => /^firebase:authUser:/.test(x.fbase_key || ''));
-              res(r ? r.value : null);
-            };
-            g.onerror = () => { db.close(); res(null); };
-          } catch (e) { try { db.close(); } catch (_) {} res(null); }
-        };
-      }).catch(() => res(null));
-    });
-  }
-
-  async function getUser() {
-    try {
-      if (window.firebase && firebase.auth) {
-        const u = firebase.auth().currentUser;
-        if (u) return norm(u);
-      }
-    } catch (e) {}
-    for (const st of [localStorage, sessionStorage]) {
-      try {
-        for (let i = 0; i < st.length; i++) {
-          const k = st.key(i);
-          if (/^firebase:authUser:/.test(k)) { const u = JSON.parse(st.getItem(k)); if (u) return norm(u); }
-        }
-      } catch (e) {}
-    }
-    const v = await readIDB();
-    return v ? norm(v) : null;
-  }
-
-  const avatar = u => {
-    const ini = esc((u.name || u.email || '?').trim().charAt(0).toUpperCase());
-    return u.photo ? '<span class="ua-av"><img src="' + esc(u.photo) + '" alt="" referrerpolicy="no-referrer" onerror="this.parentNode.textContent=\'' + ini + '\'"></span>'
-                   : '<span class="ua-av">' + ini + '</span>';
-  };
-  const provName = p => ({ 'google.com': 'Google', 'facebook.com': 'Facebook', 'apple.com': 'Apple', 'password': 'email and password', 'phone': 'phone number' }[p] || '');
-
-  function build(u) {
-    if (!chip) {
-      chip = document.createElement('div');
-      chip.id = 'ua-chip'; chip.className = 'ua'; chip.setAttribute('role', 'button'); chip.tabIndex = 0;
-      chip.addEventListener('click', e => { e.stopPropagation(); toggle(); });
-      chip.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } });
-    }
-    chip.title = (u.name ? u.name + ' - ' : '') + u.email;
-    chip.innerHTML = avatar(u) + '<span class="ua-txt"><b>' + esc(u.name || u.email) + '</b>' + (u.name ? '<small>' + esc(u.email) + '</small>' : '') + '</span>';
-    const pv = provName(u.provider);
-    pop.innerHTML = avatar(u) + '<b>' + esc(u.name || 'Signed in') + '</b><span class="em">' + esc(u.email) + '</span>' +
-      (pv ? '<span class="pv">Signed in with ' + esc(pv) + '</span>' : '');
-  }
-  function toggle() {
-    if (pop.classList.contains('open')) { pop.classList.remove('open'); return; }
-    const r = chip.getBoundingClientRect();
-    pop.style.top = (r.bottom + 8) + 'px';
-    pop.style.right = Math.max(8, window.innerWidth - r.right) + 'px';
-    pop.classList.add('open');
-  }
-  document.addEventListener('click', () => pop.classList.remove('open'));
-  addEventListener('keydown', e => { if (e.key === 'Escape') pop.classList.remove('open'); });
-  addEventListener('scroll', () => pop.classList.remove('open'), { passive: true });
-
-  function remove() { if (chip && chip.parentNode) chip.parentNode.removeChild(chip); pop.classList.remove('open'); shown = ''; }
-
-  async function tick() {
-    const btn = Array.from(document.querySelectorAll('button')).find(b => OUT.test((b.textContent || '').trim()));
-    if (!btn) { remove(); return; }
-    const u = await getUser();
-    if (!u || !(u.email || u.name)) { remove(); return; }
-    const sig = [u.name, u.email, u.photo, u.provider].join('|');
-    if (sig !== shown) { build(u); shown = sig; }
-    if (chip.nextSibling !== btn || chip.parentNode !== btn.parentNode) btn.parentNode.insertBefore(chip, btn);
-  }
-  tick();
-  setInterval(tick, 1500);
-})();
-</script>
 <!--ACC-END-->
 <!--AMFIX-START-->
 
@@ -6239,208 +6176,11 @@ html.dp-indic .dp-card{overflow:visible !important}
 
 
 
-<!--KEEP-START-->
-<script>
-(() => {
-  const K = 'dp_form_v4';
-  const isLang = s => !!s && s.tagName === 'SELECT' && Array.from(s.options).some(o => /english/i.test(o.text));
-  const skip = e => ['button', 'submit', 'file', 'hidden'].includes(e.type) || /^(Hour|Minute|AM or PM)$/.test(e.getAttribute('aria-label') || '') || isLang(e);
-  const dateEl = () => (document.getElementById('b-date') || document.querySelector('input[type=date]'));
-  function form() { let c = dateEl(); while (c && c.querySelectorAll('input,select,textarea').length < 6) c = c.parentElement; return c; }
-  function items() {
-    const c = form(), cnt = {}, out = [];
-    if (!c) return out;
-    Array.from(c.querySelectorAll('input,select,textarea')).filter(e => !skip(e)).forEach(e => {
-      const s = e.tagName.toLowerCase() + '/' + (e.type || ''); cnt[s] = (cnt[s] || 0) + 1;
-      out.push({ e: e, k: s + '#' + cnt[s] });
-    });
-    return out;
-  }
-  const val = e => (e.type === 'checkbox' || e.type === 'radio') ? (e.checked ? '1' : '0') : e.value;
-  const capture = () => { const m = {}; items().forEach(x => { m[x.k] = val(x.e); }); return m; };
-  const read = () => { try { return JSON.parse(sessionStorage.getItem(K) || 'null'); } catch (x) { return null; } };
-  const write = o => { try { sessionStorage.setItem(K, JSON.stringify(o)); } catch (x) {} };
-  const hasChart = () => Array.from(document.querySelectorAll('svg')).some(s =>
-    !s.closest('#gx,#pk-box,#px-intro,#sx-box,#sp-box,#ax-box,#ua-pop') && s.getBoundingClientRect().width > 250);
-  const hasDate = () => { const d = dateEl(); return !!(d && d.value); };
-  let quiet = 0, t, restoredAt = 0;
 
-  function snap(pend) {
-    const o = read() || {};
-    if (hasDate()) { o.m = capture(); o.d = dateEl().value; o.gen = hasChart(); }
-    if (pend) { o.pend = Date.now(); o.clicked = false; }
-    write(o);
-  }
-  const later = e => { if (isLang(e.target) || Date.now() < quiet) return; clearTimeout(t); t = setTimeout(() => snap(false), 400); };
-  document.addEventListener('input', later, true);
-  document.addEventListener('change', later, true);
-  document.addEventListener('change', e => { if (isLang(e.target)) snap(true); }, true);
-  addEventListener('pagehide', () => snap(true));
 
-  setInterval(() => {
-    const o = read();
-    if (!o || !o.pend || !o.m) return;
-    if (Date.now() - o.pend > 45000) { o.pend = 0; write(o); return; }
-    if (hasDate()) {
-      if (restoredAt && Date.now() - restoredAt > 4000) { o.pend = 0; write(o); }
-      return;
-    }
-    const list = items();
-    if (list.length < 6) return;
-    quiet = Date.now() + 1500;
-    list.forEach(x => {
-      const v = o.m[x.k]; if (v === undefined) return;
-      const e = x.e;
-      if (e.type === 'checkbox' || e.type === 'radio') e.checked = v === '1';
-      else if (e.tagName !== 'SELECT' || Array.from(e.options).some(op => op.value === v)) e.value = v;
-      e.dispatchEvent(new Event('input', { bubbles: true }));
-      e.dispatchEvent(new Event('change', { bubbles: true }));
-    });
-    restoredAt = Date.now();
-    if (o.gen && !o.clicked) {
-      o.clicked = true; write(o);
-      setTimeout(() => {
-        const c = form(); if (!c) return;
-        const b = Array.from(c.querySelectorAll('button')).filter(x => x.offsetWidth > 0).sort((a, b) => b.offsetWidth - a.offsetWidth)[0];
-        if (b) b.click();
-      }, 1000);
-    }
-  }, 600);
-})();
-</script>
-<!--KEEP-END-->
-<!--LOCALPROF-START-->
-<script>
-/* Saved profiles in this browser (the public server does not store profiles) */
-(function(){
-  if (typeof api !== "function" || typeof PStore !== "undefined") return;
-  if (typeof SERVER_PROFILES !== "undefined" && SERVER_PROFILES) return;
-  var KEY = "profiles";
-  function rd(){ try { var a = JSON.parse(localStorage.getItem(KEY) || "[]"); return Array.isArray(a) ? a : []; } catch(e){ return []; } }
-  function wr(a){ try { localStorage.setItem(KEY, JSON.stringify(a)); } catch(e){ throw new Error("Could not save in this browser. Check that private/incognito mode is off."); } }
-  function nid(){ return "p" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
-  var orig = api;
-  api = async function(path, body){
-    var p = String(path).split("?")[0];
-    if (p === "/api/profiles"){
-      if (!body) return {profiles: rd()};
-      var a = rd(), rec = Object.assign({}, body);
-      if (!rec.name) throw new Error("Enter a name to save this profile.");
-      if (!rec.id) rec.id = nid();
-      rec.saved_at = new Date().toISOString();
-      var i = a.findIndex(function(x){ return x.id === rec.id; });
-      if (i > -1) a[i] = rec; else a.unshift(rec);
-      wr(a);
-      return {ok: true, profile: rec, id: rec.id};
-    }
-    if (p === "/api/profiles/delete"){
-      wr(rd().filter(function(x){ return x.id !== (body && body.id); }));
-      return {ok: true};
-    }
-    return orig.apply(this, arguments);
-  };
-  if (typeof loadProfiles === "function") loadProfiles();
-})();
-</script>
-<!--LOCALPROF-END-->
-<!--PROFSYNC-START-->
-<style>
-@media (max-width:900px){.dp-shop-btn{display:none !important}}
-</style>
-<script>
-/* Always show the saved profiles in the dropdown, also right after the page opens */
-(function(){
-  var KEY="profiles";
-  function stored(){ try{ var a=JSON.parse(localStorage.getItem(KEY)||"[]"); return Array.isArray(a)?a:[]; }catch(e){ return []; } }
-  function sel(){ return document.getElementById("profileSel")||document.querySelector("#b-profile,#saved,#profiles-select"); }
-  var busy=false;
-  async function sync(){
-    if(busy) return;
-    var s=sel(), n=stored().length;
-    if(!s||typeof loadProfiles!=="function") return;
-    var shown=Math.max(0,s.options.length-1);
-    if(shown===n) return;
-    busy=true;
-    try{ await loadProfiles(); }catch(e){}
-    busy=false;
-  }
-  [600,1800,3500,6000,10000].forEach(function(ms){ setTimeout(sync,ms); });
-  window.addEventListener("load",function(){ setTimeout(sync,300); });
-  window.addEventListener("focus",sync);
-  document.addEventListener("visibilitychange",function(){ if(!document.hidden) sync(); });
-  document.addEventListener("pointerdown",function(e){ if(e.target&&e.target.id===(sel()||{}).id) sync(); },true);
-  document.addEventListener("focusin",function(e){ if(e.target&&sel()&&e.target===sel()) sync(); },true);
-})();
-</script>
-<!--PROFSYNC-END-->
 
-<!--AUTOSAVE-START-->
-<style>
-.dp-toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);z-index:10000;
-  background:rgba(20,18,40,.95);color:#f1cf8c;border:1px solid rgba(226,190,120,.45);border-radius:999px;
-  padding:10px 20px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .3s,transform .3s}
-.dp-toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
-</style>
-<script>
-/* Auto-save: profile on Generate, and a draft of the form while typing */
-(function(){
-  var DK="dp_draft", IDS=["b-name","b-date","b-time","b-place","b-lat","b-lon","b-tz","s-node","s-hs","s-style"];
-  var lang="en"; try{ lang=localStorage.getItem("lang")||"en"; }catch(e){}
-  var MSG={en:"Profile saved automatically",hi:"प्रोफ़ाइल अपने आप सेव हो गई",mr:"प्रोफाइल आपोआप सेव्ह झाली"};
-  var hadState=false; try{ hadState=!!sessionStorage.getItem("dp_state"); }catch(e){}
 
-  var toast=document.createElement("div"); toast.className="dp-toast notranslate"; toast.setAttribute("translate","no");
-  document.body.appendChild(toast);
-  function say(){ toast.textContent=MSG[lang]||MSG.en; toast.classList.add("on"); setTimeout(function(){ toast.classList.remove("on"); },2200); }
 
-  /* 1. draft while typing */
-  var t=null;
-  function saveDraft(){
-    try{
-      var o={}; IDS.forEach(function(id){ var el=document.getElementById(id); if(el) o[id]=el.value; });
-      localStorage.setItem(DK,JSON.stringify(o));
-    }catch(e){}
-  }
-  function onEdit(e){ if(e.target&&e.target.id&&IDS.indexOf(e.target.id)>-1){ clearTimeout(t); t=setTimeout(saveDraft,300); } }
-  document.addEventListener("input",onEdit,true);
-  document.addEventListener("change",onEdit,true);
-
-  window.addEventListener("load",function(){
-    setTimeout(function(){
-      if(hadState) return;
-      var d=null; try{ d=JSON.parse(localStorage.getItem(DK)||"null"); }catch(e){}
-      if(!d) return;
-      var need=["b-name","b-date","b-lat"].every(function(id){ var el=document.getElementById(id); return el&&!el.value; });
-      if(!need) return;
-      IDS.forEach(function(id){
-        var el=document.getElementById(id); if(!el||d[id]==null||d[id]==="") return;
-        if(el.tagName==="SELECT"){ var ok=false; for(var i=0;i<el.options.length;i++){ if(el.options[i].value===d[id]){ok=true;break;} } if(!ok) return; }
-        el.value=d[id];
-        el.dispatchEvent(new Event(el.tagName==="SELECT"?"change":"input",{bubbles:true}));
-      });
-    },1200);
-  });
-
-  /* 2. save the profile when Generate Kundli is pressed */
-  var go=document.getElementById("go");
-  if(go) go.addEventListener("click",function(){
-    setTimeout(async function(){
-      try{
-        if(typeof birth!=="function"||typeof api!=="function") return;
-        var b=birth();
-        if(!b||!b.local_datetime||!b.latitude||!b.longitude) return;
-        if(!b.name) b.name="Profile "+String(b.local_datetime).slice(0,10);
-        var list=(typeof PROFILES!=="undefined"&&PROFILES)?PROFILES:[];
-        var same=list.find(function(p){ return p.name===b.name&&p.local_datetime===b.local_datetime; });
-        await api("/api/profiles", same?Object.assign({},b,{id:same.id}):b);
-        if(typeof loadProfiles==="function") await loadProfiles();
-        say();
-      }catch(e){}
-    },1800);
-  });
-})();
-</script>
-<!--AUTOSAVE-END-->
 <!--PERF-CSS-START-->
 <style>
 /* the blur-glass effect is the most expensive thing to draw over a moving background */
@@ -6941,70 +6681,7 @@ html body #c-vid-buy{background:linear-gradient(135deg,#fff0b0,#f0b73a)!importan
 </script>
 <!--NOTEST-END-->
 
-<!--SAVEFIX-START-->
-<script>
-/* Saved profile dropdown: fill once on load and once after Save/Delete. No watchers, no cleanup. */
-(function(){
-  var origFetch = window.fetch.bind(window);
-  function findSaved(){
-    var labels = document.querySelectorAll("label");
-    for (var i=0;i<labels.length;i++){
-      if (/saved profile/i.test(labels[i].textContent)){
-        var f = labels[i].getAttribute("for"), el = f && document.getElementById(f);
-        if (el && el.tagName==="SELECT") return el;
-        var p = labels[i].parentElement, s = p && p.querySelector("select");
-        if (s) return s;
-        var n = labels[i].nextElementSibling;
-        if (n && n.tagName==="SELECT") return n;
-      }
-    }
-    return null;
-  }
-  function dateOf(p){
-    var re=/^\d{4}-\d{2}-\d{2}/, pref=["date","birth_date","dob","birthdate"];
-    for (var a=0;a<pref.length;a++){ if (typeof p[pref[a]]==="string" && re.test(p[pref[a]])) return p[pref[a]].slice(0,10); }
-    var ks=Object.keys(p);
-    for (var i=0;i<ks.length;i++){
-      var v=p[ks[i]];
-      if (typeof v==="string" && re.test(v)) return v.slice(0,10);
-      if (v && typeof v==="object"){
-        var k2=Object.keys(v);
-        for (var j=0;j<k2.length;j++){ if (typeof v[k2[j]]==="string" && re.test(v[k2[j]])) return v[k2[j]].slice(0,10); }
-      }
-    }
-    return "";
-  }
-  function load(force){
-    var s=findSaved(); if(!s) return;
-    if(!force && s.options.length>1) return;
-    origFetch("/api/profiles",{cache:"no-store"}).then(function(r){return r.json();}).then(function(d){
-      var list=(d&&d.profiles)||[], keep=s.value;
-      var first=s.options.length?s.options[0].text:"\u2014";
-      var fresh=document.createDocumentFragment();
-      var ph=document.createElement("option"); ph.value=""; ph.textContent=first; fresh.appendChild(ph);
-      list.forEach(function(p){
-        var name=(p.name||p.label||"").trim(); if(!name) return;
-        var date=dateOf(p), o=document.createElement("option");
-        o.value=p.id; o.textContent=name+" \u00b7 "+date; fresh.appendChild(o);
-      });
-      s.innerHTML=""; s.appendChild(fresh);
-      for (var i=0;i<s.options.length;i++){ if (s.options[i].value===keep){ s.value=keep; break; } }
-    }).catch(function(){});
-  }
-  window.fetch = function(u,o){
-    var p=origFetch(u,o);
-    try{
-      var url=typeof u==="string"?u:((u&&u.url)||"");
-      if (/\/api\/profiles(\/delete)?(\?|$)/.test(url) && o && /post/i.test(o.method||"")){
-        p.then(function(){ setTimeout(function(){ load(true); },250); });
-      }
-    }catch(e){}
-    return p;
-  };
-  window.addEventListener("load",function(){ setTimeout(function(){ load(false); },700); setTimeout(function(){ load(false); },2500); });
-})();
-</script>
-<!--SAVEFIX-END-->
+
 <!--SHOPFIX-START-->
 
 <style>
@@ -7097,11 +6774,11 @@ html body #c-vid-buy{background:linear-gradient(135deg,#fff0b0,#f0b73a)!importan
       keepalive: true
     }).then(function(r){ return r.json(); }).then(function(d){
       if(d && d.ok){
-        localStorage.setItem("dp_astro_pin", pin);
+        localStorage.setItem(("dp_astro_pin:"+window.dpIdentity.uid), pin);
         currentState = d.status;
         ensureBadge();
       } else if(!silent){
-        localStorage.removeItem("dp_astro_pin");
+        localStorage.removeItem(("dp_astro_pin:"+window.dpIdentity.uid));
         alert("Wrong PIN");
       }
     }).catch(function(){});
@@ -7110,7 +6787,7 @@ html body #c-vid-buy{background:linear-gradient(135deg,#fff0b0,#f0b73a)!importan
   function goOfflineBeacon(){
     if(!isAdminPage) return;
     if(currentState !== "online" && currentState !== "busy") return;
-    var pin = localStorage.getItem("dp_astro_pin");
+    var pin = localStorage.getItem(("dp_astro_pin:"+window.dpIdentity.uid));
     if(!pin) return;
     var payload = JSON.stringify({pin: pin, status: "offline"});
     if(navigator.sendBeacon){
@@ -7151,7 +6828,7 @@ html body #c-vid-buy{background:linear-gradient(135deg,#fff0b0,#f0b73a)!importan
         b.addEventListener("click", function(e){
           var st = e.target && e.target.getAttribute("data-s");
           if(!st) return;
-          var pin = localStorage.getItem("dp_astro_pin") || prompt("Enter Santosh Admin PIN:");
+          var pin = localStorage.getItem(("dp_astro_pin:"+window.dpIdentity.uid)) || prompt("Enter Santosh Admin PIN:");
           if(!pin) return;
           sendStatus(st, pin, false);
         });
@@ -7172,7 +6849,7 @@ html body #c-vid-buy{background:linear-gradient(135deg,#fff0b0,#f0b73a)!importan
   function heartbeat(){
     if(!isAdminPage) return;
     if(currentState !== "online" && currentState !== "busy") return;
-    var pin = localStorage.getItem("dp_astro_pin");
+    var pin = localStorage.getItem(("dp_astro_pin:"+window.dpIdentity.uid));
     if(!pin) return;
     sendStatus("ping", pin, true);
   }
@@ -9211,7 +8888,7 @@ html body #tabs button {
 <!--LOCK-CUSTOMER-NAME-START-->
 <script>
 (function(){
-  var STORE_KEY = "dp_orig_customer_name";
+  var STORE_KEY = ("dp_orig_customer_name:"+window.dpIdentity.uid);
 
   function isDevanagari(s){ return /[\u0900-\u097F]/.test(s || ""); }
 

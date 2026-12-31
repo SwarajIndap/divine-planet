@@ -1,0 +1,45 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign in · Divine Planet</title>
+<style>
+*{box-sizing:border-box}body{margin:0;display:grid;min-height:100svh;place-items:center;color:#fdf1cd;background:radial-gradient(ellipse at 20% 5%,#373284,transparent 62%),radial-gradient(ellipse at 88% 90%,#462570,transparent 58%),#0b0b21;font:16px/1.6 system-ui,sans-serif}
+main{width:min(94%,455px);padding:28px;background:#10102ae8;border:1px solid #e3bd735c;border-radius:26px;text-align:center;box-shadow:0 25px 80px #07041b70}
+select{display:block;margin-left:auto;padding:8px;border-radius:10px;background:#1b1b40;color:white;border:1px solid #58547e}
+b{display:block;font:36px Georgia;color:#ffe4a4;margin-top:16px}svg{display:block;margin:auto}h1{font-size:21px;margin:24px 0 8px}p{color:#d4d3ed;font-size:15px}button{width:100%;padding:14px;background:linear-gradient(115deg,#ffeba9,#ffbc50);border:0;color:#271a11;border-radius:14px;cursor:pointer;font:inherit;font-weight:650}button:disabled{opacity:.65}a{color:#ffdda6;font-size:13px;margin:5px}#msg{color:#ffcfb7;font-size:14px}
+</style></head><body><main>
+<select id="language" aria-label="Language"><option value="en">English</option><option value="hi">हिन्दी</option><option value="mr">मराठी</option></select>
+<b translate="no"><svg width="60" height="60" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="27" fill="none" stroke="#ffdc88" stroke-dasharray="2 4" stroke-width="5"/><circle cx="32" cy="32" r="21" fill="none" stroke="#ffdc88"/><path d="M31 16A16 16 0 1 0 48 34Q29 37 31 16M42 16L44 22L50 24L44 26L42 32L40 26L34 24L40 22Z" fill="#ffdc88"/></svg>Divine Planet</b>
+<h1 id="title"></h1><p id="desc"></p>
+<button id="login" disabled>Google</button><p id="msg" role="alert"></p>
+<a href="/privacy"></a><a href="/terms"></a><a href="/refund"></a><a href="/contact"></a>
+<script>
+const el=id=>document.getElementById(id), selector=el('language'), btn=el('login');
+const copy={
+ en:['Sign in to continue','Your birth details, Kundli profiles, cart and wishlist are saved to your Google-linked Divine Planet account.','Continue with Google','Privacy','Terms','Refunds','Contact','Could not sign in. Allow pop-ups and try again.','Sign-in is temporarily unavailable. Refresh and try again.'],
+ hi:['आगे बढ़ने के लिए साइन इन करें','आपके जन्म का विवरण, कुंडलियाँ, कार्ट और पसंदीदा वस्तुएँ आपके Google खाते से जुड़े Divine Planet खाते में सहेजी जाती हैं।','Google से साइन इन करें','गोपनीयता','शर्तें','धनवापसी','संपर्क','साइन इन नहीं हो सका। पॉप-अप की अनुमति देकर फिर से कोशिश करें।','अभी साइन इन नहीं कर सकते। पेज फिर से लोड करें।'],
+ mr:['पुढे जाण्यासाठी साइन इन करा','तुमचे जन्मतपशील, कुंडल्या, खरेदीची टोपली आणि आवडत्या वस्तू तुमच्या Google खात्याशी जोडलेल्या Divine Planet खात्यात जतन होतात.','Google खात्याने साइन इन करा','गोपनीयता','अटी','परतावा','संपर्क','साइन इन करता आले नाही. पॉप-अपला परवानगी देऊन पुन्हा प्रयत्न करा.','सध्या साइन इन करता येत नाही. पृष्ठ पुन्हा उघडा.']
+};
+let error=0;
+function paint(){const c=copy[selector.value];document.documentElement.lang=selector.value;el('title').textContent=c[0];el('desc').textContent=c[1];btn.textContent=c[2];document.querySelectorAll('a').forEach((a,i)=>a.textContent=c[i+3]);el('msg').textContent=error?c[error]:''}
+try{const l=localStorage.getItem('lang');if(['en','hi','mr'].includes(l))selector.value=l}catch{}
+selector.onchange=()=>{paint();try{localStorage.setItem('lang',selector.value)}catch{}};paint();
+(async()=>{
+ const CFG={apiKey:"AIzaSyCqo67Egbigm1C6f-qLeWr7T3BtKCUtWUI", authDomain:"divine-planet.firebaseapp.com", projectId:"divine-planet", storageBucket:"divine-planet.firebasestorage.app", messagingSenderId:"146581118295", appId:"1:146581118295:web:10a736f29e83286c02f212"},base='https://www.gstatic.com/firebasejs/10.14.1/';
+ const [F,A]=await Promise.all([import(base+'firebase-app.js'),import(base+'firebase-auth.js')]);
+ const auth=A.initializeAuth(F.initializeApp(CFG),{persistence:A.inMemoryPersistence,popupRedirectResolver:A.browserPopupRedirectResolver});
+ const provider=new A.GoogleAuthProvider();provider.setCustomParameters({prompt:'select_account'});
+ btn.disabled=false;
+ btn.onclick=async()=>{
+  btn.disabled=true;error=0;paint();
+  try{
+   auth.languageCode=selector.value;
+   const result=await A.signInWithPopup(auth,provider);
+   const r=await fetch('/google/login',{method:'POST',headers:{'Content-Type':'application/json','X-DP-Login':'1'},body:JSON.stringify({token:await result.user.getIdToken()})});
+   if(!r.ok){error=8;return}
+   try{localStorage.setItem('dp-user-changed',String(Date.now()))}catch{}
+   location.replace({{ '/shop/'|tojson if shop else '/'|tojson }});
+  }catch(e){if(e.code!=='auth/popup-closed-by-user')error=7}
+  finally{A.signOut(auth).catch(()=>{});btn.disabled=false;paint()}
+ }
+})().catch(()=>{error=8;paint()})
+</script></main></body></html>

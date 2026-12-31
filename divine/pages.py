@@ -43,8 +43,9 @@ This page explains what information we handle and why.</p>
 <li><b>Payment records:</b> when you buy a report or session we keep the package, the amount, an order ID and a payment ID. We never see or store your card, UPI or bank details; they are handled by Razorpay.</li>
 <li><b>Messages you send us</b> by phone, WhatsApp or email.</li></ul>
 <h2>Where your details live</h2>
-<ul><li>Charts are calculated on our server and are not saved there.</li>
-<li>If you press <b>Save</b> without signing in, the profile is stored <b>only in your own browser</b> on your device. We cannot see it. Clearing your browser data deletes it, and you can delete a profile any time from the Profiles tab.</li><li>If you <b>sign in with Google</b>, your saved profiles are stored in your account on Google Firebase (Mumbai region) so you can use them on other devices. Only you can read them. Signing out removes them from that device, and deleting a profile removes it from your account.</li></ul>
+<ul><li>Google sign-in is required for Kundli tools and shopping. We use Firebase to keep your Google account ID, name, email, last sign-in time, birth form drafts, saved birth profiles, settings, cart and wishlist. The site displays your Google profile photo when available.</li>
+<li>Generating a Kundli saves its birth details so you can reopen it on another device. Use Profiles to remove a saved Kundli. The current draft is separate. Clear the form fields to update the draft or contact us for account deletion.</li>
+<li>We use a sign-in cookie for up to five days. Sign out after using a shared device. Razorpay receives your order and delivery details at checkout.</li></ul>
 <h2>Other services involved</h2>
 <ul><li><b>Razorpay</b> processes payments under its own privacy policy.</li><li><b>Google Firebase</b> provides sign-in and stores your saved profiles if you sign in, under Google's privacy policy.</li>
 <li><b>Jitsi Meet</b> (meet.jit.si) hosts video calls. The room link is shared only with you and the astrologer.</li>

@@ -1,5 +1,54 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="en"><head><script>
+(()=>{
+const me=window.dpIdentity;
+if(!me){location.replace('/');return}
+const lang=me.settings.lang;
+try{
+ if(['en','hi','mr'].includes(lang))localStorage.setItem('lang',lang);
+ localStorage.setItem('theme',me.settings.theme==='light'?'light':'dark');
+ localStorage.setItem('style',me.settings.style==='south'?'south':'north')
+}catch{}
+const raw=window.fetch.bind(window);
+function reset(){document.documentElement.style.visibility='hidden';location.replace('/')}
+window.fetch=async function(input,opts){
+ const u=new URL(input.url||input,location.href);
+ if(u.origin!==location.origin||!/^\/(api\/profiles|account\/|shop\/)/.test(u.pathname))return raw(input,opts);
+ const hd=new Headers(opts?.headers||input.headers);hd.set('X-DP-Page',me.page);
+ const res=await raw(input,{...opts,headers:hd});
+ if(res.status===401)reset();
+ return res
+};
+window.addEventListener('storage',e=>{if(e.key==='dp-user-changed')reset()});
+window.addEventListener('pageshow',e=>{if(e.persisted)reset()});
+window.addEventListener('pagehide',e=>{if(e.persisted)document.documentElement.style.visibility='hidden'});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)fetch('/account/check').catch(()=>{})});
+let queue=Promise.resolve(),failed=false;
+window.dpSync=data=>{
+ queue=queue.then(async()=>{
+ const r=await fetch('/account/settings',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),keepalive:true});
+ if(!r.ok)throw Error('Sync failed')
+ }).catch(()=>{failed=true;window.dpWarning()});
+ return queue
+};
+window.dpWarning=()=>{
+ let n=document.getElementById('dp-sync-error');
+ if(!n){n=document.createElement('p');n.id='dp-sync-error';n.setAttribute('role','alert');n.style.cssText='position:fixed;bottom:8px;left:5%;max-width:90%;z-index:2147483647;padding:12px;background:#430920;color:white;border-radius:10px';document.body.append(n)}
+ n.textContent=({hi:'डेटा सिंक नहीं हो सका। कनेक्शन जाँचें और फिर कोशिश करें।',mr:'माहिती खात्याशी जोडता आली नाही. इंटरनेट तपासून पुन्हा प्रयत्न करा.'})[document.documentElement.lang]||'Account sync failed. Check your connection and try again.'
+};
+window.dpLogout=async()=>{
+ try{
+ window.dpFlush?.();await queue;
+ if(failed&&!confirm('Some changes could not be saved. Sign out anyway?'))return;
+ const res=await raw('/google/logout',{method:'POST',headers:{'X-DP-Login':'1'}});
+ if(!res.ok)throw Error();
+ try{localStorage.setItem('dp-user-changed',String(Date.now()))}catch{}
+ reset()
+ }catch{window.dpWarning()}
+};
+})();
+</script>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Showroom · Divine Planet</title>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch{}</script>
 <style>
@@ -90,7 +139,15 @@ html[data-theme=light] button:not(.cta,.active,.name,.heart,.picture){background
 <label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input type="search" id="query" autocomplete="off"></label>
 <select id="langs" aria-label="Language"><option value="en">English</option><option value="hi">हिन्दी</option><option value="mr">मराठी</option></select>
 <button id="cartBtn" class="row cta" data-act="cart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M1 3h3l3 13h12l3-10H5"/><circle cx="9" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg><span data-t="Cart"></span><b id="qty">0</b></button>
-</div></nav>
+</div><div style="display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;padding:4px 8px 10px"><small id="shop-id" style="overflow-wrap:anywhere" dir="ltr"></small><button id="shop-out" type="button"></button></div></nav>
+<script>
+document.getElementById('shop-id').textContent=dpIdentity.email;
+const signButton=document.getElementById('shop-out');
+signButton.onclick=dpLogout;
+function labelShop(l){signButton.textContent=({hi:'साइन आउट करें',mr:'बाहेर पडा'})[l]||'Sign out'}
+labelShop(document.documentElement.lang);
+document.getElementById('langs').addEventListener('change',e=>labelShop(e.target.value));
+</script>
 <main class="wrap"><div class="hero"><small>DIVINE PLANET &nbsp; / &nbsp; <span data-t="Showroom"></span></small><h1 data-t="The Gemstone Edit"></h1><p data-t="Explore the collection by colour, name or price."></p><div id="sky" aria-hidden="true"></div></div>
 <div class="bar"><div class="row" id="cats"></div><div class="row"><select id="budget"></select><select id="sort"></select></div></div>
 <p id="count" class="hint" aria-live="polite"></p>
@@ -161,8 +218,8 @@ ruby:['प्राकृतिक माणिक। अनुरोध पर 
 pearl:['हल्की चमक वाला प्राकृतिक मोती।','सौम्य चमक असलेला नैसर्गिक मोती.'],
 coral:['हाथ से पॉलिश किया हुआ प्राकृतिक लाल मूँगा।','हाताने पॉलिश केलेले नैसर्गिक लाल पोवळे.'],
 emerald:['प्राकृतिक पन्ना।','नैसर्गिक पाचू.'],'blue-sapphire':['प्राकृतिक नीलम।','नैसर्गिक नीलम.'],'yellow-sapphire':['प्राकृतिक पुखराज।','नैसर्गिक पुष्कराज.'],hessonite:['प्राकृतिक गोमेद।','नैसर्गिक गोमेद.'],rudraksha:['पवित्र धागे में प्राकृतिक रुद्राक्ष।','पवित्र धाग्यात ओवलेला नैसर्गिक रुद्राक्ष.']};
-const read=(k,v)=>{try{return JSON.parse(localStorage.getItem('dp_gem_'+k))??v}catch{return v}};
-function save(k,v){try{localStorage.setItem('dp_gem_'+k,JSON.stringify(v))}catch{toast('Storage unavailable. Changes last only until reload.')}}
+const read=(k,v)=>{if(k==='cart'||k==='wish')return dpIdentity.settings[k]??v;try{return JSON.parse(localStorage.getItem('dp_gem_'+window.dpIdentity.uid+':'+k))??v}catch{return v}};
+function save(k,v){if(k==='cart'||k==='wish'){dpSync({[k]:v});return}try{localStorage.setItem('dp_gem_'+window.dpIdentity.uid+':'+k,JSON.stringify(v))}catch{toast('Storage unavailable. Changes last only until reload.')}}
 let lang=read('lang','en');try{lang=localStorage.getItem('lang')||lang}catch{}
 if(!['en','hi','mr'].includes(lang))lang='en';
 const li=()=>['en','hi','mr'].indexOf(lang),T=k=>dict.get(k)?.[li()]||k;
@@ -316,7 +373,7 @@ document.addEventListener('click',e=>{
 });
 $('modal').oncancel=e=>{if(busy)e.preventDefault()};
 $('modal').onclose=()=>{if(!$('modal').open)$('content').replaceChildren()};
-$('langs').onchange=e=>{lang=e.target.value;try{localStorage.setItem('lang',lang)}catch{}local()};
+$('langs').onchange=e=>{lang=e.target.value;dpSync({lang});try{localStorage.setItem('lang',lang)}catch{}local()};
 $('query').oninput=render;$('sort').onchange=e=>{sort=+e.target.value;render()};$('budget').onchange=e=>{budget=+e.target.value;render()};
-local();if(pending)paymentStatus();else if(location.hash==='#cart')basket();
+local();labelShop(lang);if(pending)paymentStatus();else if(location.hash==='#cart')basket();
 </script></body></html>
