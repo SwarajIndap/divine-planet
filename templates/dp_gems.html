@@ -376,4 +376,10 @@ $('modal').onclose=()=>{if(!$('modal').open)$('content').replaceChildren()};
 $('langs').onchange=e=>{lang=e.target.value;dpSync({lang});try{localStorage.setItem('lang',lang)}catch{}local()};
 $('query').oninput=render;$('sort').onchange=e=>{sort=+e.target.value;render()};$('budget').onchange=e=>{budget=+e.target.value;render()};
 local();labelShop(lang);if(pending)paymentStatus();else if(location.hash==='#cart')basket();
+
+// DP-GEM-GUIDE
+if(!pending && location.hash.startsWith('#gem-')){
+ const index=catalog.findIndex(item=>item.id===location.hash.slice(5));
+ if(index>=0 && catalog[index].available)detail(catalog[index],index);
+}
 </script></body></html>

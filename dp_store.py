@@ -120,3 +120,9 @@ def configure_legacy_server():
     devserver.request=request
     devserver.html=lambda text,status=200:Response(text,status=status,mimetype="text/html")
     devserver.jsonify=as_json
+
+
+# DP-GEM-GUIDE
+@shop.get("/gem-stock")
+def dp_gem_stock():
+    return jsonify([pid for pid,p in products().items() if p["available"]])

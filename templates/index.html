@@ -11642,6 +11642,66 @@ html.dp-indic body :is(#dp-left-drawer .dp-drawer-item,#sx-box .dp-hx,#sx-menu b
 html.dp-indic #dp-shell #tabs button[data-t]{height:auto!important;white-space:normal!important;overflow:visible!important}
 html.dp-indic[data-theme=light] #dp-shell :is(.panel,aside,.consult) :is(h2,h3,h4){color:#492579!important;-webkit-text-fill-color:currentColor!important}
 </style>
+
+<!--DP-GEM-GUIDE-->
+<script>
+(()=>{
+const lords='Mars Venus Mercury Moon Sun Mercury Venus Mars Jupiter Saturn Saturn Jupiter'.split(' ');
+const signs=['Aries Taurus Gemini Cancer Leo Virgo Libra Scorpio Sagittarius Capricorn Aquarius Pisces','मेष वृषभ मिथुन कर्क सिंह कन्या तुला वृश्चिक धनु मकर कुंभ मीन','मेष वृषभ मिथुन कर्क सिंह कन्या तूळ वृश्चिक धनू मकर कुंभ मीन'].map(s=>s.split(' '));
+const gems={
+Sun:['ruby','#cb2043','Sun|सूर्य|सूर्य','Ruby|माणिक|माणिक','Confidence and self-expression|आत्मविश्वास और अपनी बात रखने की क्षमता|आत्मविश्वास आणि स्वतःचे मत मांडण्याची क्षमता'],
+Moon:['pearl','#b4bacc','Moon|चंद्रमा|चंद्र','Pearl|मोती|मोती','Calm reflection and sensitivity|शांत मन और संवेदनशीलता|मनःशांती आणि संवेदनशीलता'],
+Mars:['coral','#ee4a30','Mars|मंगल|मंगळ','Red coral|लाल मूँगा|लाल पोवळे','Courage, initiative and determination|साहस, पहल और दृढ़ संकल्प|धैर्य, पुढाकार आणि जिद्द'],
+Mercury:['emerald','#04895d','Mercury|बुध|बुध','Emerald|पन्ना|पाचू','Clear communication and curiosity|स्पष्ट संवाद और जिज्ञासा|स्पष्ट संवाद आणि जिज्ञासा'],
+Jupiter:['yellow-sapphire','#edac15','Jupiter|गुरु|गुरू','Yellow sapphire|पुखराज|पुष्कराज','Wisdom, learning and generosity|विवेक, सीखने की रुचि और उदारता|विवेक, शिकण्याची आवड आणि उदारता'],
+Venus:['diamond','#87bbd8','Venus|शुक्र|शुक्र','Diamond|हीरा|हिरा','Creativity and harmony in relationships|रचनात्मकता और रिश्तों में तालमेल|सर्जनशीलता आणि नात्यांमधील सुसंवाद'],
+Saturn:['blue-sapphire','#4651cc','Saturn|शनि|शनी','Blue sapphire|नीलम|नीलम','Patience, discipline and perseverance|धैर्य, अनुशासन और लगन|संयम, शिस्त आणि चिकाटी']
+};
+const focus=[
+'Choose one personal goal to work on this week.|इस सप्ताह एक निजी लक्ष्य पर काम करें।|या आठवड्यात एका वैयक्तिक ध्येयावर लक्ष द्या.',
+'Make time for a conversation with family.|परिवार से बात करने के लिए समय निकालें।|कुटुंबाशी बोलण्यासाठी वेळ काढा.',
+'Practise a skill for ten minutes a day.|रोज़ दस मिनट किसी कौशल का अभ्यास करें।|रोज दहा मिनिटे एखाद्या कौशल्याचा सराव करा.',
+'Create a quiet space at home.|घर में एक शांत जगह बनाएँ।|घरात एक शांत कोपरा तयार करा.',
+'Return to a creative project you enjoy.|अपना पसंदीदा रचनात्मक काम फिर शुरू करें।|आवडीचे सर्जनशील काम पुन्हा सुरू करा.',
+'Break a difficult task into smaller steps.|मुश्किल काम को छोटे चरणों में बाँटें।|अवघड कामाचे छोटे टप्पे करा.',
+'Ask a partner what matters most to them.|अपने साथी से पूछें कि उनके लिए सबसे ज़रूरी क्या है।|जोडीदारासाठी काय महत्त्वाचे आहे ते विचारा.',
+'Clarify a responsibility you share with someone.|साझी ज़िम्मेदारी पर खुलकर बात करें।|सामायिक जबाबदारीबद्दल स्पष्टपणे बोला.',
+'Ask a mentor about a subject you want to explore.|अपनी रुचि के विषय पर किसी मार्गदर्शक से बात करें।|आवडीच्या विषयावर मार्गदर्शकाशी बोला.',
+'Choose a clear next step for your career.|करियर के लिए अपना अगला कदम तय करें।|करिअरमधील पुढचे पाऊल ठरवा.',
+'Reconnect with a friend who shares your interests.|समान रुचि वाले मित्र से फिर संपर्क करें।|समान आवड असलेल्या मित्राशी पुन्हा संपर्क साधा.',
+'Set aside quiet time for rest and reflection.|आराम और चिंतन के लिए समय निकालें।|विश्रांती आणि चिंतनासाठी वेळ राखून ठेवा.'
+];
+let stock=[],checked=false;
+function checkStock(){
+ if(checked)return;
+ checked=true;
+ fetch('/shop/gem-stock',{cache:'no-store'}).then(res=>res.ok?res.json():[]).then(ids=>{if(Array.isArray(ids)){stock=ids;render()}}).catch(()=>{checked=false});
+}
+const css=`:host{display:block;margin:14px 0;color:#fbf7ff;font:15px/1.55 system-ui;overflow-wrap:anywhere}
+section{border:1px solid #d7b16882;border-radius:20px;padding:clamp(14px,3vw,24px);background:radial-gradient(ellipse at 0 0,#393060,transparent 75%),#171830}
+header{display:flex;align-items:center;gap:15px}svg{flex:none;width:64px;height:64px}h3{font:normal 29px/1.35 Georgia,serif;color:#ffe097;margin:3px 0}small{font-size:13px;color:#d7d3ed}p{margin:10px 0}strong{color:#ffdf94}footer{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;border-top:1px solid #aaa4de50;margin-top:14px;padding-top:13px}footer small{flex:1 1 220px}a{background:linear-gradient(110deg,#ffecac,#ffc35a);color:#301d19;font-weight:700;padding:10px 14px;text-decoration:none;border-radius:12px;transition:transform .2s}a:hover{transform:translateY(-2px)}a:focus-visible{outline:3px solid #8bcaff}
+:host-context(html[data-theme=light]) section{background:linear-gradient(125deg,#fff9e9,#f7f3ff);color:#241b40}
+:host-context(html[data-theme=light]) :is(strong,h3){color:#723e0b}:host-context(html[data-theme=light]) small{color:#534968}
+@media print{a{display:none}section{break-inside:avoid}}`;
+function render(){
+ const panel=document.getElementById('p-kundli');
+ if(!panel||typeof FULL==='undefined'||!FULL?.chart)return;
+ checkStock();const c=FULL.chart,i=c.ascendant?.sign_index,r=lords[i],p=c.planets.find(x=>x.name===r);
+ const old=document.getElementById('dp-gem-guide');
+ if(!p||!gems[r]||!focus[p.house-1]){old?.remove();return}
+ const l=Math.max(0,['en','hi','mr'].indexOf(document.getElementById('lang')?.value)),t=s=>s.split('|')[l];
+ const [id,color,planet,stone,qualities]=gems[r],a=signs[l][i],b=t(planet),h=p.house;
+ const host=old||document.createElement('div');host.id='dp-gem-guide';host.setAttribute('data-no-tr','');host.translate=false;
+ const root=host.shadowRoot||host.attachShadow({mode:'open'});
+ const reason=['Your ascendant is '+a+', ruled by '+b+'. In your D1 chart, '+b+' occupies whole-sign house '+h+'.', 'आपका लग्न '+a+' है। इसके स्वामी '+b+' हैं। राशि कुंडली में '+b+' भाव '+h+' में हैं।','तुमचे लग्न '+a+' आहे. लग्नस्वामी '+b+' राशी कुंडलीतील भाव क्रमांक '+h+' मध्ये आहे.'][l];
+ root.innerHTML='<style>'+css+'</style><section><header><svg viewBox="0 0 70 70" aria-hidden="true"><circle cx="35" cy="35" r="33" fill="#0e102a" stroke="#dbb969"/><g fill="'+color+'" stroke="#ffffffaa" stroke-width=".65"><path d="M9 29L21 16H49L61 29L35 56Z"/><path d="M9 29H61L35 56Z" fill="#0002"/><path d="M21 16L26 29L35 16L44 29L49 16M26 29L35 56L44 29" fill="#fff5"/></g><path d="M51 8L53 15L60 17L53 19L51 26L49 19L42 17L49 15Z" fill="#fff0bc"/></svg><div><small>'+t('Your traditional gemstone|आपका पारंपरिक रत्न|तुमचे पारंपरिक रत्न')+'</small><h3>'+t(stone)+'</h3></div></header><p>'+reason+'</p><p><strong>'+t('Traditional associations|पारंपरिक मान्यता|पारंपरिक समज')+'</strong><br>'+t(qualities)+'</p><p>'+t('A practical step|एक सुझाव|एक कृती')+' · '+t(focus[h-1])+'</p><footer><small>'+t('Wearing it is optional. These are symbolic associations. No benefit is guaranteed.|रत्न पहनना वैकल्पिक है। ये प्रतीकात्मक मान्यताएँ हैं। लाभ की गारंटी नहीं है।|रत्न घालणे ऐच्छिक आहे. हे प्रतीकात्मक अर्थ आहेत. लाभाची हमी नाही.')+'</small>'+(stock.includes(id)?'<a href="/shop/#gem-'+id+'" target="_blank" rel="noopener noreferrer">'+t('View in showroom|शोरूम में देखें|शोरूममध्ये पाहा')+'</a>':'')+'</footer></section>';
+ if(!old){const target=document.getElementById('dp-kp-book');if(target)target.after(host);else panel.prepend(host)}
+}
+document.addEventListener('dp-chart',render);
+document.addEventListener('change',e=>{if(['lang','s-style'].includes(e.target.id))requestAnimationFrame(render)});
+})();
+</script>
+
 </body>
 </html>
 
