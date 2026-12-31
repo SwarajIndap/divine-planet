@@ -197,28 +197,34 @@ def report(data):
     month,t,w,star,y,k,pr,moon=GHAT[r]
     parts+=['<h3>घात चक्र · Ghat Chakra</h3><small>Traditional reference by natal Moon sign. Conventions vary.</small>',
             table("Month|Tithis|Day|Star|Yoga|Karana|Prahar|Moon", [([month,f"{t}, {t+5}, {t+10}",C.WEEKDAYS[w],C.NAKSHATRAS[star],C.YOGAS[y],k,pr,C.SIGNS[moon]],False)]),
-            '<h2>02 &nbsp; के.पी. निर्देशक कुंडली · KP significators</h2>',
-            '<p>Krishnamurti ayanamsa · Placidus cusps. Parentheses mark the cusp sign lord. Other labels show occupants and planets in the stars of occupants or the lord.</p>']
-    try:
-        houses,rows,links,rulers=kp(data)
-        parts+=['<div class="scroll">'+diamond(links,rulers)+'</div>',
-                '<small>'+escape(" · ".join(C.GRAHA_ABBR.get(p,p[:2])+" "+p for p in C.GRAHAS+["Uranus","Neptune","Pluto"]))+'</small>',
-                table("House|Sign lord|Significators", [([i+1,rulers[i],", ".join(a)],False) for i,a in enumerate(links)]),
-                '<h3>भाव संधी · Cusp lords</h3><p>Each lord is followed by its occupied house / ruled houses. Nodes use their sign lord for rulership.</p>',
-                table("Cusp|Position|Sign lord|Star lord|Sub lord|Sub-sub lord",[(x,False) for x in houses]),
-                '<h3>ग्रह · Planetary lords</h3>',
-                table("Planet · house|Position|Sign lord|Star lord|Sub lord|Sub-sub lord",[(x,False) for x in rows])]
-    except swe.Error:
-        parts.append("Placidus calculation unavailable at this location.")
+            ]
+    if ay=="krishnamurti" or not data.get("ayanamsa"):
+        parts+=[
+                '<h2>02 &nbsp; के.पी. निर्देशक कुंडली · KP significators</h2>',
+                '<p>Krishnamurti ayanamsa · Placidus cusps. Parentheses mark the cusp sign lord. Other labels show occupants and planets in the stars of occupants or the lord.</p>']
+        try:
+            houses,rows,links,rulers=kp(data)
+            parts+=['<div class="scroll">'+diamond(links,rulers)+'</div>',
+                    '<small>'+escape(" · ".join(C.GRAHA_ABBR.get(p,p[:2])+" "+p for p in C.GRAHAS+["Uranus","Neptune","Pluto"]))+'</small>',
+                    table("House|Sign lord|Significators", [([i+1,rulers[i],", ".join(a)],False) for i,a in enumerate(links)]),
+                    '<h3>भाव संधी · Cusp lords</h3><p>Each lord is followed by its occupied house / ruled houses. Nodes use their sign lord for rulership.</p>',
+                    table("Cusp|Position|Sign lord|Star lord|Sub lord|Sub-sub lord",[(x,False) for x in houses]),
+                    '<h3>ग्रह · Planetary lords</h3>',
+                    table("Planet · house|Position|Sign lord|Star lord|Sub lord|Sub-sub lord",[(x,False) for x in rows])]
+        except swe.Error:
+            parts.append("Placidus calculation unavailable at this location.")
+        else:
+            active=[cur[k] for k in ("mahadasha","antardasha","pratyantardasha")]
+            overlaps=[(i,[n for n in active if n in group]) for i,group in enumerate(links,1)]
+            shared=[(h,list(dict.fromkeys(names))) for h,names in overlaps if len(set(names))>=2]
+            parts.append('<h3>KP themes for '+day.isoformat()+'</h3><p>Using the active Vimshottari lords from your main chart, these KP houses connect to at least two distinct lords. This is a simple overlap rule for reflection.</p>')
+            if not shared:
+                parts.append("No shared house under this rule.")
+            for h,names in shared:
+                parts.append(f'<p><b>House {h} · {", ".join(names)}</b> — {ACTIONS[h-1]}</p>')
     else:
-        active=[cur[k] for k in ("mahadasha","antardasha","pratyantardasha")]
-        overlaps=[(i,[n for n in active if n in group]) for i,group in enumerate(links,1)]
-        shared=[(h,list(dict.fromkeys(names))) for h,names in overlaps if len(set(names))>=2]
-        parts.append('<h3>KP themes for '+day.isoformat()+'</h3><p>Using the active Vimshottari lords from your main chart, these KP houses connect to at least two distinct lords. This is a simple overlap rule for reflection.</p>')
-        if not shared:
-            parts.append("No shared house under this rule.")
-        for h,names in shared:
-            parts.append(f'<p><b>House {h} · {", ".join(names)}</b> — {ACTIONS[h-1]}</p>')
+        parts.append('<h2>02 · D1 / D9 · '+escape(c["settings"]["ayanamsa_name"])+'</h2>')
+        parts.append(table("Planet|Sign|Degree|House|Nakshatra|D9", [([p["name"],p["sign"],p["degree_in_sign"],p["house"],p["nakshatra"]+" "+str(p["pada"]),C.SIGNS[p["vargas"]["D9"]]],False) for p in c["planets"]]))
     parts+=['<h2>03 &nbsp; साडेसाती व लहान पनोती · Saturn</h2>',escape(tr["saturn_status"]),
             '<p>From birth through 120 years. Repeated phases reflect sign re-entry during retrograde motion.</p>',
             table("Phase|From|Until",[([s,stamp(a),stamp(b)],a<=E.julian_day(at)<b) for s,a,b in saturn(c["julian_day_ut"],ay,r)]),
