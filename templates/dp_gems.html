@@ -140,7 +140,20 @@ html[data-theme=light] button:not(.cta,.active,.name,.heart,.picture){background
 <label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input type="search" id="query" autocomplete="off"></label>
 <select id="langs" aria-label="Language"><option value="en">English</option><option value="hi">हिन्दी</option><option value="mr">मराठी</option></select>
 <button id="cartBtn" class="row cta" data-act="cart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M1 3h3l3 13h12l3-10H5"/><circle cx="9" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg><span data-t="Cart"></span><b id="qty">0</b></button>
-</div><div style="display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;padding:4px 8px 10px"><small id="shop-id" style="overflow-wrap:anywhere" dir="ltr"></small><button id="shop-out" type="button"></button></div></nav>
+</div><div style="display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;padding:4px 8px 10px"><a id="dp-back" href="/"
+style="display:inline-flex;
+align-items:center;
+gap:8px;
+padding:10px 16px;
+border-radius:24px;
+background:linear-gradient(110deg,#fff0b8,#ffc85e);
+color:#261732;
+font-weight:700;
+text-decoration:none">
+<span aria-hidden="true">&#8592;</span>
+<span data-t="Back to Divine Planet">
+Back to Divine Planet
+</span></a><small id="shop-id" style="overflow-wrap:anywhere" dir="ltr"></small><button id="shop-out" type="button"></button></div></nav>
 <script>
 document.getElementById('shop-id').textContent=dpIdentity.email;
 const signButton=document.getElementById('shop-out');
