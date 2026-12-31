@@ -11695,7 +11695,14 @@ function render(){
  const root=host.shadowRoot||host.attachShadow({mode:'open'});
  const reason=['Your ascendant is '+a+', ruled by '+b+'. In your D1 chart, '+b+' occupies whole-sign house '+h+'.', 'आपका लग्न '+a+' है। इसके स्वामी '+b+' हैं। राशि कुंडली में '+b+' भाव '+h+' में हैं।','तुमचे लग्न '+a+' आहे. लग्नस्वामी '+b+' राशी कुंडलीतील भाव क्रमांक '+h+' मध्ये आहे.'][l];
  root.innerHTML='<style>'+css+'</style><section><header><a class="dp-credit" target="_blank" rel="noopener" href="/static/dp-photos-v1/credits.html#'+id+'" aria-label="'+t('Reference photo and credits|उदाहरण और फ़ोटो का श्रेय|उदाहरण व छायाचित्राचे श्रेय')+'"><img src="/static/dp-photos-v1/'+id+'.webp" alt="'+t(stone)+'"></a><div><small>'+t('Your traditional gemstone|आपका पारंपरिक रत्न|तुमचे पारंपरिक रत्न')+'</small><h3>'+t(stone)+'</h3></div></header><p>'+reason+'</p><p><strong>'+t('Traditional associations|पारंपरिक मान्यता|पारंपरिक समज')+'</strong><br>'+t(qualities)+'</p><p>'+t('A practical step|एक सुझाव|एक कृती')+' · '+t(focus[h-1])+'</p><footer><small>'+t('Reference photo. Wearing it is optional. These are symbolic associations. No benefit is guaranteed.|फ़ोटो केवल उदाहरण है। रत्न पहनना वैकल्पिक है। ये प्रतीकात्मक मान्यताएँ हैं। लाभ की गारंटी नहीं है।|छायाचित्र केवळ उदाहरणासाठी आहे. रत्न घालणे ऐच्छिक आहे. हे प्रतीकात्मक अर्थ आहेत. लाभाची हमी नाही.')+'</small>'+(stock.includes(id)?'<a href="/shop/#gem-'+id+'" target="_blank" rel="noopener noreferrer">'+t('View in showroom|शोरूम में देखें|शोरूममध्ये पाहा')+'</a>':'')+'</footer></section>';
- if(!old){const target=document.getElementById('dp-kp-book');if(target)target.after(host);else panel.prepend(host)}
+ {
+ const chart = panel.querySelector(':scope > .charts');
+ if(chart){
+   chart.after(host);
+ }else{
+   panel.appendChild(host);
+ }
+}
 }
 document.addEventListener('dp-chart',render);
 document.addEventListener('change',e=>{if(['lang','s-style'].includes(e.target.id))requestAnimationFrame(render)});
