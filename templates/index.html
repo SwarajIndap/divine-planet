@@ -11108,8 +11108,7 @@ document.addEventListener("click",function(e){
       h+='</div>';
 
     }
-    h += '<h3 style="text-align:center;margin:6px 0 2px">K.P. Nirayana chart</h3><div class="dp-sub" style="text-align:center">Krishnamurti ayanamsa ' + dms(c.ayanamsa_degrees) + " \u00b7 Placidus cusps \u00b7 planets are placed by cusp, not by sign.</div>";
-    h += '<div class="dp-kpgrid"><div>' + kpSvg(m) + '</div><div class="dp-wrap"><table><tr><th>Cusp</th><th>Degree</th><th>Sign lord</th><th>Star lord</th><th>Sub lord</th><th>Sub-sub</th></tr>';
+    h += '<div class="dp-kpgrid"><div class="dp-wrap"><table><tr><th>Cusp</th><th>Degree</th><th>Sign lord</th><th>Star lord</th><th>Sub lord</th><th>Sub-sub</th></tr>';
     m.cu.forEach(function(x){ h += '<tr><td class="num">' + x.n + "</td><td>" + inSign(x.lon) + " " + SN3[x.sg] + "</td><td>" + SL[x.sg] + "</td><td>" + x.k.star + "</td><td><b>" + x.k.sub + "</b></td><td>" + x.k.ss + "</td></tr>"; });
     h += "</table></div></div>";
     h += '<h4>Planets by KP</h4><div class="dp-wrap"><table><tr><th>Planet</th><th>Degree</th><th>House</th><th>Sign lord</th><th>Star lord</th><th>Sub lord</th><th>Sub-sub</th><th>Signifies houses</th></tr>';
@@ -11229,7 +11228,7 @@ document.addEventListener("click",function(e){
         'केपीमध्ये भाव प्लॅसिडस पद्धतीने, तर D1 मध्ये राशीनुसार मोजले जातात.'
         );
 
-        grid.before(note);
+        
 
         const moved=c.planets.filter(
           p=>p.house!==p.bhava
