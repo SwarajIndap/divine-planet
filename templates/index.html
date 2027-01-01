@@ -1727,6 +1727,111 @@ html[data-theme="light"]
 
 </style>
 
+
+<style id="dp-daily-v9">
+
+.dp-daily-reading{
+ font-family:system-ui,"Nirmala UI",sans-serif;
+ font-size:17px;
+ line-height:1.95;
+ font-weight:450;
+ margin:16px 0 22px;
+ text-align:left;
+ overflow-wrap:anywhere;
+}
+
+.dp-hx .hx-title{
+ flex-wrap:wrap;
+ gap:8px;
+ line-height:1.55;
+}
+
+.dp-hx .hx-card{
+ border:1px solid rgba(218,178,91,.48);
+ border-radius:22px;
+ padding:22px;
+}
+
+.dp-hx .hx-lucky{
+ border-radius:18px;
+}
+
+.dp-hx .hx-num{
+ font-weight:750;
+}
+
+.dp-hx .hx-do>div{
+ line-height:1.7;
+ border-radius:15px;
+ padding:15px;
+}
+
+.dp-hx .hx-sign{
+ transition:transform .2s ease,
+ border-color .2s ease;
+}
+
+.dp-hx .hx-sign:hover{
+ transform:translateY(-2px);
+}
+
+html[data-theme="light"] .dp-daily-reading,
+html[data-theme="light"] .dp-hx .hx-house,
+html[data-theme="light"] .dp-hx .hx-do>div,
+html[data-theme="light"] .dp-hx .hx-note{
+ color:#302443!important;
+}
+
+html[data-theme="light"] .dp-hx .hx-card{
+ background:#fff!important;
+ border-color:#cfb681!important;
+}
+
+html[data-theme="light"] .dp-hx .hx-lucky{
+ background:#fff9ed!important;
+ color:#342347!important;
+}
+
+html[data-theme="light"] .dp-hx .hx-num,
+html[data-theme="light"] .dp-hx .hx-title{
+ color:#62400b!important;
+}
+
+@media(max-width:650px){
+
+ .dp-hx .hx-card{
+   grid-template-columns:1fr!important;
+   padding:15px!important;
+ }
+
+ .dp-hx .hx-grid{
+   grid-template-columns:repeat(3,minmax(0,1fr))!important;
+ }
+
+ .dp-daily-reading{
+   font-size:16px;
+   line-height:1.9;
+ }
+
+ .dp-hx .hx-title{
+   font-size:18px!important;
+ }
+
+ .dp-hx .hx-do{
+   grid-template-columns:1fr!important;
+ }
+
+}
+
+@media(prefers-reduced-motion:reduce){
+ .dp-hx .hx-sign{
+   transition:none!important;
+   transform:none!important;
+ }
+}
+
+</style>
+
 </head>
 <body>
 <!--PREMI-START-->
@@ -10637,7 +10742,7 @@ html.gx-light .dp-hx th,html.gx-light .dp-hx td{border-color:rgba(70,70,140,.18)
   }
   function moonFor(ymd, cb){
     var x = new XMLHttpRequest();
-    x.open("POST", "/api/positions");
+    x.open("POST", "/api/chart");
     x.setRequestHeader("Content-Type", "application/json");
     x.onload = function(){
       try {
@@ -10808,32 +10913,674 @@ function dailyReading(h,d,mo){
 
 /* DP-DAILY-READING-END */
 
-function infoFor(i, k){
-    var mo = DATA.moon[k], dyn = DATA.days[k], h = ((mo.idx - i) % 12 + 12) % 12 + 1;
-    return {h: h, t: TONE[h], lucky: lucky(i, h, dyn.wd)};
-  }
-  function render(box){
-    var host = box.querySelector(".dp-hx"); if (!host) return;
-    var d = DATA.days[day], mo = DATA.moon[day], inf = infoFor(sel, day), hh = dailyReading(inf.h,d,mo), lk = inf.lucky;
-    var html = '<div class="hx-head"><h3>Daily Horoscope</h3><div class="hx-seg">' +
-      DATA.days.map(function(x, k){ return '<button type="button" data-d="' + k + '" class="' + (k === day ? "on" : "") + '">' + (k ? "Tomorrow" : "Today") + "<small>" + esc(x.short) + "</small></button>"; }).join("") + "</div></div>";
-    html += '<div class="hx-moon">' + esc(d.label) + ". Moon in <b>" + SIGNS[mo.idx][0] + "</b> (" + SIGNS[mo.idx][1] + "), " + esc(mo.nak) + " nakshatra" + (mo.tithi ? ", " + esc(mo.tithi) : "") + ".</div>";
-    html += '<div class="hx-grid">' + SIGNS.map(function(s, i){ var f = infoFor(i, day); return '<button type="button" class="hx-sign' + (i === sel ? " on" : "") + '" data-i="' + i + '"><span class="g">' + GL[i] + "</span><b>" + s[0] + '</b><span class="meta"><i class="dot t-' + f.t + '"></i><i class="n">' + f.lucky.no + '</i><i class="sw" style="background:' + f.lucky.hex + '" title="' + esc(f.lucky.name) + '"></i></span></button>'; }).join("") + "</div>";
-    html += '<div class="hx-card"><div><div class="hx-title"><span class="g">' + GL[sel] + "</span>" + SIGNS[sel][0] + " <small>" + SIGNS[sel][1] + '</small><span class="pill ' + inf.t + '">' + TL[inf.t] + '</span></div>' +
-      '<p class="hx-house">The Moon is in your <b>' + ord(inf.h) + " house</b> on " + esc(hh[0]) + ".</p><p>" + esc(hh[1]) + "</p>" +
-      '<div class="hx-do"><div><b>Do</b>' + esc(hh[2]) + "</div><div><b>Avoid</b>" + esc(hh[3]) + "</div></div></div>" +
-      '<div class="hx-r"><div class="hx-lucky"><small>Lucky number</small><div class="hx-num">' + lk.no + '</div></div>' +
-      '<div class="hx-lucky"><small>Lucky colour</small><div class="hx-col"><i style="background:' + lk.hex + '"></i>' + esc(lk.name) + '</div></div><p class="hx-why">' + esc(lk.why) + "</p></div></div>";
-    html += '<h4>All 12 Moon signs at a glance</h4><div class="hx-tw"><table><tr><th rowspan="2">Moon sign</th><th colspan="3">Today</th><th colspan="3">Tomorrow</th></tr><tr><th>Mood</th><th>Number</th><th>Colour</th><th>Mood</th><th>Number</th><th>Colour</th></tr>' +
-      SIGNS.map(function(s, i){
-        var a = infoFor(i, 0), b = infoFor(i, 1);
-        var cell = function(f){ return '<td><i class="dot t-' + f.t + '"></i> ' + TL[f.t] + '</td><td><i class="n">' + f.lucky.no + '</i></td><td><i class="sw" style="background:' + f.lucky.hex + '"></i>' + esc(f.lucky.name) + "</td>"; };
-        return '<tr class="row' + (i === sel ? " on" : "") + '" data-i="' + i + '"><td><b>' + GL[i] + " " + s[0] + "</b></td>" + cell(a) + cell(b) + "</tr>";
-      }).join("") + "</table></div>";
-    html += '<p class="hx-note">General guidance from the Moon\u2019s position at noon India time, counted from your Moon sign (Chandra gochara, Lahiri). Lucky number and colour follow the traditional ruler rules shown under each pick. It is not a personal prediction. For that, use your Kundli.</p>';
-    host.innerHTML = html;
-  }
-  function mount(box){
+
+/* DP-DAILY-PRO-V9 */
+
+function stamp(k){
+ return Date.parse(DATA.days[k].ymd)/86400000;
+}
+
+function infoFor(i,k){
+
+ const h=(DATA.moon[k].idx-i+12)%12+1;
+
+ const n=stamp(k)+i+1;
+
+ const planet=DAYLORD[(n+2*i)%7];
+
+ return {
+   h:h,
+   t:TONE[h],
+   lucky:{
+     no:n%9+1,
+     name:COL[planet][0],
+     hex:COL[planet][1],
+     planet:planet
+   }
+ };
+
+}
+
+function render(box){
+
+ const host=box.querySelector(".dp-hx");
+
+ if(!host||!DATA)return;
+
+ host.setAttribute("data-no-tr","");
+ host.setAttribute("translate","no");
+
+ const language=
+ document.getElementById("lang")?.value||"en";
+
+ const L=language==="mr"?2:language==="hi"?1:0;
+
+ const tr=(en,hi,mr)=>[en,hi,mr][L];
+
+ const signs=tr(
+ "Aries Taurus Gemini Cancer Leo Virgo Libra Scorpio Sagittarius Capricorn Aquarius Pisces",
+ "मेष वृषभ मिथुन कर्क सिंह कन्या तुला वृश्चिक धनु मकर कुंभ मीन",
+ "मेष वृषभ मिथुन कर्क सिंह कन्या तूळ वृश्चिक धनू मकर कुंभ मीन"
+ ).split(" ");
+
+ const colours={
+
+ Sun:tr("Saffron","केसरिया","केशरी"),
+ Moon:tr("Pearl white","मोती जैसा सफेद","मोत्यासारखा पांढरा"),
+ Mars:tr("Crimson red","गहरा लाल","गडद लाल"),
+ Mercury:tr("Emerald green","पन्ना हरा","पाचूसारखा हिरवा"),
+ Jupiter:tr("Golden yellow","सुनहरा पीला","सोनेरी पिवळा"),
+ Venus:tr("Rose pink","गुलाबी","गुलाबी"),
+ Saturn:tr("Midnight blue","गहरा नीला","गडद निळा")
+
+ };
+
+ const d=DATA.days[day];
+ const mo=DATA.moon[day];
+ const inf=infoFor(sel,day);
+ const lk=inf.lucky;
+ const n=stamp(day)+sel;
+
+ function pick(arr,offset){
+   return arr[(n+offset)%arr.length];
+ }
+
+ const intro=[
+
+ tr(
+ "A fresh opportunity may encourage you to think differently.",
+ "कोई नया अवसर आपको नए तरीके से सोचने के लिए प्रेरित कर सकता है।",
+ "एखादी नवीन संधी तुम्हाला वेगळ्या पद्धतीने विचार करण्यास प्रेरित करू शकते."
+ ),
+
+ tr(
+ "A conversation may bring clarity to something that has been troubling you.",
+ "किसी बातचीत से आपकी पुरानी उलझन दूर हो सकती है।",
+ "एखाद्या व्यक्तीशी झालेल्या चर्चेमुळे मनातील जुना संभ्रम दूर होऊ शकतो."
+ ),
+
+ tr(
+ "Your patience may help you make progress with an unfinished task.",
+ "आपके धैर्य से अधूरा काम आगे बढ़ सकता है।",
+ "तुमच्या संयमामुळे बऱ्याच दिवसांपासून रखडलेले काम पुढे सरकू शकते."
+ ),
+
+ tr(
+ "You may feel inspired to make a positive change in your routine.",
+ "आपको अपनी दिनचर्या में सकारात्मक बदलाव करने की प्रेरणा मिल सकती है।",
+ "दैनंदिन जीवनात सकारात्मक बदल करण्याची प्रेरणा मिळू शकते."
+ ),
+
+ tr(
+ "An unexpected meeting could give you a useful new idea.",
+ "अचानक हुई मुलाकात से कोई उपयोगी विचार मिल सकता है।",
+ "अचानक झालेल्या भेटीतून एखादी उपयुक्त कल्पना सुचू शकते."
+ ),
+
+ tr(
+ "A small achievement may give your confidence a welcome boost.",
+ "छोटी सी सफलता आपका आत्मविश्वास बढ़ा सकती है।",
+ "एखाद्या छोट्या यशामुळे तुमचा आत्मविश्वास वाढू शकतो."
+ ),
+
+ tr(
+ "A thoughtful start to the day may help you manage your responsibilities.",
+ "सोच-समझकर की गई शुरुआत से जिम्मेदारियाँ संभालना आसान हो सकता है।",
+ "दिवसाची सुरुवात नियोजनाने केल्यास जबाबदाऱ्या सांभाळणे सोपे जाऊ शकते."
+ )
+
+ ];
+
+ const career=[
+
+ tr(
+ "At work, your attention to detail could earn appreciation.",
+ "कार्यक्षेत्र में आपके काम की बारीकियों की सराहना हो सकती है।",
+ "कामाच्या ठिकाणी तुमच्या बारकाईने केलेल्या प्रयत्नांचे कौतुक होऊ शकते."
+ ),
+
+ tr(
+ "A colleague may offer a useful suggestion about an important project.",
+ "किसी महत्वपूर्ण परियोजना में सहकर्मी की सलाह उपयोगी हो सकती है।",
+ "महत्त्वाच्या प्रकल्पात सहकाऱ्याचा सल्ला उपयुक्त ठरू शकतो."
+ ),
+
+ tr(
+ "A practical approach could help you complete a pending assignment.",
+ "व्यावहारिक सोच से रुका हुआ काम पूरा करने में मदद मिलेगी।",
+ "व्यावहारिक दृष्टिकोन ठेवल्यास अपूर्ण काम पूर्ण करण्यास मदत होईल."
+ ),
+
+ tr(
+ "You may get a chance to demonstrate a skill you have been developing.",
+ "अपने कौशल को दिखाने का अवसर मिल सकता है।",
+ "तुम्ही आत्मसात केलेले कौशल्य दाखवण्याची संधी मिळू शकते."
+ ),
+
+ tr(
+ "Clear communication will be useful when sharing responsibilities.",
+ "जिम्मेदारियाँ बाँटते समय स्पष्ट बातचीत उपयोगी रहेगी।",
+ "जबाबदाऱ्या वाटून घेताना स्पष्ट संवाद उपयुक्त ठरेल."
+ ),
+
+ tr(
+ "A new responsibility may require careful planning.",
+ "नई जिम्मेदारी के लिए सावधानीपूर्वक योजना बनानी पड़ सकती है।",
+ "नवीन जबाबदारी स्वीकारताना योग्य नियोजन करावे लागेल."
+ )
+
+ ];
+
+ const money=[
+
+ tr(
+ "Review your expenses before making an unnecessary purchase.",
+ "अनावश्यक खरीदारी से पहले अपने खर्चों पर ध्यान दें।",
+ "अनावश्यक खरेदी करण्यापूर्वी आपल्या खर्चाचा आढावा घ्या."
+ ),
+
+ tr(
+ "A little planning may help you manage household expenses.",
+ "थोड़ी योजना से घरेलू खर्च संभालने में मदद मिलेगी।",
+ "थोडे नियोजन केल्यास घरखर्चाचे व्यवस्थापन करणे सोपे जाईल."
+ ),
+
+ tr(
+ "You may find a simple way to save on a regular expense.",
+ "नियमित खर्च में बचत करने का आसान तरीका मिल सकता है।",
+ "नियमित खर्चात बचत करण्याचा एखादा सोपा मार्ग सापडू शकतो."
+ ),
+
+ tr(
+ "Take time to compare prices before buying something.",
+ "खरीदारी से पहले कीमतों की तुलना करें।",
+ "खरेदी करण्यापूर्वी किमतींची तुलना करा."
+ ),
+
+ tr(
+ "An unexpected expense may encourage you to revisit your budget.",
+ "अचानक खर्च के कारण बजट पर दोबारा विचार करना पड़ सकता है।",
+ "अचानक उद्भवलेल्या खर्चामुळे बजेटचा पुन्हा विचार करावा लागू शकतो."
+ )
+
+ ];
+
+ const love=[
+
+ tr(
+ "A small gesture from someone close may brighten your mood.",
+ "किसी प्रिय व्यक्ति की छोटी सी पहल आपका मन प्रसन्न कर सकती है।",
+ "प्रिय व्यक्तीच्या छोट्याशा कृतीमुळे तुमचे मन आनंदी होऊ शकते."
+ ),
+
+ tr(
+ "An honest conversation could bring you closer to your partner.",
+ "खुलकर बातचीत करने से रिश्ते में नजदीकियाँ बढ़ सकती हैं।",
+ "मनमोकळ्या संवादामुळे जोडीदारासोबतचे नाते अधिक दृढ होऊ शकते."
+ ),
+
+ tr(
+ "An old friend may reconnect and bring back pleasant memories.",
+ "किसी पुराने मित्र से बातचीत सुखद यादें ताजा कर सकती है।",
+ "जुन्या मित्राशी झालेल्या गप्पांमुळे आनंददायी आठवणींना उजाळा मिळू शकतो."
+ ),
+
+ tr(
+ "Listening patiently may help resolve a misunderstanding.",
+ "धैर्य से सुनने पर गलतफहमी दूर हो सकती है।",
+ "समोरच्या व्यक्तीचे म्हणणे शांतपणे ऐकल्यास गैरसमज दूर होऊ शकतात."
+ ),
+
+ tr(
+ "You may enjoy an unexpected moment of affection.",
+ "किसी प्रिय व्यक्ति से स्नेह भरा अनुभव मिल सकता है।",
+ "जवळच्या व्यक्तीकडून अनपेक्षितपणे मिळालेल्या प्रेमामुळे आनंद वाटू शकतो."
+ ),
+
+ tr(
+ "Making time for loved ones may strengthen your relationships.",
+ "अपनों के लिए समय निकालने से रिश्ते मजबूत हो सकते हैं।",
+ "आपल्या माणसांसाठी वेळ काढल्याने नात्यांमध्ये आपुलकी वाढू शकते."
+ )
+
+ ];
+
+ const family=[
+
+ tr(
+ "A family discussion may lead to a pleasant plan for the evening.",
+ "परिवार में बातचीत से शाम के लिए अच्छा कार्यक्रम बन सकता है।",
+ "कुटुंबातील चर्चेतून संध्याकाळसाठी एखादा आनंददायी बेत ठरू शकतो."
+ ),
+
+ tr(
+ "A family member may appreciate your help with a small task.",
+ "परिवार के किसी सदस्य को आपकी मदद अच्छी लग सकती है।",
+ "घरातील एखाद्या सदस्याला तुम्ही केलेल्या मदतीचे कौतुक वाटू शकते."
+ ),
+
+ tr(
+ "Spending time at home could bring a sense of comfort.",
+ "घर पर समय बिताने से मन को सुकून मिल सकता है।",
+ "घरी निवांत वेळ घालवल्याने मनाला समाधान मिळू शकते."
+ ),
+
+ tr(
+ "A conversation with an elder may offer a different perspective.",
+ "किसी बड़े की सलाह से नया दृष्टिकोण मिल सकता है।",
+ "ज्येष्ठ व्यक्तीशी झालेल्या संवादातून नवीन दृष्टिकोन मिळू शकतो."
+ ),
+
+ tr(
+ "A shared meal or a short outing may bring the family together.",
+ "साथ भोजन करने या घूमने से परिवार में अपनापन बढ़ सकता है।",
+ "एकत्र भोजन केल्याने किंवा फेरफटका मारल्याने कुटुंबातील आपुलकी वाढू शकते."
+ )
+
+ ];
+
+ const study=[
+
+ tr(
+ "Students may enjoy exploring a new subject.",
+ "विद्यार्थियों की रुचि किसी नए विषय में बढ़ सकती है।",
+ "विद्यार्थ्यांना एखाद्या नवीन विषयाची गोडी लागण्याची शक्यता आहे."
+ ),
+
+ tr(
+ "Revision could make a difficult topic easier to understand.",
+ "दोहराने से कठिन विषय समझना आसान हो सकता है।",
+ "उजळणी केल्याने अवघड विषय समजणे सोपे जाऊ शकते."
+ ),
+
+ tr(
+ "Reading something new may spark a creative idea.",
+ "कुछ नया पढ़ने से रचनात्मक विचार आ सकते हैं।",
+ "नवीन पुस्तक वाचताना एखादी सर्जनशील कल्पना सुचू शकते."
+ ),
+
+ tr(
+ "A short study session without distractions may be productive.",
+ "बिना किसी व्यवधान के पढ़ाई करना उपयोगी रहेगा।",
+ "व्यत्यय न येऊ देता केलेला थोडासा अभ्यासही उपयुक्त ठरू शकतो."
+ ),
+
+ tr(
+ "A teacher or mentor may help clear an important doubt.",
+ "शिक्षक या मार्गदर्शक आपकी शंका दूर कर सकते हैं।",
+ "शिक्षक किंवा मार्गदर्शकाच्या मदतीने महत्त्वाची शंका दूर होऊ शकते."
+ )
+
+ ];
+
+ const wellbeing=[
+
+ tr(
+ "A quiet evening may help you unwind.",
+ "शांत वातावरण में शाम बिताने से मन हल्का हो सकता है।",
+ "संध्याकाळी निवांत वेळ घालवल्याने मन प्रसन्न राहू शकते."
+ ),
+
+ tr(
+ "Balance your responsibilities with enough time for rest.",
+ "जिम्मेदारियों के साथ आराम के लिए भी समय निकालें।",
+ "जबाबदाऱ्यांसोबत विश्रांतीसाठीही पुरेसा वेळ राखून ठेवा."
+ ),
+
+ tr(
+ "A favourite hobby could make your day more enjoyable.",
+ "अपने पसंदीदा शौक के लिए समय निकालना अच्छा लगेगा।",
+ "आवडत्या छंदासाठी वेळ काढल्याने दिवस अधिक आनंददायी होऊ शकतो."
+ ),
+
+ tr(
+ "Take a break from screens and enjoy some fresh air.",
+ "स्क्रीन से थोड़ा समय निकालकर खुली हवा का आनंद लें।",
+ "मोबाईलपासून थोडा वेळ दूर राहून मोकळ्या हवेत फेरफटका मारा."
+ )
+
+ ];
+
+ const doList=[
+
+ tr("Finish pending work.",
+ "अधूरा काम पूरा करें।",
+ "अपूर्ण कामे पूर्ण करा."),
+
+ tr("Speak openly with loved ones.",
+ "अपनों से खुलकर बात करें।",
+ "जवळच्या व्यक्तींशी मनमोकळे बोला."),
+
+ tr("Plan tomorrow's priorities.",
+ "अगले दिन की प्राथमिकताएँ तय करें।",
+ "पुढील दिवसाचे नियोजन करा."),
+
+ tr("Learn a useful skill.",
+ "नया कौशल सीखें।",
+ "नवीन कौशल्य शिका."),
+
+ tr("Make time for family.",
+ "परिवार को समय दें।",
+ "कुटुंबासाठी वेळ काढा."),
+
+ tr("Organise your daily routine.",
+ "दिनचर्या व्यवस्थित करें।",
+ "दिनचर्येचे योग्य नियोजन करा."),
+
+ tr("Review your goals.",
+ "अपने लक्ष्यों की समीक्षा करें।",
+ "आपल्या ध्येयांचा आढावा घ्या.")
+
+ ];
+
+ const avoidList=[
+
+ tr("Unnecessary arguments.",
+ "अनावश्यक विवाद।",
+ "अनावश्यक वाद."),
+
+ tr("Hasty decisions.",
+ "जल्दबाजी में निर्णय।",
+ "घाईघाईने निर्णय घेणे."),
+
+ tr("Impulsive shopping.",
+ "बिना सोचे खरीदारी।",
+ "विचार न करता खरेदी करणे."),
+
+ tr("Making promises you cannot keep.",
+ "पूरे न कर सकने वाले वादे।",
+ "पूर्ण करता येणार नाही अशी आश्वासने देणे."),
+
+ tr("Neglecting important work.",
+ "जरूरी काम टालना।",
+ "महत्त्वाची कामे पुढे ढकलणे."),
+
+ tr("Comparing yourself with others.",
+ "दूसरों से अपनी तुलना करना।",
+ "स्वतःची इतरांशी तुलना करणे."),
+
+ tr("Spending too much time online.",
+ "ऑनलाइन बहुत अधिक समय बिताना।",
+ "मोबाईलवर जास्त वेळ घालवणे.")
+
+ ];
+
+ const themes=tr(
+ [
+ "Personal confidence","Money and speech",
+ "Communication","Home and family",
+ "Creativity and education","Work and routines",
+ "Relationships","Unexpected changes",
+ "Learning and travel","Career",
+ "Friends and opportunities","Rest and expenses"
+ ],
+ [
+ "आत्मविश्वास","धन और वाणी",
+ "संवाद","घर और परिवार",
+ "शिक्षा और रचनात्मकता","कार्य और दिनचर्या",
+ "संबंध","अचानक परिवर्तन",
+ "शिक्षा और यात्रा","करियर",
+ "मित्र और अवसर","विश्राम और खर्च"
+ ],
+ [
+ "आत्मविश्वास","धन आणि वाणी",
+ "संवाद","घर आणि कुटुंब",
+ "शिक्षण आणि सर्जनशीलता","काम आणि दिनचर्या",
+ "नातेसंबंध","अनपेक्षित बदल",
+ "शिक्षण आणि प्रवास","करिअर",
+ "मित्र आणि संधी","विश्रांती आणि खर्च"
+ ]
+ );
+
+ const reading=[
+
+ pick(intro,0),
+ pick(career,2),
+ pick(money,3),
+ pick(love,4),
+ pick(family,1),
+ pick(study,4),
+ pick(wellbeing,2)
+
+ ].join(" ");
+
+ const locale=["en-IN","hi-IN","mr-IN"][L];
+
+ function dateText(x,short=false){
+
+ return new Date(x.ymd).toLocaleDateString(
+ locale,{
+ day:"numeric",
+ month:short?"short":"long",
+ ...(short?{}:{year:"numeric"}),
+ timeZone:"Asia/Kolkata"
+ });
+
+ }
+
+ const today=tr("Today","आज","आज");
+ const tomorrow=tr("Tomorrow","कल","उद्या");
+
+ const title=day
+ ?tr("Tomorrow's Horoscope",
+ "कल का राशिफल",
+ "उद्याचे राशीभविष्य")
+ :tr("Today's Horoscope",
+ "आज का राशिफल",
+ "आजचे राशीभविष्य");
+
+ let html=`
+ <div class="hx-head">
+ <h3>${tr(
+ "Daily Horoscope",
+ "दैनिक राशिफल",
+ "दैनिक राशीभविष्य"
+ )}</h3>
+
+ <div class="hx-seg">
+
+ ${DATA.days.map((x,k)=>`
+ <button type="button"
+ data-d="${k}"
+ class="${k===day?"on":""}">
+ ${k?tomorrow:today}
+ <small>${dateText(x,true)}</small>
+ </button>`).join("")}
+
+ </div>
+ </div>
+
+ <div class="hx-moon">
+ ${dateText(d)} ·
+ ${tr("Moon sign","चंद्र राशि","चंद्ररास")}
+ <b>${signs[mo.idx]}</b>
+ </div>
+
+ <div class="hx-grid">
+
+ ${signs.map((s,i)=>{
+
+ const f=infoFor(i,day);
+
+ return `
+ <button type="button"
+ class="hx-sign ${i===sel?"on":""}"
+ data-i="${i}">
+
+ <span class="g">${GL[i]}</span>
+ <b>${s}</b>
+
+ <span class="meta">
+ <i class="dot t-${f.t}"></i>
+ <i class="n">${f.lucky.no}</i>
+
+ <i class="sw"
+ style="background:${f.lucky.hex}"
+ title="${colours[f.lucky.planet]}"></i>
+
+ </span>
+ </button>`;
+
+ }).join("")}
+
+ </div>
+
+ <div class="hx-card">
+
+ <div>
+
+ <div class="hx-title">
+ <span class="g">${GL[sel]}</span>
+ ${title} — ${signs[sel]}
+ </div>
+
+ <p class="hx-house">
+
+ ${tr(
+ "Moon house",
+ "चंद्रमा का भाव",
+ "चंद्राचे स्थान"
+ )}
+
+ <b>${inf.h}</b>
+ · ${themes[inf.h-1]}
+
+ </p>
+
+ <div class="dp-daily-reading">
+ ${reading}
+ </div>
+
+ <div class="hx-do">
+
+ <div>
+ <b>${tr("Do","क्या करें","काय करावे")}</b>
+ ${pick(doList,1)}
+ </div>
+
+ <div>
+ <b>${tr("Avoid","क्या टालें","काय टाळावे")}</b>
+ ${pick(avoidList,3)}
+ </div>
+
+ </div>
+
+ </div>
+
+ <div class="hx-r">
+
+ <div class="hx-lucky">
+
+ <small>
+ ${tr("Lucky number","शुभ अंक","शुभ अंक")}
+ </small>
+
+ <div class="hx-num">
+ ${lk.no}
+ </div>
+
+ </div>
+
+ <div class="hx-lucky">
+
+ <small>
+ ${tr("Lucky colour","शुभ रंग","शुभ रंग")}
+ </small>
+
+ <div class="hx-col">
+ <i style="background:${lk.hex}"></i>
+ ${colours[lk.planet]}
+ </div>
+
+ </div>
+
+ <div class="hx-lucky">
+
+ <small>
+ ${tr("Moon house","चंद्र भाव","चंद्रभाव")}
+ </small>
+
+ <div class="hx-num">
+ ${inf.h}
+ </div>
+
+ </div>
+
+ </div>
+
+ </div>`;
+
+ html+=`
+ <h4>
+ ${tr(
+ "All 12 zodiac signs",
+ "सभी 12 राशियाँ",
+ "सर्व १२ राशी"
+ )}
+ </h4>
+
+ <div class="hx-tw">
+ <table>
+
+ <tr>
+ <th>${tr("Sign","राशि","रास")}</th>
+ <th>${today}</th>
+ <th>${tomorrow}</th>
+ </tr>
+
+ ${signs.map((s,i)=>{
+
+ const a=infoFor(i,0);
+ const b=infoFor(i,1);
+
+ const cell=f=>`
+ <td>
+ <i class="n">${f.lucky.no}</i>
+ <i class="sw"
+ style="background:${f.lucky.hex}"></i>
+ ${colours[f.lucky.planet]}
+ <br>
+ ${tr("House","भाव","भाव")} ${f.h}
+ </td>`;
+
+ return `
+ <tr class="row ${i===sel?"on":""}"
+ data-i="${i}">
+ <td><b>${GL[i]} ${s}</b></td>
+ ${cell(a)}
+ ${cell(b)}
+ </tr>`;
+
+ }).join("")}
+
+ </table>
+ </div>
+
+ <p class="hx-note">
+ ${tr(
+ "General daily reading. Moon houses use Lahiri positions at noon IST. Lucky numbers and colours are symbolic daily selections. Outcomes are not guaranteed.",
+ "सामान्य दैनिक राशिफल। चंद्र भाव की गणना दोपहर 12 बजे भारतीय समय के अनुसार लाहिरी पद्धति से की गई है। शुभ अंक और रंग प्रतीकात्मक हैं।",
+ "हे सर्वसाधारण दैनिक राशीभविष्य आहे. चंद्रभावाची गणना भारतीय प्रमाणवेळेनुसार दुपारी १२ वाजता लाहिरी पद्धतीने केली आहे. शुभ अंक आणि रंग प्रतीकात्मक आहेत."
+ )}
+ </p>`;
+
+ host.innerHTML=html;
+
+}
+
+document.getElementById("lang")?.addEventListener(
+ "change",()=>{
+
+ const box=document.getElementById("sx-box");
+
+ if(box&&DATA&&box.querySelector(".dp-hx")){
+   render(box);
+ }
+
+});
+
+
+  function mount(box){ day=0;
     var x = box.querySelector(".sx-x");
     Array.prototype.slice.call(box.childNodes).forEach(function(n){ if (n !== x) box.removeChild(n); });
     var host = document.createElement("div"); host.className = "dp-hx";
