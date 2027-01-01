@@ -1832,6 +1832,326 @@ html[data-theme="light"] .dp-hx .hx-title{
 
 </style>
 
+
+<style id="dp-moon-guidance-design">
+
+.dp-moon-guide{
+ --mg-bg:#191a35;
+ --mg-card:#242541;
+ --mg-text:#f6f4ff;
+ --mg-soft:#cccce0;
+ --mg-gold:#ffdb8b;
+ --mg-border:#aa8b5266;
+ background:var(--mg-bg);
+ color:var(--mg-text);
+ border:1px solid var(--mg-border);
+ border-radius:17px;
+ margin:16px 0;
+ overflow:hidden;
+}
+
+.dp-moon-guide summary{
+ display:flex!important;
+ align-items:center;
+ justify-content:space-between;
+ gap:12px;
+ flex-wrap:wrap;
+ padding:16px!important;
+ cursor:pointer;
+ font-size:15px;
+ font-weight:650;
+ color:var(--mg-gold)!important;
+ list-style:none;
+}
+
+.dp-moon-guide summary::-webkit-details-marker{
+ display:none;
+}
+
+.dp-moon-guide summary::marker{
+ content:"";
+}
+
+.dp-moon-guide summary:hover{
+ background:rgba(224,181,86,.08);
+}
+
+.mg-moon{
+ font-size:23px;
+ margin-right:5px;
+}
+
+.mg-open{
+ display:flex;
+ align-items:center;
+ gap:7px;
+ font-size:13px;
+}
+
+.mg-arrow{
+ font-size:21px;
+ transition:transform .2s ease;
+}
+
+.dp-moon-guide[open] .mg-arrow{
+ transform:rotate(180deg);
+}
+
+.mg-content{
+ padding:18px;
+ border-top:1px solid var(--mg-border);
+ animation:mgReveal .22s ease-out;
+}
+
+@keyframes mgReveal{
+ from{opacity:0;transform:translateY(-5px)}
+ to{opacity:1;transform:translateY(0)}
+}
+
+.mg-heading{
+ color:var(--mg-gold)!important;
+ font-size:23px;
+ font-family:Georgia,"Nirmala UI",serif;
+ font-weight:600;
+ margin-bottom:18px;
+}
+
+.mg-grid{
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:10px;
+ margin-bottom:16px;
+}
+
+.mg-grid>div{
+ background:var(--mg-card);
+ border:1px solid var(--mg-border);
+ padding:14px;
+ border-radius:13px;
+ min-width:0;
+ overflow-wrap:anywhere;
+}
+
+.mg-grid small,
+.mg-mantra small{
+ display:block;
+ font-size:13px!important;
+ color:var(--mg-soft)!important;
+ margin-bottom:6px;
+}
+
+.mg-grid strong{
+ color:var(--mg-gold)!important;
+ font-size:16px!important;
+}
+
+.mg-info,
+.mg-positive,
+.mg-avoid,
+.mg-advice{
+ padding:16px;
+ background:var(--mg-card);
+ border-radius:14px;
+ margin:12px 0;
+ line-height:1.8;
+}
+
+.mg-info b,
+.mg-advice b{
+ color:var(--mg-gold)!important;
+}
+
+.mg-positive{
+ border-left:3px solid #52c997;
+}
+
+.mg-positive b{
+ color:#85e6b9!important;
+}
+
+.mg-avoid{
+ border-left:3px solid #ee9b78;
+}
+
+.mg-avoid b{
+ color:#ffb497!important;
+}
+
+.dp-moon-guide p{
+ color:var(--mg-text)!important;
+ font-size:15px!important;
+ line-height:1.8!important;
+ margin:7px 0!important;
+}
+
+.mg-mantra{
+ margin:20px 0;
+ padding:22px 14px;
+ text-align:center;
+ border:1px solid #ccab66;
+ border-radius:20px;
+ background:radial-gradient(
+ ellipse at top,
+ #38315a,
+ #17172e
+ );
+}
+
+.mg-om{
+ color:#ffd580!important;
+ font-size:42px;
+ line-height:1.6;
+}
+
+.mg-text{
+ font-size:25px;
+ font-family:"Nirmala UI",system-ui;
+ font-weight:700;
+ color:#ffe3a2!important;
+ line-height:1.7;
+}
+
+.mg-counter{
+ font-size:25px;
+ font-weight:700;
+ color:#ffda85!important;
+ margin:16px 0 10px;
+}
+
+.mg-progress{
+ display:block;
+ width:100%;
+ height:9px;
+ accent-color:#f2bf52;
+ border:0;
+ border-radius:20px;
+ overflow:hidden;
+}
+
+.mg-actions{
+ display:flex;
+ justify-content:center;
+ flex-wrap:wrap;
+ gap:12px;
+ margin-top:18px;
+}
+
+.mg-actions button{
+ min-height:45px;
+ padding:12px 22px!important;
+ font-weight:700!important;
+ cursor:pointer;
+ border-radius:24px!important;
+}
+
+.dp-moon-guide .mg-add{
+ background:linear-gradient(
+ 110deg,#ffecaf,#ffc155
+ )!important;
+ color:#2a192c!important;
+ border:1px solid #ffd79b!important;
+}
+
+.dp-moon-guide .mg-add:disabled{
+ opacity:.6;
+ cursor:default;
+}
+
+.dp-moon-guide .mg-reset{
+ background:transparent!important;
+ color:var(--mg-gold)!important;
+ border:1px solid var(--mg-border)!important;
+}
+
+.mg-result{
+ margin-top:12px;
+ color:var(--mg-gold);
+ font-weight:700;
+}
+
+.mg-disclaimer{
+ display:block;
+ color:var(--mg-soft)!important;
+ font-size:12px!important;
+ line-height:1.7;
+ margin-top:16px;
+}
+
+html[data-theme="light"] .dp-moon-guide{
+ --mg-bg:#fffdf9;
+ --mg-card:#f6f3fb;
+ --mg-text:#302440;
+ --mg-soft:#625970;
+ --mg-gold:#79500e;
+ --mg-border:#dfcca5;
+}
+
+html[data-theme="light"] .mg-positive b{
+ color:#176343!important;
+}
+
+html[data-theme="light"] .mg-avoid b{
+ color:#98391b!important;
+}
+
+html[data-theme="light"] .mg-mantra{
+ background:linear-gradient(
+ 145deg,#fff8df,#fffaf3
+ );
+}
+
+html[data-theme="light"] .mg-om,
+html[data-theme="light"] .mg-text,
+html[data-theme="light"] .mg-counter{
+ color:#805009!important;
+}
+
+@media(max-width:560px){
+
+ .mg-content{
+   padding:12px;
+ }
+
+ .mg-grid{
+   gap:8px;
+ }
+
+ .mg-grid>div{
+   padding:10px;
+ }
+
+ .mg-grid strong{
+   font-size:14px!important;
+ }
+
+ .mg-heading{
+   font-size:20px;
+ }
+
+ .mg-text{
+   font-size:22px;
+ }
+
+ .dp-moon-guide summary{
+   padding:13px!important;
+ }
+
+}
+
+@media(prefers-reduced-motion:reduce){
+
+ .mg-content{
+   animation:none;
+ }
+
+ .mg-arrow{
+   transition:none;
+ }
+
+}
+
+</style>
+
 </head>
 <body>
 <!--PREMI-START-->
@@ -10914,6 +11234,532 @@ function dailyReading(h,d,mo){
 /* DP-DAILY-READING-END */
 
 
+/* DP-MOON-GUIDE-V10 */
+
+const dpChantCounts=new Map();
+
+function dpMoonGuide(host,mo,inf,sel,day){
+
+ const old=host.querySelector(".hx-house");
+ if(!old)return;
+
+ const language=
+ document.getElementById("lang")?.value||"en";
+
+ const L=language==="mr"?2:language==="hi"?1:0;
+
+ const t=(a,b,c)=>[a,b,c][L];
+
+ const signs=t(
+ "Aries Taurus Gemini Cancer Leo Virgo Libra Scorpio Sagittarius Capricorn Aquarius Pisces",
+ "मेष वृषभ मिथुन कर्क सिंह कन्या तुला वृश्चिक धनु मकर कुंभ मीन",
+ "मेष वृषभ मिथुन कर्क सिंह कन्या तूळ वृश्चिक धनू मकर कुंभ मीन"
+ ).split(" ");
+
+ const rulers=[
+ "Mars","Venus","Mercury","Moon",
+ "Sun","Mercury","Venus","Mars",
+ "Jupiter","Saturn","Saturn","Jupiter"
+ ];
+
+ const planet=rulers[mo.idx];
+
+ const planets={
+
+ Sun:{
+ name:t("Sun","सूर्य","सूर्य"),
+ god:t("Surya Dev","सूर्य देव","सूर्यदेव"),
+ weekday:t("Sunday","रविवार","रविवार"),
+ mantra:"ॐ सूर्याय नमः",
+ colour:t("Saffron","केसरिया","केशरी"),
+ meaning:t(
+ "Confidence, leadership and self-respect.",
+ "आत्मविश्वास, नेतृत्व और आत्मसम्मान।",
+ "आत्मविश्वास, नेतृत्व आणि स्वाभिमान."
+ ),
+ remedy:t(
+ "Practise gratitude and take responsibility for your actions.",
+ "कृतज्ञता व्यक्त करें और अपनी जिम्मेदारियाँ निभाएँ।",
+ "कृतज्ञता व्यक्त करा आणि आपल्या जबाबदाऱ्या पार पाडा."
+ )
+ },
+
+ Moon:{
+ name:t("Moon","चंद्रमा","चंद्र"),
+ god:t("Lord Shiva","भगवान शिव","भगवान शंकर"),
+ weekday:t("Monday","सोमवार","सोमवार"),
+ mantra:"ॐ सोमाय नमः",
+ colour:t("White","सफेद","पांढरा"),
+ meaning:t(
+ "Emotions, sensitivity and peace of mind.",
+ "भावनाएँ, संवेदनशीलता और मानसिक शांति।",
+ "भावना, संवेदनशीलता आणि मनःशांती."
+ ),
+ remedy:t(
+ "Make time for quiet reflection and caring conversations.",
+ "शांत चिंतन और अपनों से बातचीत के लिए समय निकालें।",
+ "शांत चिंतनासाठी आणि आपल्या माणसांशी संवाद साधण्यासाठी वेळ काढा."
+ )
+ },
+
+ Mars:{
+ name:t("Mars","मंगल","मंगळ"),
+ god:t("Lord Hanuman","हनुमान जी","श्री हनुमान"),
+ weekday:t("Tuesday","मंगलवार","मंगळवार"),
+ mantra:"ॐ मंगलाय नमः",
+ colour:t("Red","लाल","लाल"),
+ meaning:t(
+ "Courage, determination and initiative.",
+ "साहस, दृढ़ संकल्प और पहल।",
+ "धैर्य, जिद्द आणि पुढाकार."
+ ),
+ remedy:t(
+ "Channel your energy into useful work and practise patience.",
+ "अपनी ऊर्जा अच्छे कार्यों में लगाएँ और धैर्य रखें।",
+ "आपली ऊर्जा विधायक कामासाठी वापरा आणि संयम राखा."
+ )
+ },
+
+ Mercury:{
+ name:t("Mercury","बुध","बुध"),
+ god:t("Lord Ganesha","श्री गणेश","श्री गणेश"),
+ weekday:t("Wednesday","बुधवार","बुधवार"),
+ mantra:"ॐ बुधाय नमः",
+ colour:t("Green","हरा","हिरवा"),
+ meaning:t(
+ "Communication, learning and reasoning.",
+ "संवाद, शिक्षा और तर्कशक्ति।",
+ "संवाद, शिक्षण आणि विचारशक्ती."
+ ),
+ remedy:t(
+ "Read something useful and communicate honestly.",
+ "उपयोगी पुस्तक पढ़ें और स्पष्ट संवाद करें।",
+ "उपयुक्त पुस्तक वाचा आणि प्रामाणिक संवाद साधा."
+ )
+ },
+
+ Jupiter:{
+ name:t("Jupiter","गुरु","गुरू"),
+ god:t("Lord Vishnu","भगवान विष्णु","श्री विष्णू"),
+ weekday:t("Thursday","गुरुवार","गुरुवार"),
+ mantra:"ॐ बृहस्पतये नमः",
+ colour:t("Yellow","पीला","पिवळा"),
+ meaning:t(
+ "Wisdom, education and generosity.",
+ "ज्ञान, शिक्षा और उदारता।",
+ "ज्ञान, शिक्षण आणि उदारता."
+ ),
+ remedy:t(
+ "Respect teachers and share your knowledge with others.",
+ "गुरुओं का सम्मान करें और ज्ञान बाँटें।",
+ "गुरुजनांचा आदर करा आणि इतरांना ज्ञान द्या."
+ )
+ },
+
+ Venus:{
+ name:t("Venus","शुक्र","शुक्र"),
+ god:t("Goddess Lakshmi","माता लक्ष्मी","श्री महालक्ष्मी"),
+ weekday:t("Friday","शुक्रवार","शुक्रवार"),
+ mantra:"ॐ शुक्राय नमः",
+ colour:t("White or pink","सफेद या गुलाबी","पांढरा किंवा गुलाबी"),
+ meaning:t(
+ "Harmony, relationships, beauty and creativity.",
+ "सौहार्द, प्रेम संबंध, सौंदर्य और रचनात्मकता।",
+ "सुसंवाद, प्रेमसंबंध, सौंदर्य आणि सर्जनशीलता."
+ ),
+ remedy:t(
+ "Treat others kindly and maintain cleanliness in your surroundings.",
+ "दूसरों के साथ प्रेम से व्यवहार करें और स्वच्छता रखें।",
+ "इतरांशी प्रेमाने वागा आणि परिसर स्वच्छ ठेवा."
+ )
+ },
+
+ Saturn:{
+ name:t("Saturn","शनि","शनी"),
+ god:t("Shani Dev","शनि देव","शनिदेव"),
+ weekday:t("Saturday","शनिवार","शनिवार"),
+ mantra:"ॐ शनैश्चराय नमः",
+ colour:t("Dark blue","गहरा नीला","गडद निळा"),
+ meaning:t(
+ "Discipline, patience and responsibility.",
+ "अनुशासन, धैर्य और जिम्मेदारी।",
+ "शिस्त, संयम आणि जबाबदारी."
+ ),
+ remedy:t(
+ "Keep your promises and help someone in need within your means.",
+ "अपने वादे निभाएँ और सामर्थ्य के अनुसार जरूरतमंद की सहायता करें।",
+ "दिलेला शब्द पाळा आणि आपल्या क्षमतेनुसार गरजू व्यक्तीला मदत करा."
+ )
+ }
+
+ };
+
+ const houses=[
+
+ [
+ t("Self and confidence","स्वयं और आत्मविश्वास","स्वतःचे व्यक्तिमत्त्व आणि आत्मविश्वास"),
+ t("Focus on personal improvement and organise your day.",
+ "आत्मविकास पर ध्यान दें और दिन की योजना बनाएँ।",
+ "स्वतःच्या प्रगतीवर लक्ष केंद्रित करा आणि दिवसाचे नियोजन करा."),
+ t("Ego clashes and unnecessary comparisons.",
+ "अहंकार और अनावश्यक तुलना।",
+ "अहंकार आणि अनावश्यक तुलना.")
+ ],
+
+ [
+ t("Money and family","धन और परिवार","धन आणि कुटुंब"),
+ t("Review expenses and speak respectfully with family.",
+ "खर्चों की समीक्षा करें और परिवार से विनम्रता से बात करें।",
+ "खर्चाचा आढावा घ्या आणि कुटुंबाशी आदराने बोला."),
+ t("Harsh words and unnecessary purchases.",
+ "कटु वचन और अनावश्यक खरीदारी।",
+ "कटू बोलणे आणि अनावश्यक खरेदी.")
+ ],
+
+ [
+ t("Courage and communication","साहस और संवाद","धैर्य आणि संवाद"),
+ t("Complete pending calls and practise a new skill.",
+ "जरूरी बातचीत पूरी करें और नया कौशल सीखें।",
+ "आवश्यक संवाद पूर्ण करा आणि नवीन कौशल्य शिका."),
+ t("Careless messages and impulsive reactions.",
+ "लापरवाही से संदेश भेजना और जल्दबाजी।",
+ "विचार न करता संदेश पाठवणे आणि घाई करणे.")
+ ],
+
+ [
+ t("Home and emotional peace","घर और मानसिक शांति","घर आणि मनःशांती"),
+ t("Spend quality time with family and organise your home.",
+ "परिवार के साथ समय बिताएँ और घर व्यवस्थित रखें।",
+ "कुटुंबासोबत वेळ घालवा आणि घर व्यवस्थित ठेवा."),
+ t("Family arguments and unnecessary stress.",
+ "पारिवारिक विवाद और अनावश्यक तनाव।",
+ "कौटुंबिक वाद आणि अनावश्यक ताण.")
+ ],
+
+ [
+ t("Education and creativity","शिक्षा और रचनात्मकता","शिक्षण आणि सर्जनशीलता"),
+ t("Revise your studies and explore creative interests.",
+ "पढ़ाई की पुनरावृत्ति करें और रचनात्मक कार्य करें।",
+ "अभ्यासाची उजळणी करा आणि सर्जनशील काम करा."),
+ t("Distractions and unrealistic expectations.",
+ "ध्यान भटकना और अवास्तविक अपेक्षाएँ।",
+ "लक्ष विचलित होणे आणि अवास्तव अपेक्षा.")
+ ],
+
+ [
+ t("Work and daily routines","कार्य और दिनचर्या","काम आणि दिनचर्या"),
+ t("Complete pending work, maintain discipline and resolve disagreements peacefully.",
+ "अधूरे काम पूरे करें, अनुशासन बनाए रखें और विवाद शांति से सुलझाएँ।",
+ "अपूर्ण कामे पूर्ण करा, शिस्त पाळा आणि मतभेद शांतपणे सोडवा."),
+ t("Unnecessary arguments and neglecting responsibilities.",
+ "अनावश्यक विवाद और जिम्मेदारियों की अनदेखी।",
+ "अनावश्यक वाद आणि जबाबदाऱ्यांकडे दुर्लक्ष.")
+ ],
+
+ [
+ t("Marriage and partnerships","विवाह और साझेदारी","विवाह आणि भागीदारी"),
+ t("Listen carefully to your partner and discuss shared plans.",
+ "जीवनसाथी की बात सुनें और साझा योजनाओं पर चर्चा करें।",
+ "जोडीदाराचे म्हणणे ऐका आणि एकत्रित योजनांवर चर्चा करा."),
+ t("Blaming others and making assumptions.",
+ "दोषारोपण और गलत धारणाएँ।",
+ "दोषारोप आणि गैरसमज.")
+ ],
+
+ [
+ t("Change and uncertainty","परिवर्तन और अनिश्चितता","बदल आणि अनिश्चितता"),
+ t("Stay flexible and confirm important information.",
+ "बदलाव के लिए तैयार रहें और जानकारी की पुष्टि करें।",
+ "बदलांसाठी तयार राहा आणि महत्त्वाची माहिती तपासा."),
+ t("Unnecessary risks and fear-based decisions.",
+ "अनावश्यक जोखिम और डर के कारण निर्णय लेना।",
+ "अनावश्यक जोखीम आणि भीतीपोटी निर्णय घेणे.")
+ ],
+
+ [
+ t("Learning and opportunities","शिक्षा और अवसर","शिक्षण आणि संधी"),
+ t("Seek guidance, read and plan your future goals.",
+ "मार्गदर्शन लें और भविष्य के लक्ष्य तय करें।",
+ "मार्गदर्शन घ्या, वाचन करा आणि भविष्यातील ध्येय ठरवा."),
+ t("Ignoring useful advice.",
+ "उपयोगी सलाह की अनदेखी।",
+ "उपयुक्त सल्ल्याकडे दुर्लक्ष.")
+ ],
+
+ [
+ t("Career and reputation","करियर और प्रतिष्ठा","करिअर आणि प्रतिष्ठा"),
+ t("Prioritise important work and communicate professionally.",
+ "महत्वपूर्ण कार्यों को प्राथमिकता दें।",
+ "महत्त्वाच्या कामांना प्राधान्य द्या आणि व्यावसायिक संवाद साधा."),
+ t("Overpromising and missing deadlines.",
+ "अधिक वादे करना और समयसीमा चूकना।",
+ "अवास्तव आश्वासने आणि कामात विलंब.")
+ ],
+
+ [
+ t("Friends and progress","मित्र और प्रगति","मित्र आणि प्रगती"),
+ t("Reconnect with friends and review your long-term goals.",
+ "मित्रों से संपर्क करें और लक्ष्यों की समीक्षा करें।",
+ "मित्रांशी संपर्क साधा आणि दीर्घकालीन ध्येयांचा आढावा घ्या."),
+ t("Depending entirely on others.",
+ "दूसरों पर पूरी तरह निर्भर रहना।",
+ "पूर्णपणे इतरांवर अवलंबून राहणे.")
+ ],
+
+ [
+ t("Rest and expenses","विश्राम और खर्च","विश्रांती आणि खर्च"),
+ t("Allow time for rest and keep track of expenses.",
+ "विश्राम के लिए समय निकालें और खर्चों पर ध्यान दें।",
+ "विश्रांतीसाठी वेळ काढा आणि खर्चाची नोंद ठेवा."),
+ t("Late nights and unnecessary spending.",
+ "देर रात तक जागना और अनावश्यक खर्च।",
+ "रात्री उशिरापर्यंत जागरण आणि अनावश्यक खर्च.")
+ ]
+
+ ];
+
+ const P=planets[planet];
+ const H=houses[inf.h-1];
+
+ if(!P||!H)return;
+
+ const key=DATA.days[day].ymd+"-"+sel+"-"+planet;
+
+ let count=dpChantCounts.get(key)||0;
+
+ const guide=document.createElement("details");
+
+ guide.className="dp-moon-guide";
+ guide.setAttribute("data-no-tr","");
+ guide.setAttribute("translate","no");
+
+ const heading=document.createElement("summary");
+
+ heading.innerHTML=`
+ <span>
+ <span class="mg-moon">☾</span>
+ ${t("Moon house","चंद्र भाव","चंद्रभाव")}
+ ${inf.h} · ${H[0]}
+ </span>
+
+ <span class="mg-open">
+ ${t("View guidance","मार्गदर्शन देखें","मार्गदर्शन पाहा")}
+ <span class="mg-arrow">⌄</span>
+ </span>`;
+
+ guide.appendChild(heading);
+
+ const content=document.createElement("div");
+
+ content.className="mg-content";
+
+ content.innerHTML=`
+
+ <div class="mg-heading">
+ ✦ ${t(
+ "Planetary guidance",
+ "ग्रहों का मार्गदर्शन",
+ "ग्रहांचे मार्गदर्शन"
+ )}
+ </div>
+
+ <div class="mg-grid">
+
+ <div>
+ <small>${t("Moon sign","चंद्र राशि","चंद्ररास")}</small>
+ <strong>${signs[mo.idx]}</strong>
+ </div>
+
+ <div>
+ <small>${t("Ruling planet","राशि स्वामी","राशीस्वामी")}</small>
+ <strong>${P.name}</strong>
+ </div>
+
+ <div>
+ <small>${t("Suggested deity","आराध्य देवता","उपास्य देवता")}</small>
+ <strong>${P.god}</strong>
+ </div>
+
+ <div>
+ <small>${t("Traditional day","पारंपरिक दिन","पारंपरिक वार")}</small>
+ <strong>${P.weekday}</strong>
+ </div>
+
+ <div>
+ <small>${t("Associated colour","संबंधित रंग","संबंधित रंग")}</small>
+ <strong>${P.colour}</strong>
+ </div>
+
+ <div>
+ <small>${t("Moon house","चंद्र भाव","चंद्रभाव")}</small>
+ <strong>${inf.h}</strong>
+ </div>
+
+ </div>
+
+ <div class="mg-info">
+
+ <b>${t(
+ "What this planet represents",
+ "इस ग्रह का महत्व",
+ "या ग्रहाचे महत्त्व"
+ )}</b>
+
+ <p>${P.meaning}</p>
+
+ </div>
+
+ <div class="mg-positive">
+
+ <b>✓ ${t(
+ "What you can do",
+ "क्या करना चाहिए",
+ "काय करावे"
+ )}</b>
+
+ <p>${H[1]}</p>
+ <p>${P.remedy}</p>
+
+ </div>
+
+ <div class="mg-avoid">
+
+ <b>✧ ${t(
+ "What to avoid",
+ "क्या टालें",
+ "काय टाळावे"
+ )}</b>
+
+ <p>${H[2]}</p>
+
+ </div>
+
+ <div class="mg-mantra">
+
+ <small>
+ ${t(
+ "Traditional planetary mantra",
+ "पारंपरिक ग्रह मंत्र",
+ "पारंपरिक ग्रह मंत्र"
+ )}
+ </small>
+
+ <div class="mg-om">ॐ</div>
+
+ <div class="mg-text">${P.mantra}</div>
+
+ <p>
+ ${t(
+ "If you wish, repeat this mantra 108 times with a calm mind.",
+ "इच्छा हो तो शांत मन से इस मंत्र का 108 बार जाप करें।",
+ "इच्छा असल्यास शांत मनाने या मंत्राचा १०८ वेळा जप करा."
+ )}
+ </p>
+
+ <div class="mg-counter" aria-live="polite">
+ ${count} / 108
+ </div>
+
+ <progress class="mg-progress"
+ max="108" value="${count}"></progress>
+
+ <div class="mg-actions">
+
+ <button type="button" class="mg-add">
+ +1 ${t("Chant","जप","जप")}
+ </button>
+
+ <button type="button" class="mg-reset">
+ ${t("Reset","फिर से शुरू करें","पुन्हा सुरू करा")}
+ </button>
+
+ </div>
+
+ <div class="mg-result"></div>
+
+ </div>
+
+ <div class="mg-advice">
+
+ <b>
+ ${t(
+ "When life feels difficult",
+ "कठिन समय में क्या करें",
+ "कठीण काळात काय करावे"
+ )}
+ </b>
+
+ <p>
+ ${t(
+ "One difficult planetary placement does not decide your future. Focus on practical steps, patience and support from people you trust.",
+ "किसी एक ग्रह की कठिन स्थिति से आपका भविष्य तय नहीं होता। धैर्य रखें, व्यावहारिक कदम उठाएँ और भरोसेमंद लोगों से सहायता लें।",
+ "एखाद्या ग्रहाच्या प्रतिकूल स्थितीवरून तुमचे भविष्य ठरत नाही. संयम राखा, योग्य कृती करा आणि विश्वासू व्यक्तींची मदत घ्या."
+ )}
+ </p>
+
+ </div>
+
+ <small class="mg-disclaimer">
+
+ ${t(
+ "Based on the daily Moon transit. Prayer and chanting are optional traditional practices. Results are not guaranteed.",
+ "यह मार्गदर्शन दैनिक चंद्र गोचर पर आधारित है। पूजा और मंत्र जप वैकल्पिक पारंपरिक अभ्यास हैं। परिणामों की गारंटी नहीं है।",
+ "हे मार्गदर्शन दैनंदिन चंद्रगोचरावर आधारित आहे. पूजा आणि मंत्रजप ऐच्छिक पारंपरिक उपासना आहेत. परिणामांची हमी नाही."
+ )}
+
+ </small>
+
+ `;
+
+ guide.appendChild(content);
+
+ old.replaceWith(guide);
+
+ const counter=guide.querySelector(".mg-counter");
+ const progress=guide.querySelector(".mg-progress");
+ const add=guide.querySelector(".mg-add");
+ const reset=guide.querySelector(".mg-reset");
+ const result=guide.querySelector(".mg-result");
+
+ function update(){
+
+   counter.textContent=count+" / 108";
+
+   progress.value=count;
+
+   dpChantCounts.set(key,count);
+
+   add.disabled=count>=108;
+
+   result.textContent=count>=108
+   ?t(
+    "✦ 108 chants completed",
+    "✦ 108 मंत्र जप पूरे हुए",
+    "✦ १०८ मंत्रजप पूर्ण झाले"
+   ):"";
+
+ }
+
+ add.addEventListener("click",()=>{
+
+    if(count<108){
+       count++;
+       update();
+    }
+
+ });
+
+ reset.addEventListener("click",()=>{
+
+    count=0;
+    update();
+
+ });
+
+ update();
+
+}
+
 /* DP-DAILY-PRO-V9 */
 
 function stamp(k){
@@ -11565,6 +12411,8 @@ function render(box){
  </p>`;
 
  host.innerHTML=html;
+ dpMoonGuide(host,mo,inf,sel,day);
+
 
 }
 
