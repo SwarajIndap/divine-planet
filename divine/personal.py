@@ -114,14 +114,160 @@ def table(headers,rows):
     return '<div class="scroll"><table><thead><tr>'+''.join('<th>'+escape(x)+'</th>' for x in headers.split('|'))+'</tr></thead><tbody>'+''.join(
         '<tr'+(' class="hit"' if flag else '')+'>'+''.join('<td>'+escape(str(v))+'</td>' for v in row)+'</tr>' for row,flag in rows)+'</tbody></table></div>'
 
-def diamond(links,rulers):
-    out=['<svg viewBox="0 0 800 600" role="img" aria-label="KP house significators"><path d="M1 1H799V599H1Z M0 0L800 600 M0 600L800 0 M400 0L800 300 400 600 0 300Z" fill="none" stroke="#926630" stroke-width="2"/>']
-    for i,(x,y) in enumerate([(400,150),(200,64),(90,150),(200,300),(90,450),(200,536),(400,450),(600,536),(710,450),(600,300),(710,150),(600,64)]):
-        names=[C.GRAHA_ABBR.get(n,n[:2]) for n in links[i] if n!=rulers[i]]
-        lines=[' '.join(names[j:j+4]) for j in range(0,len(names),4)]
-        for j,line in enumerate([f'{i+1}   ({C.GRAHA_ABBR[rulers[i]]})']+lines):
-            out.append(f'<text x="{x}" y="{y+6+(j-len(lines)/2)*19}" text-anchor="middle" font-size="16" fill="{"#8a391d" if not j else "#28344a"}">{line}</text>')
-    return ''.join(out)+'</svg>'
+
+def nirdesh(c,lang="en"):
+
+    names=C.GRAHAS[:9]
+
+    short=dict(zip(
+        names,
+        (
+          "Su Mo Ma Me Ju Ve Sa Ra Ke"
+          if lang=="en"
+          else "रवि चंद्र मं बुध गुरु शुक्र शनि राहु केतु"
+        ).split()
+    ))
+
+    P={
+        p["name"]:p
+        for p in c["planets"]
+        if p["name"] in names
+    }
+
+    H=[
+        hierarchy(b["longitude"])
+        for b in c["bhava_cusps"]
+    ]
+
+    K={
+        n:hierarchy(p["longitude"])
+        for n,p in P.items()
+    }
+
+    def houses(n):
+
+        owner=(
+          K[n][0]
+          if n in ("Rahu","Ketu")
+          else n
+        )
+
+        occupied={P[n]["bhava"]}
+
+        owned={
+            i+1
+            for i,v in enumerate(H)
+            if v[0]==owner
+        }
+
+        return occupied|owned
+
+    links=[]
+
+    for i in range(1,13):
+
+        linked=[]
+
+        for n in names:
+
+            star=K[n][1]
+
+            relevant=houses(n)|houses(star)
+
+            if i in relevant:
+                linked.append(n)
+
+        links.append(linked)
+
+    xy=[
+        (400,151),
+        (200,63),
+        (82,150),
+        (200,300),
+        (82,450),
+        (200,537),
+        (400,449),
+        (600,537),
+        (718,450),
+        (600,300),
+        (718,150),
+        (600,63)
+    ]
+
+    out=[
+      '<svg viewBox="0 0 800 600" '
+      'style="display:block;width:100%;'
+      'min-width:590px;background:#171832;'
+      'border-radius:12px" '
+      'role="img" '
+      'aria-label="KP house significators">'
+      '<path d="M4 4H796V596H4Z '
+      'M4 4L796 596 '
+      'M796 4L4 596 '
+      'M400 4L796 300 400 596 4 300Z" '
+      'fill="none" stroke="#dfb961" '
+      'stroke-width="2"/>'
+    ]
+
+    for i,(cx,cy) in enumerate(xy):
+
+        sg=int(
+          c["bhava_cusps"][i]["longitude"]//30
+        )%12+1
+
+        labels=[
+          short[n]+str(
+            int(P[n]["longitude"]%30)
+          )+"°"
+          for n in links[i]
+        ]
+
+        lines=[
+          "  ".join(labels[j:j+2])
+          for j in range(0,len(labels),2)
+        ]
+
+        gap=min(21,92/(1+len(lines)))
+
+        top=cy-len(lines)*gap/2
+
+        at=cx+18
+
+        out.append(
+          f'<ellipse cx="{at}" cy="{top}" '
+          f'rx="23" ry="12" '
+          f'fill="#ffda86"/>'
+        )
+
+        for j,v in enumerate([str(sg)]+lines):
+
+            tx=cx if j else cx-23
+
+            colour="#fff9e8" if j else "#ffda86"
+
+            size=min(15,gap-2)
+
+            out.append(
+              f'<text x="{tx}" '
+              f'y="{top+j*gap+5}" '
+              f'text-anchor="middle" '
+              f'style="font:bold {size:g}px system-ui;'
+              f'fill:{colour}">{v}</text>'
+            )
+
+        sublord=H[i][2]
+
+        out.append(
+          f'<text x="{at}" y="{top+5}" '
+          f'text-anchor="middle" '
+          f'style="font:bold 14px system-ui;'
+          f'fill:#20162a">'
+          f'{short[sublord]}</text>'
+        )
+
+    return "".join(out)+"</svg>",links
+
+
 STYLE="""<style>
 body{color:#24314a;background:#fffcf5;font:15px/1.5 system-ui;margin:0 auto;padding:3%;max-width:1050px}
 h1,h2{font-family:Georgia,serif;line-height:1.25;color:#542540}h2{margin-top:1.6em;border-top:1px solid #d9c8a9;padding-top:14px}
@@ -201,10 +347,12 @@ def report(data):
     if ay=="krishnamurti" or not data.get("ayanamsa"):
         parts+=[
                 '<h2>02 &nbsp; के.पी. निर्देशक कुंडली · KP significators</h2>',
-                '<p>Krishnamurti ayanamsa · Placidus cusps. Parentheses mark the cusp sign lord. Other labels show occupants and planets in the stars of occupants or the lord.</p>']
+                '<p>Krishnamurti ayanamsa · Placidus cusps. Gold circles mark cusp sub-lords. Repeated planets indicate house links.</p>']
         try:
             houses,rows,links,rulers=kp(data)
-            parts+=['<div class="scroll">'+diamond(links,rulers)+'</div>',
+            model=E.calculate_chart(dict(data,ayanamsa="krishnamurti",house_system="P"))
+            drawing,links=nirdesh(model,data.get("language","en"))
+            parts+=['<div class="scroll">'+drawing+'</div>',
                     '<small>'+escape(" · ".join(C.GRAHA_ABBR.get(p,p[:2])+" "+p for p in C.GRAHAS+["Uranus","Neptune","Pluto"]))+'</small>',
                     table("House|Sign lord|Significators", [([i+1,rulers[i],", ".join(a)],False) for i,a in enumerate(links)]),
                     '<h3>भाव संधी · Cusp lords</h3><p>Each lord is followed by its occupied house / ruled houses. Nodes use their sign lord for rulership.</p>',

@@ -10,6 +10,9 @@ from .vargas import VARGAS
 
 def full_chart(data: dict) -> dict:
     chart = engine.calculate_chart(data)
+    if chart["settings"]["ayanamsa"]=="krishnamurti" and chart["settings"]["house_system"]=="P":
+        from .personal import nirdesh
+        chart=dict(chart,nd={k:nirdesh(chart,k)[0] for k in ("en","mr")})
     tz = chart["input"]["timezone"]
     cur = current_periods(chart["dasha"], tz)
     tr = transits.gochara(chart)

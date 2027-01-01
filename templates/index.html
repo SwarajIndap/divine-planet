@@ -2337,6 +2337,94 @@ html[data-theme="light"] .dp11-mantra{
 
 </style>
 
+
+<style id="dp-nirdesh-design">
+
+#dp-ay .dp-nirdesh{
+ background:linear-gradient(
+ 135deg,#222344,#11132b
+ );
+ border:1px solid #c4a15e;
+ border-radius:20px;
+ padding:18px;
+ margin:20px auto 28px;
+ max-width:950px;
+ box-sizing:border-box;
+ box-shadow:0 10px 30px #08092130;
+}
+
+#dp-ay .dp-nirdesh h3{
+ text-align:center;
+ font-family:Georgia,"Nirmala UI",serif;
+ color:#ffdb8c!important;
+ font-size:27px;
+ line-height:1.5;
+ margin:5px 0 20px;
+}
+
+#dp-ay .dp-nirdesh-chart{
+ overflow-x:auto;
+ overflow-y:hidden;
+ background:#171832;
+ border-radius:13px;
+ border:1px solid #b99554;
+ padding:6px;
+ scrollbar-width:thin;
+ scrollbar-color:#b99554 #191a36;
+}
+
+#dp-ay .dp-nirdesh-chart svg{
+ display:block;
+ width:100%;
+ height:auto;
+ margin:auto;
+}
+
+#dp-ay .dp-nirdesh-chart svg text{
+ font-family:system-ui,
+ "Nirmala UI",sans-serif!important;
+}
+
+#dp-ay .dp-nirdesh p{
+ color:#f1dfbe!important;
+ text-align:center;
+ font-size:14px;
+ line-height:1.75;
+ margin:16px 0 4px;
+}
+
+html[data-theme="light"] #dp-ay .dp-nirdesh{
+ background:#fffaf0!important;
+ border-color:#c69c51!important;
+}
+
+html[data-theme="light"] #dp-ay .dp-nirdesh h3{
+ color:#5b3514!important;
+}
+
+html[data-theme="light"] #dp-ay .dp-nirdesh p{
+ color:#382747!important;
+}
+
+@media(max-width:650px){
+
+ #dp-ay .dp-nirdesh{
+   padding:10px;
+   margin:14px auto;
+ }
+
+ #dp-ay .dp-nirdesh h3{
+   font-size:22px;
+ }
+
+ #dp-ay .dp-nirdesh-chart{
+   padding:4px;
+ }
+
+}
+
+</style>
+
 </head>
 <body>
 <!--PREMI-START-->
@@ -3627,7 +3715,7 @@ field.oninput=clear;
         mr:"गणना सुरू आहे…"
     })[document.getElementById("lang").value]||"Calculating…";
     try{
-      const res=await api("/api/personal",{...c.input,ayanamsa:c.settings.ayanamsa,node:c.settings.node,house_system:c.settings.house_system,reading_date:field.value});
+      const res=await api("/api/personal",{...c.input,language:document.getElementById("lang").value,ayanamsa:c.settings.ayanamsa,node:c.settings.node,house_system:c.settings.house_system,reading_date:field.value});
       if(ticket!==seq)return;
       frame.onload=()=>{if(ticket===seq){localBook();print.hidden=false}};
       frame.srcdoc='<!doctype html><meta charset="utf-8"><title>Divine Planet · Kundli</title>'+res.html;
@@ -10992,6 +11080,34 @@ document.addEventListener("click",function(e){
   }
   function kpSection(c,active){
     var m = kpModel(c), h = "";
+
+    if(c.nd){
+
+      const l=document.getElementById('lang').value;
+
+      h+='<div class="dp-nirdesh" data-no-tr translate="no">';
+
+      h+='<h3>'+text(
+       'KP Significator Chart',
+       'केपी कारक कुंडली',
+       'के.पी. निर्देशक कुंडली'
+      )+'</h3>';
+
+      h+='<div class="dp-nirdesh-chart">';
+
+      h+=c.nd[l==='en'?'en':'mr'];
+
+      h+='</div>';
+
+      h+='<p>'+text(
+       'Gold circles mark cusp sub-lords. A planet can signify multiple houses.',
+       'सुनहरे घेरे में भाव के उपस्वामी हैं। एक ग्रह कई भावों का कारक हो सकता है।',
+       'सोनेरी वर्तुळातील ग्रह त्या भावाचा उपस्वामी आहे. एक ग्रह अनेक भावांचा कारक असू शकतो.'
+      )+'</p>';
+
+      h+='</div>';
+
+    }
     h += '<h3 style="text-align:center;margin:6px 0 2px">K.P. Nirayana chart</h3><div class="dp-sub" style="text-align:center">Krishnamurti ayanamsa ' + dms(c.ayanamsa_degrees) + " \u00b7 Placidus cusps \u00b7 planets are placed by cusp, not by sign.</div>";
     h += '<div class="dp-kpgrid"><div>' + kpSvg(m) + '</div><div class="dp-wrap"><table><tr><th>Cusp</th><th>Degree</th><th>Sign lord</th><th>Star lord</th><th>Sub lord</th><th>Sub-sub</th></tr>';
     m.cu.forEach(function(x){ h += '<tr><td class="num">' + x.n + "</td><td>" + inSign(x.lon) + " " + SN3[x.sg] + "</td><td>" + SL[x.sg] + "</td><td>" + x.k.star + "</td><td><b>" + x.k.sub + "</b></td><td>" + x.k.ss + "</td></tr>"; });
