@@ -179,91 +179,64 @@ def nirdesh(c,lang="en"):
 
         links.append(linked)
 
-    xy=[
-        (400,151),
-        (200,63),
-        (82,150),
-        (200,300),
-        (82,450),
-        (200,537),
-        (400,449),
-        (600,537),
-        (718,450),
-        (600,300),
-        (718,150),
-        (600,63)
-    ]
+    xy=[(440,220),(220,80),(86,220),(220,440),(86,660),(220,800),
+        (440,660),(660,800),(794,660),(660,440),(794,220),(660,80)]
 
-    out=[
-      '<svg viewBox="0 0 800 600" '
-      'style="display:block;width:100%;'
-      'min-width:590px;background:#171832;'
-      'border-radius:12px" '
-      'role="img" '
-      'aria-label="KP house significators">'
-      '<path d="M4 4H796V596H4Z '
-      'M4 4L796 596 '
-      'M796 4L4 596 '
-      'M400 4L796 300 400 596 4 300Z" '
-      'fill="none" stroke="#dfb961" '
-      'stroke-width="2"/>'
-    ]
+    signs=("Ari Tau Gem Can Leo Vir Lib Sco Sag Cap Aqu Pis"
+           if lang=="en"
+           else "मेष वृष मिथु कर्क सिंह कन्या तूळ वृश्चि धनु मकर कुंभ मीन").split()
 
-    for i,(cx,cy) in enumerate(xy):
+    if lang=="hi":
+        signs[6]="तुला"
 
-        sg=int(
-          c["bhava_cusps"][i]["longitude"]//30
-        )%12+1
+    out=['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 928" role="img" aria-label="KP" style="display:block;width:100%;min-width:600px;margin:auto"><rect width="880" height="928" rx="12" fill="#101329"/><path d="M440 6L874 440L440 874L6 440Z" fill="#191d39"/><path d="M6 6H874V874H6Z M6 6L874 874M874 6L6 874M440 6L874 440L440 874L6 440Z" fill="none" stroke="#c7a46b" stroke-width="1.5"/>']
 
-        labels=[
-          short[n]+str(
-            int(P[n]["longitude"]%30)
-          )+"°"
-          for n in links[i]
-        ]
+    def label(x,y,t,size,color):
+        out.append(f'<text x="{x}" y="{y+6}" text-anchor="middle" style="font:600 {size}px system-ui;fill:{color}">{t}</text>')
 
-        lines=[
-          "  ".join(labels[j:j+2])
-          for j in range(0,len(labels),2)
-        ]
+    for i,(x,y) in enumerate(xy):
 
-        gap=min(21,92/(1+len(lines)))
+        sign=signs[int(c["bhava_cusps"][i]["longitude"]//30)%12]
 
-        top=cy-len(lines)*gap/2
+        group=links[i]
 
-        at=cx+18
+        top=y-13*((len(group)+1)//2)-2
+        top=max(30,min(top,818-26*((len(group)-1)//2)))
 
-        out.append(
-          f'<ellipse cx="{at}" cy="{top}" '
-          f'rx="23" ry="12" '
-          f'fill="#ffda86"/>'
+        house="H" if lang=="en" else "भाव "
+
+        label(
+            x-26,top,
+            f"{house}{i+1} · {sign}",
+            17 if lang=="en" else 15,
+            "#ffda91"
         )
 
-        for j,v in enumerate([str(sg)]+lines):
+        out.append(f'<ellipse cx="{x+43}" cy="{top}" rx="23" ry="15" fill="#282338" stroke="#dbb87b" stroke-width="1.5"/>')
 
-            tx=cx if j else cx-23
+        label(x+43,top,short[H[i][2]],16,"#ffdb96")
 
-            colour="#fff9e8" if j else "#ffda86"
+        for j,n in enumerate(group):
 
-            size=min(15,gap-2)
-
-            out.append(
-              f'<text x="{tx}" '
-              f'y="{top+j*gap+5}" '
-              f'text-anchor="middle" '
-              f'style="font:bold {size:g}px system-ui;'
-              f'fill:{colour}">{v}</text>'
+            dx=0 if j==len(group)-1 and j%2==0 else (
+                34 if j%2 else -34
             )
 
-        sublord=H[i][2]
+            label(
+                x+dx,
+                top+33+26*(j//2),
+                f'{short[n]} {int(P[n]["longitude"]%30)}°',
+                17,
+                "#f5f5ff"
+            )
 
-        out.append(
-          f'<text x="{at}" y="{top+5}" '
-          f'text-anchor="middle" '
-          f'style="font:bold 14px system-ui;'
-          f'fill:#20162a">'
-          f'{short[sublord]}</text>'
-        )
+    key={
+        "en":"H = House   ·   Sign at cusp   ·   Circled planet = Cusp sub-lord",
+        "mr":"भाव क्रमांक   ·   भावारंभाची रास   ·   वर्तुळातील ग्रह = भावाचा उपस्वामी",
+        "hi":"भाव संख्या   ·   भावारंभ की राशि   ·   घेरे में ग्रह = भाव का उपस्वामी"
+    }
+
+    label(440,900,key.get(lang,key["en"]),17,"#e5c890")
 
     return "".join(out)+"</svg>",links
 
