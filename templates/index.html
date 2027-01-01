@@ -2152,6 +2152,191 @@ html[data-theme="light"] .mg-counter{
 
 </style>
 
+
+<style id="dp11-design">
+
+.dp-hx .dp11-open{
+ display:block!important;
+ position:relative!important;
+ width:100%!important;
+ margin:15px 0!important;
+ padding:15px!important;
+ border-radius:15px!important;
+ border:1px solid #f2cc77!important;
+ background:linear-gradient(
+ 110deg,#fff0b8,#ffc458
+ )!important;
+ color:#261629!important;
+ font-size:16px!important;
+ font-weight:700!important;
+ cursor:pointer!important;
+ pointer-events:auto!important;
+ white-space:normal!important;
+ line-height:1.6!important;
+ touch-action:manipulation;
+ transition:transform .2s,box-shadow .2s;
+}
+
+.dp-hx .dp11-open:hover{
+ transform:translateY(-2px);
+ box-shadow:0 5px 20px #f7c35e35;
+}
+
+.dp-hx .dp11-clickable{
+ cursor:pointer!important;
+ pointer-events:auto!important;
+ border-color:#d0aa60!important;
+ touch-action:manipulation;
+}
+
+.dp-hx .dp11-clickable:hover{
+ background:#d6af6018!important;
+}
+
+.dp-hx .dp-moon-guide{
+ margin:12px 0!important;
+ border-radius:18px!important;
+ pointer-events:auto!important;
+}
+
+.dp-hx .dp-moon-guide:not([open]){
+ display:none!important;
+}
+
+.dp-hx .dp-moon-guide[open]{
+ display:block!important;
+ visibility:visible!important;
+ opacity:1!important;
+ height:auto!important;
+ max-height:none!important;
+ overflow:visible!important;
+}
+
+.dp-hx .dp-moon-guide[open] summary{
+ display:none!important;
+}
+
+.dp11-content{
+ padding:18px;
+ background:#191a35;
+ border:1px solid #b89552;
+ border-radius:18px;
+ color:#fff;
+ line-height:1.8;
+}
+
+.dp11-content h3{
+ color:#ffda85!important;
+}
+
+.dp11-content p{
+ color:#f5f2ff!important;
+}
+
+.dp11-mantra{
+ text-align:center;
+ padding:20px;
+ font-size:25px;
+ font-weight:700;
+ color:#ffda85;
+ background:#242544;
+ border-radius:15px;
+ margin:15px 0;
+}
+
+.dp11-actions{
+ display:flex;
+ justify-content:center;
+ flex-wrap:wrap;
+ gap:12px;
+}
+
+.dp11-actions button{
+ padding:12px 17px!important;
+ background:#ffda85!important;
+ color:#291824!important;
+ border-radius:22px!important;
+ cursor:pointer!important;
+ pointer-events:auto!important;
+}
+
+.dp11-status{
+ padding:15px;
+ margin:15px 0;
+ border:1px solid #b99855;
+ border-radius:15px;
+ background:#242441;
+ color:#ffe2a0!important;
+ text-align:center;
+ font-weight:650;
+ line-height:1.8;
+ overflow-wrap:anywhere;
+}
+
+.dp11-kpnote{
+ text-align:center;
+ font-size:14px;
+ line-height:1.7;
+}
+
+.dp11-changes{
+ border:1px solid #b99855;
+ border-radius:16px;
+ background:#1b1d39;
+ padding:18px;
+ margin:18px 0;
+ color:#f4f0ff;
+}
+
+.dp11-changes strong{
+ color:#ffda85!important;
+ display:block;
+ margin-bottom:12px;
+}
+
+.dp11-changes>div{
+ padding:10px;
+ border-bottom:1px solid #ffffff20;
+ font-weight:600;
+}
+
+html[data-theme="light"] .dp11-status,
+html[data-theme="light"] .dp11-changes,
+html[data-theme="light"] .dp11-content{
+ background:#fffaf0!important;
+ color:#302340!important;
+ border-color:#d5b574!important;
+}
+
+html[data-theme="light"] .dp11-content p{
+ color:#302340!important;
+}
+
+html[data-theme="light"] .dp11-content h3,
+html[data-theme="light"] .dp11-changes strong{
+ color:#79500d!important;
+}
+
+html[data-theme="light"] .dp11-mantra{
+ background:#fff1ce!important;
+ color:#784609!important;
+}
+
+@media(max-width:600px){
+ .dp11-status{
+   font-size:13px;
+   padding:12px;
+ }
+ .dp11-content{
+   padding:13px;
+ }
+ .dp-hx .dp11-open{
+   font-size:14px!important;
+ }
+}
+
+</style>
+
 </head>
 <body>
 <!--PREMI-START-->
@@ -3467,7 +3652,7 @@ function renderKundli(){
       <h2>${esc(c.input.name || "Kundli")}</h2>
       </div><div id="dp-kp-book"></div><div id="dp-ay"></div>
     <p class="muted">${esc(c.input.local_datetime.replace("T"," "))} ${esc(c.input.timezone)} · ${esc(c.input.place)} (${c.input.latitude}, ${c.input.longitude}) · ${esc(c.settings.ayanamsa_name)} ${c.ayanamsa_degrees.toFixed(4)}° · ${esc(c.ephemeris_source)}</p>
-    <div class="charts" style="margin-top:12px">
+    <div class="charts" style="${c.settings.ayanamsa==='krishnamurti'?'display:none!important':'margin-top:12px'}">
       <div class="chart-box"><h3>Rashi (D1)</h3>${FULL.svg[style]}</div>
       <div class="chart-box"><h3><select id="vsel" style="width:auto">${vopts}</select></h3><div id="vbox"></div><div id="vtbl" class="muted"></div></div>
     </div>
@@ -10887,10 +11072,95 @@ document.addEventListener("click",function(e){
       '<button type="button" class="dp-compare">'+text('Compare all three charts','तीनों कुंडलियों की तुलना करें','तीनही कुंडल्यांची तुलना करा')+'</button><div class="dp-cmp"></div>'+
       (kpMode?'<details open class="dp-view"><summary>KP · Placidus</summary>'+kpSection(c,f.current_dasha)+'</details>':'');
     for(const btn of box.querySelectorAll('[data-method]'))btn.onclick=()=>{
-      if(btn.dataset.method===method)return;
+      if(btn.dataset.method===method&&method!=='krishnamurti')return;
       by('s-ay').value=btn.dataset.method;
       by('s-ay').dispatchEvent(new Event('change',{bubbles:true}))
     };
+
+    const status=document.createElement('div');
+
+    status.setAttribute('data-no-tr','');
+
+    status.className='dp11-status';
+
+    status.textContent=
+    name(method)+' · '+
+    dms(c.ayanamsa_degrees)+' · '+
+    text('Asc','लग्न','लग्न')+' '+
+    dms(c.ascendant.longitude)+' · '+
+    text('Moon','चंद्रमा','चंद्र')+' '+
+    dms(c.moon.longitude);
+
+    box.querySelector('.dp-methods').after(status);
+
+    if(kpMode){
+
+      const view=box.querySelector('details.dp-view');
+
+      if(view)view.open=true;
+
+      const grid=box.querySelector('.dp-kpgrid');
+
+      if(grid){
+
+        const note=document.createElement('p');
+
+        note.className='dp11-kpnote';
+
+        note.textContent=text(
+        'KP · Placidus house placements. D1 uses zodiac signs.',
+        'केपी में भाव प्लैसिडस पद्धति से और D1 में राशि से गिने जाते हैं।',
+        'केपीमध्ये भाव प्लॅसिडस पद्धतीने, तर D1 मध्ये राशीनुसार मोजले जातात.'
+        );
+
+        grid.before(note);
+
+        const moved=c.planets.filter(
+          p=>p.house!==p.bhava
+        );
+
+        if(moved.length){
+
+          const changes=document.createElement('div');
+
+          changes.className='dp11-changes';
+
+          const heading=document.createElement('strong');
+
+          heading.textContent=text(
+          'Planetary house differences',
+          'ग्रहों के भाव में अंतर',
+          'ग्रहांच्या भावांमधील फरक'
+          );
+
+          changes.appendChild(heading);
+
+          for(const p of moved){
+
+            const row=document.createElement('div');
+
+            const planetName=
+            typeof dpLookup==='function'
+            ?dpLookup(p.name,lang())
+            :p.name;
+
+            row.textContent=
+            planetName+
+            ' · D1 '+p.house+
+            ' → KP '+p.bhava;
+
+            changes.appendChild(row);
+
+          }
+
+          grid.after(changes);
+
+        }
+
+      }
+
+    }
+
     const compareButton=box.querySelector('.dp-compare');
     compareButton.onclick=()=>compare(compareButton,box.querySelector('.dp-cmp'),f)
   }
@@ -12411,7 +12681,265 @@ function render(box){
  </p>`;
 
  host.innerHTML=html;
+
+// DP11FIX
+
+const T=(a,b,c)=>({
+ hi:b,
+ mr:c
+}[document.getElementById("lang").value]||a);
+
+if(typeof dpMoonGuide==="function"){
  dpMoonGuide(host,mo,inf,sel,day);
+}
+
+let guide=host.querySelector(".dp-moon-guide");
+
+if(!guide){
+
+ const line=host.querySelector(".hx-house");
+
+ if(!line)return;
+
+ const i=mo.idx;
+
+ const planet=[
+ 2,5,3,1,0,3,5,2,4,6,6,4
+ ][i];
+
+ const words=(a,b,c)=>
+ T(a,b,c).split(" ")[planet];
+
+ const ruler=words(
+ "Sun Moon Mars Mercury Jupiter Venus Saturn",
+ "सूर्य चंद्रमा मंगल बुध गुरु शुक्र शनि",
+ "सूर्य चंद्र मंगळ बुध गुरू शुक्र शनी"
+ );
+
+ const deity=words(
+ "Surya Shiva Hanuman Ganesha Vishnu Lakshmi Shani",
+ "सूर्य शिव हनुमान गणेश विष्णु लक्ष्मी शनिदेव",
+ "सूर्य शंकर हनुमान गणेश विष्णू लक्ष्मी शनिदेव"
+ );
+
+ const mantra=
+ "सूर्याय सोमाय मङ्गलाय बुधाय बृहस्पतये शुक्राय शनैश्चराय"
+ .split(" ")[planet];
+
+ const weekday=words(
+ "Sunday Monday Tuesday Wednesday Thursday Friday Saturday",
+ "रविवार सोमवार मंगलवार बुधवार गुरुवार शुक्रवार शनिवार",
+ "रविवार सोमवार मंगळवार बुधवार गुरुवार शुक्रवार शनिवार"
+ );
+
+ const tips=Array.from(
+ host.querySelectorAll(".hx-do>div"),
+ e=>e.innerText
+ ).join(" · ");
+
+ guide=document.createElement("details");
+
+ guide.className="dp-moon-guide";
+
+ line.replaceWith(guide);
+
+ guide.innerHTML=`
+ <summary></summary>
+
+ <div class="dp11-content">
+
+ <h3>✦ ${T(
+ "Planetary guidance",
+ "ग्रह मार्गदर्शन",
+ "ग्रह मार्गदर्शन"
+ )}</h3>
+
+ <p></p>
+ <p></p>
+ <p></p>
+ <p></p>
+ <p></p>
+
+ <div class="dp11-mantra">
+ ॐ ${mantra} नमः
+ </div>
+
+ <div class="dp11-actions">
+
+ <button type="button"></button>
+ <button type="button"></button>
+
+ </div>
+
+ </div>`;
+
+ guide.querySelector("summary").textContent=
+ line.textContent.trim();
+
+ const ps=guide.querySelectorAll("p");
+
+ ps[0].textContent=signs[i]+" · "+
+ T("Sign ruler","राशि स्वामी","राशीस्वामी")
+ +" — "+ruler;
+
+ ps[1].textContent=
+ T("Suggested deity","आराध्य देवता","उपास्य देवता")
+ +" — "+deity;
+
+ ps[2].textContent=
+ T("Traditional day","पारंपरिक दिन","पारंपरिक वार")
+ +" — "+weekday;
+
+ ps[3].textContent=tips;
+
+ ps[4].textContent=T(
+ "108 repetitions are optional. One transit cannot decide your future.",
+ "108 बार जप करना वैकल्पिक है। एक गोचर आपका भविष्य तय नहीं करता।",
+ "१०८ वेळा जप करणे ऐच्छिक आहे. एका गोचरावरून तुमचे भविष्य ठरत नाही."
+ );
+
+ const [add,reset]=guide.querySelectorAll("button");
+
+ let count=0;
+
+ const paint=()=>{
+
+ add.textContent=
+ T("Chant","जप","जप")+" +1 · "+count+"/108";
+
+ add.disabled=count>=108;
+
+ };
+
+ add.onclick=()=>{
+
+ count=Math.min(108,count+1);
+
+ paint();
+
+ };
+
+ reset.textContent=T(
+ "Reset","फिर से","पुन्हा"
+ );
+
+ reset.onclick=()=>{
+
+ count=0;
+
+ paint();
+
+ };
+
+ paint();
+
+}
+
+const summary=guide.querySelector("summary");
+
+const trigger=document.createElement("button");
+
+trigger.type="button";
+
+trigger.className="dp11-open";
+
+trigger.textContent=
+ "☾ "+
+ T("Moon house","चंद्र भाव","चंद्रभाव")
+ +" "+inf.h+" · "+themes[inf.h-1]
+ +"  ▾";
+
+summary.hidden=true;
+
+summary.style.setProperty(
+ "display","none","important"
+);
+
+guide.before(trigger);
+
+const tile=host.querySelector(
+ ".hx-r .hx-lucky:last-child"
+);
+
+function toggle(){
+
+ guide.open=!guide.open;
+
+ trigger.textContent=
+ "☾ "+
+ T("Moon house","चंद्र भाव","चंद्रभाव")
+ +" "+inf.h+" · "+themes[inf.h-1]
+ +(guide.open?"  ▴":"  ▾");
+
+ for(const el of [trigger,tile]){
+
+ if(el){
+ el.setAttribute(
+ "aria-expanded",
+ String(guide.open)
+ );
+ }
+
+ }
+
+ if(guide.open){
+
+ requestAnimationFrame(()=>{
+ trigger.scrollIntoView({
+ behavior:"smooth",
+ block:"nearest"
+ });
+ });
+
+ }
+
+}
+
+trigger.onclick=toggle;
+
+trigger.setAttribute("aria-expanded","false");
+
+if(tile&&host.querySelectorAll(
+ ".hx-r .hx-lucky"
+).length===3){
+
+ tile.tabIndex=0;
+
+ tile.setAttribute("role","button");
+
+ tile.setAttribute("aria-expanded","false");
+
+ tile.style.cursor="pointer";
+
+ tile.classList.add("dp11-clickable");
+
+ tile.onclick=()=>{
+
+ toggle();
+
+ trigger.scrollIntoView({
+ behavior:"smooth",
+ block:"center"
+ });
+
+ };
+
+ tile.onkeydown=e=>{
+
+ if(e.key==="Enter"||e.key===" "){
+
+ e.preventDefault();
+
+ tile.click();
+
+ }
+
+ };
+
+}
+
+
+ 
 
 
 }
