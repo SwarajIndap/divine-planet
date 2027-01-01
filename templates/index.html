@@ -1470,6 +1470,123 @@ html[data-theme=light] #dp-ay .cur{color:#673d07!important}
 @media(max-width:720px){#dp-shell #p-kundli .charts{grid-template-columns:minmax(0,1fr)!important}#dp-ay{padding:9px}}
 </style>
 
+
+<style>
+#dp-ay .kp7{
+ container-type:inline-size;
+ background:linear-gradient(145deg,#222344,#101126);
+ border:1px solid #b59653;
+ border-radius:20px;
+ padding:14px;
+ max-width:1050px;
+ margin:20px auto;
+ box-sizing:border-box;
+}
+
+#dp-ay .kp7-grid{
+ display:grid;
+ grid-template-columns:repeat(4,minmax(0,1fr));
+ gap:1px;
+ background:#ac8b45;
+ border:1px solid #ac8b45;
+ border-radius:12px;
+ overflow:hidden;
+}
+
+#dp-ay .kp7-grid section{
+ background:#181a36;
+ min-height:110px;
+ min-width:0;
+ padding:12px 6px;
+ text-align:center;
+ font:500 14px/1.55 system-ui;
+ overflow-wrap:anywhere;
+}
+
+#dp-ay .kp7-grid strong{
+ color:#ffdc91!important;
+ display:block;
+ font-size:16px;
+ padding-bottom:7px;
+ border-bottom:1px solid #ffffff20;
+}
+
+#dp-ay .kp7-c{
+ color:#ffd16b!important;
+ margin:9px 0;
+ font-size:13px;
+ font-weight:600;
+}
+
+#dp-ay .kp7-p,
+#dp-ay .kp7-p b{
+ color:#fff!important;
+ margin:10px 0;
+}
+
+#dp-ay .kp7-center{
+ grid-area:2/2/4/4;
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ justify-content:center;
+ text-align:center;
+ gap:8px;
+ padding:16px;
+ color:#ffe1a0!important;
+ background:radial-gradient(ellipse,#30315b,#14152f);
+}
+
+#dp-ay .kp7-center b{
+ color:#ffda84!important;
+ font:600 24px Georgia,serif;
+}
+
+#dp-ay .kp7-buttons{
+ display:flex;
+ justify-content:center;
+ flex-wrap:wrap;
+ gap:9px;
+ margin-bottom:16px;
+}
+
+#dp-ay .kp7-buttons button{
+ background:#252747!important;
+ color:#fff!important;
+ border:1px solid #b39455!important;
+ border-radius:24px!important;
+ padding:11px 18px!important;
+ font-weight:700;
+ cursor:pointer;
+}
+
+#dp-ay .kp7-buttons button.selected{
+ background:linear-gradient(110deg,#fff0b6,#ffc258)!important;
+ color:#281729!important;
+}
+
+#dp-ay .kp7:not(.sign-mode) .kp7-grid+.kp7-grid,
+#dp-ay .kp7.sign-mode .kp7-buttons+.kp7-grid{
+ display:none!important;
+}
+
+@container (max-width:650px){
+ #dp-ay .kp7-grid{
+   grid-template-columns:repeat(2,minmax(0,1fr));
+ }
+ #dp-ay .kp7-grid section{
+   order:var(--order);
+   font-size:13px;
+ }
+ #dp-ay .kp7-center{
+   grid-area:1/1/2/3;
+ }
+ #dp-ay .kp7-grid strong{
+   font-size:14px;
+ }
+}
+</style>
+
 </head>
 <body>
 <!--PREMI-START-->
@@ -9820,19 +9937,135 @@ select option:checked,select option:hover{background:#3a2d0a linear-gradient(#3a
     var L3 = m.P.filter(function(p){ return p.k.star === lord; });
     return {l1: names(L1), l2: names(occ), l3: names(L3), l4: [AB[lord]], lord: lord};
   }
-  function kpSvg(m){
-    var H = [[200,100],[100,33],[33,100],[100,200],[33,300],[100,367],[200,305],[300,367],[367,300],[300,200],[367,100],[300,33]];
-    var PG = ["200,0 100,100 200,200 300,100","0,0 200,0 100,100","0,0 100,100 0,200","0,200 100,100 200,200 100,300","0,200 100,300 0,400","0,400 100,300 200,400","200,400 100,300 200,200 300,300","200,400 300,300 400,400","400,400 300,300 400,200","400,200 300,300 200,200 300,100","400,200 300,100 400,0","400,0 300,100 200,0"];
-    var s = '<svg class="dp-kpsvg" viewBox="0 0 400 400" role="img" aria-label="K.P. cusp chart"><rect width="400" height="400" stroke-width="2.5"/>';
-    PG.forEach(function(p){ s += '<polygon points="' + p + '" stroke-opacity=".75" stroke-width="1.3"/>'; });
-    for (var i = 0; i < 12; i++){
-      var x = H[i][0], y = H[i][1], pl = m.P.filter(function(p){ return p.house === i + 1; }), cu = m.cu[i], n = pl.length;
-      var y0 = y - 6 - (n - 1) * 7;
-      s += '<text x="' + x + '" y="' + (y0 - 12) + '" text-anchor="middle" font-size="10" class="hl">H' + (i + 1) + " \u00b7 " + SN3[cu.sg] + " " + Math.floor(cu.lon % 30) + "\u00b0</text>";
-      pl.forEach(function(p, j){ s += '<text x="' + x + '" y="' + (y0 + 4 + j * 14) + '" text-anchor="middle" font-size="13" font-weight="700" class="pl">' + AB[p.name] + " " + Math.floor(p.lon % 30) + "\u00b0" + (p.retro ? "\u211e" : "") + "</text>"; });
-    }
-    return s + "</svg>";
-  }
+  
+/* DP-KP-FINAL-V7 */
+
+function kpSvg(m){
+
+ const l=document.getElementById("lang")?.value||"en";
+
+ const t=(en,hi,mr)=>
+ l==="mr"?mr:l==="hi"?hi:en;
+
+ const signs=t(
+ "Aries Taurus Gemini Cancer Leo Virgo Libra Scorpio Sagittarius Capricorn Aquarius Pisces",
+ "मेष वृषभ मिथुन कर्क सिंह कन्या तुला वृश्चिक धनु मकर कुंभ मीन",
+ "मेष वृषभ मिथुन कर्क सिंह कन्या तूळ वृश्चिक धनू मकर कुंभ मीन"
+ ).split(" ");
+
+ const names={
+ Sun:t("Sun","सूर्य","सूर्य"),
+ Moon:t("Moon","चंद्रमा","चंद्र"),
+ Mars:t("Mars","मंगल","मंगळ"),
+ Mercury:t("Mercury","बुध","बुध"),
+ Jupiter:t("Jupiter","गुरु","गुरू"),
+ Venus:t("Venus","शुक्र","शुक्र"),
+ Saturn:t("Saturn","शनि","शनी"),
+ Rahu:t("Rahu","राहु","राहू"),
+ Ketu:t("Ketu","केतु","केतू")
+ };
+
+ function deg(x){
+   let v=Math.min(107999,Math.round(
+   (((x%360)+360)%360%30)*3600));
+
+   let d=Math.floor(v/3600);
+   let m=Math.floor(v%3600/60);
+   let s=v%60;
+
+   return d+"° "+
+   String(m).padStart(2,"0")+"′ "+
+   String(s).padStart(2,"0")+"″";
+ }
+
+ function draw(house){
+
+ const order=[11,0,1,2,10,3,9,4,8,7,6,5];
+
+ let html='<div class="kp7-grid">';
+
+ for(const i of order){
+
+   let c=m.cu[i];
+
+   let title=house
+   ?t("House","भाव","भाव")+" "+(i+1)
+   +" · "+signs[c.sg]
+   :signs[i];
+
+   html+=`<section style="--order:${i}">
+   <strong>${title}</strong>`;
+
+   m.cu.filter(z=>house?z.n===i+1:z.sg===i)
+   .forEach(z=>{
+     html+=`<div class="kp7-c">
+     ${t("Cusp","भावारंभ","भावारंभ")} ${z.n}
+     <br>${deg(z.lon)}</div>`;
+   });
+
+   m.P.filter(z=>house?z.house===i+1:z.sg===i)
+   .sort((a,b)=>a.lon-b.lon)
+   .forEach(z=>{
+
+     html+=`<div class="kp7-p">
+     <b>${names[z.name]||z.name}
+     ${z.retro?t("R","वक्री","वक्री"):""}</b>
+     <br>
+     ${house?signs[z.sg]:
+     t("House","भाव","भाव")+" "+z.house}
+     <br>${deg(z.lon)}
+     </div>`;
+
+   });
+
+   html+="</section>";
+ }
+
+ html+=`<div class="kp7-center">
+ <div style="font-size:32px">✦</div>
+ <b>${t("KP Nirayana","केपी निरयण","केपी निरयण")}</b>
+ <div>${t("Ascendant","लग्न","लग्न")}</div>
+ <strong>${signs[m.cu[0].sg]}</strong>
+ <div>${deg(m.cu[0].lon)}</div>
+ <small>${t("Placidus","प्लैसिडस","प्लॅसिडस")}</small>
+ </div></div>`;
+
+ return html;
+ }
+
+ return `<div class="kp7" data-no-tr translate="no">
+ <div class="kp7-buttons">
+ <button type="button" class="selected">
+ ${t("KP House Chart","केपी भाव कुंडली","केपी भाव कुंडली")}
+ </button>
+ <button type="button">
+ ${t("KP Sign Chart","केपी राशि कुंडली","केपी राशी कुंडली")}
+ </button>
+ </div>
+ ${draw(true)}
+ ${draw(false)}
+ </div>`;
+
+}
+
+document.addEventListener("click",function(e){
+
+ const b=e.target.closest(".kp7-buttons button");
+ if(!b)return;
+
+ const parent=b.closest(".kp7");
+
+ parent.querySelectorAll(".kp7-buttons button")
+ .forEach(x=>x.classList.toggle("selected",x===b));
+
+ parent.classList.toggle(
+ "sign-mode",
+ b===b.parentElement.lastElementChild
+ );
+
+});
+
+
   var ROLE = {Sun:"authority, vitality, father, government", Moon:"mind, mother, public life", Mars:"energy, property, courage", Mercury:"intellect, trade, communication", Jupiter:"wisdom, wealth, children, teachers", Venus:"love, comforts, arts, vehicles", Saturn:"discipline, service, long effort", Rahu:"ambition, foreign links, sudden change", Ketu:"detachment, research, spiritual insight"};
   var AREAS = [
     {k:"Career and job", cusp:10, need:[2,6,10,11], deny:[]},
