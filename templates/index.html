@@ -1587,6 +1587,146 @@ html[data-theme=light] #dp-ay .cur{color:#673d07!important}
 }
 </style>
 
+
+<style id="dp-kp-diamond-premium">
+
+#dp-ay .kp7{
+ background:transparent!important;
+ border:none!important;
+ box-shadow:none!important;
+ padding:4px!important;
+ margin:16px auto!important;
+ max-width:680px!important;
+ width:100%!important;
+ box-sizing:border-box!important;
+}
+
+#dp-ay .kp8-diamond{
+ width:100%!important;
+ max-width:510px!important;
+ margin:14px auto 24px!important;
+ padding:10px!important;
+
+ box-sizing:border-box!important;
+
+ background:#171832!important;
+
+ border:1px solid #ba9755!important;
+
+ border-radius:15px!important;
+
+ box-shadow:
+ 0 0 0 4px rgba(218,177,92,.07),
+ 0 8px 28px rgba(0,0,0,.18)!important;
+
+ overflow:hidden!important;
+}
+
+#dp-ay .kp8-diamond svg{
+ width:100%!important;
+ height:auto!important;
+ max-width:none!important;
+ display:block!important;
+ aspect-ratio:1/1!important;
+ border:none!important;
+ border-radius:0!important;
+ padding:0!important;
+ margin:0!important;
+ background:#171832!important;
+ box-shadow:none!important;
+}
+
+#dp-ay .kp8-diamond svg text{
+ font-family:system-ui,
+ 'Nirmala UI',
+ sans-serif!important;
+ font-weight:700!important;
+}
+
+#dp-ay .kp7-buttons{
+ display:flex!important;
+ align-items:center!important;
+ justify-content:center!important;
+ flex-wrap:wrap!important;
+ gap:8px!important;
+ margin-bottom:18px!important;
+}
+
+#dp-ay .kp7-buttons button{
+ border:1px solid #b69a60!important;
+ border-radius:24px!important;
+ padding:11px 20px!important;
+ background:#20213e!important;
+ color:#fff!important;
+ font-weight:650!important;
+ cursor:pointer!important;
+ transition:
+ transform .2s ease,
+ box-shadow .2s ease!important;
+}
+
+#dp-ay .kp7-buttons button.selected{
+ background:linear-gradient(
+ 115deg,
+ #ffedb2,
+ #ffc257
+ )!important;
+ color:#29192c!important;
+ box-shadow:
+ 0 4px 15px rgba(231,178,70,.17)!important;
+}
+
+#dp-ay .kp7-buttons button:hover{
+ transform:translateY(-2px);
+}
+
+#dp-ay .kp7:not(.sign-mode)
+.kp7-grid+.kp7-grid{
+ display:none!important;
+}
+
+#dp-ay .kp7.sign-mode
+.kp7-buttons+.kp7-grid{
+ display:none!important;
+}
+
+html[data-theme="light"]
+#dp-ay .kp7-buttons button:not(.selected){
+ background:#fff!important;
+ color:#37224c!important;
+ border-color:#b59656!important;
+}
+
+@media(max-width:600px){
+
+ #dp-ay .kp8-diamond{
+   width:100%!important;
+   padding:6px!important;
+   border-radius:12px!important;
+ }
+
+ #dp-ay .kp7{
+   padding:0!important;
+ }
+
+ #dp-ay .kp7-buttons button{
+   font-size:13px!important;
+   padding:10px 13px!important;
+ }
+
+}
+
+@media(prefers-reduced-motion:reduce){
+
+ #dp-ay .kp7-buttons button{
+   transition:none!important;
+   transform:none!important;
+ }
+
+}
+
+</style>
+
 </head>
 <body>
 <!--PREMI-START-->
@@ -9978,60 +10118,177 @@ function kpSvg(m){
    String(s).padStart(2,"0")+"″";
  }
 
- function draw(house){
+ 
+/* DP-KP-DIAMOND-V8 */
 
- const order=[11,0,1,2,10,3,9,4,8,7,6,5];
+function draw(house){
 
- let html='<div class="kp7-grid">';
+ const xy=[
+ [200,104],
+ [100,40],
+ [42,100],
+ [103,200],
+ [42,300],
+ [100,360],
+ [200,296],
+ [300,360],
+ [358,300],
+ [297,200],
+ [358,100],
+ [300,40]
+ ];
 
- for(const i of order){
+ const num=[
+ [200,180],
+ [100,86],
+ [86,100],
+ [180,200],
+ [86,300],
+ [100,314],
+ [200,220],
+ [300,314],
+ [314,300],
+ [220,200],
+ [314,100],
+ [300,86]
+ ];
 
-   let c=m.cu[i];
+ const ab=t(
+ "Su Mo Ma Me Ju Ve Sa Ra Ke",
+ "सू चं मं बु गु शु श रा के",
+ "सू चं मं बु गु शु श रा के"
+ ).split(" ");
 
-   let title=house
-   ?t("House","भाव","भाव")+" "+(i+1)
-   +" · "+signs[c.sg]
-   :signs[i];
+ const keys=
+ "Sun Moon Mars Mercury Jupiter Venus Saturn Rahu Ketu"
+ .split(" ");
 
-   html+=`<section style="--order:${i}">
-   <strong>${title}</strong>`;
+ let out=`
+ <div class="kp7-grid kp8-diamond"
+ style="display:block">
 
-   m.cu.filter(z=>house?z.n===i+1:z.sg===i)
-   .forEach(z=>{
-     html+=`<div class="kp7-c">
-     ${t("Cusp","भावारंभ","भावारंभ")} ${z.n}
-     <br>${deg(z.lon)}</div>`;
-   });
+ <svg xmlns="http://www.w3.org/2000/svg"
+ viewBox="0 0 400 400"
+ preserveAspectRatio="xMidYMid meet"
+ role="img"
+ style="display:block;width:100%;height:auto">
 
-   m.P.filter(z=>house?z.house===i+1:z.sg===i)
-   .sort((a,b)=>a.lon-b.lon)
-   .forEach(z=>{
+ <title>${t(
+ "KP Nirayana Chart",
+ "केपी निरयण कुंडली",
+ "केपी निरयण कुंडली"
+ )}</title>
 
-     html+=`<div class="kp7-p">
-     <b>${names[z.name]||z.name}
-     ${z.retro?t("R","वक्री","वक्री"):""}</b>
-     <br>
-     ${house?signs[z.sg]:
-     t("House","भाव","भाव")+" "+z.house}
-     <br>${deg(z.lon)}
-     </div>`;
+ <rect x="2" y="2"
+ width="396" height="396"
+ fill="#171832"
+ stroke="#d9b66b"
+ stroke-width="1.35"/>
 
-   });
+ <path
+ d="M2 2L398 398
+ M398 2L2 398
+ M200 2L398 200L200 398L2 200Z"
+ fill="none"
+ stroke="#d9b66b"
+ stroke-width="1.25"
+ stroke-linejoin="round"/>
 
-   html+="</section>";
+ `;
+
+ function label(x,y,v,size,color){
+
+  out+=`
+  <text
+  x="${x}"
+  y="${y}"
+  text-anchor="middle"
+  dominant-baseline="middle"
+  style="
+  font-family:system-ui,'Nirmala UI',sans-serif;
+  font-size:${size}px;
+  font-weight:700;
+  fill:${color};
+  ">
+  ${v}
+  </text>`;
+
  }
 
- html+=`<div class="kp7-center">
- <div style="font-size:32px">✦</div>
- <b>${t("KP Nirayana","केपी निरयण","केपी निरयण")}</b>
- <div>${t("Ascendant","लग्न","लग्न")}</div>
- <strong>${signs[m.cu[0].sg]}</strong>
- <div>${deg(m.cu[0].lon)}</div>
- <small>${t("Placidus","प्लैसिडस","प्लॅसिडस")}</small>
- </div></div>`;
+ xy.forEach(([x,y],i)=>{
 
- return html;
- }
+   const sg=house
+   ?m.cu[i].sg
+   :(m.cu[0].sg+i)%12;
+
+   label(
+     num[i][0],
+     num[i][1],
+     sg+1,
+     11,
+     "#ffda80"
+   );
+
+   const lines=[];
+
+   if(i===0){
+      lines.push(
+        t("Asc","लग्न","लग्न")
+      );
+   }
+
+   for(const p of m.P){
+
+     if(house){
+       if(p.house!==i+1)continue;
+     }else{
+       if(p.sg!==sg)continue;
+     }
+
+     const j=keys.indexOf(p.name);
+
+     if(j<0)continue;
+
+     const degree=Math.floor(p.lon%30);
+
+     const retro=
+     p.retro&&j<7?"℞":"";
+
+     lines.push(
+       ab[j]+retro+" "+degree+"°"
+     );
+
+   }
+
+   const step=Math.min(
+     14,
+     (i%3===0?126:68)/
+     Math.max(1,lines.length)
+   );
+
+   lines.forEach((v,k)=>{
+
+     const yy=
+     y+(k-(lines.length-1)/2)*step;
+
+     label(
+       x,
+       yy,
+       v,
+       Math.min(13,step*0.94),
+       "#fff6de"
+     );
+
+   });
+
+ });
+
+ out+="</svg></div>";
+
+ return out;
+
+}
+
 
  return `<div class="kp7" data-no-tr translate="no">
  <div class="kp7-buttons">
